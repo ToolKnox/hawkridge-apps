@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="PanelPlan: lay out switches, pots, encoders, jacks, fuse holders, USB-C and small displays on a front panel, with cutout sizes from the manufacturer datasheets, and download it as an STL. Runs in your browser.">
+  <title>PanelPlan — front-panel designer · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+.pro-badge{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.8px;border:1px solid var(--accent);color:var(--accent);padding:1px 4px;line-height:1.3;border-radius:var(--radius);vertical-align:1px}
+button.pro-lock{background:transparent;border:1px dashed var(--border);color:var(--muted);font-weight:500;text-align:left;display:inline-flex;gap:8px;align-items:center;min-height:34px}
+button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+.pro-features{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.pro-features li{border:1px solid var(--border);padding:10px 12px;display:grid;gap:2px;background:var(--surface)}
+.pro-features li.focus{border-color:var(--accent);background:var(--accent-soft)}
+.pro-features strong{font-size:13px}
+.pro-features span{font-size:12px;color:var(--muted);line-height:1.6}
+.pro-key-form{display:grid;gap:8px;margin:12px 0}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+/* Club pass panel */
+.club-note{margin:0;font-size:13px;line-height:1.6}
+.club-link{color:var(--accent)}
+.pro-key-form textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;min-height:64px}
+.pass-message{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pass-message:empty{display:none}
+.pass-message[data-state=ok]{color:var(--green);border-left:2px solid var(--green);padding-left:8px}
+.pass-message[data-state=error]{color:var(--red);border-left:2px solid var(--red);padding-left:8px}
+.pro-notice{margin:0;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--accent-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pro-notice[hidden]{display:none}
+
+/* PanelPlan — light engineer style on the shared tokens. */
+.pp{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.pp *{box-sizing:border-box}
+.pp [hidden]{display:none!important}
+.pp .mono{font-family:var(--mono);font-size:11px;letter-spacing:.6px;color:var(--muted)}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--surface);border:1px solid var(--accent);padding:6px 10px;z-index:5}
+.skip-link:focus{left:8px}
+.pp-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+.pp-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.pp-brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.pp-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pp button,.pp select,.pp input{font:inherit;color:inherit}
+.pp button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;min-height:34px}
+.pp button:hover:not(:disabled){background:var(--accent);color:#fff}
+.pp button:disabled{opacity:.5;cursor:default}
+.pp button.quiet{border-color:var(--border);color:var(--text)}
+.pp button:focus-visible,.pp select:focus-visible,.pp input:focus-visible,#board:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pp-main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);grid-template-areas:"controls editor" "controls exports";gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.panel{border:1px solid var(--border);background:var(--surface);padding:16px;min-width:0}
+.controls{grid-area:controls;display:grid;gap:14px;align-content:start}
+.editor{grid-area:editor;display:grid;gap:8px;align-content:start}
+.exports{grid-area:exports}
+.exports h2{font-size:15px;margin:0 0 10px}
+.field{display:grid;gap:4px;min-width:0}
+.field>span,legend{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.pp select,.pp input[type=number],.pp input[type=text]{border:1px solid var(--border);background:#fff;padding:6px 8px;border-radius:var(--radius);width:100%;max-width:100%;min-height:34px}
+.group{border:1px solid var(--border);padding:10px 12px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
+.radio-row{display:flex;flex-wrap:wrap;gap:6px 16px}
+.check,.radio-row label{display:flex;gap:6px;align-items:center}
+.micro{font-size:12px;color:var(--muted);margin:10px 0 0}
+.micro.tight{margin:0}
+.library{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:430px;overflow-y:auto;overflow-x:hidden;border-top:1px solid var(--border);padding-top:6px}
+.library .lib-cat{font-family:var(--mono);font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:6px 0 0}
+.pp .lib-add{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;text-align:left;border-color:var(--border);color:var(--text);font-family:var(--sans);font-size:12.5px;padding:6px 8px;touch-action:none;cursor:grab}
+.pp .lib-add .meta{font-family:var(--mono);font-size:10.5px;color:var(--muted);overflow-wrap:anywhere}
+.pp .lib-add:hover:not(:disabled) .meta{color:#e8eef3}
+.lib-ghost{position:fixed;pointer-events:none;z-index:20;font-family:var(--mono);font-size:11px;background:var(--surface);border:1px solid var(--accent);color:var(--accent);padding:3px 6px;transform:translate(10px,10px)}
+.editor-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#board{width:100%;height:auto;max-height:62vh;min-height:220px;border:1px solid var(--border);background:#fbfaf6;display:block;touch-action:none;user-select:none}
+#board .pnl{fill:#efe9dd;stroke:#7a7066;stroke-width:.35}
+#board .grid-dot{fill:#cfc6b8}
+#board .hole{fill:#fbfaf6;stroke:#2a241f;stroke-width:.3}
+#board .ko-front{fill:rgba(58,90,122,.07);stroke:#3a5a7a;stroke-width:.25}
+#board .ko-back{fill:none;stroke:#7a7066;stroke-width:.25;stroke-dasharray:1.2 .8}
+#board .mnt{fill:#fbfaf6;stroke:#7a7066;stroke-width:.3}
+#board .pp-part{cursor:grab;outline:none}
+#board .pp-part.selected .hole{stroke:#3a5a7a;stroke-width:.55}
+#board .pp-part:focus-visible .hit{stroke:#3a5a7a;stroke-width:.35;stroke-dasharray:1 .8}
+#board .pp-part.dragging{cursor:grabbing}
+#board .pp-part.selected .ko-front{stroke:#3a5a7a;stroke-width:.6;fill:rgba(58,90,122,.14)}
+#board .pp-part.warn .hole,#board .pp-part.warn .ko-front{stroke:#9b4034}
+#board .pp-part.warn .ko-front{fill:rgba(155,64,52,.10)}
+#board .lbl{fill:#2a241f}
+#board .hit{fill:transparent;stroke:none}
+#board .dim{font-family:var(--mono);font-size:3.2px;fill:#7a7066}
+.status{margin:0}
+.warnings{display:grid;gap:4px;font-size:12.5px}
+.warnings p{margin:0;color:var(--red);border-left:2px solid var(--red);padding-left:8px}
+.warnings p.ok{color:var(--green);border-color:var(--green)}
+.inspector{border-top:1px solid var(--border);padding-top:10px;display:grid;gap:8px}
+.inspector:empty{display:none}
+.inspector .dims{grid-template-columns:repeat(4,minmax(0,1fr))}
+.inspector .part-info{font-size:12px;color:var(--muted);border-left:2px solid var(--accent);padding:2px 0 2px 10px;overflow-wrap:anywhere}
+.inspector .part-info strong{color:var(--text);font-weight:600}
+.inspector a{color:var(--accent)}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.notes{font-size:12px;color:var(--muted);display:grid;gap:4px;margin-top:8px}
+.notes p{margin:0}
+.notes .warn{color:var(--red)}
+.pro-controls{display:grid;gap:10px}
+.pro-controls:empty{display:none}
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:min(520px,calc(100vw - 32px));padding:20px;border-radius:var(--radius)}
+dialog::backdrop{background:rgba(42,36,31,.35)}
+dialog h2{margin:0 0 6px;font-size:18px}
+.pp-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 24px 32px;font-size:12px;color:var(--muted);max-width:1400px;margin:0 auto}
+@media(max-width:860px){.pp-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"editor" "exports" "controls";padding:12px}.pp-header{padding:12px}.inspector .dims{grid-template-columns:repeat(2,minmax(0,1fr))}.library{max-height:none}}
+</style>
+</head>
+<body class="pp">
+  <a class="skip-link" href="#editor">Skip to the panel</a>
+  <header class="pp-header">
+    <div class="pp-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>PanelPlan</h1></div>
+    <div class="pp-header-right"><span id="edition" class="mono"></span><button id="open-pro" type="button" class="quiet">What Pro adds</button></div>
+  </header>
+  <p id="pro-notice" class="pro-notice" role="status" hidden></p>
+  <main class="pp-main">
+    <section class="panel controls" aria-label="Panel and parts">
+      <fieldset class="group"><legend>Panel</legend>
+        <div class="radio-row" role="radiogroup" aria-label="Panel shape">
+          <label for="shape-rounded"><input type="radio" name="shape" id="shape-rounded" value="rounded" checked> Rounded</label>
+          <label for="shape-rect"><input type="radio" name="shape" id="shape-rect" value="rect"> Rectangle</label>
+        </div>
+        <div id="panel-dims" class="dims"></div>
+        <div class="dims">
+          <label class="field" for="p-mount"><span>Corner holes</span><select id="p-mount" data-panel="mount"><option value="none">none</option><option value="m25">M2.5</option><option value="m3">M3</option><option value="m4">M4</option></select></label>
+          <label class="field" for="p-grid"><span>Snap grid</span><select id="p-grid" data-panel="grid"></select></label>
+        </div>
+      </fieldset>
+      <fieldset class="group"><legend>Parts</legend>
+        <label class="field" for="lib-filter"><span>Show</span><select id="lib-filter"></select></label>
+        <p class="micro tight">Click a part to add it, or drag it onto the panel.</p>
+        <ul id="library" class="library" aria-label="Part library"></ul>
+      </fieldset>
+      <div id="pro-controls" class="pro-controls"></div>
+    </section>
+    <section id="editor" class="panel editor" aria-label="Panel layout" tabindex="-1">
+      <div class="editor-bar">
+        <label class="check" for="show-keepout"><input type="checkbox" id="show-keepout" checked> Keep-outs</label>
+        <label class="check" for="show-back"><input type="checkbox" id="show-back" checked> Behind the panel</label>
+        <span class="mono" id="cursor" aria-hidden="true"></span>
+        <button id="clear-panel" type="button" class="quiet">Clear panel</button>
+      </div>
+      <svg id="board" role="application" tabindex="0" aria-label="Panel layout. Select a part with Tab or the list, move it with the arrow keys, R rotates, Delete removes." aria-describedby="status"></svg>
+      <p id="status" class="status mono" aria-live="polite">Loading the geometry engine…</p>
+      <div id="warnings" class="warnings" role="status" aria-live="polite"></div>
+      <div id="inspector" class="inspector"></div>
+    </section>
+    <section class="panel exports" aria-label="Download">
+      <h2>Download</h2>
+      <div class="button-row">
+        <button id="dl-stl" type="button" disabled>Panel STL</button>
+        <button id="dl-fit" type="button" disabled>Fit test STL</button>
+        <span id="slot-pro-exports" class="button-row"></span>
+      </div>
+      <p class="micro">The panel prints front face up. Hole sizes are the datasheet cutouts plus the hole allowance, which is added on every side: 0.2 mm makes a hole 0.4 mm larger across (printed holes come out a little small). Parts from other makers and clones vary: print the fit test of a part first, a small square of the panel with that part's holes. Warnings never block a download.</p>
+      <div id="notes" class="notes" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+  <dialog id="pro-dialog" aria-labelledby="pro-title">
+    <h2 id="pro-title">What Pro adds</h2>
+    <p id="pro-status" class="micro"></p>
+    <ul id="pro-features" class="pro-features"></ul>
+    <div id="pro-key-form" class="pro-key-form" hidden><p class="club-note">Pro is included with membership of <a id="club-link" class="club-link" target="_blank" rel="noopener noreferrer">Tommie’s club on Printables</a>. Members get a new club pass each month in the club. Paste it below: it is checked in this browser and nothing is sent anywhere.</p><label class="field" for="pro-key"><span>Club pass</span><textarea id="pro-key" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="800" placeholder="HWKCLUB1.…"></textarea></label><div class="button-row"><button id="pro-activate" type="button" class="primary">Turn on Pro</button></div><p id="pro-key-message" class="pass-message" role="status" aria-live="polite"></p></div>
+    <div class="button-row"><button id="pro-deactivate" type="button" class="quiet" hidden>Remove the club pass from this browser</button><button id="close-pro" type="button">Close</button></div>
+  </dialog>
+  <footer class="pp-footer"><span>PanelPlan · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"club","app":"panelplan"});
+// ---- parts.gen.mjs
+// Generated by scripts/gen-panel-parts.mjs from data/panel-parts/*.json. Do not edit.
+const PARTS = Object.freeze([{"id":"apem-iz-16mm-pushbutton","name":"APEM IZ rear-mounted sealed pushbutton, 16 mm bushing (plastic, momentary)","category":"switch","maker":"APEM","mpn":"IZPR3S4","cutouts":[{"shape":"dcircle","x":0,"y":0,"d":16.1,"flat":15.1,"flats":1,"angle":0}],"thread":"Ø16.00x100SI","panel":{"min":0,"max":3},"keepout":{"front":{"shape":"circle","d":20,"height":10.7},"back":{"shape":"circle","d":20,"depth":15.5}},"source":[{"title":"APEM IZ series — Rear mounted sealed pushbutton switches, bushing Ø 16 mm, momentary (SW-IZMOM-1801)","url":"https://apem.com/storage/datasheets/files/pusbutton_switches_serie_IZ_plastic_mom/media/pusbutton-switches-serie-IZ-plastic-mom.pdf","where":"page 2 General specifications and Mounting (panel cut-out, matrix mounting); page 3 About this series (hardware); page 4 Illuminated - solder lug terminals drawing"}]},{"id":"apem-sf-toggle","name":"APEM SF washable miniature toggle, 1/4-40 insulated bushing","category":"switch","maker":"APEM","mpn":"SF36S0","cutouts":[{"shape":"circle","x":0,"y":0,"d":6.5},{"shape":"circle","x":5.2,"y":0,"d":2.2}],"thread":"Ø6.35-40UNS (1/4 40UNS)","panel":{"min":0,"max":4},"keepout":{"front":{"shape":"circle","d":9.24,"height":19.6},"back":{"shape":"rect","w":12.7,"h":6.6,"depth":13.25}},"source":[{"title":"APEM SF series — Washable miniature toggle switches, insulated threaded bushing (SW-SF)","url":"https://apem.com/storage/datasheets/files/toggle_switches_serie_SF/media/toggle-switches-serie-SF.pdf","where":"page 2 General specifications and Panel cut-out; page 3 About this series (mounting accessories); page 4 SF3•S0 drawing (shown with standard lever 00)"}]},{"id":"eswitch-pv6-pushbutton","name":"E-Switch PV6 16 mm anti-vandal pushbutton (SPST momentary)","category":"switch","maker":"E-Switch","mpn":"PV6F240SS-341","cutouts":[{"shape":"circle","x":0,"y":0,"d":16}],"thread":"M16 x 1.0","panel":{"min":1,"max":10},"keepout":{"front":{"shape":"circle","d":18,"height":1.5},"back":{"shape":"circle","d":16,"depth":20}},"source":[{"title":"E-Switch PV6 Series Anti-vandal Switch datasheet","url":"https://configured-product-images.s3.amazonaws.com/Datasheets/PV6.pdf","where":"page 1 Specifications (panel thickness); page 2 Body Dimensions (LED Illumination / RGB); pages 3-4 Recommended Panel Cutouts"}]},{"id":"eswitch-r1973-rocker","name":"E-Switch R1973 snap-in rocker switch (13 x 19 mm cutout)","category":"switch","maker":"E-Switch","mpn":"R1973ABLKBLKER0","cutouts":[{"shape":"rect","x":0,"y":0,"w":19.35,"h":12.85,"r":0}],"thread":null,"panel":{"min":0.7,"max":3},"keepout":{"front":{"shape":"rect","w":21.1,"h":15.1,"height":6.2},"back":{"shape":"rect","w":19.6,"h":12.9,"depth":22.4}},"source":[{"title":"E-Switch R1973 Series Rocker Switch — datasheet (Specifications 11.10.2021; catalog drawing 7/27/2020)","url":"https://sten-eswitch-13110800-production.s3.amazonaws.com/system/asset/product_line/data_sheet/75/R1973.pdf","where":"page 1 Specifications (Panel Thickness); page 2 Body Dimensions; page 5 Panel Cutout"}]},{"id":"bourns-51-pot-3-8-bushing","name":"Bourns 51 sealed 12.5 mm square potentiometer, 3/8-32 bushing (A style)","category":"pot","maker":"Bourns","mpn":"51 series, bushing A (3/8-32), AR lug","cutouts":[{"shape":"circle","x":0,"y":0,"d":10.32},{"shape":"circle","x":-5.69,"y":0,"d":2.21}],"thread":"3/8-32UNEF-2A","panel":{"min":0,"max":6.61},"keepout":{"front":{"shape":"circle","d":14.66,"height":2.92},"back":{"shape":"rect","x":0,"y":-0.38,"w":12.5,"h":13.25,"depth":8.89}},"source":[{"title":"Bourns 51/53 – Sealed 1/2\" (12.5 mm) Square Control — datasheet REV. 04/25","url":"https://bourns.com/docs/product-datasheets/50.pdf","where":"page 2 Product Dimensions (Model 51, Anti-Rotation Lug, Suggested Panel Layout); page 3 Hardware (lockwasher H-37-2, nut H-38-2); page 4 Shaft/Bushing Styles (A Style Bushing); page 1 Hardware note"}]},{"id":"bourns-pec16-encoder","name":"Bourns PEC16 16 mm incremental encoder (M9 bushing)","category":"encoder","maker":"Bourns","mpn":"PEC16-2020F-N0024","cutouts":[{"shape":"circle","x":0,"y":0,"d":9.3},{"shape":"circle","x":0,"y":-9,"d":3.3}],"thread":"M9 x 0.75","panel":{"min":0,"max":4.6},"keepout":{"front":{"shape":"circle","d":16,"height":2.4},"back":{"shape":"rect","x":0,"y":-2.1,"w":16.1,"h":20.8,"depth":7.5}},"source":[{"title":"Bourns PEC16 - 16 mm Incremental Encoder datasheet (REV. 03/13/23)","url":"https://www.bourns.com/docs/Product-Datasheets/PEC16.pdf","where":"page 3: Panel Hole Detail, Hardware, PEC16-2xxxF-Nxxxx product dimensions and L1/LB/F table"}]},{"id":"elma-e33-encoder","name":"ELMA E33 12 mm incremental encoder, M7x0.75 threaded bushing (THT vertical)","category":"encoder","maker":"ELMA","mpn":"E33-VT632-M01T","cutouts":[{"shape":"dcircle","x":0,"y":0,"d":7,"flat":6.2,"flats":2,"angle":0}],"thread":"M7 x 0.75","panel":{"min":0,"max":3.35},"keepout":{"front":{"shape":"circle","d":11.55,"height":2},"back":{"shape":"rect","w":13.5,"h":12.7,"depth":9.05}},"source":[{"title":"ELMA Data Sheet — Incremental Encoder Type E33 (distributor-hosted, mectronic)","url":"https://app.mectronic.com/dsheet/E33VT610M01T_ELMA-ELECTRONICS.pdf","where":"page 1 preference types selection chart; page 2 specifications (nut fastening torque); page 4 Drawings (THT vertical, Nut, Front panel cut out); type key (bushing T)"}]},{"id":"switchcraft-712a-dc-jack","name":"Switchcraft 712A panel DC power jack (2.5 mm pin, solder lugs)","category":"dc-jack","maker":"Switchcraft","mpn":"712A","cutouts":[{"shape":"circle","x":0,"y":0,"d":7.95}],"thread":"5/16-32 NEF-2A","panel":{"min":0,"max":3.18},"keepout":{"front":{"shape":"circle","d":11.1,"height":5.56},"back":{"shape":"circle","d":11.1,"depth":15.47}},"source":[{"title":"Switchcraft Online Catalog — Straight Miniature Power Jacks (712A, PC712A, 722A, 732A, L712A) (hosted by RS Components)","url":"https://docs.rs-online.com/2704/0900766b8141acb3.pdf","where":"page 1 MOUNTING text and part-number table; page 2 MATERIAL/Hardware; page 5 712A drawing"}]},{"id":"tensility-54-00309-dc-jack","name":"Tensility 54-00309 IP67 panel DC jack 5.5x2.1 mm (M12, with switch)","category":"dc-jack","maker":"Tensility International","mpn":"54-00309","cutouts":[{"shape":"dcircle","x":0,"y":0,"d":12.5,"flat":11,"flats":2,"angle":0}],"thread":"M12 x 1.0","panel":{"min":0,"max":4.5},"keepout":{"front":{"shape":"circle","d":15,"height":4.5},"back":{"shape":"circle","d":17.32,"depth":17.6}},"source":[{"title":"Tensility 54-00309 — Connector, dc jack w/switch, 5.5x2.1xL22 mm, panel mount, threaded, nut and washer, IP67 (drawing rev A)","url":"https://tensility.s3.us-west-2.amazonaws.com/uploads/pdffiles/54-00309.pdf","where":"sheet 1: Installation Details (panel thickness, recommended panel cutout), side view, rear view, BOM"}]},{"id":"pomona-3760-binding-post","name":"Pomona 3760 standard binding post (4 mm banana)","category":"banana","maker":"Pomona Electronics","mpn":"3760-0","cutouts":[{"shape":"dcircle","x":0,"y":0,"d":9.53,"flat":8.89,"flats":1,"angle":90}],"thread":"#8-32","panel":{"min":1.78,"max":6.35},"keepout":{"front":{"shape":"circle","d":11.18,"height":45.21},"back":{"shape":"circle","d":11.18,"depth":20.32}},"source":[{"title":"Pomona Model 3750, 3760 & 3770 Standard Binding Post datasheet (Rev 101)","url":"https://www.pomonaelectronics.com/files/datasheets/binding-post-tin-plated.pdf","where":"page 1, PANEL CUTOUT figure, side-view drawing and FEATURES/MATERIALS text"}]},{"id":"staubli-sab4-g-banana-socket","name":"Stäubli SAB4-G 4 mm safety banana socket (M4 stud, panel mount)","category":"banana","maker":"Stäubli Electrical Connectors","mpn":"23.3050-21","cutouts":[{"shape":"circle","x":0,"y":0,"d":8.3}],"thread":"M4","panel":{"min":0,"max":3},"keepout":{"front":{"shape":"circle","d":13,"height":20},"back":{"shape":"circle","d":13,"depth":25}},"source":[{"title":"Stäubli Data sheet SAB4-G, item number 23.3050-* (08.2022)","url":"https://staubli.com/content/dam/ecs/technical-documentation/datasheets/TM/23.3050_en.pdf","where":"page 1, dimension drawing and panel hole figure; Technical data table"},{"title":"Stäubli MA153 assembly instructions, safety sockets SAB4-G, SAB4-G/N-X, SAB4-GT/N, SPK4","url":"https://staubli.com/content/dam/ecs/technical-documentation/assembly-instructions/TM/TM_MA153-en.pdf","where":"page 3, ill. 1 and ill. 4 (drill and panel thickness)"}]},{"id":"johnson-141-0701-402-sma-rear-bulkhead","name":"Cinch Johnson 141-0701-402 SMA rear-mount bulkhead jack","category":"rf","maker":"Cinch Connectivity Solutions (Johnson)","mpn":"141-0701-402","cutouts":[{"shape":"dcircle","x":0,"y":0,"d":6.55,"flat":6.12,"flats":1,"angle":0}],"thread":"1/4-36 UNS-2A","panel":{"min":1.14,"max":3.18},"keepout":{"front":{"shape":"circle","d":9.15,"height":11.43},"back":{"shape":"circle","d":9.15,"depth":5.59}},"source":[{"title":"Cinch / Johnson Stainless Steel SMA Connectors product catalog","url":"https://www.cinch.com/media/product-information/products/rf-microwave/connectors/pi-CCS-JOHN-141-0701-402.pdf","where":"page 6 MOUNTING HOLES Fig 1 and jack interface; page 10 Rear Mount Bulkhead Jack Receptacle drawing"}]},{"id":"molex-73251-0361-sma-bulkhead","name":"Molex 73251 SMA jack/jack bulkhead adapter (D-hole)","category":"rf","maker":"Molex","mpn":"73251-0361","cutouts":[{"shape":"dcircle","x":0,"y":0,"d":6.35,"flat":5.97,"flats":1,"angle":0}],"thread":null,"panel":{"min":0,"max":6.55},"keepout":{"front":{"shape":"circle","d":11,"height":7.62},"back":{"shape":"circle","d":11,"depth":14.61}},"source":[{"title":"Molex SD-73251-036 Precision SMA Jack/Jack Bulkhead Adapter, product customer drawing (rev A5)","url":"https://www.farnell.com/cad/2877823.pdf","where":"sheet 1, RECOMMENDED MOUNTING HOLE view and side view"}]},{"id":"bulgin-fx0455-fuseholder","name":"Bulgin FX0455 panel fuse holder 5x20 mm (D cutout, screw cap)","category":"fuse","maker":"Bulgin","mpn":"FX0455","cutouts":[{"shape":"dcircle","x":0,"y":0,"d":12.8,"flat":11.94,"flats":1,"angle":90}],"thread":null,"panel":{"min":0,"max":8.7},"keepout":{"front":{"shape":"circle","d":15.9,"height":2.7},"back":{"shape":"circle","d":15.9,"depth":41.7}},"source":[{"title":"Bulgin Fuseholders catalogue section (FX0.pdf, 2015) - Panel Mounting and Snap Fit Touchproof, PC2","url":"https://bulgin.com/products/pub/media/bulgin/data/FX0.pdf","where":"PDF page 5 (catalogue page 194): FX0454/FX0455 drawing (Fixing Details FX0455, front view, side views) and Specifications table"}]},{"id":"schurter-feu-fuseholder","name":"Schurter FEU panel fuse holder 5x20 mm (slotted cap)","category":"fuse","maker":"SCHURTER","mpn":"0031.1751","cutouts":[{"shape":"circle","x":0,"y":0,"d":13}],"thread":"M12.7x1.5","panel":{"min":0,"max":7},"keepout":{"front":{"shape":"circle","d":15,"height":14},"back":{"shape":"circle","d":16.2,"depth":31}},"source":[{"title":"SCHURTER FEU Shock-Safe Fuseholder, 5 x 20 / 6.3 x 32 mm, Slotted Cap — datasheet","url":"https://www.schurter.com/en/datasheet/typ_FEU.pdf","where":"page 1 Technical Data (Panel Thickness); page 2 Dimension [mm], Variant 0031.1653; page 3 Mounting holes and Variants table"}]},{"id":"schurter-fpg1-fuseholder","name":"Schurter FPG1 compact panel fuse holder 5x20 mm","category":"fuse","maker":"SCHURTER","mpn":"3101.0010","cutouts":[{"shape":"dcircle","x":0,"y":0,"d":12.7,"flat":11.7,"flats":2,"angle":0}],"thread":"M12.7x1.5","panel":{"min":0,"max":6},"keepout":{"front":{"shape":"circle","d":15,"height":7},"back":{"shape":"circle","d":16.17,"depth":34.5}},"source":[{"title":"SCHURTER FPG1 Shock-Safe Fuseholder, 5 x 20 mm, Slotted Cap/Fingergrip, IP 40 / IP 67 — datasheet","url":"https://www.schurter.com/en/datasheet/typ_FPG1.pdf","where":"page 1 Technical Data (Panel Thickness); page 2 Dimension [mm], IP40 variants 3101.0010/3101.0210; page 3 Panel cut-out"}]},{"id":"amphenol-ltw-uc-00pmfy-usb-c-panel","name":"Amphenol LTW SWIFT GG USB-C panel receptacle, IP67, square flange + front nut","category":"usb","maker":"Amphenol LTW","mpn":"UC-00PMFY-SC7001","cutouts":[{"shape":"dcircle","x":0,"y":0,"d":20.8,"flat":19.4,"flats":1,"angle":180}],"thread":null,"panel":{"min":0,"max":4},"keepout":{"front":null,"back":{"shape":"rect","w":29.3,"h":29.3,"depth":22}},"source":[{"title":"Amphenol LTW Type C SWIFT GG (Screw Threaded) catalogue page 35","url":"https://amphenol.co.jp/military/catalog/UCseries_SwiftGG.pdf","where":"page 1 (catalogue p.35): Panel Cut Out figure; 'Receptacle, Square Flang, FRONT Fastened Nut' row with drawing UC-00PMFY-SC7001"}]},{"id":"allvision-oled-128x64-130","name":"Allvision 1.3\" 128x64 OLED glass (SH1106-class), viewing-area window","category":"display","maker":"Allvision Technology","mpn":"QG-2864KSWLG01","cutouts":[{"shape":"rect","x":0,"y":0,"w":31.42,"h":16.7,"r":0}],"thread":null,"panel":{"min":0,"max":null},"keepout":{"front":null,"back":{"shape":"rect","x":0,"y":-2.05,"w":34.5,"h":23,"depth":1.5}},"source":[{"title":"Allvision Technology Inc. Product Specification QG-2864KSWLG01 OEL Display Module, Ver A (drawing dated 20130619; hosted by LCDwiki)","url":"https://www.lcdwiki.com/res/MSP130W/SPEC_QG-2864KSWLG01_VER_A.pdf","where":"section 1.2 Mechanical Specifications; section 1.4 Mechanical Drawing (PDF page 5, sheet 1 of 1)"}]},{"id":"vishay-oled-128x64-096","name":"Vishay 0.96\" 128x64 OLED glass (SSD1306-class), viewing-area window","category":"display","maker":"Vishay","mpn":"OLED-128O064D-BPP3N00000","cutouts":[{"shape":"rect","x":0,"y":0,"w":23.94,"h":12.06,"r":0}],"thread":null,"panel":{"min":0,"max":null},"keepout":{"front":null,"back":{"shape":"rect","x":0,"y":-1.76,"w":26.7,"h":19.26,"depth":1.95}},"source":[{"title":"Vishay OLED-128O064D-BPP3N00000 128 x 64 Graphic OLED datasheet (Revision 14-Dec-16, doc 37902)","url":"https://www.vishay.com/docs/37902/oled128o064dbpp3n00000.pdf","where":"page 1 mechanical data table; page 3 DIMENSIONS in millimeters"}]},{"id":"bivar-fv4-led-indicator","name":"Bivar FV4 IP67 panel-mount LED light-pipe indicator (M10)","category":"led","maker":"Bivar","mpn":"FV4-6.5-UR-F9PX67PR","cutouts":[{"shape":"circle","x":0,"y":0,"d":9.91}],"thread":"M10x1.0","panel":{"min":1.5,"max":6},"keepout":{"front":{"shape":"circle","d":12.7,"height":2.79},"back":{"shape":"circle","d":13.5,"depth":21}},"source":[{"title":"Bivar FV4-X.X-XXX-F9PX67PR IP67 Rated Panel Mount FLP Indicator, Vertical (drawing rev B, 08/13/18)","url":"https://media.digikey.com/pdf/Data%20Sheets/Bivar%20Inc%20PDFs/FV4-x.x-xzx-F9Px67PR_Dwg_RevB_8-13-18.pdf","where":"sheet 1: Recommended Mounting Hole, main view, hardware callouts"}]},{"id":"vcc-clb300-led-lens","name":"VCC CLB 300 5 mm LED panel lens (low-profile Fresnel)","category":"led","maker":"VCC (Visual Communications Company)","mpn":"CLB_300_RTP","cutouts":[{"shape":"circle","x":0,"y":0,"d":6.35}],"thread":null,"panel":{"min":0.8,"max":6.35},"keepout":{"front":{"shape":"circle","d":7.11,"height":1.79},"back":{"shape":"circle","d":6.35,"depth":9.13}},"source":[{"title":"VCC CLB 300 Series 5mm Round Low Profile Fresnel Lens — datasheet 7/18 Rev 2 (Mouser-hosted)","url":"https://mouser.com/datasheet/3/299/1/CLB_300.pdf","where":"page 1 Product Specifications (Mounting); page 2 Product Dimensions"}]}]);
+
+// ---- font.mjs
+// 5 x 7 pixel font for lid labels (Hawkridge original; rows top to bottom,
+// '#' = filled). Only the characters sanitizeLabel() lets through.
+const G = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+  C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+  G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.####'],
+  H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  I: ['.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  J: ['..###', '...#.', '...#.', '...#.', '...#.', '#..#.', '.##..'],
+  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+  Q: ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
+  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  V: ['#...#', '#...#', '#...#', '#...#', '#...#', '.#.#.', '..#..'],
+  W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '#.#.#', '.#.#.'],
+  X: ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
+  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+  Z: ['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
+  0: ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
+  1: ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  2: ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+  3: ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+  4: ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+  5: ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+  6: ['.###.', '#....', '#....', '####.', '#...#', '#...#', '.###.'],
+  7: ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+  8: ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+  9: ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
+  '.': ['.....', '.....', '.....', '.....', '.....', '.##..', '.##..'],
+  '-': ['.....', '.....', '.....', '#####', '.....', '.....', '.....'],
+  '/': ['....#', '....#', '...#.', '..#..', '.#...', '#....', '#....'],
+  '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
+  ':': ['.....', '.##..', '.##..', '.....', '.##..', '.##..', '.....'],
+  '#': ['.#.#.', '.#.#.', '#####', '.#.#.', '#####', '.#.#.', '.#.#.'],
+  ' ': ['.....', '.....', '.....', '.....', '.....', '.....', '.....']
+};
+
+// Pixel rectangles for `text` in glyph units (x right, y up, cell 6 x 8 with
+// one column/row of spacing). Horizontal runs in a row are merged.
+function labelPixels(text) {
+  const rects = [];
+  [...text].forEach((ch, i) => {
+    const glyph = G[ch] || G[' '];
+    glyph.forEach((row, r) => {
+      let start = -1;
+      for (let c = 0; c <= 5; c++) {
+        const on = c < 5 && row[c] === '#';
+        if (on && start < 0) start = c;
+        if (!on && start >= 0) { rects.push({ x: i * 6 + start, y: 6 - r, w: c - start, h: 1 }); start = -1; }
+      }
+    });
+  });
+  return { rects, width: text.length * 6 - 1, height: 7 };
+}
+const FONT_CHARS = Object.keys(G).join('');
+
+// ---- core.mjs
+// PanelPlan core: panel settings, part placement, cutout outlines and the
+// layout checks (collisions, edge distance, panel thickness). Pure functions,
+// shared by the page, the geometry worker and the tests.
+//
+// Coordinates: millimetres, seen from the FRONT of the panel. Origin at the
+// panel's bottom-left corner, x to the right, y up. The panel occupies
+// z 0..t with the front face at z = t.
+
+const PANEL_VERSION = '1.0.0';
+const PANEL_RANGES = Object.freeze({
+  w: { min: 20, max: 400, step: 0.5, label: 'Width' },
+  h: { min: 20, max: 400, step: 0.5, label: 'Height' },
+  t: { min: 1, max: 10, step: 0.1, label: 'Thickness' },
+  r: { min: 0, max: 50, step: 0.5, label: 'Corner radius' },
+  allowance: { min: 0, max: 0.6, step: 0.05, label: 'Hole allowance (each side)' },
+  margin: { min: 0.5, max: 10, step: 0.5, label: 'Edge margin' },
+  inset: { min: 3, max: 30, step: 0.5, label: 'Hole inset' },
+  labelSize: { min: 2.5, max: 8, step: 0.5, label: 'Label height' }
+});
+const GRID_STEPS = Object.freeze([0, 0.5, 1, 2.5, 5, 10]);
+// Corner mounting holes: ISO 273 medium clearance holes; keep-out = ISO 4762
+// socket-head diameter.
+const MOUNT_HOLES = Object.freeze({
+  none: null,
+  m25: { label: 'M2.5', d: 2.7, head: 4.5 },
+  m3: { label: 'M3', d: 3.4, head: 5.5 },
+  m4: { label: 'M4', d: 4.5, head: 7.0 }
+});
+const PANEL_DEFAULTS = Object.freeze({ shape: 'rounded', w: 120, h: 70, t: 3, r: 4, allowance: 0.2, margin: 2, grid: 2.5, mount: 'm3', inset: 5, labelSize: 3.5 });
+const ROTATIONS = Object.freeze([0, 90, 180, 270]);
+const CATEGORIES = Object.freeze({ switch: 'Switches', pot: 'Potentiometers', encoder: 'Encoders', 'dc-jack': 'DC jacks', banana: 'Banana', rf: 'RF (SMA)', fuse: 'Fuse holders', usb: 'USB-C', display: 'Displays', led: 'LED indicators', custom: 'My parts' });
+const EPS = 0.01;
+const LABEL_GAP = 1.5;
+const LABEL_MAX = 16;
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const num = (v, fallback) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback);
+const round3 = v => Math.round(v * 1000) / 1000;
+
+// ---- panel ---------------------------------------------------------------------
+function normalizePanel(input = {}) {
+  const notes = [];
+  const p = { ...PANEL_DEFAULTS };
+  for (const key of ['w', 'h', 't', 'r', 'allowance', 'margin', 'inset', 'labelSize']) {
+    const r = PANEL_RANGES[key];
+    const raw = num(input[key], PANEL_DEFAULTS[key]);
+    const v = clamp(raw, r.min, r.max);
+    if (v !== raw) notes.push(`${r.label} limited to ${v} mm.`);
+    p[key] = v;
+  }
+  p.shape = input.shape === 'rect' ? 'rect' : 'rounded';
+  p.grid = GRID_STEPS.includes(num(input.grid, -1)) ? num(input.grid) : PANEL_DEFAULTS.grid;
+  p.mount = Object.hasOwn(MOUNT_HOLES, input.mount) ? input.mount : PANEL_DEFAULTS.mount;
+  if (p.shape === 'rect') p.r = 0;
+  const rMax = Math.min(p.w, p.h) / 2 - 0.5;
+  if (p.r > rMax) { notes.push(`Corner radius limited to ${round3(rMax)} mm.`); p.r = round3(rMax); }
+  if (p.mount !== 'none') {
+    const insetMax = Math.min(p.w, p.h) / 2 - MOUNT_HOLES[p.mount].head / 2;
+    if (p.inset > insetMax) { p.inset = round3(insetMax); notes.push(`Hole inset limited to ${p.inset} mm.`); }
+  }
+  return { panel: p, notes };
+}
+
+function snap(value, grid) {
+  if (!grid) return round3(value);
+  return round3(Math.round(value / grid) * grid);
+}
+
+// ---- parts ---------------------------------------------------------------------
+function validatePart(p) {
+  const errors = [];
+  const pos = v => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  const fin = v => typeof v === 'number' && Number.isFinite(v);
+  if (!p || typeof p !== 'object') return ['Part is not an object.'];
+  if (typeof p.id !== 'string' || !/^[a-z0-9][a-z0-9-]{1,63}$/.test(p.id)) errors.push('Part id: lowercase letters, digits and dashes.');
+  if (typeof p.name !== 'string' || !p.name.trim() || p.name.length > 120) errors.push('Name is required (up to 120 characters).');
+  if (!Array.isArray(p.cutouts) || p.cutouts.length === 0 || p.cutouts.length > 12) errors.push('One to twelve cutouts are needed.');
+  for (const [i, c] of (Array.isArray(p.cutouts) ? p.cutouts : []).entries()) {
+    const tag = `Cutout ${i + 1}`;
+    if (!fin(c?.x) || !fin(c?.y) || Math.abs(c.x) > 200 || Math.abs(c.y) > 200) errors.push(`${tag}: x and y must be numbers within ±200 mm.`);
+    if (c?.shape === 'circle') { if (!pos(c.d) || c.d > 200) errors.push(`${tag}: diameter must be above 0 and at most 200 mm.`); }
+    else if (c?.shape === 'dcircle') {
+      if (!pos(c.d) || c.d > 200) errors.push(`${tag}: diameter must be above 0 and at most 200 mm.`);
+      if (![1, 2].includes(c.flats)) errors.push(`${tag}: flats must be 1 or 2.`);
+      const lo = c.flats === 2 ? 0 : c.d / 2;
+      if (!pos(c.flat) || !(c.flat > lo) || !(c.flat < c.d)) errors.push(`${tag}: the width across the flat must be ${c.flats === 2 ? 'above 0' : 'above half the diameter'} and below the diameter.`);
+      if (!fin(c.angle)) errors.push(`${tag}: flat angle must be a number.`);
+    } else if (c?.shape === 'rect') {
+      if (!pos(c.w) || !pos(c.h) || c.w > 300 || c.h > 300) errors.push(`${tag}: width and height must be above 0 and at most 300 mm.`);
+      if (!fin(c.r) || c.r < 0 || c.r > Math.min(c.w, c.h) / 2) errors.push(`${tag}: corner radius must be between 0 and half the smaller side.`);
+    } else errors.push(`${tag}: unknown shape.`);
+  }
+  if (!p.panel || !(p.panel.max === null || (fin(p.panel.max) && p.panel.max > 0)) || !(fin(p.panel.min ?? 0) && (p.panel.min ?? 0) >= 0)) errors.push('Panel thickness range is missing or invalid.');
+  else if (p.panel.max !== null && (p.panel.min ?? 0) > p.panel.max) errors.push('Minimum panel thickness is above the maximum.');
+  for (const side of ['front', 'back']) {
+    const k = p.keepout?.[side];
+    if (k === null || k === undefined) continue;
+    if (k.shape === 'circle') { if (!pos(k.d) || k.d > 300) errors.push(`${side} keep-out: diameter must be above 0.`); }
+    else if (k.shape === 'rect') { if (!pos(k.w) || !pos(k.h) || k.w > 300 || k.h > 300) errors.push(`${side} keep-out: width and height must be above 0.`); }
+    else errors.push(`${side} keep-out: unknown shape.`);
+    if ((k.x !== undefined && !fin(k.x)) || (k.y !== undefined && !fin(k.y))) errors.push(`${side} keep-out: offsets must be numbers.`);
+  }
+  return errors;
+}
+
+// Rotates an offset by a multiple of 90 degrees (counter-clockwise, front view).
+function rotateOffset(x, y, rot) {
+  switch (((rot % 360) + 360) % 360) {
+    case 90: return [-y, x];
+    case 180: return [-x, -y];
+    case 270: return [y, -x];
+    default: return [x, y];
+  }
+}
+
+// World shape of one part shape at a placement. `grow` widens a cutout on
+// every side (the hole allowance); keep-outs are used as given.
+function placeShape(shape, item, grow = 0) {
+  const rot = ROTATIONS.includes(item.rot) ? item.rot : 0;
+  const [dx, dy] = rotateOffset(shape.x || 0, shape.y || 0, rot);
+  const x = round3(item.x + dx), y = round3(item.y + dy);
+  const quarter = rot === 90 || rot === 270;
+  if (shape.shape === 'circle') return { shape: 'circle', x, y, d: round3(shape.d + 2 * grow) };
+  if (shape.shape === 'dcircle') return { shape: 'dcircle', x, y, d: round3(shape.d + 2 * grow), flat: round3(shape.flat + 2 * grow), flats: shape.flats, angle: (((shape.angle || 0) + rot) % 360 + 360) % 360 };
+  const w = quarter ? shape.h : shape.w, h = quarter ? shape.w : shape.h;
+  return { shape: 'rect', x, y, w: round3(w + 2 * grow), h: round3(h + 2 * grow), r: round3(Math.min(((shape.r || 0) + grow), (Math.min(w, h) + 2 * grow) / 2)) };
+}
+
+// ---- outlines -------------------------------------------------------------------
+// Circle segment count: a multiple of 4 so there are vertices on both axes
+// (exact extents), about 0.25 mm per segment.
+const circleSegments = r => 4 * Math.ceil(clamp(Math.ceil((2 * Math.PI * r) / 0.25), 32, 256) / 4);
+
+function circlePoints(cx, cy, r) {
+  const n = circleSegments(r), pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (2 * Math.PI * i) / n;
+    // Exact values on the axes.
+    const c = i * 4 % n === 0 ? [1, 0, -1, 0][(i * 4 / n) % 4] : Math.cos(a);
+    const s = i * 4 % n === 0 ? [0, 1, 0, -1][(i * 4 / n) % 4] : Math.sin(a);
+    pts.push([cx + r * c, cy + r * s]);
+  }
+  return pts;
+}
+// Keeps the part of a convex CCW polygon where dot(p - c, n) <= limit.
+function clipHalf(points, cx, cy, nx, ny, limit) {
+  const out = [];
+  const val = ([x, y]) => (x - cx) * nx + (y - cy) * ny - limit;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i], b = points[(i + 1) % points.length];
+    const va = val(a), vb = val(b);
+    if (va <= 1e-12) out.push(a);
+    if ((va < -1e-12 && vb > 1e-12) || (va > 1e-12 && vb < -1e-12)) {
+      const t = va / (va - vb);
+      out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+    }
+  }
+  return out;
+}
+const unitAt = deg => {
+  const q = ((deg % 360) + 360) % 360;
+  if (q === 0) return [1, 0];
+  if (q === 90) return [0, 1];
+  if (q === 180) return [-1, 0];
+  if (q === 270) return [0, -1];
+  return [Math.cos((q * Math.PI) / 180), Math.sin((q * Math.PI) / 180)];
+};
+function roundedRectPoints(x0, y0, x1, y1, r) {
+  if (r <= 1e-9) return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  const n = Math.max(2, circleSegments(r) / 4);
+  const pts = [];
+  const corners = [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]];
+  for (const [cx, cy, start] of corners) {
+    for (let i = 0; i <= n; i++) {
+      const [c, s] = i === 0 ? unitAt(start) : i === n ? unitAt(start + 90) : [Math.cos(((start + (90 * i) / n) * Math.PI) / 180), Math.sin(((start + (90 * i) / n) * Math.PI) / 180)];
+      pts.push([cx + r * c, cy + r * s]);
+    }
+  }
+  // Drop repeated points where straight edges have zero length.
+  return pts.filter((p, i) => { const q = pts[(i + pts.length - 1) % pts.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-9; });
+}
+
+// CCW outline of a world shape (circle, dcircle, rect).
+function shapePolygon(s) {
+  if (s.shape === 'circle') return circlePoints(s.x, s.y, s.d / 2);
+  if (s.shape === 'rect') return roundedRectPoints(s.x - s.w / 2, s.y - s.h / 2, s.x + s.w / 2, s.y + s.h / 2, s.r || 0);
+  if (s.shape === 'dcircle') {
+    const r = s.d / 2;
+    const [nx, ny] = unitAt(s.angle || 0);
+    let pts = circlePoints(s.x, s.y, r);
+    if (s.flats === 2) {
+      pts = clipHalf(pts, s.x, s.y, nx, ny, s.flat / 2);
+      pts = clipHalf(pts, s.x, s.y, -nx, -ny, s.flat / 2);
+    } else pts = clipHalf(pts, s.x, s.y, nx, ny, s.flat - r);
+    return pts;
+  }
+  throw new Error(`Unknown shape: ${s.shape}`);
+}
+
+function panelPolygon(panel) {
+  return roundedRectPoints(0, 0, panel.w, panel.h, panel.shape === 'rect' ? 0 : panel.r);
+}
+
+// Axis-aligned box of a world shape (exact for the axis-aligned flats used here).
+function shapeBox(s) {
+  const pts = s.shape === 'rect' ? [[s.x - s.w / 2, s.y - s.h / 2], [s.x + s.w / 2, s.y + s.h / 2]] : shapePolygon(s);
+  const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const [x, y] of pts) { b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x); b.y1 = Math.max(b.y1, y); }
+  return b;
+}
+
+// ---- overlap tests (circle / rect; a D-hole counts as its full circle) ----------
+const asSimple = s => (s.shape === 'dcircle' ? { shape: 'circle', x: s.x, y: s.y, d: s.d } : s);
+function shapesOverlap(a0, b0, eps = EPS) {
+  const a = asSimple(a0), b = asSimple(b0);
+  if (a.shape === 'circle' && b.shape === 'circle') return Math.hypot(a.x - b.x, a.y - b.y) < a.d / 2 + b.d / 2 - eps;
+  if (a.shape === 'rect' && b.shape === 'rect') return Math.abs(a.x - b.x) < (a.w + b.w) / 2 - eps && Math.abs(a.y - b.y) < (a.h + b.h) / 2 - eps;
+  const c = a.shape === 'circle' ? a : b, r = a.shape === 'circle' ? b : a;
+  const qx = clamp(c.x, r.x - r.w / 2, r.x + r.w / 2), qy = clamp(c.y, r.y - r.h / 2, r.y + r.h / 2);
+  return Math.hypot(c.x - qx, c.y - qy) < c.d / 2 - eps;
+}
+
+// Signed distance to the panel outline (negative inside).
+function panelDistance(panel, x, y) {
+  const r = panel.shape === 'rect' ? 0 : panel.r;
+  const qx = Math.abs(x - panel.w / 2) - (panel.w / 2 - r), qy = Math.abs(y - panel.h / 2) - (panel.h / 2 - r);
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+}
+const outlinePoints = s => (s.shape === 'rect' && !(s.r > 0) ? [[s.x - s.w / 2, s.y - s.h / 2], [s.x + s.w / 2, s.y - s.h / 2], [s.x + s.w / 2, s.y + s.h / 2], [s.x - s.w / 2, s.y + s.h / 2]] : shapePolygon(s));
+const maxPanelDistance = (panel, s) => Math.max(...outlinePoints(s).map(([x, y]) => panelDistance(panel, x, y)));
+
+// ---- labels ---------------------------------------------------------------------
+function sanitizeLabel(text) {
+  return String(text ?? '').toUpperCase().split('').filter(ch => FONT_CHARS.includes(ch)).join('').replace(/\s+/g, ' ').trim().slice(0, LABEL_MAX);
+}
+// Pixel rectangles of a label centred on x with its top at yTop.
+function labelRects(text, x, yTop, size) {
+  const t = sanitizeLabel(text);
+  if (!t) return null;
+  const g = labelPixels(t), px = size / g.height;
+  const w = g.width * px, x0 = x - w / 2, y0 = yTop - size;
+  return { text: t, px, box: { x0: round3(x0), y0: round3(y0), x1: round3(x0 + w), y1: round3(yTop) }, rects: g.rects.map(q => ({ x: x0 + q.x * px, y: y0 + q.y * px, w: q.w * px, h: q.h * px })) };
+}
+
+// ---- layout ---------------------------------------------------------------------
+function mountHoles(panel) {
+  const m = MOUNT_HOLES[panel.mount];
+  if (!m) return [];
+  const i = panel.inset;
+  return [[i, i], [panel.w - i, i], [i, panel.h - i], [panel.w - i, panel.h - i]].map(([x, y], n) => ({
+    uid: `mount-${n + 1}`, name: `${m.label} mounting hole`, mount: true,
+    cutouts: [{ shape: 'circle', x, y, d: round3(m.d) }],
+    front: { shape: 'circle', x, y, d: m.head }, back: { shape: 'circle', x, y, d: m.head }
+  }));
+}
+
+function resolveItem(panel, item, part) {
+  const placed = { x: num(item.x, panel.w / 2), y: num(item.y, panel.h / 2), rot: ROTATIONS.includes(item.rot) ? item.rot : 0 };
+  const ko = side => (part.keepout?.[side] ? placeShape(part.keepout[side], placed, 0) : null);
+  return {
+    uid: item.uid, part: part.id, name: part.name, x: placed.x, y: placed.y, rot: placed.rot,
+    cutouts: part.cutouts.map(c => placeShape(c, placed, panel.allowance)),
+    nominal: part.cutouts.map(c => placeShape(c, placed, 0)),
+    front: ko('front'), back: ko('back'), panelRange: part.panel, label: null
+  };
+}
+
+// Resolves the placed items against the part library and checks the layout.
+// items: [{uid, part, x, y, rot, label}]; parts: Map or object id -> part.
+// Labels (Pro) sit centred below the part's front footprint.
+function layoutPanel(panelInput, items, parts, { labels = false } = {}) {
+  const { panel, notes } = normalizePanel(panelInput);
+  const lookup = id => (parts instanceof Map ? parts.get(id) : parts[id]);
+  const resolved = [];
+  let missing = 0;
+  for (const item of items) {
+    const part = lookup(item.part);
+    if (!part) { missing++; continue; }
+    const entry = resolveItem(panel, item, part);
+    if (labels && item.label) {
+      const bottom = Math.min(...frontOf(entry).map(s => shapeBox(s).y0));
+      entry.label = labelRects(item.label, entry.x, bottom - LABEL_GAP, panel.labelSize);
+    }
+    resolved.push(entry);
+  }
+  const mounts = mountHoles(panel);
+  const warnings = checkLayout(panel, resolved, mounts);
+  if (missing) notes.push(`${missing} placed part${missing > 1 ? 's are' : ' is'} not in the library and ${missing > 1 ? 'were' : 'was'} left out.`);
+  return { panel, items: resolved, mounts, warnings, notes };
+}
+
+const frontOf = e => [...e.cutouts, ...(e.front ? [e.front] : [])];
+const backOf = e => [...e.cutouts, ...(e.back ? [e.back] : [])];
+const anyHit = (as, bs) => as.some(a => bs.some(b => shapesOverlap(a, b)));
+
+function pairWarning(a, b) {
+  if (a.mount && b.mount) return null;
+  const front = anyHit(frontOf(a), frontOf(b)), back = anyHit(backOf(a), backOf(b));
+  if (!front && !back) return null;
+  return { kind: 'collision', uids: [a.uid, b.uid], text: `${a.name} and ${b.name} overlap ${front && back ? 'in front of and behind' : front ? 'in front of' : 'behind'} the panel.` };
+}
+
+function itemWarnings(panel, e, all = []) {
+  const warnings = [];
+  const close = Math.max(...e.cutouts.map(s => maxPanelDistance(panel, s)));
+  if (close > -panel.margin + EPS) warnings.push({ kind: 'edge', uids: [e.uid], text: close > EPS ? `${e.name}: the cutout runs past the panel edge.` : `${e.name}: the cutout is ${round3(Math.max(0, -close))} mm from the edge (edge margin ${panel.margin} mm).` });
+  else {
+    if (e.front && maxPanelDistance(panel, e.front) > EPS) warnings.push({ kind: 'edge', uids: [e.uid], text: `${e.name}: the nut or bezel in front runs past the panel edge.` });
+    if (e.back && maxPanelDistance(panel, e.back) > EPS) warnings.push({ kind: 'edge', uids: [e.uid], text: `${e.name}: the body behind the panel runs past the panel edge.` });
+  }
+  const range = e.panelRange || {};
+  if (range.max !== null && range.max !== undefined && panel.t > range.max + 1e-9) warnings.push({ kind: 'thickness', uids: [e.uid], text: `${e.name}: panel ${panel.t} mm is thicker than its maximum of ${range.max} mm.` });
+  if (range.min && panel.t < range.min - 1e-9) warnings.push({ kind: 'thickness', uids: [e.uid], text: `${e.name}: panel ${panel.t} mm is thinner than its minimum of ${range.min} mm.` });
+  if (e.label) {
+    const b = e.label.box;
+    const box = { shape: 'rect', x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, w: b.x1 - b.x0, h: b.y1 - b.y0, r: 0 };
+    if (maxPanelDistance(panel, box) > -0.5 + EPS) warnings.push({ kind: 'label', uids: [e.uid], text: `${e.name}: the label does not fit on the panel here.` });
+    for (const other of all) if (other !== e && frontOf(other).some(s => shapesOverlap(s, box))) warnings.push({ kind: 'label', uids: [e.uid, other.uid], text: `${e.name}: the label runs into ${other.name}.` });
+  }
+  return warnings;
+}
+
+function checkLayout(panel, items, mounts = []) {
+  const warnings = [];
+  const all = [...items, ...mounts];
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const w = pairWarning(all[i], all[j]);
+    if (w) warnings.push(w);
+  }
+  for (const e of items) warnings.push(...itemWarnings(panel, e, all));
+  return warnings;
+}
+
+// Free spot for a new part: scans from the top-left for a position where the
+// new part has no collision or edge warning; falls back to the panel centre.
+function findFreeSpot(panelInput, items, parts, partId, rot = 0) {
+  const { panel } = normalizePanel(panelInput);
+  const lookup = id => (parts instanceof Map ? parts.get(id) : parts[id]);
+  const part = lookup(partId);
+  const others = [...items.filter(i => lookup(i.part)).map(i => resolveItem(panel, i, lookup(i.part))), ...mountHoles(panel)];
+  const step = Math.max(panel.grid || 0, 2.5);
+  if (part) for (let y = panel.h - step; y > 0; y -= step) for (let x = step; x < panel.w; x += step) {
+    const e = resolveItem(panel, { uid: '__probe', part: partId, x: snap(x, panel.grid), y: snap(y, panel.grid), rot }, part);
+    if (itemWarnings(panel, e).some(w => w.kind === 'edge')) continue;
+    if (others.some(o => pairWarning(e, o))) continue;
+    return { x: e.x, y: e.y };
+  }
+  return { x: snap(panel.w / 2, panel.grid), y: snap(panel.h / 2, panel.grid) };
+}
+
+
+// ---- template.mjs
+// PanelPlan drill templates (Pro): SVG at 1:1 for printing on paper and a
+// DXF (R12, ASCII, millimetres) for CAD, laser and CNC. Both use the NOMINAL
+// datasheet cutouts (no print allowance) and the front-view coordinates of
+// core.mjs. Pure functions, no dependencies.
+
+const n4 = v => {
+  const s = (Math.round(v * 1e4) / 1e4).toString();
+  return s === '-0' ? '0' : s;
+};
+const escXml = s => String(s).replace(/[<>&"']/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[ch]);
+
+// Outline of a D-hole as segments in world coordinates (y up):
+// [{type:'line', a:[x,y], b:[x,y]} | {type:'arc', c:[x,y], r, a0, a1}] with
+// arcs counter-clockwise from a0 to a1 (degrees).
+function dholeSegments(s) {
+  const r = s.d / 2;
+  const base = s.angle || 0;
+  const flats = s.flats === 2 ? [[base, s.flat / 2], [base + 180, s.flat / 2]] : [[base, s.flat - r]];
+  // Each flat at distance `off` along its normal spans ±half angle around it.
+  const spans = flats.map(([ang, off]) => ({ ang, half: (Math.acos(Math.max(-1, Math.min(1, off / r))) * 180) / Math.PI }));
+  const pt = deg => [s.x + r * Math.cos((deg * Math.PI) / 180), s.y + r * Math.sin((deg * Math.PI) / 180)];
+  const segs = [];
+  spans.forEach((f, i) => {
+    segs.push({ type: 'line', a: pt(f.ang - f.half), b: pt(f.ang + f.half) });
+    const next = spans[(i + 1) % spans.length];
+    let a1 = next.ang - next.half;
+    const a0 = f.ang + f.half;
+    while (a1 <= a0) a1 += 360;
+    segs.push({ type: 'arc', c: [s.x, s.y], r, a0, a1 });
+  });
+  return segs;
+}
+
+function allHoles(layout) {
+  const out = [];
+  for (const e of layout.items) e.nominal.forEach((s, i) => out.push({ owner: e, index: i, shape: s }));
+  for (const m of layout.mounts) out.push({ owner: m, index: 0, shape: m.cutouts[0] });
+  return out;
+}
+
+function svgTemplate(layout, { title = 'PanelPlan drill template' } = {}) {
+  const { panel } = layout;
+  const pad = 10, below = 18;
+  const W = panel.w + 2 * pad, H = panel.h + 2 * pad + below;
+  const X = x => n4(x + pad), Y = y => n4(panel.h - y + pad);
+  const parts = [];
+  const r = panel.shape === 'rect' ? 0 : panel.r;
+  parts.push(`<rect class="panel" x="${X(0)}" y="${Y(panel.h)}" width="${n4(panel.w)}" height="${n4(panel.h)}" rx="${n4(r)}" ry="${n4(r)}"/>`);
+  for (const { owner, index, shape: s } of allHoles(layout)) {
+    const id = `${owner.uid}-${index + 1}`;
+    if (s.shape === 'circle') parts.push(`<circle class="hole" id="${escXml(id)}" cx="${X(s.x)}" cy="${Y(s.y)}" r="${n4(s.d / 2)}"/>`);
+    else if (s.shape === 'rect') parts.push(`<rect class="hole" id="${escXml(id)}" x="${X(s.x - s.w / 2)}" y="${Y(s.y + s.h / 2)}" width="${n4(s.w)}" height="${n4(s.h)}" rx="${n4(s.r || 0)}" ry="${n4(s.r || 0)}"/>`);
+    else {
+      // World CCW arcs are clockwise on screen once y is flipped: sweep-flag 0.
+      const segs = dholeSegments(s);
+      let d = `M ${X(segs[0].a[0])} ${Y(segs[0].a[1])}`;
+      for (const g of segs) {
+        if (g.type === 'line') d += ` L ${X(g.b[0])} ${Y(g.b[1])}`;
+        else {
+          const end = [g.c[0] + g.r * Math.cos((g.a1 * Math.PI) / 180), g.c[1] + g.r * Math.sin((g.a1 * Math.PI) / 180)];
+          d += ` A ${n4(g.r)} ${n4(g.r)} 0 ${g.a1 - g.a0 > 180 ? 1 : 0} 0 ${X(end[0])} ${Y(end[1])}`;
+        }
+      }
+      parts.push(`<path class="hole" id="${escXml(id)}" d="${d} Z"/>`);
+    }
+    // Centre mark for the drill point.
+    const c = s.shape === 'rect' || s.shape === 'circle' || s.shape === 'dcircle' ? [s.x, s.y] : null;
+    if (c) parts.push(`<path class="mark" d="M ${X(c[0] - 1.5)} ${Y(c[1])} H ${X(c[0] + 1.5)} M ${X(c[0])} ${Y(c[1] - 1.5)} V ${Y(c[1] + 1.5)}"/>`);
+  }
+  for (const e of layout.items) if (e.label) parts.push(`<text class="label" x="${X(e.x)}" y="${Y(e.label.box.y0)}" text-anchor="middle" font-size="${n4(e.label.box.y1 - e.label.box.y0)}">${escXml(e.label.text)}</text>`);
+  // 50 mm scale bar: check it with a ruler after printing at 100 %.
+  const sy = panel.h + 2 * pad + 6;
+  parts.push(`<path class="scale" d="M ${pad} ${sy} H ${pad + 50} M ${pad} ${sy - 2} V ${sy + 2} M ${pad + 50} ${sy - 2} V ${sy + 2}"/>`);
+  parts.push(`<text class="note" x="${pad}" y="${sy + 7}" font-size="3.2">${escXml(title)} · ${n4(panel.w)} × ${n4(panel.h)} mm · print at 100 % · the bar is 50 mm</text>`);
+  const style = '.panel{fill:none;stroke:#000;stroke-width:0.3}.hole{fill:none;stroke:#000;stroke-width:0.25}.mark{fill:none;stroke:#000;stroke-width:0.15}.scale{fill:none;stroke:#000;stroke-width:0.4}.label,.note{font-family:monospace;fill:#000}';
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${n4(W)}mm" height="${n4(H)}mm" viewBox="0 0 ${n4(W)} ${n4(H)}"><title>${escXml(title)}</title><style>${style}</style>${parts.join('')}</svg>\n`;
+}
+
+// DXF R12: LINE, ARC and CIRCLE entities on layers PANEL, HOLES and CENTRES.
+function dxfTemplate(layout) {
+  const { panel } = layout;
+  const out = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
+  const line = (layer, [x1, y1], [x2, y2]) => out.push('0', 'LINE', '8', layer, '10', n4(x1), '20', n4(y1), '30', '0', '11', n4(x2), '21', n4(y2), '31', '0');
+  const arc = (layer, [cx, cy], r, a0, a1) => out.push('0', 'ARC', '8', layer, '10', n4(cx), '20', n4(cy), '30', '0', '40', n4(r), '50', n4(((a0 % 360) + 360) % 360), '51', n4(((a1 % 360) + 360) % 360));
+  const roundRect = (layer, x0, y0, x1, y1, r) => {
+    if (r > 1e-9) {
+      line(layer, [x0 + r, y0], [x1 - r, y0]); line(layer, [x1, y0 + r], [x1, y1 - r]);
+      line(layer, [x1 - r, y1], [x0 + r, y1]); line(layer, [x0, y1 - r], [x0, y0 + r]);
+      arc(layer, [x1 - r, y0 + r], r, 270, 360); arc(layer, [x1 - r, y1 - r], r, 0, 90);
+      arc(layer, [x0 + r, y1 - r], r, 90, 180); arc(layer, [x0 + r, y0 + r], r, 180, 270);
+    } else {
+      line(layer, [x0, y0], [x1, y0]); line(layer, [x1, y0], [x1, y1]); line(layer, [x1, y1], [x0, y1]); line(layer, [x0, y1], [x0, y0]);
+    }
+  };
+  roundRect('PANEL', 0, 0, panel.w, panel.h, panel.shape === 'rect' ? 0 : panel.r);
+  for (const { shape: s } of allHoles(layout)) {
+    if (s.shape === 'circle') out.push('0', 'CIRCLE', '8', 'HOLES', '10', n4(s.x), '20', n4(s.y), '30', '0', '40', n4(s.d / 2));
+    else if (s.shape === 'rect') roundRect('HOLES', s.x - s.w / 2, s.y - s.h / 2, s.x + s.w / 2, s.y + s.h / 2, s.r || 0);
+    else for (const g of dholeSegments(s)) g.type === 'line' ? line('HOLES', g.a, g.b) : arc('HOLES', g.c, g.r, g.a0, g.a1);
+    line('CENTRES', [s.x - 1.5, s.y], [s.x + 1.5, s.y]);
+    line('CENTRES', [s.x, s.y - 1.5], [s.x, s.y + 1.5]);
+  }
+  out.push('0', 'ENDSEC', '0', 'EOF');
+  return `${out.join('\n')}\n`;
+}
+
+// ---- plan.mjs
+// PanelPlan free / Pro split. Free: rectangular or rounded panel, the part
+// library, snap grid, collision / edge / thickness warnings, panel STL, the
+// fit-test STL and project save / load (the user's own data, free in every
+// edition). Pro: text labels as a second colour in a 3MF, SVG and DXF drill
+// templates, custom components. A Pro option is either
+// applied or clearly refused; free exports never silently lose anything.
+
+const PANEL_PRO_FEATURES = Object.freeze([
+  { key: 'labels', title: 'Two-colour labels (3MF)', text: 'Text under each part, inlaid in the front face; the 3MF holds the panel and the labels as two objects for a second colour.' },
+  { key: 'templates', title: 'SVG and DXF drill templates', text: 'A 1:1 SVG to print and tape to a metal or wood panel, and a DXF for CAD, laser and CNC, with every hole and centre mark.' },
+  { key: 'custom', title: 'Custom components', text: 'Add your own parts: round, D-shaped or rectangular cutouts, keep-outs and the panel thickness they accept.' }
+]);
+const PANEL_FREE_EXPORTS = Object.freeze(['stl', 'fit']);
+// Saving and opening project files is never behind Pro: it is the user's own data.
+const PANEL_FREE_DATA = Object.freeze(['projects']);
+const PANEL_PRO_EXPORTS = Object.freeze({ '3mf': 'labels', svg: 'templates', dxf: 'templates' });
+
+function canUsePanel(key, pro) {
+  if (PANEL_FREE_EXPORTS.includes(key) || PANEL_FREE_DATA.includes(key)) return true;
+  const feature = PANEL_PRO_EXPORTS[key] || key;
+  if (!PANEL_PRO_FEATURES.some(f => f.key === feature)) throw new Error(`Unknown feature: ${key}`);
+  return pro === true;
+}
+
+// What the geometry may use: without Pro, labels are off and custom parts are
+// left out (the page says so; nothing is dropped silently).
+function effectiveDesign({ items, customParts }, pro) {
+  const customIds = new Set((customParts || []).map(p => p.id));
+  const kept = pro ? items : items.filter(i => !customIds.has(i.part));
+  return { items: kept, labels: pro === true, droppedCustom: items.length - kept.length };
+}
+
+const PANEL_PROJECT_FORMAT = 'hawkridge-panelplan-project';
+function exportPanelProject({ panel, items, customParts }) {
+  return JSON.stringify({
+    format: PANEL_PROJECT_FORMAT, version: 1, panel,
+    items: items.map(({ part, x, y, rot, label }) => ({ part, x, y, rot, label: label || '' })),
+    customParts: customParts || []
+  }, null, 2);
+}
+function importPanelProject(text, libraryIds) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('That file is not a PanelPlan project (not JSON).'); }
+  if (!data || data.format !== PANEL_PROJECT_FORMAT || data.version !== 1 || typeof data.panel !== 'object' || !Array.isArray(data.items)) throw new Error('That file is not a PanelPlan project.');
+  const customParts = (Array.isArray(data.customParts) ? data.customParts : []).filter(p => validatePart(p).length === 0 && p.category === 'custom' && !libraryIds.has(p.id));
+  const known = new Set([...libraryIds, ...customParts.map(p => p.id)]);
+  const items = data.items.filter(i => i && known.has(i.part) && Number.isFinite(i.x) && Number.isFinite(i.y)).slice(0, 200)
+    .map((i, n) => ({ uid: `p${n + 1}`, part: i.part, x: i.x, y: i.y, rot: ROTATIONS.includes(i.rot) ? i.rot : 0, label: typeof i.label === 'string' ? i.label.slice(0, 40) : '' }));
+  return { panel: normalizePanel(data.panel).panel, items, customParts, skipped: data.items.length - items.length };
+}
+
+// ---- club-public-key.mjs
+// Generated by scripts/club-keygen.mjs. Public half of the club pass signing key
+// (ECDSA P-256). The private half is never in this repository.
+// Fingerprint: SHA256:hHYXboMTFHRBHpadMPq9Q9dML7JFeH1EHMC0hGgL0I0
+const CLUB_PUBLIC_KEY = Object.freeze({"kty":"EC","crv":"P-256","x":"NiK6ueGeVGYswzIaTcZmiL1WbfaMNjJP-t1NDXmhCP0","y":"Nzvu2gNWjv13IKraQVcvSv6SyYoAUhJXZ2B3P6sLrEU"});
+
+// ---- pro.js
+// Hawkridge Pro entitlement, shared by every Hawkridge app.
+//
+// Client-side gating only: anyone who reads this code can bypass it, which is
+// accepted at this price level. No secret is ever placed in the client: the
+// club adapter holds only the PUBLIC half of the signing key.
+// One pass unlocks Pro in every Hawkridge app (one shared storage key).
+//
+// Adapter interface: { name, acceptsKeys, verifyOnLoad?, normalize?(key),
+//                      validate(key) -> {valid, reason, ...} | Promise<same> }
+//   club: members of Tommie's Printables club paste the monthly club pass, a
+//         signed, dated key (ECDSA P-256 / SHA-256, checked with WebCrypto in
+//         the browser, no network request). Re-checked on every page load.
+//   none: Pro cannot be obtained; every key is refused.
+//   dev:  test-only. The build strips the dev-only block from every dist/ build
+//         and fails if any trace of it remains.
+
+// The one place the club address is configured.
+const CLUB_URL = 'https://www.printables.com/@TomKnox_1638033';
+
+const PRO_STORAGE_KEY = 'hawkridge.pro.v1';
+const PRO_MODES = Object.freeze(['hidden', 'locked']);
+
+// ---- Club pass format ------------------------------------------------------
+// HWKCLUB1.<payload>.<signature>, both parts base64url without padding.
+// payload = UTF-8 JSON {"kind":"hawkridge-club-pass","v":1,"month":"YYYY-MM","exp":"<ISO UTC>"}
+// signature = ECDSA P-256 / SHA-256 (IEEE P1363 r||s, 64 bytes) over the ASCII
+// text "HWKCLUB1.<payload>". A pass for month M expires 7 days after the end of
+// M (UTC): it works while now < exp, exp = 00:00 UTC on the 8th of month M+1.
+const CLUB_PASS_PREFIX = 'HWKCLUB1';
+const CLUB_PASS_KIND = 'hawkridge-club-pass';
+const CLUB_GRACE_DAYS = 7;
+const MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/;
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function clubPassExpiry(month) {
+  const m = MONTH_RE.exec(String(month));
+  if (!m) throw new Error('Month must be YYYY-MM.');
+  // Date.UTC months are 0-based, so Number(m[2]) is already the month after M.
+  return Date.UTC(Number(m[1]), Number(m[2]), 1) + CLUB_GRACE_DAYS * 86400000;
+}
+function clubPassPayload(month) {
+  return { kind: CLUB_PASS_KIND, v: 1, month, exp: new Date(clubPassExpiry(month)).toISOString().replace('.000Z', 'Z') };
+}
+function monthName(month) {
+  const m = MONTH_RE.exec(month);
+  return m ? `${MONTH_NAMES[Number(m[2]) - 1]} ${m[1]}` : String(month);
+}
+// The last day a pass works, e.g. "7 January 2027" (it stops at the end of that day, UTC).
+function lastDayText(expiresAt) {
+  const d = new Date(expiresAt - 1);
+  return `${d.getUTCDate()} ${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+function b64url(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function fromB64url(text) {
+  if (!/^[A-Za-z0-9_-]+$/.test(text) || text.length % 4 === 1) throw new Error('base64url');
+  const s = atob(text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - text.length % 4) % 4));
+  return Uint8Array.from(s, c => c.charCodeAt(0));
+}
+
+const NOT_A_PASS = 'That is not a club pass. Copy the whole pass from the club post; it starts with HWKCLUB1.';
+const DAMAGED = 'This club pass is incomplete or damaged. Copy the whole pass from the club post again.';
+// Parses the text form only; says nothing about the signature.
+function parseClubPass(text) {
+  if (typeof text !== 'string') return { ok: false, reason: NOT_A_PASS };
+  const parts = text.split('.');
+  if (parts.length !== 3 || parts[0] !== CLUB_PASS_PREFIX) return { ok: false, reason: NOT_A_PASS };
+  let payload, signature;
+  try {
+    payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromB64url(parts[1])));
+    signature = fromB64url(parts[2]);
+  } catch { return { ok: false, reason: DAMAGED }; }
+  if (signature.length !== 64 || !payload || typeof payload !== 'object' || payload.kind !== CLUB_PASS_KIND || payload.v !== 1
+      || typeof payload.month !== 'string' || !MONTH_RE.test(payload.month) || typeof payload.exp !== 'string'
+      || Date.parse(payload.exp) !== clubPassExpiry(payload.month)) {
+    return { ok: false, reason: DAMAGED };
+  }
+  return { ok: true, month: payload.month, expiresAt: clubPassExpiry(payload.month), signature, signed: new TextEncoder().encode(`${parts[0]}.${parts[1]}`) };
+}
+
+function createClubAdapter({ publicKey = CLUB_PUBLIC_KEY, now = () => Date.now(), subtle = globalThis.crypto?.subtle } = {}) {
+  let keyPromise = null;
+  const importKey = () => (keyPromise ??= subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: publicKey.x, y: publicKey.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']));
+  return Object.freeze({
+    name: 'club',
+    acceptsKeys: true,
+    verifyOnLoad: true,
+    normalize: key => key.replace(/\s+/g, ''),
+    async validate(key) {
+      try {
+        const pass = parseClubPass(key);
+        if (!pass.ok) return { valid: false, reason: pass.reason };
+        if (!subtle || !publicKey) return { valid: false, reason: 'This browser cannot check club passes here. Open the app over https in a current browser.' };
+        const genuine = await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await importKey(), pass.signature, pass.signed);
+        if (!genuine) return { valid: false, reason: 'This club pass is not genuine. Copy the whole pass from the club post again.' };
+        const info = { month: pass.month, expiresAt: pass.expiresAt };
+        if (now() >= pass.expiresAt) return { valid: false, expired: true, ...info, reason: `The club pass for ${monthName(pass.month)} expired at the end of ${lastDayText(pass.expiresAt)} (UTC). Paste the current pass from the club to turn Pro on again.` };
+        return { valid: true, ...info, reason: `Club pass for ${monthName(pass.month)} accepted. Pro is on until the end of ${lastDayText(pass.expiresAt)} (UTC).` };
+      } catch {
+        return { valid: false, reason: 'This club pass could not be checked. Copy the whole pass from the club post again.' };
+      }
+    }
+  });
+}
+
+const noneAdapter = Object.freeze({
+  name: 'none',
+  acceptsKeys: false,
+  validate() { return { valid: false, reason: 'Pro licences are not on sale yet.' }; }
+});
+
+
+const proAdapters = {
+  club: () => createClubAdapter(),
+  none: () => noneAdapter,
+};
+
+function adapterFor(name) {
+  if (!Object.hasOwn(proAdapters, name)) throw new Error(`Unknown Pro adapter: ${name}`);
+  return proAdapters[name]();
+}
+
+function proRead(storage) {
+  try {
+    const raw = storage?.getItem(PRO_STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data.adapter !== 'string' || typeof data.key !== 'string') return null;
+    return data;
+  } catch { return null; }
+}
+
+function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = () => Date.now() } = {}) {
+  if (!PRO_MODES.includes(mode)) throw new Error(`PRO_MODE must be one of: ${PRO_MODES.join(', ')}.`);
+  if (!adapter || typeof adapter.name !== 'string' || typeof adapter.validate !== 'function') throw new Error('Invalid Pro adapter.');
+  const verifyOnLoad = adapter.verifyOnLoad === true;
+  const isClub = adapter.name === 'club';
+  // Result of the last check of the stored key (verifyOnLoad adapters only).
+  let checked = null;
+  const stored = () => { const s = proRead(storage); return s && s.adapter === adapter.name ? s : null; };
+  const isPro = () => {
+    if (adapter.name === 'none') return false;
+    const state = stored();
+    if (!state) return false;
+    if (!verifyOnLoad) return true;
+    return checked !== null && checked.key === state.key && checked.valid && (checked.expiresAt === undefined || now() < checked.expiresAt);
+  };
+  const remember = (key, result) => { checked = { key, valid: result.valid === true, expired: result.expired === true, month: result.month, expiresAt: result.expiresAt, reason: typeof result.reason === 'string' ? result.reason : '' }; };
+  return Object.freeze({
+    mode,
+    adapterName: adapter.name,
+    acceptsKeys: adapter.acceptsKeys === true,
+    isPro,
+    // 'on' when Pro is active; otherwise 'locked' (shown with a lock) or 'hidden'.
+    feature() { return isPro() ? 'on' : mode; },
+    // Re-checks the stored key (signature and expiry). Call on every page load.
+    // Never throws. Returns { active, stored, expired, reason }; reason says why a stored key is off.
+    async refresh() {
+      const state = stored();
+      if (!state) { checked = null; return { active: false, stored: false, expired: false, reason: '' }; }
+      if (!verifyOnLoad) return { active: isPro(), stored: true, expired: false, reason: '' };
+      let result;
+      try { result = await adapter.validate(state.key); } catch { result = null; }
+      remember(state.key, result || { valid: false, reason: 'The stored club pass could not be checked.' });
+      const active = isPro();
+      return { active, stored: true, expired: result?.expired === true, reason: active ? '' : `Pro is off. ${checked.reason || 'The stored club pass is not valid.'}` };
+    },
+    // Why a stored key is not active (empty when Pro is on or nothing is stored).
+    storedProblem() {
+      const state = stored();
+      if (!state || !verifyOnLoad || isPro() || !checked || checked.key !== state.key) return '';
+      if ((checked.valid || checked.expired) && checked.expiresAt !== undefined) return `The club pass for ${monthName(checked.month)} expired at the end of ${lastDayText(checked.expiresAt)} (UTC).`;
+      return checked.reason;
+    },
+    hasStoredKey() { return stored() !== null; },
+    async activate(key) {
+      const empty = isClub ? 'Paste the club pass first.' : 'Enter a licence key.';
+      if (typeof key !== 'string') return { valid: false, reason: empty };
+      const trimmed = typeof adapter.normalize === 'function' ? adapter.normalize(key) : key.trim();
+      if (!trimmed) return { valid: false, reason: empty };
+      if (trimmed.length > 600 || /[^\x21-\x7e]/.test(trimmed)) return { valid: false, reason: isClub ? NOT_A_PASS : 'Enter a licence key.' };
+      let result;
+      try { result = await adapter.validate(trimmed); } catch { result = null; }
+      const valid = result?.valid === true;
+      const reason = typeof result?.reason === 'string' ? result.reason : '';
+      if (!valid) return { valid: false, reason: reason || 'That licence key is not valid.' };
+      try {
+        storage.setItem(PRO_STORAGE_KEY, JSON.stringify({ adapter: adapter.name, key: trimmed }));
+        if (verifyOnLoad) remember(trimmed, result);
+        if (!isPro()) throw new Error('readback');
+      } catch { checked = null; return { valid: false, reason: 'The key is valid, but this browser blocked storing it.' }; }
+      return { valid: true, reason };
+    },
+    deactivate() {
+      try { storage?.removeItem(PRO_STORAGE_KEY); } catch { /* storage blocked: nothing stored */ }
+      checked = null;
+      return !isPro();
+    }
+  });
+}
+
+// Fills the shared parts of the Pro panel (status line, club link, pass form,
+// remove button). `ui` looks an element up by id; missing elements are skipped.
+function renderProPanel(entitlement, ui) {
+  const pro = entitlement.isPro();
+  const set = (id, fn) => { const el = ui(id); if (el) fn(el); };
+  set('pro-status', el => { el.textContent = proStatusText(entitlement); });
+  set('club-link', el => { el.href = CLUB_URL; });
+  set('pro-key-form', el => { el.hidden = pro || !entitlement.acceptsKeys; });
+  set('pro-deactivate', el => { el.hidden = !entitlement.hasStoredKey(); });
+  // Plain, persistent line while a stored pass is expired or invalid; never blocks anything.
+  set('pro-notice', el => {
+    const problem = pro ? '' : entitlement.storedProblem();
+    el.hidden = !problem;
+    el.textContent = problem ? `Pro is off. ${problem} Everything you made stays available: viewing, editing, downloads, backup and restore all still work. Open Pro to paste the current pass or remove the old one.` : '';
+  });
+}
+// Shows a pass check result under the field.
+function showPassMessage(el, result) {
+  if (!el) return;
+  el.textContent = result.reason;
+  el.dataset.state = result.valid ? 'ok' : 'error';
+}
+
+// Text for the Pro panel status line, shared by every app.
+function proStatusText(entitlement) {
+  if (entitlement.isPro()) return entitlement.adapterName === 'club' ? 'Pro is active in this browser through your club pass.' : 'Pro is active in this browser.';
+  const problem = entitlement.storedProblem();
+  if (problem) return `Free edition. ${problem} Everything you made stays available.`;
+  if (entitlement.adapterName === 'club') return 'Free edition. Pro is included with membership of Tommie\u2019s club on Printables.';
+  return entitlement.acceptsKeys ? 'Free edition. Enter a licence key to turn on Pro.' : 'Free edition. Pro is not available to buy yet; everything in the free edition works without it.';
+}
+
+// ---- app.mjs
+// PanelPlan UI: SVG layout editor, part library, free / Pro gating. Geometry
+// (panel STL, fit test, 3MF) runs in worker.js on manifold-3d; the drill
+// templates are written here from the same layout.
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const mm = v => (Math.round(v * 100) / 100).toString();
+const SVGNS = 'http://www.w3.org/2000/svg';
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+const feature = () => entitlement.feature();
+const lockTag = (key, title) => `<button type="button" class="pro-lock" data-pro="${key}"><span class="pro-badge">PRO</span> ${esc(title || PANEL_PRO_FEATURES.find(f => f.key === key).title)}</button>`;
+
+// ---- state ---------------------------------------------------------------------
+let panelIn = { ...PANEL_DEFAULTS };
+let items = [];
+let customParts = [];
+let selected = null;
+let uidCounter = 0;
+let layout = null;
+let buildCount = 0, pending = 0, timer = 0, reqId = 0, lastBuild = null;
+const nextUid = () => `p${++uidCounter}`;
+const LIBRARY_IDS = new Set(PARTS.map(p => p.id));
+const partsMap = () => new Map([...PARTS, ...customParts].map(p => [p.id, p]));
+const partOf = id => partsMap().get(id);
+
+// A small example layout, so the page opens on something real.
+for (const [part, x, y, label] of [['bourns-pec16-encoder', 22.5, 37.5, 'Level'], ['apem-iz-16mm-pushbutton', 55, 37.5, 'Start'], ['apem-sf-toggle', 82.5, 37.5, 'Power'], ['tensility-54-00309-dc-jack', 105, 37.5, '12 V'], ['vcc-clb300-led-lens', 82.5, 57.5, '']]) items.push({ uid: nextUid(), part, x, y, rot: 0, label });
+
+// ---- worker ------------------------------------------------------------------------
+const worker = new Worker('worker.js', { type: 'module' });
+const waiting = new Map();
+const workerReady = new Promise((resolve, reject) => {
+  worker.addEventListener('message', ({ data }) => {
+    if (data.type === 'ready') return resolve();
+    if (data.type === 'fatal') return reject(new Error(data.error));
+    const done = waiting.get(data.id);
+    if (done) { waiting.delete(data.id); done(data); }
+  });
+  worker.addEventListener('error', e => reject(new Error(e.message || 'The geometry worker failed to start.')));
+});
+const ask = message => workerReady.then(() => new Promise(resolve => { const id = ++reqId; waiting.set(id, resolve); worker.postMessage({ ...message, id }); }));
+
+// ---- layout ------------------------------------------------------------------------
+function design() { return effectiveDesign({ items, customParts }, isPro()); }
+function computeLayout() {
+  const d = design();
+  layout = layoutPanel(panelIn, d.items, partsMap(), { labels: d.labels });
+  layout.droppedCustom = d.droppedCustom;
+  return layout;
+}
+
+// ---- rendering: controls --------------------------------------------------------------
+const DIM_KEYS = ['w', 'h', 't', 'r', 'margin', 'allowance', 'inset'];
+function renderPanelDims() {
+  const p = normalizePanel(panelIn).panel;
+  ui('panel-dims').innerHTML = DIM_KEYS.map(key => {
+    const r = PANEL_RANGES[key];
+    const off = (key === 'r' && p.shape === 'rect') || (key === 'inset' && p.mount === 'none');
+    return `<label class="field" for="p-${key}"><span>${esc(r.label)} (mm)</span><input id="p-${key}" data-panel="${key}" type="number" inputmode="decimal" min="${r.min}" max="${r.max}" step="${r.step}" value="${esc(panelIn[key])}"${off ? ' disabled' : ''}></label>`;
+  }).join('');
+  ui('p-grid').innerHTML = GRID_STEPS.map(g => `<option value="${g}">${g ? `${g} mm` : 'off'}</option>`).join('');
+  ui('p-grid').value = String(p.grid);
+  ui('p-mount').value = p.mount;
+  ui(p.shape === 'rect' ? 'shape-rect' : 'shape-rounded').checked = true;
+}
+const shapeText = c => c.shape === 'circle' ? `Ø${mm(c.d)}` : c.shape === 'dcircle' ? `Ø${mm(c.d)}/${mm(c.flat)}${c.flats === 2 ? ' 2 flats' : ' D'}` : `${mm(c.w)}×${mm(c.h)}`;
+function partMeta(p) {
+  const holes = p.cutouts.map(shapeText).join(' + ');
+  const max = p.panel.max === null ? '' : ` · panel ≤ ${mm(p.panel.max)}`;
+  return `${holes}${p.thread ? ` · ${p.thread}` : ''}${max}`;
+}
+function renderLibrary() {
+  const filter = ui('lib-filter').value || 'all';
+  const all = [...PARTS, ...(isPro() ? customParts : [])];
+  const cats = [...new Set(all.map(p => p.category))];
+  const current = ui('lib-filter').value;
+  ui('lib-filter').innerHTML = `<option value="all">All parts (${all.length})</option>` + cats.map(c => `<option value="${c}">${esc(CATEGORIES[c] || c)}</option>`).join('');
+  ui('lib-filter').value = cats.includes(current) ? current : 'all';
+  const list = all.filter(p => filter === 'all' || p.category === filter);
+  let html = '', cat = '';
+  for (const p of list) {
+    if (p.category !== cat) { cat = p.category; html += `<li class="lib-cat" aria-hidden="true">${esc(CATEGORIES[cat] || cat)}</li>`; }
+    html += `<li><button type="button" class="lib-add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.name)}"><span>${esc(p.name)}</span><span class="meta">${esc(partMeta(p))}</span></button></li>`;
+  }
+  ui('library').innerHTML = html;
+}
+// Project files are free in every edition (the user's own data).
+const PROJECT_GROUP = '<fieldset class="group"><legend>Project</legend><div class="button-row"><button type="button" id="save-project" class="quiet">Save project</button><button type="button" id="open-project" class="quiet">Open project</button><input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file"></div></fieldset>';
+function renderProControls() {
+  const state = feature(), box = ui('pro-controls');
+  if (state === 'hidden') { box.innerHTML = PROJECT_GROUP; return; }
+  if (state === 'locked') { box.innerHTML = `<fieldset class="group"><legend>Pro</legend><div class="button-row">${['labels', 'custom'].map(k => lockTag(k)).join('')}</div></fieldset>${PROJECT_GROUP}`; return; }
+  box.innerHTML = `<fieldset class="group"><legend>Labels</legend>
+      <label class="field" for="p-labelSize"><span>${esc(PANEL_RANGES.labelSize.label)} (mm)</span><input id="p-labelSize" data-panel="labelSize" type="number" min="${PANEL_RANGES.labelSize.min}" max="${PANEL_RANGES.labelSize.max}" step="0.5" value="${esc(panelIn.labelSize)}"></label>
+      <p class="micro tight">Select a part to give it a label. Labels are inlaid in the front face; the 3MF holds them as a second object for a second colour.</p></fieldset>
+    <fieldset class="group"><legend>My parts</legend>
+      <label class="field" for="c-name"><span>Name</span><input id="c-name" type="text" maxlength="60" value="My part"></label>
+      <label class="field" for="c-shape"><span>Cutout</span><select id="c-shape"><option value="circle">Round</option><option value="dcircle1">Round with one flat (D)</option><option value="dcircle2">Round with two flats</option><option value="rect">Rectangle</option></select></label>
+      <div class="dims">
+        <label class="field" for="c-d"><span>Diameter</span><input id="c-d" type="number" step="0.01" value="7"></label>
+        <label class="field" for="c-flat"><span>Across flat</span><input id="c-flat" type="number" step="0.01" value="6.2"></label>
+        <label class="field" for="c-w"><span>Width</span><input id="c-w" type="number" step="0.01" value="20"></label>
+        <label class="field" for="c-h"><span>Height</span><input id="c-h" type="number" step="0.01" value="12"></label>
+        <label class="field" for="c-front"><span>Nut / bezel Ø</span><input id="c-front" type="number" step="0.1" value="11"></label>
+        <label class="field" for="c-back"><span>Body Ø behind</span><input id="c-back" type="number" step="0.1" value="13"></label>
+        <label class="field" for="c-tmax"><span>Max panel</span><input id="c-tmax" type="number" step="0.1" value="4"></label>
+      </div>
+      <div class="button-row"><button type="button" id="add-custom">Add to my parts</button></div>
+      <p id="custom-errors" class="micro tight" aria-live="polite"></p></fieldset>
+    ${PROJECT_GROUP}`;
+}
+function renderProExports() {
+  const state = feature(), slot = ui('slot-pro-exports');
+  slot.innerHTML = state === 'on'
+    ? '<button id="dl-3mf" type="button">Two-colour 3MF</button><button id="dl-svg" type="button">SVG drill template</button><button id="dl-dxf" type="button">DXF drill template</button>'
+    : state === 'locked' ? lockTag('labels', 'Two-colour 3MF') + lockTag('templates', 'SVG / DXF drill template') : '';
+}
+function renderPro() {
+  const pro = isPro();
+  document.documentElement.dataset.edition = pro ? 'pro' : 'free';
+  ui('edition').textContent = `${pro ? 'PRO' : 'FREE'} EDITION · V${PANEL_VERSION}`;
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = PANEL_PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+
+// ---- rendering: board -------------------------------------------------------------
+function svgShape(s, cls, H) {
+  if (s.shape === 'circle') return `<circle class="${cls}" cx="${s.x}" cy="${H - s.y}" r="${s.d / 2}"/>`;
+  if (s.shape === 'rect') return `<rect class="${cls}" x="${s.x - s.w / 2}" y="${H - s.y - s.h / 2}" width="${s.w}" height="${s.h}" rx="${s.r || 0}"/>`;
+  // D-hole: a polygon is plenty on screen.
+  const pts = dPoints(s).map(([x, y]) => `${mm(x)},${mm(H - y)}`).join(' ');
+  return `<polygon class="${cls}" points="${pts}"/>`;
+}
+function dPoints(s) {
+  const r = s.d / 2, a = ((s.angle || 0) * Math.PI) / 180, nx = Math.cos(a), ny = Math.sin(a);
+  const lim = s.flats === 2 ? s.flat / 2 : s.flat - r;
+  const pts = [];
+  for (let i = 0; i < 64; i++) {
+    const t = (2 * Math.PI * i) / 64;
+    let x = r * Math.cos(t), y = r * Math.sin(t);
+    let d = x * nx + y * ny;
+    if (d > lim) { x -= (d - lim) * nx; y -= (d - lim) * ny; }
+    d = x * nx + y * ny;
+    if (s.flats === 2 && d < -lim) { x += (-lim - d) * nx; y += (-lim - d) * ny; }
+    pts.push([s.x + x, s.y + y]);
+  }
+  return pts;
+}
+function renderBoard() {
+  const L = layout, p = L.panel, H = p.h, pad = 8;
+  const svg = ui('board');
+  svg.setAttribute('viewBox', `${-pad} ${-pad} ${p.w + 2 * pad} ${p.h + 2 * pad + 6}`);
+  svg.style.aspectRatio = `${p.w + 2 * pad} / ${p.h + 2 * pad + 6}`;
+  const showKo = ui('show-keepout').checked, showBack = ui('show-back').checked;
+  const warnUids = new Set(L.warnings.flatMap(w => w.uids));
+  let html = `<rect class="pnl" x="0" y="0" width="${p.w}" height="${p.h}" rx="${p.shape === 'rect' ? 0 : p.r}"/>`;
+  const step = p.grid >= 2.5 ? p.grid : p.grid ? 5 : 0;
+  if (step && (p.w / step) * (p.h / step) <= 5000) {
+    let dots = '';
+    for (let x = step; x < p.w; x += step) for (let y = step; y < p.h; y += step) dots += `M${mm(x)} ${mm(H - y)}h0.01`;
+    html += `<path class="grid-dot" d="${dots}" stroke="#cfc6b8" stroke-width="0.45" stroke-linecap="round"/>`;
+  }
+  for (const m of L.mounts) html += svgShape(m.cutouts[0], 'mnt', H);
+  for (const e of L.items) {
+    const cls = ['pp-part', e.uid === selected ? 'selected' : '', warnUids.has(e.uid) ? 'warn' : ''].filter(Boolean).join(' ');
+    let g = '';
+    if (showBack && e.back) g += svgShape(e.back, 'ko-back', H);
+    if (showKo && e.front) g += svgShape(e.front, 'ko-front', H);
+    for (const c of e.cutouts) g += svgShape(c, 'hole', H);
+    if (e.label) g += e.label.rects.map(r => `<rect class="lbl" x="${mm(r.x)}" y="${mm(H - r.y - r.h)}" width="${mm(r.w)}" height="${mm(r.h)}"/>`).join('');
+    const shapes = [...e.cutouts, ...(e.front ? [e.front] : [])];
+    const bx = shapes.map(s => s.shape === 'rect' ? [s.x - s.w / 2, s.y - s.h / 2, s.x + s.w / 2, s.y + s.h / 2] : [s.x - s.d / 2, s.y - s.d / 2, s.x + s.d / 2, s.y + s.d / 2]);
+    const x0 = Math.min(...bx.map(b => b[0])), y0 = Math.min(...bx.map(b => b[1])), x1 = Math.max(...bx.map(b => b[2])), y1 = Math.max(...bx.map(b => b[3]));
+    g += `<rect class="hit" x="${x0}" y="${H - y1}" width="${x1 - x0}" height="${y1 - y0}"/>`;
+    html += `<g class="${cls}" data-uid="${e.uid}" data-x="${e.x}" data-y="${e.y}" data-rot="${e.rot}" tabindex="0" role="button" aria-label="${esc(e.name)} at ${mm(e.x)}, ${mm(e.y)} mm${warnUids.has(e.uid) ? ', has a warning' : ''}">${g}</g>`;
+  }
+  html += `<text class="dim" x="0" y="${p.h + 5}">${mm(p.w)} × ${mm(p.h)} × ${mm(p.t)} mm · front view</text>`;
+  svg.innerHTML = html;
+  if (selected && document.activeElement === svg) { /* keep focus on the board */ }
+}
+function renderWarnings() {
+  const L = layout;
+  const list = L.warnings.map(w => `<p>${esc(w.text)}</p>`);
+  if (!list.length && L.items.length) list.push('<p class="ok">No collisions, edge or thickness problems.</p>');
+  ui('warnings').innerHTML = list.join('');
+  const notes = [...L.notes];
+  if (L.droppedCustom) notes.push(`${L.droppedCustom} of your own part${L.droppedCustom > 1 ? 's need' : ' needs'} Pro and ${L.droppedCustom > 1 ? 'are' : 'is'} left out of the panel and the downloads.`);
+  ui('notes').innerHTML = notes.map(n => `<p class="warn">${esc(n)}</p>`).join('');
+}
+function renderInspector() {
+  const box = ui('inspector');
+  const item = items.find(i => i.uid === selected);
+  const part = item && partOf(item.part);
+  if (!item || !part) { box.innerHTML = items.length ? '<p class="micro tight">Select a part on the panel to move, turn or remove it.</p>' : ''; return; }
+  if (box.contains(document.activeElement) && box.dataset.uid === item.uid) {
+    // Keep typing undisturbed; only refresh the numbers that moved.
+    for (const [id, v] of [['i-x', item.x], ['i-y', item.y]]) if (document.activeElement !== ui(id)) ui(id).value = v;
+    return;
+  }
+  box.dataset.uid = item.uid;
+  const step = normalizePanel(panelIn).panel.grid || 0.1;
+  const src = (part.source || []).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a> <span>(${esc(s.where)})</span>`).join('<br>');
+  const range = part.panel.max === null ? 'no panel limit' : `panel ${mm(part.panel.min || 0)}–${mm(part.panel.max)} mm`;
+  const labelField = feature() === 'on' ? `<label class="field" for="i-label"><span>Label</span><input id="i-label" type="text" maxlength="${LABEL_MAX}" value="${esc(item.label)}" placeholder="e.g. VOLUME"></label>` : feature() === 'locked' ? `<div class="field"><span>Label</span>${lockTag('labels', 'Label')}</div>` : '';
+  box.innerHTML = `<div class="part-info"><strong>${esc(part.name)}</strong>${part.mpn ? ` · ${esc(part.mpn)}` : ''}<br>Cutout ${esc(part.cutouts.map(shapeText).join(' + '))}${part.thread ? ` · thread ${esc(part.thread)}` : ''} · ${esc(range)}<br>${src ? `Source: ${src}<br>` : 'Your own measurements.<br>'}Other makers and clones vary: print the fit test first.</div>
+    <div class="dims">
+      <label class="field" for="i-x"><span>X (mm)</span><input id="i-x" type="number" step="${step}" value="${item.x}"></label>
+      <label class="field" for="i-y"><span>Y (mm)</span><input id="i-y" type="number" step="${step}" value="${item.y}"></label>
+      <label class="field" for="i-rot"><span>Turn</span><select id="i-rot">${ROTATIONS.map(r => `<option value="${r}"${r === item.rot ? ' selected' : ''}>${r}°</option>`).join('')}</select></label>
+      ${labelField}
+    </div>
+    <div class="button-row"><button type="button" id="rotate-part" class="quiet">Turn 90°</button><button type="button" id="dup-part" class="quiet">Duplicate</button><button type="button" id="remove-part" class="quiet">Remove</button></div>`;
+}
+function renderStatus() {
+  const L = layout, p = L.panel;
+  const tri = lastBuild ? ` · ${lastBuild.tris} triangles` : '';
+  ui('status').textContent = `${mm(p.w)} × ${mm(p.h)} × ${mm(p.t)} mm · ${L.items.length} part${L.items.length === 1 ? '' : 's'} · ${L.warnings.length} warning${L.warnings.length === 1 ? '' : 's'}${tri}`;
+  ui('dl-fit').disabled = !L.items.length || !lastBuild;
+  ui('dl-fit').textContent = L.items.length ? `Fit test STL (${(L.items.find(i => i.uid === selected) || L.items[0]).name.split(' ').slice(0, 2).join(' ')})` : 'Fit test STL';
+}
+function refresh({ build = true } = {}) {
+  computeLayout();
+  renderBoard(); renderWarnings(); renderInspector(); renderStatus();
+  if (build) schedule();
+}
+function renderAll() { renderPro(); renderPanelDims(); renderLibrary(); renderProControls(); renderProExports(); refresh(); }
+
+// ---- build ---------------------------------------------------------------------------
+function schedule(delay = 150) { clearTimeout(timer); timer = setTimeout(rebuild, delay); }
+async function rebuild() {
+  const ticket = ++pending;
+  const result = await ask({ type: 'build', layout });
+  if (ticket !== pending) return;
+  if (!result.ok) { ui('notes').innerHTML = `<p class="warn">${esc(result.error)}</p>`; return; }
+  lastBuild = result;
+  buildCount++;
+  for (const id of ['dl-stl', 'dl-3mf', 'dl-svg', 'dl-dxf']) if (ui(id)) ui(id).disabled = false;
+  renderStatus();
+  document.documentElement.dataset.build = String(buildCount);
+  document.documentElement.dataset.ready = 'true';
+}
+
+// ---- downloads -------------------------------------------------------------------------
+function saveBytes(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const note = (text, warn = false) => { ui('notes').innerHTML = `<p${warn ? ' class="warn"' : ''}>${esc(text)}</p>`; };
+async function download(kind) {
+  if (!canUsePanel(kind, isPro())) return openPro(kind === '3mf' ? 'labels' : 'templates');
+  computeLayout();
+  if (kind === 'svg') return saveBytes(new TextEncoder().encode(svgTemplate(layout)), 'panelplan-drill-template.svg', 'image/svg+xml');
+  if (kind === 'dxf') return saveBytes(new TextEncoder().encode(dxfTemplate(layout)), 'panelplan-drill-template.dxf', 'application/dxf');
+  if (kind === '3mf' && !layout.items.some(e => e.label)) return note('Give at least one part a label first: select a part and type its label.', true);
+  const button = ui(`dl-${kind}`);
+  if (button) button.disabled = true;
+  try {
+    const fitUid = layout.items.some(i => i.uid === selected) ? selected : layout.items[0]?.uid;
+    const result = await ask({ type: 'export', layout, kind, fitUid, title: 'PanelPlan panel' });
+    if (!result.ok) return note(`Download failed: ${result.error}`, true);
+    const fitPart = layout.items.find(i => i.uid === fitUid)?.part || 'part';
+    const name = kind === '3mf' ? 'panelplan-panel-two-colour.3mf' : kind === 'fit' ? `panelplan-fit-test-${fitPart}.stl` : 'panelplan-panel.stl';
+    saveBytes(result.bytes, name, kind === '3mf' ? 'model/3mf' : 'model/stl');
+  } finally { if (button) button.disabled = false; }
+}
+
+// ---- editing ---------------------------------------------------------------------------
+function addPart(partId, at = null) {
+  const part = partOf(partId);
+  if (!part) return;
+  if (part.category === 'custom' && !isPro()) return openPro('custom');
+  const grid = normalizePanel(panelIn).panel.grid;
+  const spot = at ? { x: snap(at.x, grid), y: snap(at.y, grid) } : findFreeSpot(panelIn, design().items, partsMap(), partId);
+  const item = { uid: nextUid(), part: partId, x: spot.x, y: spot.y, rot: 0, label: '' };
+  items.push(item);
+  selected = item.uid;
+  refresh();
+}
+function moveSelected(dx, dy) {
+  const item = items.find(i => i.uid === selected);
+  if (!item) return;
+  const grid = normalizePanel(panelIn).panel.grid;
+  const step = grid || 0.5;
+  item.x = snap(item.x + dx * step, grid); item.y = snap(item.y + dy * step, grid);
+  refresh();
+}
+function rotateSelected() { const item = items.find(i => i.uid === selected); if (item) { item.rot = (item.rot + 90) % 360; refresh(); } }
+function removeSelected() {
+  const idx = items.findIndex(i => i.uid === selected);
+  if (idx < 0) return;
+  items.splice(idx, 1);
+  selected = null;
+  refresh();
+}
+function focusPart(uid) { const g = ui('board').querySelector(`[data-uid="${uid}"]`); if (g) g.focus(); }
+
+// Board pointer handling: drag parts; coordinates in panel millimetres.
+function worldAt(clientX, clientY) {
+  const svg = ui('board'), pt = svg.createSVGPoint();
+  pt.x = clientX; pt.y = clientY;
+  const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return { x: q.x, y: layout.panel.h - q.y };
+}
+let drag = null;
+ui('board').addEventListener('pointerdown', e => {
+  const g = e.target.closest('.pp-part');
+  if (!g) { if (selected) { selected = null; refresh({ build: false }); } return; }
+  const item = items.find(i => i.uid === g.dataset.uid);
+  if (!item) return;
+  e.preventDefault();
+  selected = item.uid;
+  const w = worldAt(e.clientX, e.clientY);
+  drag = { uid: item.uid, dx: w.x - item.x, dy: w.y - item.y, pointerId: e.pointerId, moved: false };
+  ui('board').setPointerCapture(e.pointerId);
+  refresh({ build: false });
+  focusPart(item.uid);
+});
+ui('board').addEventListener('pointermove', e => {
+  const w = worldAt(e.clientX, e.clientY);
+  ui('cursor').textContent = `x ${mm(w.x)}  y ${mm(w.y)}`;
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  const item = items.find(i => i.uid === drag.uid);
+  const grid = layout.panel.grid;
+  const x = snap(w.x - drag.dx, grid), y = snap(w.y - drag.dy, grid);
+  if (x === item.x && y === item.y) return;
+  item.x = x; item.y = y; drag.moved = true;
+  refresh({ build: false });
+  ui('board').querySelector(`[data-uid="${item.uid}"]`)?.classList.add('dragging');
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  const moved = drag.moved;
+  drag = null;
+  if (moved) refresh();
+}
+ui('board').addEventListener('pointerup', endDrag);
+ui('board').addEventListener('pointercancel', endDrag);
+ui('board').addEventListener('focusin', e => {
+  const g = e.target.closest?.('.pp-part');
+  if (g && g.dataset.uid !== selected) { selected = g.dataset.uid; renderInspector(); ui('board').querySelectorAll('.pp-part').forEach(n => n.classList.toggle('selected', n.dataset.uid === selected)); }
+});
+ui('board').addEventListener('keydown', e => {
+  if (!selected) return;
+  const big = e.shiftKey ? 10 : 1;
+  const moves = { ArrowLeft: [-big, 0], ArrowRight: [big, 0], ArrowUp: [0, big], ArrowDown: [0, -big] };
+  if (moves[e.key]) { e.preventDefault(); moveSelected(...moves[e.key]); focusPart(selected); }
+  else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rotateSelected(); focusPart(selected); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); ui('board').focus(); }
+  else if (e.key === 'Escape') { selected = null; refresh({ build: false }); }
+});
+
+// Library: click to add at a free spot, or drag onto the panel.
+let libDrag = null, suppressClick = false;
+ui('library').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.lib-add');
+  if (!b || e.button !== 0) return;
+  libDrag = { id: b.dataset.add, x: e.clientX, y: e.clientY, pointerId: e.pointerId, active: false, ghost: null };
+});
+document.addEventListener('pointermove', e => {
+  if (!libDrag || e.pointerId !== libDrag.pointerId) return;
+  if (!libDrag.active && Math.hypot(e.clientX - libDrag.x, e.clientY - libDrag.y) > 6) {
+    libDrag.active = true;
+    libDrag.ghost = Object.assign(document.createElement('div'), { className: 'lib-ghost', textContent: partOf(libDrag.id)?.name.split(' ').slice(0, 3).join(' ') || '' });
+    document.body.append(libDrag.ghost);
+  }
+  if (libDrag.active) { libDrag.ghost.style.left = `${e.clientX}px`; libDrag.ghost.style.top = `${e.clientY}px`; e.preventDefault(); }
+});
+document.addEventListener('pointerup', e => {
+  if (!libDrag || e.pointerId !== libDrag.pointerId) return;
+  const d = libDrag;
+  libDrag = null;
+  if (!d.active) return;
+  d.ghost?.remove();
+  suppressClick = true;
+  setTimeout(() => { suppressClick = false; }, 0);
+  const r = ui('board').getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  const w = worldAt(e.clientX, e.clientY);
+  const p = layout.panel;
+  if (w.x < 0 || w.y < 0 || w.x > p.w || w.y > p.h) return note('Drop the part on the panel.');
+  addPart(d.id, w);
+  focusPart(selected);
+});
+
+// ---- form events ---------------------------------------------------------------------
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.panel) {
+    const key = el.dataset.panel;
+    panelIn[key] = key === 'mount' ? el.value : el.value === '' ? PANEL_DEFAULTS[key] : Number(el.value);
+    if (key === 'mount') renderPanelDims();
+    refresh();
+    const n = normalizePanel(panelIn).notes;
+    if (n.length) ui('notes').innerHTML = n.map(t => `<p class="warn">${esc(t)}</p>`).join('');
+    return;
+  }
+  const item = items.find(i => i.uid === selected);
+  if (!item) return;
+  if (el.id === 'i-x' || el.id === 'i-y') { const v = Number(el.value); if (el.value !== '' && Number.isFinite(v)) { item[el.id === 'i-x' ? 'x' : 'y'] = v; refresh(); } }
+  else if (el.id === 'i-label') { item.label = el.value; refresh(); }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.name === 'shape') { panelIn.shape = el.value; renderPanelDims(); refresh(); }
+  else if (el.id === 'p-grid') { panelIn.grid = Number(el.value); refresh({ build: false }); }
+  else if (el.id === 'p-mount') { panelIn.mount = el.value; renderPanelDims(); refresh(); }
+  else if (el.id === 'lib-filter') renderLibrary();
+  else if (el.id === 'show-keepout' || el.id === 'show-back') renderBoard();
+  else if (el.id === 'i-rot') { const item = items.find(i => i.uid === selected); if (item) { item.rot = Number(el.value); refresh(); } }
+  else if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => {
+      const project = importPanelProject(text, LIBRARY_IDS);
+      panelIn = { ...project.panel }; customParts = project.customParts; items = project.items; selected = null;
+      uidCounter = items.length;
+      renderAll();
+      note(`Project opened${project.skipped ? `; ${project.skipped} unknown part${project.skipped > 1 ? 's were' : ' was'} skipped` : ''}.`);
+    }).catch(error => note(error.message, true)).finally(() => { el.value = ''; });
+  }
+});
+function addCustom() {
+  if (!canUsePanel('custom', isPro())) return openPro('custom');
+  const v = id => Number(ui(id).value);
+  const kind = ui('c-shape').value;
+  const cut = kind === 'rect' ? { shape: 'rect', x: 0, y: 0, w: v('c-w'), h: v('c-h'), r: 0 }
+    : kind === 'circle' ? { shape: 'circle', x: 0, y: 0, d: v('c-d') }
+      : { shape: 'dcircle', x: 0, y: 0, d: v('c-d'), flat: v('c-flat'), flats: kind === 'dcircle2' ? 2 : 1, angle: 0 };
+  const front = v('c-front'), back = v('c-back'), tmax = ui('c-tmax').value === '' ? null : v('c-tmax');
+  const part = {
+    id: `my-part-${customParts.length + 1}-${Date.now().toString(36)}`.slice(0, 60), name: ui('c-name').value.trim() || 'My part', category: 'custom', maker: '', mpn: '',
+    cutouts: [cut], thread: null, panel: { min: 0, max: tmax },
+    keepout: { front: front > 0 ? { shape: 'circle', d: front } : null, back: back > 0 ? { shape: 'circle', d: back } : null }, source: []
+  };
+  const errors = validatePart(part);
+  ui('custom-errors').textContent = errors.join(' ');
+  if (errors.length) return;
+  customParts.push(part);
+  ui('custom-errors').textContent = `${part.name} added to My parts.`;
+  renderLibrary();
+  addPart(part.id);
+}
+const actions = {
+  'dl-stl': () => download('stl'), 'dl-fit': () => download('fit'), 'dl-3mf': () => download('3mf'), 'dl-svg': () => download('svg'), 'dl-dxf': () => download('dxf'),
+  'rotate-part': rotateSelected, 'remove-part': removeSelected,
+  'dup-part': () => { const item = items.find(i => i.uid === selected); if (item) { const spot = findFreeSpot(panelIn, design().items, partsMap(), item.part, item.rot); const copy = { ...item, uid: nextUid(), ...spot }; items.push(copy); selected = copy.uid; refresh(); } },
+  'clear-panel': () => { items = []; selected = null; refresh(); },
+  'add-custom': addCustom,
+  'save-project': () => { saveBytes(new TextEncoder().encode(exportPanelProject({ panel: normalizePanel(panelIn).panel, items, customParts })), 'panelplan-project.json', 'application/json'); },
+  'open-project': () => ui('project-file').click(),
+  'open-pro': () => openPro(),
+  'close-pro': () => ui('pro-dialog').close(),
+  'pro-deactivate': () => { entitlement.deactivate(); ui('pro-key-message').textContent = ''; afterProChange('Club pass removed. Pro is off in this browser.'); },
+  'pro-activate': async () => { const r = await entitlement.activate(ui('pro-key').value); showPassMessage(ui('pro-key-message'), r); if (r.valid) { ui('pro-key').value = ''; afterProChange('Pro is on. Thank you for supporting the club.'); } }
+};
+function afterProChange(message) { renderAll(); note(message); }
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  if (button.dataset.add) { if (!suppressClick) addPart(button.dataset.add); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+
+renderAll();
+selected = null;
+// The stored club pass is re-checked (signature and expiry) on every load, before the first build.
+entitlement.refresh().then(() => renderAll())
+  .then(() => workerReady).then(() => rebuild()).catch(error => { ui('status').textContent = 'The geometry engine could not start in this browser.'; note(error.message, true); });
+</script>
+</body>
+</html>

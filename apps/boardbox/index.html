@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="BoardBox: a two-part enclosure generator for Raspberry Pi and Arduino boards, with standoffs and port openings from the manufacturer drawings. Runs in your browser.">
+  <title>BoardBox — dev-board enclosure generator · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+.pro-badge{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.8px;border:1px solid var(--accent);color:var(--accent);padding:1px 4px;line-height:1.3;border-radius:var(--radius);vertical-align:1px}
+button.pro-lock{background:transparent;border:1px dashed var(--border);color:var(--muted);font-weight:500;text-align:left;display:inline-flex;gap:8px;align-items:center;min-height:34px}
+button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+.pro-features{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.pro-features li{border:1px solid var(--border);padding:10px 12px;display:grid;gap:2px;background:var(--surface)}
+.pro-features li.focus{border-color:var(--accent);background:var(--accent-soft)}
+.pro-features strong{font-size:13px}
+.pro-features span{font-size:12px;color:var(--muted);line-height:1.6}
+.pro-key-form{display:grid;gap:8px;margin:12px 0}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+/* Club pass panel */
+.club-note{margin:0;font-size:13px;line-height:1.6}
+.club-link{color:var(--accent)}
+.pro-key-form textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;min-height:64px}
+.pass-message{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pass-message:empty{display:none}
+.pass-message[data-state=ok]{color:var(--green);border-left:2px solid var(--green);padding-left:8px}
+.pass-message[data-state=error]{color:var(--red);border-left:2px solid var(--red);padding-left:8px}
+.pro-notice{margin:0;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--accent-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pro-notice[hidden]{display:none}
+
+/* BoardBox — light engineer style on the shared tokens. */
+.bb{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.bb *{box-sizing:border-box}
+.bb [hidden]{display:none!important}
+.bb .mono{font-family:var(--mono);font-size:11px;letter-spacing:.6px;color:var(--muted)}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--surface);border:1px solid var(--accent);padding:6px 10px;z-index:5}
+.skip-link:focus{left:8px}
+.bb-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+.bb-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.bb-brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.bb-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bb button,.bb select,.bb input{font:inherit;color:inherit}
+.bb button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;min-height:34px}
+.bb button:hover:not(:disabled){background:var(--accent);color:#fff}
+.bb button:disabled{opacity:.5;cursor:default}
+.bb button.quiet{border-color:var(--border);color:var(--text)}
+.bb button:focus-visible,.bb select:focus-visible,.bb input:focus-visible,#view:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bb-main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);grid-template-areas:"controls preview" "controls exports";gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.panel{border:1px solid var(--border);background:var(--surface);padding:16px;min-width:0}
+.controls{grid-area:controls;display:grid;gap:14px;align-content:start}
+.preview{grid-area:preview;display:grid;gap:8px;align-content:start}
+.exports{grid-area:exports}
+.exports h2{font-size:15px;margin:0 0 10px}
+.field{display:grid;gap:4px}
+.field>span,.inline>span,legend{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.bb select,.bb input[type=number],.bb input[type=text],.bb textarea{border:1px solid var(--border);background:#fff;padding:6px 8px;border-radius:var(--radius);width:100%;max-width:100%;min-height:34px}
+.bb textarea{font-family:var(--mono);font-size:12px}
+.group{border:1px solid var(--border);padding:10px 12px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.radio-row{display:flex;flex-wrap:wrap;gap:6px 16px}
+.check,.radio-row label{display:flex;gap:6px;align-items:center}
+.inline{display:flex;gap:6px;align-items:center}
+.inline select{width:auto}
+.board-info{font-size:12px;color:var(--muted);border-left:2px solid var(--accent);padding:2px 0 2px 10px;overflow-wrap:anywhere}
+.board-info strong{color:var(--text);font-weight:600}
+.board-info a{color:var(--accent)}
+.notes{font-size:12px;color:var(--muted);display:grid;gap:4px}
+.notes p{margin:0}
+.notes .warn{color:var(--red)}
+.preview-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#view{width:100%;height:min(62vh,560px);min-height:300px;border:1px solid var(--border);background:#fbfaf6;touch-action:none;display:block;cursor:grab}
+.status{margin:0}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.micro{font-size:12px;color:var(--muted);margin:10px 0 0}
+.pro-controls{display:grid;gap:10px}
+.pro-controls:empty{display:none}
+.custom-editor{display:grid;gap:8px;border:1px dashed var(--border);padding:10px}
+.custom-editor .dims{grid-template-columns:repeat(3,minmax(0,1fr))}
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:min(520px,calc(100vw - 32px));padding:20px;border-radius:var(--radius)}
+dialog::backdrop{background:rgba(42,36,31,.35)}
+dialog h2{margin:0 0 6px;font-size:18px}
+.bb-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 24px 32px;font-size:12px;color:var(--muted);max-width:1400px;margin:0 auto}
+@media(max-width:860px){.bb-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "exports" "controls";padding:12px}.bb-header{padding:12px}#view{height:46vh}}
+.board-info .case-note{display:block;color:var(--text);margin:2px 0}
+</style>
+</head>
+<body class="bb">
+  <a class="skip-link" href="#controls">Skip to settings</a>
+  <header class="bb-header">
+    <div class="bb-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>BoardBox</h1></div>
+    <div class="bb-header-right"><span id="edition" class="mono"></span><button id="open-pro" type="button" class="quiet">What Pro adds</button></div>
+  </header>
+  <p id="pro-notice" class="pro-notice" role="status" hidden></p>
+  <main class="bb-main">
+    <section id="controls" class="panel controls" aria-label="Settings" tabindex="-1">
+      <label class="field" for="board"><span>Board</span><select id="board"></select></label>
+      <div id="board-info" class="board-info"></div>
+      <div id="custom-editor" class="custom-editor" hidden></div>
+      <fieldset class="group"><legend>Case</legend><div id="dims" class="dims"></div></fieldset>
+      <fieldset class="group"><legend>Lid</legend>
+        <div class="radio-row" role="radiogroup" aria-label="Lid type">
+          <label for="lid-screw"><input type="radio" name="lid" id="lid-screw" value="screw" checked> Screw (4 × M3)</label>
+          <label for="lid-snap"><input type="radio" name="lid" id="lid-snap" value="snap"> Snap fit</label>
+        </div>
+        <label class="check" for="vents"><input type="checkbox" id="vents" checked> Vent slots in the lid</label>
+      </fieldset>
+      <div id="pro-controls" class="pro-controls"></div>
+      <div id="notes" class="notes" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel preview" aria-label="Preview">
+      <div class="preview-bar">
+        <label class="inline" for="show-lid"><span>Lid</span><select id="show-lid"><option value="lifted">lifted</option><option value="on">on</option><option value="off">hidden</option></select></label>
+        <label class="check" for="show-board"><input type="checkbox" id="show-board" checked> Board</label>
+        <button id="reset-view" type="button" class="quiet">Reset view</button>
+      </div>
+      <canvas id="view" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn; mouse wheel or plus and minus to zoom."></canvas>
+      <p id="status" class="status mono" aria-live="polite">Loading the geometry engine…</p>
+    </section>
+    <section class="panel exports" aria-label="Download">
+      <h2>Download</h2>
+      <div class="button-row">
+        <button id="dl-base" type="button" disabled>Base STL</button>
+        <button id="dl-lid" type="button" disabled>Lid STL</button>
+        <button id="dl-fit" type="button" disabled>Fit test STL</button>
+        <span id="slot-3mf"></span>
+      </div>
+      <p class="micro">Print the fit test first: a thin slice of the base with the standoffs and the bottom of each port opening. Board clones and other revisions vary. Files are made in your browser and are laid out for printing (lid upside down). Screws: the board's own size into the standoffs, M3 thread-forming for the lid.</p>
+    </section>
+  </main>
+  <dialog id="pro-dialog" aria-labelledby="pro-title">
+    <h2 id="pro-title">What Pro adds</h2>
+    <p id="pro-status" class="micro"></p>
+    <ul id="pro-features" class="pro-features"></ul>
+    <div id="pro-key-form" class="pro-key-form" hidden><p class="club-note">Pro is included with membership of <a id="club-link" class="club-link" target="_blank" rel="noopener noreferrer">Tommie’s club on Printables</a>. Members get a new club pass each month in the club. Paste it below: it is checked in this browser and nothing is sent anywhere.</p><label class="field" for="pro-key"><span>Club pass</span><textarea id="pro-key" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="800" placeholder="HWKCLUB1.…"></textarea></label><div class="button-row"><button id="pro-activate" type="button" class="primary">Turn on Pro</button></div><p id="pro-key-message" class="pass-message" role="status" aria-live="polite"></p></div>
+    <div class="button-row"><button id="pro-deactivate" type="button" class="quiet" hidden>Remove the club pass from this browser</button><button id="close-pro" type="button">Close</button></div>
+  </dialog>
+  <footer class="bb-footer"><span>BoardBox · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"club","app":"boardbox"});
+// ---- boards.gen.mjs
+// Generated by scripts/gen-boards.mjs from data/boards/*.json. Do not edit.
+const BOARDS = Object.freeze([{"id":"rpi-pico","name":"Raspberry Pi Pico","maker":"Raspberry Pi Ltd","board":{"w":51,"d":21,"thickness":1,"cornerRadius":0,"thicknessBasis":"datasheet text: 1 mm thick PCB"},"holes":[{"x":2,"y":4.8,"d":2.1},{"x":49,"y":4.8,"d":2.1},{"x":2,"y":16.2,"d":2.1},{"x":49,"y":16.2,"d":2.1}],"standoffMaxOD":4.5,"ports":[{"id":"usb","label":"micro-USB","edge":"left","pos":10.5,"w":8,"h":3,"z0":0,"shape":"rect","overhang":1.3,"overhangBasis":"dimensioned"}],"source":[{"title":"Raspberry Pi Pico Datasheet","url":"https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf","where":"section 2 Mechanical specification, Figure 3 (page 6)"}],"notes":"Rotated so the USB end is on the left: x = distance from the USB edge, y = distance from a long edge. Standoff OD limited to 4.5 to stay clear of the edge castellations."},{"id":"rpi-pico-w","name":"Raspberry Pi Pico W","maker":"Raspberry Pi Ltd","board":{"w":51,"d":21,"thickness":1,"cornerRadius":0,"thicknessBasis":"datasheet text: 1 mm thick PCB"},"holes":[{"x":2,"y":4.8,"d":2.1},{"x":49,"y":4.8,"d":2.1},{"x":2,"y":16.2,"d":2.1},{"x":49,"y":16.2,"d":2.1}],"standoffMaxOD":4.5,"ports":[{"id":"usb","label":"micro-USB","edge":"left","pos":10.5,"w":8,"h":3,"z0":0,"shape":"rect","overhang":1.3,"overhangBasis":"dimensioned"}],"source":[{"title":"Raspberry Pi Pico W Datasheet","url":"https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf","where":"section 2 Mechanical specification, Figure 3 (page 6)"}],"notes":"Rotated so the USB end is on the left: x = distance from the USB edge, y = distance from a long edge. Standoff OD limited to 4.5 to stay clear of the edge castellations. The antenna is at the far end from the USB: keep metal away from it."},{"id":"rpi-zero-2w","name":"Raspberry Pi Zero 2 W","maker":"Raspberry Pi Ltd","board":{"w":65,"d":30,"thickness":1.6,"cornerRadius":3,"thicknessBasis":"not on the drawing; 1.6 nominal"},"holes":[{"x":3.5,"y":3.5,"d":2.75},{"x":61.5,"y":3.5,"d":2.75},{"x":3.5,"y":26.5,"d":2.75},{"x":61.5,"y":26.5,"d":2.75}],"standoffMaxOD":5.5,"ports":[{"id":"hdmi","label":"mini-HDMI","edge":"front","pos":12.4,"w":11.2,"h":3.4,"z0":0,"shape":"rect","overhang":0.55,"overhangBasis":"scaled"},{"id":"usb","label":"micro-USB data","edge":"front","pos":41.4,"w":8.1,"h":3,"z0":0,"shape":"rect","overhang":1.24,"overhangBasis":"scaled"},{"id":"pwr","label":"micro-USB power","edge":"front","pos":54,"w":8.1,"h":3,"z0":0,"shape":"rect","overhang":1.24,"overhangBasis":"scaled"}],"source":[{"title":"Raspberry Pi Zero 2 W mechanical drawing","url":"https://datasheets.raspberrypi.com/rpizero2/raspberry-pi-zero-2-w-mechanical-drawing.pdf","where":"single sheet, top view"}],"notes":"Hole diameter is not on the drawing (2.75 = M2.5 clearance, preview only). The microSD slot and the camera connector are not on the drawing, so no opening is made for them.","caseNote":"No microSD opening: Raspberry Pi's drawing does not show the card slot, so this case has no opening for the card. Put the card in before you fit the board; to change it you have to open the case and take the board out. A fitted card sticks out past the left edge of the board: measure how far, and set the clearance to at least that much, or the board will not go in."},{"id":"rpi-4b","name":"Raspberry Pi 4 Model B","maker":"Raspberry Pi Ltd","board":{"w":85,"d":56,"thickness":1.6,"cornerRadius":3,"thicknessBasis":"not on the drawing; 1.6 mm nominal PCB"},"holes":[{"x":3.5,"y":3.5,"d":2.7},{"x":61.5,"y":3.5,"d":2.7},{"x":3.5,"y":52.5,"d":2.7},{"x":61.5,"y":52.5,"d":2.7}],"standoffMaxOD":5.5,"ports":[{"id":"usbc","label":"USB-C power","edge":"front","pos":11.2,"w":9,"h":3.2,"z0":0,"shape":"rect","overhang":1.25,"overhangBasis":"cad"},{"id":"hdmi0","label":"micro-HDMI 0","edge":"front","pos":26,"w":7.2,"h":3,"z0":0,"shape":"rect","overhang":1.43,"overhangBasis":"cad"},{"id":"hdmi1","label":"micro-HDMI 1","edge":"front","pos":39.5,"w":7.2,"h":3,"z0":0,"shape":"rect","overhang":1.43,"overhangBasis":"cad"},{"id":"audio","label":"Audio / AV","edge":"front","pos":54,"w":6,"h":6,"z0":0,"shape":"round","overhang":2.5,"overhangBasis":"cad"},{"id":"usb-1","label":"USB pair (front)","edge":"right","pos":9,"w":14.7,"h":16,"z0":0,"shape":"rect","overhang":3,"overhangBasis":"cad"},{"id":"usb-2","label":"USB pair (rear)","edge":"right","pos":27,"w":14.7,"h":16,"z0":0,"shape":"rect","overhang":3,"overhangBasis":"cad"},{"id":"eth","label":"Ethernet","edge":"right","pos":45.75,"w":16,"h":13.5,"z0":0,"shape":"rect","overhang":3,"overhangBasis":"cad"},{"id":"sd","label":"microSD card","edge":"left","pos":28,"w":11,"h":2,"z0":-3.6,"shape":"rect","overhang":2.27,"overhangBasis":"cad"},{"id":"j5","label":"Underside part J5 (clearance only)","edge":"right","pos":8.5,"w":10.4,"h":2,"z0":-3.6,"shape":"rect","overhang":0.8,"overhangBasis":"cad","keepout":true}],"source":[{"title":"Raspberry Pi 4 Model B mechanical drawing","url":"https://datasheets.raspberrypi.com/rpi4/raspberry-pi-4-mechanical-drawing.pdf","where":"single sheet, top view"},{"title":"Raspberry Pi 4 Model B mechanical drawing, DXF (RP-008342-DS)","url":"https://pip.raspberrypi.com/documents/RP-008342-DS","where":"layers BOARD_OUTLINE, PARTS_TOP, PARTS_BOTTOM (mm, origin at the front-left corner)"}],"notes":"Positions and heights from the drawing; overhangs and the underside parts from the DXF of the same drawing. The microSD card and J5 are on the underside; their height is not given, so the opening covers the 2 mm under the PCB.","caseNote":"microSD: the left wall has an opening for the card (position and how far it sticks out from Raspberry Pi's CAD file), so you can change the card with the case closed. The drawing gives no height for the card, so the opening covers the 2 mm under the board."},{"id":"rpi-5","name":"Raspberry Pi 5","maker":"Raspberry Pi Ltd","board":{"w":85,"d":56,"thickness":1.5,"cornerRadius":3,"thicknessBasis":"scaled from the 1:1 side view (1.5)"},"holes":[{"x":3.5,"y":3.5,"d":2.7},{"x":61.5,"y":3.5,"d":2.7},{"x":3.5,"y":52.5,"d":2.7},{"x":61.5,"y":52.5,"d":2.7}],"standoffMaxOD":5.5,"ports":[{"id":"usbc","label":"USB-C power","edge":"front","pos":11.2,"w":9,"h":3.2,"z0":0,"shape":"rect","overhang":1.31,"overhangBasis":"scaled"},{"id":"hdmi0","label":"micro-HDMI 0","edge":"front","pos":25.8,"w":7.2,"h":3.4,"z0":0,"shape":"rect","overhang":1.66,"overhangBasis":"scaled"},{"id":"hdmi1","label":"micro-HDMI 1","edge":"front","pos":39.2,"w":7.2,"h":3.4,"z0":0,"shape":"rect","overhang":1.66,"overhangBasis":"scaled"},{"id":"eth","label":"Ethernet","edge":"right","pos":10.2,"w":16,"h":16,"z0":0,"shape":"rect","overhang":3,"overhangBasis":"dimensioned"},{"id":"usb-1","label":"USB pair","edge":"right","pos":29.1,"w":14.6,"h":16,"z0":0,"shape":"rect","overhang":3.32,"overhangBasis":"scaled"},{"id":"usb-2","label":"USB pair","edge":"right","pos":47,"w":14.6,"h":16,"z0":0,"shape":"rect","overhang":3.32,"overhangBasis":"scaled"},{"id":"btn","label":"Power button","edge":"left","pos":18.4,"w":2,"h":2,"z0":0.7,"shape":"rect","overhang":0.45,"overhangBasis":"dimensioned"},{"id":"sd","label":"microSD card","edge":"left","pos":28.1,"w":11,"h":1,"z0":-3,"shape":"rect","overhang":1.73,"overhangBasis":"scaled"}],"source":[{"title":"Raspberry Pi 5 mechanical drawing","url":"https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-mechanical-drawing.pdf","where":"single sheet, top and side view (scale 1:1 @A4)"}],"notes":"The corner radius is not dimensioned; 3.0 as on the Pi 4 (preview only).","caseNote":"microSD and power button: the left wall has openings for both (card position and how far it sticks out are scaled from Raspberry Pi's drawing), so you can change the card and press the button with the case closed."},{"id":"arduino-uno-r3","name":"Arduino UNO R3","maker":"Arduino","board":{"w":68.58,"d":53.34,"thickness":1.6,"cornerRadius":0,"thicknessBasis":"not on the drawing; 1.6 nominal"},"holes":[{"x":13.97,"y":2.54,"d":3.2},{"x":15.24,"y":50.8,"d":3.2},{"x":66.04,"y":7.62,"d":3.2},{"x":66.04,"y":35.56,"d":3.2}],"standoffMaxOD":6,"ports":[{"id":"usb-b","label":"USB-B","edge":"left","pos":37.92,"w":12,"h":10.9,"z0":0,"shape":"rect","overhang":6.43,"overhangBasis":"scaled"},{"id":"dc","label":"DC barrel jack","edge":"left","pos":7.29,"w":9,"h":11,"z0":0,"shape":"rect","overhang":1.54,"overhangBasis":"scaled"}],"source":[{"title":"Arduino UNO R3 datasheet (A000066)","url":"https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf","where":"5.4 Board Outline & Mounting Holes (page 10, \"Scale 1:1\")"},{"title":"Arduino UNO R4 Minima datasheet (ABX00080): same UNO outline and hole pattern","url":"https://docs.arduino.cc/resources/datasheets/ABX00080-datasheet.pdf","where":"11 Mounting Holes And Board Outline (page 14)"}],"notes":"The R3 figure gives no outline size and no x for the bottom-left hole; both come from the R4 Minima drawing of the same UNO form factor and agree with the R3 figure when scaled. The outline has a chamfered right edge; the cavity uses its bounding rectangle."},{"id":"arduino-nano","name":"Arduino Nano","maker":"Arduino","board":{"w":43.2,"d":18,"thickness":1.6,"cornerRadius":0,"thicknessBasis":"side view: 1.6"},"holes":[{"x":1.28,"y":1.38,"d":1.8},{"x":41.92,"y":1.38,"d":1.8},{"x":1.28,"y":16.62,"d":1.8},{"x":41.92,"y":16.62,"d":1.8}],"standoffMaxOD":3.4,"ports":[{"id":"usb","label":"mini-USB","edge":"right","pos":9,"w":8,"h":4,"z0":0,"shape":"rect","overhang":1.93,"overhangBasis":"scaled"}],"source":[{"title":"Arduino Nano datasheet (A000005)","url":"https://docs.arduino.cc/resources/datasheets/A000005-datasheet.pdf","where":"6 Mechanical Information (page 11)"}],"notes":"With pin headers fitted the pins stick out below the board: raise the standoffs above the pin length. Standoff OD limited to 3.4 to clear the 2.54 mm header pins next to each hole."}]);
+
+// ---- params.mjs
+// BoardBox parameters, ranges and the pure layout maths (no geometry library).
+// Units: millimetres. World frame: x/y origin at the board's front-left corner
+// (as in data/boards), z = 0 at the underside of the base.
+
+const VERSION = '0.1.0';
+
+// Fixed design constants (documented in the report).
+const LIP_DEPTH = 3;        // lid lip reaches this far into the base
+const LIP_WIDTH = 1.2;      // lid lip wall thickness
+const LID_FIT = 0.25;       // gap between the lid lip and the base inner wall
+const SNAP_BEAD = 0.4;      // snap bead protrusion beyond the lip
+const SNAP_GROOVE = 0.6;    // matching groove depth in the base wall
+const SNAP_BAND = 1.0;      // bead height (groove is this + 0.4)
+const POST_OFFSET = 2.5;    // screw column centre: this far out from the cavity corner, on both axes
+const POST_RADIUS = 3.5;    // screw column radius (≤ POST_OFFSET·√2, so it never enters the cavity)
+const LID_SCREW_PILOT = 2.5;    // M3 thread-forming pilot in the column
+const LID_SCREW_CLEAR = 3.4;    // M3 clearance hole in the lid
+const FIT_TEST_ABOVE_PCB = 3;   // fit test is cut this far above the PCB top
+// Port slots: every port opening runs up to the top of the base, so a board whose
+// connectors stick out past its edges can be lowered straight in. The lid has a
+// tongue in each slot that closes it down to the top of the port opening.
+const TONGUE_GAP = 0.2;         // gap between a tongue and each side of its slot
+
+const RANGES = Object.freeze({
+  wall: { min: 1.2, max: 4, step: 0.1, label: 'Wall and floor', unit: 'mm' },
+  clearance: { min: 0.2, max: 3, step: 0.1, label: 'Clearance around board', unit: 'mm' },
+  standoff: { min: 2, max: 15, step: 0.5, label: 'Standoff height', unit: 'mm' },
+  headroom: { min: 4, max: 60, step: 0.5, label: 'Space above board', unit: 'mm' },
+  portMargin: { min: 0.3, max: 2, step: 0.05, label: 'Port opening margin', unit: 'mm' }
+});
+
+const DEFAULTS = Object.freeze({
+  board: 'rpi-4b', wall: 2, clearance: 0.5, standoff: 5, headroom: null,
+  portMargin: 0.75, lid: 'screw', vents: true, label: '', ears: false
+});
+const LID_TYPES = Object.freeze(['screw', 'snap']);
+const LABEL_MAX = 16;
+
+const round = (v, step = 0.01) => Math.round(v / step) * step;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+function maxPortTop(board) {
+  return board.ports.reduce((m, p) => Math.max(m, (p.z0 || 0) + p.h), 0);
+}
+// The lid lip must clear the tallest connector at the wall.
+function minHeadroom(board, portMargin = DEFAULTS.portMargin) {
+  return Math.max(RANGES.headroom.min, Math.ceil((maxPortTop(board) + portMargin + LIP_DEPTH + 0.5) * 2) / 2);
+}
+function defaultHeadroom(board) {
+  return Math.max(minHeadroom(board, DEFAULTS.portMargin), 8);
+}
+
+// Self-tapping pilot for a board screw: 0.8 x the board hole, 0.1 mm steps
+// (2.7 -> 2.2 for M2.5, 2.1 -> 1.7 for M2, 3.2 -> 2.6 for M3, 1.8 -> 1.4).
+const pilotFor = holeD => round(holeD * 0.8, 0.1);
+const standoffOD = (holeD, maxOD) => round(Math.min(maxOD ?? Infinity, holeD + 2.8), 0.01);
+
+function sanitizeLabel(text) {
+  return String(text ?? '').toUpperCase().replace(/[^A-Z0-9 .\-/+:#]/g, '').replace(/\s+/g, ' ').trim().slice(0, LABEL_MAX);
+}
+
+// Clamp user parameters into range. Returns {params, notes}; notes explain any change.
+function normalizeParams(input, board) {
+  const p = { ...DEFAULTS, ...input };
+  const notes = [];
+  for (const [key, r] of Object.entries(RANGES)) {
+    if (key === 'headroom') continue;
+    const n = Number(p[key]);
+    const v = Number.isFinite(n) ? clamp(round(n), r.min, r.max) : DEFAULTS[key];
+    if (v !== n) notes.push(`${r.label} set to ${v} mm (range ${r.min}–${r.max}).`);
+    p[key] = v;
+  }
+  const minH = minHeadroom(board, p.portMargin);
+  const hn = p.headroom === null || p.headroom === '' ? NaN : Number(p.headroom);
+  const h = Number.isFinite(hn) ? clamp(round(hn), minH, RANGES.headroom.max) : defaultHeadroom(board);
+  if (Number.isFinite(hn) && h !== round(hn)) notes.push(`Space above board set to ${h} mm: the lid lip must clear the tallest connector (minimum ${minH} mm).`);
+  p.headroom = Math.max(h, minH);
+  p.lid = LID_TYPES.includes(p.lid) ? p.lid : DEFAULTS.lid;
+  p.vents = p.vents !== false;
+  p.ears = p.ears === true;
+  p.label = sanitizeLabel(p.label);
+  return { params: p, notes };
+}
+
+// All numbers the geometry uses, so tests can check geometry against layout
+// and layout against the sourced data.
+function layout(board, params) {
+  const { w, d, thickness } = board.board;
+  const t = params.wall, c = params.clearance, m = params.portMargin;
+  const floorTop = t;
+  const pcbBottom = floorTop + params.standoff;
+  const pcbTop = pcbBottom + thickness;
+  const baseTop = pcbTop + params.headroom;
+  const lidT = Math.max(1.6, t);
+  const cavity = { x0: -c, y0: -c, x1: w + c, y1: d + c, z0: floorTop, z1: baseTop };
+  const outer = { x0: -c - t, y0: -c - t, x1: w + c + t, y1: d + c + t, z0: 0, z1: baseTop };
+  const posts = params.lid === 'screw'
+    ? [[cavity.x0 - POST_OFFSET, cavity.y0 - POST_OFFSET], [cavity.x1 + POST_OFFSET, cavity.y0 - POST_OFFSET], [cavity.x0 - POST_OFFSET, cavity.y1 + POST_OFFSET], [cavity.x1 + POST_OFFSET, cavity.y1 + POST_OFFSET]]
+    : [];
+  const standoffs = board.holes.map(h => ({ x: h.x, y: h.y, od: standoffOD(h.d, board.standoffMaxOD), pilot: pilotFor(h.d), z0: floorTop, z1: pcbBottom }));
+  const ports = board.ports.map(p => portBox(p, { cavity, outer, pcbTop, floorTop, m }));
+  const slots = slotGroups(ports, { cavity, outer, baseTop });
+  const lip = { inset: LID_FIT, width: LIP_WIDTH, depth: LIP_DEPTH, z0: baseTop - LIP_DEPTH, z1: baseTop };
+  return { t, c, m, floorTop, pcbBottom, pcbTop, baseTop, lidT, cavity, outer, posts, standoffs, ports, slots, lip, board: board.board };
+}
+
+// Openings on the same edge whose spans overlap share one slot. Each slot gets
+// one lid tongue: TONGUE_GAP in from both sides of the slot, filling the wall
+// from the outer face to the cavity, from the highest opening top in the slot
+// up to the lid. Everything below that stays open: it is the path the
+// connectors take when the board is lowered in.
+function slotGroups(ports, { cavity, outer, baseTop }) {
+  const groups = [];
+  for (const edge of ['front', 'back', 'left', 'right']) {
+    const [k0, k1] = edge === 'front' || edge === 'back' ? ['x0', 'x1'] : ['y0', 'y1'];
+    const list = ports.filter(p => p.edge === edge).map(p => ({ a0: p[k0], a1: p[k1], top: p.top, ids: [p.id] })).sort((a, b) => a.a0 - b.a0);
+    let g = null;
+    for (const s of list) {
+      if (g && s.a0 <= g.a1 + 1e-9) { g.a1 = Math.max(g.a1, s.a1); g.top = Math.max(g.top, s.top); g.ids.push(...s.ids); }
+      else { g = { edge, ...s }; groups.push(g); }
+    }
+  }
+  for (const g of groups) {
+    const a0 = g.a0 + TONGUE_GAP, a1 = g.a1 - TONGUE_GAP;
+    let tongue = null;
+    if (a1 - a0 >= 0.4 && g.top < baseTop - 0.05) {
+      const z = { z0: g.top, z1: baseTop + 0.01 };
+      if (g.edge === 'front') tongue = { x0: a0, x1: a1, y0: outer.y0, y1: cavity.y0, ...z };
+      else if (g.edge === 'back') tongue = { x0: a0, x1: a1, y0: cavity.y1, y1: outer.y1, ...z };
+      else if (g.edge === 'left') tongue = { x0: outer.x0, x1: cavity.x0, y0: a0, y1: a1, ...z };
+      else tongue = { x0: cavity.x1, x1: outer.x1, y0: a0, y1: a1, ...z };
+    }
+    g.tongue = tongue;
+  }
+  return groups;
+}
+
+function portBox(p, { cavity, outer, pcbTop, floorTop, m }) {
+  const half = p.w / 2 + m;
+  const zc = pcbTop + (p.z0 || 0) + p.h / 2;
+  const bottom = pcbTop + (p.z0 || 0);
+  // Keep a 0.6 mm sill above the floor unless that would touch the part (parts under the PCB).
+  let z0 = Math.max(floorTop + 0.6, bottom - m);
+  if (z0 > bottom - 0.1) z0 = Math.max(floorTop, bottom - m);
+  const z1 = bottom + p.h + m;
+  const out = 1, inn = 0.5;
+  const along = { x0: p.pos - half, x1: p.pos + half };
+  let box;
+  if (p.edge === 'front') box = { x0: along.x0, x1: along.x1, y0: outer.y0 - out, y1: cavity.y0 + inn };
+  else if (p.edge === 'back') box = { x0: along.x0, x1: along.x1, y0: cavity.y1 - inn, y1: outer.y1 + out };
+  else if (p.edge === 'left') box = { x0: outer.x0 - out, x1: cavity.x0 + inn, y0: along.x0, y1: along.x1 };
+  else if (p.edge === 'right') box = { x0: cavity.x1 - inn, x1: outer.x1 + out, y0: along.x0, y1: along.x1 };
+  else throw new Error(`Unknown edge: ${p.edge}`);
+  const shape = p.shape || 'rect';
+  // top = top of the opening (the round cutter reaches zc + r).
+  const top = shape === 'round' ? Math.max(z1, zc + half) : z1;
+  return { id: p.id, label: p.label, edge: p.edge, shape, ...box, z0, z1, zc, r: half, top };
+}
+
+// Validation for custom boards (Pro editor) and the library.
+function validateBoard(b) {
+  const errors = [];
+  const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+  if (!b || typeof b !== 'object') return ['Board is missing.'];
+  if (!b.board || !num(b.board.w, 5, 300) || !num(b.board.d, 5, 300)) errors.push('Board width and depth must be 5–300 mm.');
+  if (!b.board || !num(b.board.thickness, 0.4, 5)) errors.push('PCB thickness must be 0.4–5 mm.');
+  if (!Array.isArray(b.holes) || b.holes.length > 12) errors.push('Up to 12 mounting holes.');
+  else b.holes.forEach((h, i) => {
+    if (!num(h.d, 1, 6)) errors.push(`Hole ${i + 1}: diameter must be 1–6 mm.`);
+    if (b.board && (!num(h.x, 0, b.board.w) || !num(h.y, 0, b.board.d))) errors.push(`Hole ${i + 1} must be on the board.`);
+  });
+  if (!Array.isArray(b.ports) || b.ports.length > 16) errors.push('Up to 16 ports.');
+  else b.ports.forEach((p, i) => {
+    const len = !b.board ? 0 : (p.edge === 'front' || p.edge === 'back') ? b.board.w : b.board.d;
+    if (!['front', 'back', 'left', 'right'].includes(p.edge)) errors.push(`Port ${i + 1}: unknown edge.`);
+    if (!num(p.w, 1, 60) || !num(p.h, 0.5, 40)) errors.push(`Port ${i + 1}: width 1–60 mm, height 0.5–40 mm.`);
+    if (!num(p.pos, 0, len)) errors.push(`Port ${i + 1}: position must be along its edge (0–${len} mm).`);
+    if (!num(p.z0 ?? 0, -5, 30)) errors.push(`Port ${i + 1}: bottom must be −5 to 30 mm from the PCB top.`);
+  });
+  return errors;
+}
+
+// ---- plan.mjs
+// BoardBox free / Pro split. Free: board library, both lid types, vents,
+// STL of base, lid and fit test, project save/load (the user's own data,
+// free in every edition). Pro: custom boards, 3MF, lid label, wall-mount ears. Exports never silently degrade:
+// a Pro option is either applied or clearly refused.
+const PRO_FEATURES = Object.freeze([
+  { key: 'custom', title: 'Custom board editor', text: 'Enter your own outline, mounting holes and port cutouts.' },
+  { key: '3mf', title: '3MF with base and lid', text: 'One 3MF file with the base and the lid as separate objects.' },
+  { key: 'label', title: 'Label on the lid', text: 'Engraved text on the lid, sized to fit.' },
+  { key: 'ears', title: 'Wall-mount ears', text: 'Two screw tabs on the base for mounting on a wall or panel.' }
+]);
+const FREE_EXPORTS = Object.freeze(['base', 'lid', 'fit']);
+// Saving and opening project files is never behind Pro: it is the user's own data.
+const FREE_DATA = Object.freeze(['projects']);
+
+function canUse(featureKey, pro) {
+  if (FREE_EXPORTS.includes(featureKey) || FREE_DATA.includes(featureKey)) return true;
+  if (!PRO_FEATURES.some(f => f.key === featureKey)) throw new Error(`Unknown feature: ${featureKey}`);
+  return pro === true;
+}
+
+// Parameters the geometry may use: Pro-only options are dropped for free users.
+function effectiveParams(params, pro) {
+  const p = { ...params };
+  if (!pro) { p.label = ''; p.ears = false; }
+  return p;
+}
+
+// Project file (free). Plain JSON with the settings and, for a custom board, the board.
+const PROJECT_FORMAT = 'hawkridge-boardbox-project';
+function exportProject(params, customBoard = null) {
+  return JSON.stringify({ format: PROJECT_FORMAT, version: 1, params, customBoard }, null, 2);
+}
+function importProject(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('That file is not a BoardBox project (not JSON).'); }
+  if (!data || data.format !== PROJECT_FORMAT || data.version !== 1 || typeof data.params !== 'object') throw new Error('That file is not a BoardBox project.');
+  return { params: data.params, customBoard: data.customBoard || null };
+}
+
+// ---- club-public-key.mjs
+// Generated by scripts/club-keygen.mjs. Public half of the club pass signing key
+// (ECDSA P-256). The private half is never in this repository.
+// Fingerprint: SHA256:hHYXboMTFHRBHpadMPq9Q9dML7JFeH1EHMC0hGgL0I0
+const CLUB_PUBLIC_KEY = Object.freeze({"kty":"EC","crv":"P-256","x":"NiK6ueGeVGYswzIaTcZmiL1WbfaMNjJP-t1NDXmhCP0","y":"Nzvu2gNWjv13IKraQVcvSv6SyYoAUhJXZ2B3P6sLrEU"});
+
+// ---- pro.js
+// Hawkridge Pro entitlement, shared by every Hawkridge app.
+//
+// Client-side gating only: anyone who reads this code can bypass it, which is
+// accepted at this price level. No secret is ever placed in the client: the
+// club adapter holds only the PUBLIC half of the signing key.
+// One pass unlocks Pro in every Hawkridge app (one shared storage key).
+//
+// Adapter interface: { name, acceptsKeys, verifyOnLoad?, normalize?(key),
+//                      validate(key) -> {valid, reason, ...} | Promise<same> }
+//   club: members of Tommie's Printables club paste the monthly club pass, a
+//         signed, dated key (ECDSA P-256 / SHA-256, checked with WebCrypto in
+//         the browser, no network request). Re-checked on every page load.
+//   none: Pro cannot be obtained; every key is refused.
+//   dev:  test-only. The build strips the dev-only block from every dist/ build
+//         and fails if any trace of it remains.
+
+// The one place the club address is configured.
+const CLUB_URL = 'https://www.printables.com/@TomKnox_1638033';
+
+const PRO_STORAGE_KEY = 'hawkridge.pro.v1';
+const PRO_MODES = Object.freeze(['hidden', 'locked']);
+
+// ---- Club pass format ------------------------------------------------------
+// HWKCLUB1.<payload>.<signature>, both parts base64url without padding.
+// payload = UTF-8 JSON {"kind":"hawkridge-club-pass","v":1,"month":"YYYY-MM","exp":"<ISO UTC>"}
+// signature = ECDSA P-256 / SHA-256 (IEEE P1363 r||s, 64 bytes) over the ASCII
+// text "HWKCLUB1.<payload>". A pass for month M expires 7 days after the end of
+// M (UTC): it works while now < exp, exp = 00:00 UTC on the 8th of month M+1.
+const CLUB_PASS_PREFIX = 'HWKCLUB1';
+const CLUB_PASS_KIND = 'hawkridge-club-pass';
+const CLUB_GRACE_DAYS = 7;
+const MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/;
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function clubPassExpiry(month) {
+  const m = MONTH_RE.exec(String(month));
+  if (!m) throw new Error('Month must be YYYY-MM.');
+  // Date.UTC months are 0-based, so Number(m[2]) is already the month after M.
+  return Date.UTC(Number(m[1]), Number(m[2]), 1) + CLUB_GRACE_DAYS * 86400000;
+}
+function clubPassPayload(month) {
+  return { kind: CLUB_PASS_KIND, v: 1, month, exp: new Date(clubPassExpiry(month)).toISOString().replace('.000Z', 'Z') };
+}
+function monthName(month) {
+  const m = MONTH_RE.exec(month);
+  return m ? `${MONTH_NAMES[Number(m[2]) - 1]} ${m[1]}` : String(month);
+}
+// The last day a pass works, e.g. "7 January 2027" (it stops at the end of that day, UTC).
+function lastDayText(expiresAt) {
+  const d = new Date(expiresAt - 1);
+  return `${d.getUTCDate()} ${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+function b64url(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function fromB64url(text) {
+  if (!/^[A-Za-z0-9_-]+$/.test(text) || text.length % 4 === 1) throw new Error('base64url');
+  const s = atob(text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - text.length % 4) % 4));
+  return Uint8Array.from(s, c => c.charCodeAt(0));
+}
+
+const NOT_A_PASS = 'That is not a club pass. Copy the whole pass from the club post; it starts with HWKCLUB1.';
+const DAMAGED = 'This club pass is incomplete or damaged. Copy the whole pass from the club post again.';
+// Parses the text form only; says nothing about the signature.
+function parseClubPass(text) {
+  if (typeof text !== 'string') return { ok: false, reason: NOT_A_PASS };
+  const parts = text.split('.');
+  if (parts.length !== 3 || parts[0] !== CLUB_PASS_PREFIX) return { ok: false, reason: NOT_A_PASS };
+  let payload, signature;
+  try {
+    payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromB64url(parts[1])));
+    signature = fromB64url(parts[2]);
+  } catch { return { ok: false, reason: DAMAGED }; }
+  if (signature.length !== 64 || !payload || typeof payload !== 'object' || payload.kind !== CLUB_PASS_KIND || payload.v !== 1
+      || typeof payload.month !== 'string' || !MONTH_RE.test(payload.month) || typeof payload.exp !== 'string'
+      || Date.parse(payload.exp) !== clubPassExpiry(payload.month)) {
+    return { ok: false, reason: DAMAGED };
+  }
+  return { ok: true, month: payload.month, expiresAt: clubPassExpiry(payload.month), signature, signed: new TextEncoder().encode(`${parts[0]}.${parts[1]}`) };
+}
+
+function createClubAdapter({ publicKey = CLUB_PUBLIC_KEY, now = () => Date.now(), subtle = globalThis.crypto?.subtle } = {}) {
+  let keyPromise = null;
+  const importKey = () => (keyPromise ??= subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: publicKey.x, y: publicKey.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']));
+  return Object.freeze({
+    name: 'club',
+    acceptsKeys: true,
+    verifyOnLoad: true,
+    normalize: key => key.replace(/\s+/g, ''),
+    async validate(key) {
+      try {
+        const pass = parseClubPass(key);
+        if (!pass.ok) return { valid: false, reason: pass.reason };
+        if (!subtle || !publicKey) return { valid: false, reason: 'This browser cannot check club passes here. Open the app over https in a current browser.' };
+        const genuine = await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await importKey(), pass.signature, pass.signed);
+        if (!genuine) return { valid: false, reason: 'This club pass is not genuine. Copy the whole pass from the club post again.' };
+        const info = { month: pass.month, expiresAt: pass.expiresAt };
+        if (now() >= pass.expiresAt) return { valid: false, expired: true, ...info, reason: `The club pass for ${monthName(pass.month)} expired at the end of ${lastDayText(pass.expiresAt)} (UTC). Paste the current pass from the club to turn Pro on again.` };
+        return { valid: true, ...info, reason: `Club pass for ${monthName(pass.month)} accepted. Pro is on until the end of ${lastDayText(pass.expiresAt)} (UTC).` };
+      } catch {
+        return { valid: false, reason: 'This club pass could not be checked. Copy the whole pass from the club post again.' };
+      }
+    }
+  });
+}
+
+const noneAdapter = Object.freeze({
+  name: 'none',
+  acceptsKeys: false,
+  validate() { return { valid: false, reason: 'Pro licences are not on sale yet.' }; }
+});
+
+
+const proAdapters = {
+  club: () => createClubAdapter(),
+  none: () => noneAdapter,
+};
+
+function adapterFor(name) {
+  if (!Object.hasOwn(proAdapters, name)) throw new Error(`Unknown Pro adapter: ${name}`);
+  return proAdapters[name]();
+}
+
+function proRead(storage) {
+  try {
+    const raw = storage?.getItem(PRO_STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data.adapter !== 'string' || typeof data.key !== 'string') return null;
+    return data;
+  } catch { return null; }
+}
+
+function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = () => Date.now() } = {}) {
+  if (!PRO_MODES.includes(mode)) throw new Error(`PRO_MODE must be one of: ${PRO_MODES.join(', ')}.`);
+  if (!adapter || typeof adapter.name !== 'string' || typeof adapter.validate !== 'function') throw new Error('Invalid Pro adapter.');
+  const verifyOnLoad = adapter.verifyOnLoad === true;
+  const isClub = adapter.name === 'club';
+  // Result of the last check of the stored key (verifyOnLoad adapters only).
+  let checked = null;
+  const stored = () => { const s = proRead(storage); return s && s.adapter === adapter.name ? s : null; };
+  const isPro = () => {
+    if (adapter.name === 'none') return false;
+    const state = stored();
+    if (!state) return false;
+    if (!verifyOnLoad) return true;
+    return checked !== null && checked.key === state.key && checked.valid && (checked.expiresAt === undefined || now() < checked.expiresAt);
+  };
+  const remember = (key, result) => { checked = { key, valid: result.valid === true, expired: result.expired === true, month: result.month, expiresAt: result.expiresAt, reason: typeof result.reason === 'string' ? result.reason : '' }; };
+  return Object.freeze({
+    mode,
+    adapterName: adapter.name,
+    acceptsKeys: adapter.acceptsKeys === true,
+    isPro,
+    // 'on' when Pro is active; otherwise 'locked' (shown with a lock) or 'hidden'.
+    feature() { return isPro() ? 'on' : mode; },
+    // Re-checks the stored key (signature and expiry). Call on every page load.
+    // Never throws. Returns { active, stored, expired, reason }; reason says why a stored key is off.
+    async refresh() {
+      const state = stored();
+      if (!state) { checked = null; return { active: false, stored: false, expired: false, reason: '' }; }
+      if (!verifyOnLoad) return { active: isPro(), stored: true, expired: false, reason: '' };
+      let result;
+      try { result = await adapter.validate(state.key); } catch { result = null; }
+      remember(state.key, result || { valid: false, reason: 'The stored club pass could not be checked.' });
+      const active = isPro();
+      return { active, stored: true, expired: result?.expired === true, reason: active ? '' : `Pro is off. ${checked.reason || 'The stored club pass is not valid.'}` };
+    },
+    // Why a stored key is not active (empty when Pro is on or nothing is stored).
+    storedProblem() {
+      const state = stored();
+      if (!state || !verifyOnLoad || isPro() || !checked || checked.key !== state.key) return '';
+      if ((checked.valid || checked.expired) && checked.expiresAt !== undefined) return `The club pass for ${monthName(checked.month)} expired at the end of ${lastDayText(checked.expiresAt)} (UTC).`;
+      return checked.reason;
+    },
+    hasStoredKey() { return stored() !== null; },
+    async activate(key) {
+      const empty = isClub ? 'Paste the club pass first.' : 'Enter a licence key.';
+      if (typeof key !== 'string') return { valid: false, reason: empty };
+      const trimmed = typeof adapter.normalize === 'function' ? adapter.normalize(key) : key.trim();
+      if (!trimmed) return { valid: false, reason: empty };
+      if (trimmed.length > 600 || /[^\x21-\x7e]/.test(trimmed)) return { valid: false, reason: isClub ? NOT_A_PASS : 'Enter a licence key.' };
+      let result;
+      try { result = await adapter.validate(trimmed); } catch { result = null; }
+      const valid = result?.valid === true;
+      const reason = typeof result?.reason === 'string' ? result.reason : '';
+      if (!valid) return { valid: false, reason: reason || 'That licence key is not valid.' };
+      try {
+        storage.setItem(PRO_STORAGE_KEY, JSON.stringify({ adapter: adapter.name, key: trimmed }));
+        if (verifyOnLoad) remember(trimmed, result);
+        if (!isPro()) throw new Error('readback');
+      } catch { checked = null; return { valid: false, reason: 'The key is valid, but this browser blocked storing it.' }; }
+      return { valid: true, reason };
+    },
+    deactivate() {
+      try { storage?.removeItem(PRO_STORAGE_KEY); } catch { /* storage blocked: nothing stored */ }
+      checked = null;
+      return !isPro();
+    }
+  });
+}
+
+// Fills the shared parts of the Pro panel (status line, club link, pass form,
+// remove button). `ui` looks an element up by id; missing elements are skipped.
+function renderProPanel(entitlement, ui) {
+  const pro = entitlement.isPro();
+  const set = (id, fn) => { const el = ui(id); if (el) fn(el); };
+  set('pro-status', el => { el.textContent = proStatusText(entitlement); });
+  set('club-link', el => { el.href = CLUB_URL; });
+  set('pro-key-form', el => { el.hidden = pro || !entitlement.acceptsKeys; });
+  set('pro-deactivate', el => { el.hidden = !entitlement.hasStoredKey(); });
+  // Plain, persistent line while a stored pass is expired or invalid; never blocks anything.
+  set('pro-notice', el => {
+    const problem = pro ? '' : entitlement.storedProblem();
+    el.hidden = !problem;
+    el.textContent = problem ? `Pro is off. ${problem} Everything you made stays available: viewing, editing, downloads, backup and restore all still work. Open Pro to paste the current pass or remove the old one.` : '';
+  });
+}
+// Shows a pass check result under the field.
+function showPassMessage(el, result) {
+  if (!el) return;
+  el.textContent = result.reason;
+  el.dataset.state = result.valid ? 'ok' : 'error';
+}
+
+// Text for the Pro panel status line, shared by every app.
+function proStatusText(entitlement) {
+  if (entitlement.isPro()) return entitlement.adapterName === 'club' ? 'Pro is active in this browser through your club pass.' : 'Pro is active in this browser.';
+  const problem = entitlement.storedProblem();
+  if (problem) return `Free edition. ${problem} Everything you made stays available.`;
+  if (entitlement.adapterName === 'club') return 'Free edition. Pro is included with membership of Tommie\u2019s club on Printables.';
+  return entitlement.acceptsKeys ? 'Free edition. Enter a licence key to turn on Pro.' : 'Free edition. Pro is not available to buy yet; everything in the free edition works without it.';
+}
+
+// ---- viewer.mjs
+// BoardBox preview: a small software renderer with a depth buffer (flat
+// shading, 2x supersampling on 1x screens, orbit by drag/keys, wheel zoom).
+// No WebGL, no dependencies, no network.
+function boxMesh(x0, y0, z0, x1, y1, z1) {
+  const p = [x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1];
+  const f = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
+  return { positions: new Float32Array(p), indices: new Uint32Array(f) };
+}
+
+const DEFAULT_VIEW = Object.freeze({ yaw: -0.65, pitch: 0.62, zoom: 1 });
+const BG = [251, 250, 246];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+
+// Renders items ({positions, indices, color:[r,g,b], offset?}) into RGBA pixels
+// of size W x H. Orthographic view; every pixel keeps the nearest surface
+// (z-buffer), so nothing shows through a closed wall.
+function rasterize(items, view, W, H, ss = 1) {
+  const w = W * ss, h = H * ss;
+  const color = new Uint8ClampedArray(w * h * 3);
+  for (let i = 0; i < w * h; i++) { color[i * 3] = BG[0]; color[i * 3 + 1] = BG[1]; color[i * 3 + 2] = BG[2]; }
+  const depth = new Float32Array(w * h).fill(Infinity);
+  if (items.length) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const it of items) for (let i = 0; i < it.positions.length; i += 3) for (let j = 0; j < 3; j++) {
+      const v = it.positions[i + j] + (it.offset?.[j] || 0);
+      if (v < min[j]) min[j] = v; if (v > max[j]) max[j] = v;
+    }
+    const c = min.map((v, j) => (v + max[j]) / 2);
+    const R = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 || 1;
+    const scale = (Math.min(w, h) * 0.9) / (2 * R) * view.zoom;
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const light = norm([-0.35, -0.55, 0.75]);
+    for (const it of items) {
+      const P = it.positions, I = it.indices, o = it.offset || [0, 0, 0];
+      const n = P.length / 3, sx = new Float32Array(n), syy = new Float32Array(n), dz = new Float32Array(n), wx = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const x = P[i * 3] + o[0] - c[0], y = P[i * 3 + 1] + o[1] - c[1], z = P[i * 3 + 2] + o[2] - c[2];
+        const X = cy * x - sy * y, Y = sy * x + cy * y;
+        wx[i * 3] = X; wx[i * 3 + 1] = Y; wx[i * 3 + 2] = z;
+        sx[i] = w / 2 + X * scale; syy[i] = h / 2 - (Y * sp + z * cp) * scale; dz[i] = Y * cp - z * sp;
+      }
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t], b = I[t + 1], d = I[t + 2];
+        const ux = wx[b * 3] - wx[a * 3], uy = wx[b * 3 + 1] - wx[a * 3 + 1], uz = wx[b * 3 + 2] - wx[a * 3 + 2];
+        const vx = wx[d * 3] - wx[a * 3], vy = wx[d * 3 + 1] - wx[a * 3 + 1], vz = wx[d * 3 + 2] - wx[a * 3 + 2];
+        const nn = norm([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]);
+        if (nn[1] * cp - nn[2] * sp > 1e-6) continue; // facing away
+        const k = 0.42 + 0.58 * Math.max(0, nn[0] * light[0] + nn[1] * light[1] + nn[2] * light[2]);
+        const cr = it.color[0] * k, cg = it.color[1] * k, cb = it.color[2] * k;
+        const x0 = sx[a], y0 = syy[a], x1 = sx[b], y1 = syy[b], x2 = sx[d], y2 = syy[d];
+        const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+        if (Math.abs(area) < 1e-9) continue;
+        const bx0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), bx1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const by0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), by1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const inv = 1 / area, z0 = dz[a], z1 = dz[b], z2 = dz[d], eps = -1e-6;
+        for (let py = by0; py <= by1; py++) {
+          const cyp = py + 0.5;
+          for (let px = bx0; px <= bx1; px++) {
+            const cxp = px + 0.5;
+            const w0 = ((x1 - cxp) * (y2 - cyp) - (x2 - cxp) * (y1 - cyp)) * inv;
+            const w1 = ((x2 - cxp) * (y0 - cyp) - (x0 - cxp) * (y2 - cyp)) * inv;
+            const w2 = 1 - w0 - w1;
+            if (w0 < eps || w1 < eps || w2 < eps) continue;
+            const zz = w0 * z0 + w1 * z1 + w2 * z2, idx = py * w + px;
+            if (zz >= depth[idx]) continue;
+            depth[idx] = zz; color[idx * 3] = cr; color[idx * 3 + 1] = cg; color[idx * 3 + 2] = cb;
+          }
+        }
+      }
+    }
+  }
+  // Downsample (box filter) to W x H RGBA.
+  const out = new Uint8ClampedArray(W * H * 4), n2 = ss * ss;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, g = 0, b = 0;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) { const q = ((y * ss + j) * w + x * ss + i) * 3; r += color[q]; g += color[q + 1]; b += color[q + 2]; }
+    const o = (y * W + x) * 4; out[o] = r / n2; out[o + 1] = g / n2; out[o + 2] = b / n2; out[o + 3] = 255;
+  }
+  return out;
+}
+
+function createViewer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const view = { ...DEFAULT_VIEW };
+  let items = [];
+
+  function draw() {
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200, dpr = globalThis.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const px = rasterize(items, view, W, H, dpr < 1.5 ? 2 : 1);
+    ctx.putImageData(new ImageData(px, W, H), 0, 0);
+  }
+
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    view.yaw += (e.clientX - drag.x) * 0.01; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY }; draw();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.min(4, Math.max(0.4, view.zoom * (e.deltaY > 0 ? 0.9 : 1.1))); draw(); }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const step = { ArrowLeft: ['yaw', -0.1], ArrowRight: ['yaw', 0.1], ArrowUp: ['pitch', -0.1], ArrowDown: ['pitch', 0.1] }[e.key];
+    if (step) { e.preventDefault(); view[step[0]] += step[1]; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch)); draw(); }
+    if (e.key === '+' || e.key === '=') { view.zoom = Math.min(4, view.zoom * 1.1); draw(); }
+    if (e.key === '-') { view.zoom = Math.max(0.4, view.zoom / 1.1); draw(); }
+  });
+  if (globalThis.ResizeObserver) new ResizeObserver(() => draw()).observe(canvas);
+  return {
+    set(list) { items = list; draw(); },
+    reset() { Object.assign(view, DEFAULT_VIEW); draw(); },
+    draw
+  };
+}
+
+// ---- app.mjs
+// BoardBox UI. Geometry runs in worker.js (manifold-3d); this file holds the
+// controls, the preview and the free / Pro gating.
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+const feature = () => entitlement.feature();
+const lockTag = key => `<button type="button" class="pro-lock" data-pro="${key}"><span class="pro-badge">PRO</span> ${esc(PRO_FEATURES.find(f => f.key === key).title)}</button>`;
+
+const CUSTOM_ID = 'custom';
+let params = { ...DEFAULTS };
+let customBoard = null;
+let last = null, buildCount = 0, pending = 0, timer = 0, reqId = 0;
+const waiting = new Map();
+const viewer = createViewer(ui('view'));
+const DIM_KEYS = ['wall', 'clearance', 'standoff', 'headroom', 'portMargin'];
+
+const currentBoard = () => params.board === CUSTOM_ID ? customBoard : BOARDS.find(b => b.id === params.board);
+
+// ---- worker ------------------------------------------------------------------
+const worker = new Worker('worker.js', { type: 'module' });
+const workerReady = new Promise((resolve, reject) => {
+  worker.addEventListener('message', ({ data }) => {
+    if (data.type === 'ready') return resolve();
+    if (data.type === 'fatal') return reject(new Error(data.error));
+    const done = waiting.get(data.id);
+    if (done) { waiting.delete(data.id); done(data); }
+  });
+  worker.addEventListener('error', e => reject(new Error(e.message || 'The geometry worker failed to start.')));
+});
+function ask(message) {
+  return workerReady.then(() => new Promise(resolve => { const id = ++reqId; waiting.set(id, resolve); worker.postMessage({ ...message, id }); }));
+}
+
+// ---- rendering -----------------------------------------------------------------
+function renderBoardSelect() {
+  const options = BOARDS.map(b => `<option value="${b.id}">${esc(b.name)}</option>`);
+  if (feature() !== 'hidden') options.push(`<option value="${CUSTOM_ID}">${isPro() ? 'Custom board' : 'Custom board (Pro)'}</option>`);
+  ui('board').innerHTML = options.join('');
+  ui('board').value = params.board === CUSTOM_ID && !customBoard ? BOARDS[0].id : params.board;
+}
+function renderBoardInfo() {
+  const b = currentBoard();
+  if (!b) { ui('board-info').innerHTML = ''; return; }
+  const src = (b.source || []).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a> <span>(${esc(s.where)})</span>`).join('<br>');
+  ui('board-info').innerHTML = `<strong>${esc(b.name)}</strong> · ${b.board.w} × ${b.board.d} mm · ${b.holes.length} holes · ${b.ports.length} port openings<br>${src ? `Source: ${src}<br>` : 'Your own measurements.<br>'}${b.caseNote ? `<span class="case-note">${esc(b.caseNote)}</span><br>` : ''}Clones and other revisions vary: print the fit test first.`;
+}
+function renderDims() {
+  const b = currentBoard();
+  const minH = b ? minHeadroom(b, params.portMargin) : RANGES.headroom.min;
+  ui('dims').innerHTML = DIM_KEYS.map(key => {
+    const r = RANGES[key], min = key === 'headroom' ? minH : r.min;
+    const value = key === 'headroom' ? (last?.params?.headroom ?? params.headroom ?? '') : params[key];
+    return `<label class="field" for="p-${key}"><span>${esc(r.label)} (mm)</span><input id="p-${key}" data-param="${key}" type="number" inputmode="decimal" min="${min}" max="${r.max}" step="${r.step}" value="${esc(value)}"></label>`;
+  }).join('');
+}
+// Project files are free in every edition (the user's own data).
+const PROJECT_GROUP = '<fieldset class="group"><legend>Project</legend><div class="button-row"><button type="button" id="save-project" class="quiet">Save project</button><button type="button" id="open-project" class="quiet">Open project</button><input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file"></div></fieldset>';
+function renderProControls() {
+  const state = feature();
+  const box = ui('pro-controls');
+  if (state === 'hidden') { box.innerHTML = PROJECT_GROUP; return; }
+  if (state === 'locked') { box.innerHTML = `<fieldset class="group"><legend>Pro</legend><div class="button-row">${['label', 'ears', 'custom'].map(lockTag).join('')}</div></fieldset>${PROJECT_GROUP}`; return; }
+  box.innerHTML = `<fieldset class="group"><legend>Pro</legend>
+    <label class="field" for="p-label"><span>Label on the lid (engraved)</span><input id="p-label" data-param="label" type="text" maxlength="${LABEL_MAX}" value="${esc(params.label)}" placeholder="e.g. PI HOLE"></label>
+    <label class="check" for="p-ears"><input type="checkbox" id="p-ears" data-param="ears"${params.ears ? ' checked' : ''}> Wall-mount ears</label></fieldset>${PROJECT_GROUP}`;
+}
+function render3mfSlot() {
+  const state = feature();
+  ui('slot-3mf').innerHTML = state === 'on' ? '<button id="dl-3mf" type="button">3MF (base + lid)</button>' : state === 'locked' ? lockTag('3mf') : '';
+  if (ui('dl-3mf')) ui('dl-3mf').disabled = !last;
+}
+function renderCustomEditor() {
+  const show = params.board === CUSTOM_ID && feature() === 'on';
+  const box = ui('custom-editor');
+  box.hidden = !show;
+  if (!show) return;
+  const b = customBoard || { name: 'My board', board: { w: 60, d: 40, thickness: 1.6 }, holes: [{ x: 3.5, y: 3.5, d: 2.7 }, { x: 56.5, y: 3.5, d: 2.7 }, { x: 3.5, y: 36.5, d: 2.7 }, { x: 56.5, y: 36.5, d: 2.7 }], ports: [{ edge: 'front', pos: 12, w: 9, h: 3.2, z0: 0 }] };
+  box.innerHTML = `<label class="field" for="c-name"><span>Name</span><input id="c-name" type="text" maxlength="40" value="${esc(b.name)}"></label>
+    <div class="dims"><label class="field" for="c-w"><span>Width</span><input id="c-w" type="number" step="0.01" value="${b.board.w}"></label><label class="field" for="c-d"><span>Depth</span><input id="c-d" type="number" step="0.01" value="${b.board.d}"></label><label class="field" for="c-t"><span>PCB</span><input id="c-t" type="number" step="0.1" value="${b.board.thickness}"></label></div>
+    <label class="field" for="c-holes"><span>Holes: x, y, diameter (one per line)</span><textarea id="c-holes" rows="4">${esc(b.holes.map(h => `${h.x}, ${h.y}, ${h.d}`).join('\n'))}</textarea></label>
+    <label class="field" for="c-ports"><span>Ports: edge, centre, width, height, bottom</span><textarea id="c-ports" rows="4">${esc(b.ports.map(p => `${p.edge}, ${p.pos}, ${p.w}, ${p.h}, ${p.z0 || 0}`).join('\n'))}</textarea></label>
+    <p class="micro">x from the left edge, y from the front edge, seen from the top. Edges: front, back, left, right. Port bottom is measured from the top of the PCB.</p>
+    <div class="button-row"><button type="button" id="apply-custom">Use this board</button></div><p id="custom-errors" class="micro" aria-live="polite"></p>`;
+}
+function renderPro() {
+  const pro = isPro();
+  document.documentElement.dataset.edition = pro ? 'pro' : 'free';
+  ui('edition').textContent = `${pro ? 'PRO' : 'FREE'} EDITION · V${VERSION}`;
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+function renderAll() { renderPro(); renderBoardSelect(); renderBoardInfo(); renderCustomEditor(); renderDims(); renderProControls(); render3mfSlot(); }
+
+function showNotes(list, warn = false) {
+  ui('notes').innerHTML = list.map(n => `<p${warn ? ' class="warn"' : ''}>${esc(n)}</p>`).join('');
+}
+
+function updateView() {
+  if (!last) return;
+  const { meshes, layout: L } = last;
+  const mode = ui('show-lid').value;
+  const list = [{ ...meshes.base, color: [222, 216, 204] }];
+  if (mode !== 'off') list.push({ ...meshes.lid, color: [176, 196, 214], offset: [0, 0, mode === 'lifted' ? Math.max(14, L.baseTop * 0.6) : 0] });
+  if (ui('show-board').checked) {
+    const b = currentBoard();
+    list.push({ ...boxMesh(0, 0, L.pcbBottom, L.board.w, L.board.d, L.pcbTop), color: [70, 128, 88] });
+    for (const p of b.ports) {
+      const z0 = L.pcbTop + (p.z0 || 0), z1 = z0 + p.h, h = p.w / 2, ov = p.overhang || 0, dep = Math.min(10, p.edge === 'front' || p.edge === 'back' ? L.board.d / 2 : L.board.w / 2);
+      const box = { front: [p.pos - h, -ov, z0, p.pos + h, dep, z1], back: [p.pos - h, L.board.d - dep, z0, p.pos + h, L.board.d + ov, z1], left: [-ov, p.pos - h, z0, dep, p.pos + h, z1], right: [L.board.w - dep, p.pos - h, z0, L.board.w + ov, p.pos + h, z1] }[p.edge];
+      list.push({ ...boxMesh(...box), color: [150, 150, 146] });
+    }
+  }
+  viewer.set(list);
+}
+
+// ---- build ---------------------------------------------------------------------
+function schedule(delay = 120) { clearTimeout(timer); timer = setTimeout(rebuild, delay); }
+async function rebuild() {
+  const board = currentBoard();
+  if (!board) return;
+  const ticket = ++pending;
+  ui('status').textContent = 'Building…';
+  const result = await ask({ type: 'build', board, params: effectiveParams({ ...params }, isPro()) });
+  if (ticket !== pending) return;
+  if (!result.ok) { ui('status').textContent = 'Could not build this case.'; showNotes([result.error], true); return; }
+  last = result;
+  buildCount++;
+  const tris = result.tris.base + result.tris.lid;
+  const size = extent(result.meshes.base.positions);
+  ui('status').textContent = `${board.name} · outer ${fmt(size[0])} × ${fmt(size[1])} × ${fmt(result.layout.baseTop + result.layout.lidT)} mm · ${tris} triangles · ${result.ms} ms`;
+  showNotes(result.notes);
+  const hr = ui('p-headroom');
+  if (hr && document.activeElement !== hr) { hr.value = result.params.headroom; hr.min = minHeadroom(board, result.params.portMargin); }
+  for (const id of ['dl-base', 'dl-lid', 'dl-fit', 'dl-3mf']) if (ui(id)) ui(id).disabled = false;
+  updateView();
+  document.documentElement.dataset.build = String(buildCount);
+  document.documentElement.dataset.ready = 'true';
+}
+const fmt = v => (Math.round(v * 10) / 10).toString();
+function extent(P) {
+  const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+  for (let i = 0; i < P.length; i += 3) for (let j = 0; j < 2; j++) { lo[j] = Math.min(lo[j], P[i + j]); hi[j] = Math.max(hi[j], P[i + j]); }
+  return [hi[0] - lo[0], hi[1] - lo[1]];
+}
+
+async function download(kind) {
+  if (!canUse(kind, isPro())) return openPro(kind);
+  const board = currentBoard();
+  const button = ui(`dl-${kind}`);
+  if (button) button.disabled = true;
+  try {
+    const result = await ask({ type: 'export', board, params: effectiveParams({ ...params }, isPro()), kind, title: `BoardBox ${board.name}` });
+    if (!result.ok) { showNotes([`Export failed: ${result.error}`], true); return; }
+    const slug = (board.id || 'custom').replace(/[^a-z0-9-]/gi, '-').toLowerCase();
+    const name = kind === '3mf' ? `boardbox-${slug}.3mf` : `boardbox-${slug}-${kind === 'fit' ? 'fit-test' : kind}.stl`;
+    saveBytes(result.bytes, name, kind === '3mf' ? 'model/3mf' : 'model/stl');
+  } finally { if (button) button.disabled = false; }
+}
+function saveBytes(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function applyCustom() {
+  const num = v => Number(String(v).trim());
+  const lines = id => ui(id).value.split('\n').map(l => l.trim()).filter(Boolean).map(l => l.split(',').map(s => s.trim()));
+  const board = {
+    id: CUSTOM_ID, name: ui('c-name').value.trim() || 'Custom board', maker: '',
+    board: { w: num(ui('c-w').value), d: num(ui('c-d').value), thickness: num(ui('c-t').value), cornerRadius: 0 },
+    holes: lines('c-holes').map(([x, y, d]) => ({ x: num(x), y: num(y), d: num(d) })),
+    ports: lines('c-ports').map(([edge, pos, w, h, z0], i) => ({ id: `port-${i + 1}`, label: `Port ${i + 1}`, edge: (edge || '').toLowerCase(), pos: num(pos), w: num(w), h: num(h), z0: z0 === undefined ? 0 : num(z0), shape: 'rect', overhang: 0 })),
+    standoffMaxOD: null, source: [], notes: ''
+  };
+  const errors = validateBoard(board);
+  ui('custom-errors').textContent = errors.join(' ');
+  if (errors.length) return;
+  customBoard = board;
+  renderBoardInfo(); renderDims(); schedule(0);
+}
+
+// ---- events --------------------------------------------------------------------
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.dataset.param) return;
+  const key = el.dataset.param;
+  if (key === 'ears') params.ears = el.checked;
+  else if (key === 'label') params.label = el.value;
+  else params[key] = el.value === '' ? (key === 'headroom' ? null : DEFAULTS[key]) : Number(el.value);
+  schedule();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'board') {
+    if (el.value === CUSTOM_ID && feature() !== 'on') { el.value = params.board; openPro('custom'); return; }
+    params.board = el.value; params.headroom = null;
+    heldCustom = false;
+    renderBoardInfo(); renderCustomEditor(); renderDims();
+    if (el.value === CUSTOM_ID && !customBoard) return;
+    schedule(0);
+  } else if (el.name === 'lid') { params.lid = el.value; schedule(0); }
+  else if (el.id === 'vents') { params.vents = el.checked; schedule(0); }
+  else if (el.id === 'show-lid' || el.id === 'show-board') updateView();
+  else if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => {
+      const project = importProject(text);
+      customBoard = project.customBoard && validateBoard(project.customBoard).length === 0 ? project.customBoard : null;
+      params = { ...DEFAULTS, ...project.params };
+      if (params.board === CUSTOM_ID && !customBoard) params.board = DEFAULTS.board;
+      heldCustom = false;
+      const held = syncCustomHold();
+      syncInputs(); renderAll(); schedule(0);
+      showNotes(['Project opened.', ...(held ? [held] : []), ...(!isPro() && (params.label || params.ears) ? ['The lid label and wall-mount ears in this project need Pro; they are kept in the project but left off the case.'] : [])]);
+    }).catch(error => showNotes([error.message], true)).finally(() => { el.value = ''; });
+  }
+});
+function syncInputs() {
+  ui(params.lid === 'snap' ? 'lid-snap' : 'lid-screw').checked = true;
+  ui('vents').checked = params.vents !== false;
+}
+const actions = {
+  'dl-base': () => download('base'), 'dl-lid': () => download('lid'), 'dl-fit': () => download('fit'), 'dl-3mf': () => download('3mf'),
+  'reset-view': () => viewer.reset(),
+  'open-pro': () => openPro(),
+  'close-pro': () => ui('pro-dialog').close(),
+  'apply-custom': applyCustom,
+  // Project files are the user's own data: free, and they keep the Pro settings (label, ears,
+  // custom board) even while Pro is off, so nothing is lost when a pass expires.
+  'save-project': () => { const board = heldCustom ? CUSTOM_ID : params.board; saveBytes(new TextEncoder().encode(exportProject({ ...(last?.params || params), label: sanitizeLabel(params.label), ears: params.ears, board, headroom: params.headroom }, customBoard)), `boardbox-project-${board}.json`, 'application/json'); },
+  'open-project': () => ui('project-file').click(),
+  'pro-deactivate': () => { entitlement.deactivate(); ui('pro-key-message').textContent = ''; afterProChange('Club pass removed. Pro is off in this browser.'); },
+  'pro-activate': async () => { const r = await entitlement.activate(ui('pro-key').value); showPassMessage(ui('pro-key-message'), r); if (r.valid) { ui('pro-key').value = ''; afterProChange('Pro is on. Thank you for supporting the club.'); } }
+};
+function afterProChange(message) {
+  const held = syncCustomHold();
+  renderAll(); schedule(0); showNotes(held ? [message, held] : [message]);
+}
+// While Pro is off a custom board is kept (and saved with the project) but not built.
+let heldCustom = false;
+function syncCustomHold() {
+  if (!isPro() && params.board === CUSTOM_ID) {
+    params.board = DEFAULTS.board; heldCustom = Boolean(customBoard);
+    return heldCustom ? `Your custom board is kept and saved with the project, but it needs Pro to build. Showing ${BOARDS.find(b => b.id === params.board).name} instead.` : '';
+  }
+  if (isPro() && heldCustom && customBoard) { params.board = CUSTOM_ID; heldCustom = false; }
+  return '';
+}
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+
+renderAll();
+// The stored club pass is re-checked (signature and expiry) on every load, before the first build.
+entitlement.refresh().then(() => { syncCustomHold(); renderAll(); })
+  .then(() => workerReady).then(() => rebuild()).catch(error => { ui('status').textContent = 'The geometry engine could not start in this browser.'; showNotes([error.message], true); });
+</script>
+</body>
+</html>

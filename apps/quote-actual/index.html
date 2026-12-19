@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src about:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Quote 3D print jobs from slicer figures, lock the quote, then record what the job really cost. Runs in your browser; your data stays with you.">
+  <title>Quote vs Actual — 3D print job quotes and profit</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+.pro-badge{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.8px;border:1px solid var(--accent);color:var(--accent);padding:1px 4px;line-height:1.3;border-radius:var(--radius);vertical-align:1px}
+button.pro-lock{background:transparent;border:1px dashed var(--border);color:var(--muted);font-weight:500;text-align:left;display:inline-flex;gap:8px;align-items:center;min-height:34px}
+button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+.pro-features{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.pro-features li{border:1px solid var(--border);padding:10px 12px;display:grid;gap:2px;background:var(--surface)}
+.pro-features li.focus{border-color:var(--accent);background:var(--accent-soft)}
+.pro-features strong{font-size:13px}
+.pro-features span{font-size:12px;color:var(--muted);line-height:1.6}
+.pro-key-form{display:grid;gap:8px;margin:12px 0}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+/* Club pass panel */
+.club-note{margin:0;font-size:13px;line-height:1.6}
+.club-link{color:var(--accent)}
+.pro-key-form textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;min-height:64px}
+.pass-message{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pass-message:empty{display:none}
+.pass-message[data-state=ok]{color:var(--green);border-left:2px solid var(--green);padding-left:8px}
+.pass-message[data-state=error]{color:var(--red);border-left:2px solid var(--red);padding-left:8px}
+.pro-notice{margin:0;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--accent-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pro-notice[hidden]{display:none}
+
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);min-height:36px;padding:8px 12px;line-height:1.3;font-size:12px;font-weight:560;transition:background .12s,border-color .12s}button:hover{background:#eeeae1;border-color:#a69d90}button:disabled{cursor:not-allowed;opacity:.48}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.primary:hover{background:#29465f}button.quiet{background:transparent;border-color:transparent;padding-left:0;text-align:left;color:var(--accent)}button.quiet:hover{text-decoration:underline}button.danger{color:var(--red)}:focus-visible{outline:3px solid #779bb9;outline-offset:3px}a{color:var(--accent)}h1,h2,h3,p{margin:0}h2{font-size:17px;font-weight:620;letter-spacing:-.3px}h3{font-size:14px;font-weight:640}.eyebrow,.mono,.count,.status-badge{font-family:var(--mono)}.eyebrow{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}.micro{font-size:11px;line-height:1.6;color:var(--muted)}.skip-link{position:fixed;left:12px;top:-100px;background:var(--surface);z-index:20;padding:10px}.skip-link:focus{top:10px}.app-header{padding:25px 36px 22px;display:flex;justify-content:space-between;align-items:center;gap:20px;max-width:1780px;margin:auto}.brand{display:flex;align-items:center;gap:15px;min-width:0}.brand-mark{width:45px;height:45px;border:1px solid var(--accent);position:relative;display:grid;place-items:center;font-family:var(--mono);font-size:24px;line-height:1;color:var(--accent);flex:none}.brand-mark span{font-size:12px;position:absolute;right:2px;top:1px;background:var(--bg)}h1{font-size:27px;letter-spacing:-1.2px;font-weight:660;line-height:1.2}h1 span{font-weight:400;color:var(--muted);font-size:21px;margin-left:10px;letter-spacing:-.6px}.header-meta{display:flex;gap:23px;align-items:center}.offline-mark{font-family:var(--mono);font-size:10px;letter-spacing:.5px;color:var(--green);white-space:nowrap}.offline-mark:before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;background:var(--green)}.file-bar{border-block:1px solid var(--border);padding:11px 36px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#f0ede6}.file-bar p{font-size:12px;color:var(--muted)}.small-square{display:inline-block;width:6px;height:6px;border:1px solid var(--muted);margin-right:9px}.button-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.file-bar button{font-size:11px}.file-bar button span{margin-left:7px;color:var(--accent)}#notice{margin:16px 36px 0;padding:12px 15px;border:1px solid #a8bccc;background:var(--accent-soft);color:#28465e;font-size:13px;overflow-wrap:anywhere}#notice[data-kind=error]{border-color:#cba59b;background:#fbefe9;color:#843c2f}.workspace{max-width:1780px;margin:0 auto;padding:28px 36px 46px;display:grid;grid-template-columns:218px minmax(420px,1fr) 270px;gap:26px;align-items:start}.sidebar{min-width:0}.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.section-heading h2{font-size:14px}.count{font-size:11px;color:var(--muted)}.full{width:100%;text-align:left}.job-list{display:grid;gap:7px;margin:17px 0 14px;max-height:440px;overflow-y:auto}.list-empty{border:1px dashed var(--border);padding:22px 14px;text-align:center;color:var(--muted);font-size:12px}.job-select{display:block;text-align:left;width:100%;padding:12px;min-width:0;border-left:3px solid transparent}.job-select[aria-current=true]{border-color:#aebcc8;border-left:3px solid var(--accent);background:var(--accent-soft)}.job-select strong{display:block;font-size:12px;overflow-wrap:anywhere}.job-select .job-title{display:block;font-size:11px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:4px 0 9px}.job-meta{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}.example-button{background:transparent;border-style:dashed;font-size:11px;text-align:left;width:100%;color:var(--accent);margin-bottom:7px}.storage-panel{border-top:1px solid var(--border);margin-top:28px;padding-top:23px}.storage-panel h2{font-size:14px;margin:5px 0 13px}.check-label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:550;cursor:pointer}.check-label input{accent-color:var(--accent);width:16px;height:16px;margin:0}.storage-panel #storage-status{font-size:11px;line-height:1.6;color:var(--muted);margin:11px 0;overflow-wrap:anywhere}#storage-status[data-state=saved]{color:var(--green)}#storage-status[data-state=error]{color:var(--red)}.storage-actions{display:grid;gap:4px;margin-bottom:8px}.storage-actions button{font-size:11px;min-height:28px}.sidebar-foot{border-top:1px solid var(--border);margin-top:24px;padding-top:18px;color:var(--muted);font-size:10px}.sidebar-foot .mono{font-size:9px;letter-spacing:.7px}.sidebar-foot p{margin-top:8px;line-height:1.8}main{min-width:0}main:focus{outline:none}.editor-heading{display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:20px}.editor-heading h2{font-size:26px;line-height:1.2;letter-spacing:-.9px;overflow-wrap:anywhere}.editor-heading .job-subtitle{color:var(--muted);font-size:12px;margin-top:7px;overflow-wrap:anywhere}.status-badge{font-size:10px;letter-spacing:.8px;text-transform:uppercase;border:1px solid var(--border);padding:5px 8px;white-space:nowrap;background:var(--surface)}.status-badge.quoted{color:var(--accent);border-color:#abbccc;background:var(--accent-soft)}.status-badge.closed{color:var(--green);border-color:#aec3b8;background:#edf3ed}.workflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--border);margin-bottom:23px}.workflow div{font-size:11px;color:var(--muted);padding:11px 4px}.workflow .active{color:var(--accent);box-shadow:inset 0 -2px var(--accent);font-weight:650}.workflow span{font-family:var(--mono);font-size:10px;margin-right:7px}.panel{background:var(--surface);border:1px solid var(--border);margin-bottom:17px;min-width:0}.panel-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:baseline;justify-content:space-between;gap:12px}.panel-header p{font-size:11px;color:var(--muted)}.panel-body{padding:20px}.panel summary{cursor:pointer;list-style:none}.panel summary::-webkit-details-marker{display:none}.panel summary:after{content:"+";font-family:var(--mono);margin-left:auto;color:var(--accent);font-size:18px}.panel[open] summary:after{content:"−"}.panel:not([open]) .panel-header{border-bottom:0}.panel-header .eyebrow{margin:0 0 3px}.panel-header .snapshot-note{color:var(--accent);font-size:10px;font-family:var(--mono);text-align:right}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:block;min-width:0}.field>span,.field-label{display:block;font-size:11px;font-weight:600;margin-bottom:6px}.field .optional{font-size:10px;color:var(--muted);font-weight:400;margin-left:4px}.field.wide{grid-column:1/-1}input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-width:0;border:1px solid var(--border);border-radius:2px;padding:9px 10px;background:#fff;color:var(--text);font-size:13px;line-height:1.4}input.money{font-family:var(--mono);text-align:right;font-size:12px}input::placeholder,textarea::placeholder{color:#978d82;opacity:1}textarea{resize:vertical;min-height:78px}input:disabled,select:disabled,textarea:disabled{background:#f4f2ec;color:#6f665c;opacity:1;border-color:#e1dcd3}input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--red);background:#fff4f0}.input-suffix{position:relative}.input-suffix input{padding-right:47px!important}.input-suffix>span{position:absolute;right:10px;top:11px;font-family:var(--mono);font-size:10px;color:var(--muted);pointer-events:none}.subsection-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:25px 0 11px}.subsection-heading small{font-size:10px;color:var(--muted)}.item-table{border:1px solid var(--border)}.item-labels,.item-row{display:grid;grid-template-columns:minmax(90px,1fr) 57px 101px 29px;gap:7px;padding:10px}.item-labels{font-size:9px;letter-spacing:.4px;font-family:var(--mono);text-transform:uppercase;color:var(--muted);background:#f4f2ec;padding-block:7px}.item-row+.item-row{border-top:1px solid #e8e3db}.item-row input{padding:8px!important;font-size:12px!important}.item-row button{padding:4px;font-size:17px;min-height:34px}.item-row .quantity{text-align:center}.line-total{font-family:var(--mono);font-size:10px;text-align:right;color:var(--muted);margin-top:8px}.add-line{margin-top:9px;font-size:11px!important}.cost-help{font-size:11px;line-height:1.65;color:var(--muted);margin:0 0 12px}.planned-costs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border)}.plan-cost{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 10px;border-bottom:1px solid #e8e3db;min-width:0}.plan-cost:nth-child(odd){border-right:1px solid #e8e3db}.plan-cost:last-child{grid-column:1/-1;background:#f5f3ed;border-bottom:0;border-right:0}.plan-cost .cost-name{font-size:11px;font-weight:560}.plan-cost small{display:block;color:var(--muted);font-size:10px;font-weight:400;max-width:210px;line-height:1.4;margin-top:2px}.plan-cost input{width:93px!important;flex:none}.quote-note{margin-top:20px}.form-foot{padding:15px 20px;background:#f4f2ec;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px}.form-foot p{font-size:11px;color:var(--muted);max-width:340px}.form-foot button{flex:none}.actual-intro{background:var(--accent-soft);border-bottom:1px solid #d8e2e9;padding:14px 20px;font-size:11px;color:#385571}.actual-revenue{max-width:340px;margin-bottom:23px}.actual-head,.actual-row{display:grid;grid-template-columns:minmax(100px,1fr) 67px 110px 73px;gap:9px;align-items:center}.actual-head{font-family:var(--mono);font-size:9px;text-transform:uppercase;color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--border)}.actual-head span:not(:first-child){text-align:right}.actual-row{padding:12px 0;border-bottom:1px solid #e8e3db}.actual-row .cost-name{font-size:12px;font-weight:550;line-height:1.4}.actual-row .cost-name small{display:block;font-weight:400;color:var(--muted);font-size:10px;margin-top:3px;line-height:1.5}.actual-row .plan-value,.actual-row .variance-value{font-family:var(--mono);text-align:right;font-size:11px;overflow-wrap:anywhere}.actual-row.reserve-row{font-size:11px;color:var(--muted)}.reserve-row span:nth-child(3){text-align:right;font-family:var(--mono);font-size:10px}.negative{color:var(--red)!important}.positive{color:var(--green)!important}.actual-tools{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:12px 0 22px}.actual-tools p{font-size:10px;color:var(--muted)}.actual-tools button{font-size:10px;max-width:170px}.job-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:18px}.job-actions button{font-size:11px}.validation-box{border:1px solid #cba59b;background:#fbefe9;padding:13px 15px;margin-bottom:17px;color:#843c2f;font-size:12px}.validation-box button{margin-top:9px;font-size:11px}.summary-column{position:sticky;top:22px;min-width:0}.summary-card{border:1px solid var(--border);background:var(--surface)}.summary-top{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}.summary-top h2{font-size:14px}.currency-tag{font-family:var(--mono);font-size:10px;color:var(--accent);border:1px solid #bdcad5;padding:3px 6px}.metric{padding:15px 18px;border-bottom:1px solid #e7e1d8}.metric .metric-label{font-size:11px;color:var(--muted);margin-bottom:5px}.metric .metric-value{font-size:27px;letter-spacing:-.8px;line-height:1.25;font-variant-numeric:tabular-nums;font-weight:570;overflow-wrap:anywhere}.metric .metric-value.unknown{font-size:18px;font-weight:420;letter-spacing:-.3px;color:#8a8075;padding:5px 0}.metric .metric-value small{font-family:var(--mono);font-size:10px;font-weight:400;color:var(--muted);letter-spacing:0;margin-left:5px}.metric.key{background:var(--accent-soft)}.metric.key .metric-value{color:var(--accent)}.metric .metric-note{margin-top:6px;font-size:10px;color:var(--muted)}.metric.compact{display:flex;justify-content:space-between;align-items:center;gap:10px}.metric.compact .metric-value{font-size:13px;font-family:var(--mono);letter-spacing:0;text-align:right}.metric.compact .metric-label{margin:0}.summary-caption{padding:12px 18px;font-size:10px;color:var(--muted);line-height:1.65}.report-tools{margin-top:20px}.report-tools h3{font-size:12px;margin-bottom:9px}.report-tools .report-group{border:1px solid var(--border);padding:12px;background:var(--surface);margin-bottom:8px}.report-group p{font-size:11px;font-weight:600}.report-group small{display:block;font-size:10px;color:var(--muted);margin:3px 0 9px;line-height:1.5}.report-group button{font-size:10px;padding:6px 8px;min-height:30px}.report-warning{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.65}.summary-idle{border-top:2px solid var(--accent);padding:17px 0}.summary-idle h2{font-size:14px;line-height:1.5;margin-bottom:11px}.summary-idle p{font-size:12px;line-height:1.8;color:var(--muted)}.summary-idle .mono{display:block;font-size:10px;color:var(--accent);margin:24px 0 8px}.empty-state{border:1px solid var(--border);background:var(--surface)}.empty-art{height:175px;background-color:#f2f4f2;background-image:linear-gradient(#dae0de 1px,transparent 1px),linear-gradient(90deg,#dae0de 1px,transparent 1px);background-size:23px 23px;border-bottom:1px solid var(--border);display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden}.drawing-sheet{width:220px;height:108px;border:1px solid var(--accent);background:var(--surface);padding:15px 18px;color:var(--accent);box-shadow:8px 8px 0 #e2e7e7;position:relative}.drawing-sheet .mono{font-size:9px;letter-spacing:1px;display:flex;justify-content:space-between;border-bottom:1px solid #c2cdd4;padding-bottom:8px}.drawing-bars{display:flex;align-items:end;gap:11px;height:50px;margin-top:10px;border-bottom:1px solid var(--accent)}.drawing-bars i{display:block;width:25px;border:1px solid var(--accent);border-bottom:0;background:#eaf0f3}.drawing-bars i:nth-child(1){height:24px}.drawing-bars i:nth-child(2){height:39px}.drawing-bars i:nth-child(3){height:19px}.drawing-bars i:nth-child(4){height:31px}.drawing-bars span{font-family:var(--mono);font-size:23px;margin-left:auto;line-height:1;margin-bottom:10px}.empty-copy{padding:30px}.empty-copy h2{font-size:30px;line-height:1.2;letter-spacing:-1px;max-width:430px}.empty-copy .lead{color:var(--muted);font-size:13px;line-height:1.8;margin:13px 0 23px;max-width:430px}.empty-steps{margin-top:30px;border-top:1px solid var(--border)}.empty-step{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:16px 0;border-bottom:1px solid #e7e1d8}.empty-step .mono{font-size:11px;color:var(--accent);padding-top:3px}.empty-step h3{font-size:12px}.empty-step p{font-size:11px;color:var(--muted);margin-top:4px}.app-footer{padding:18px 36px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:18px;font-family:var(--mono);font-size:9px;letter-spacing:.25px;color:var(--muted)}dialog{padding:0;border:1px solid var(--border);border-radius:2px;background:var(--surface);color:var(--text);width:min(760px,calc(100% - 32px));max-height:90vh}dialog::backdrop{background:rgba(36,42,45,.36)}.dialog-header{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:20px 24px;border-bottom:1px solid var(--border)}.dialog-header h2{font-size:23px}.guide-body{padding:24px;line-height:1.85;font-size:13px}.guide-body>p{margin-bottom:17px;color:var(--muted)}.guide-body h3{margin:24px 0 8px}.guide-steps{padding-left:21px;margin:22px 0}.guide-steps li{margin-bottom:13px;padding-left:7px}.note-box{border:1px solid #b9c8d3;background:var(--accent-soft);padding:15px;font-size:12px;color:#385571}.report-dialog{width:min(1000px,calc(100% - 32px));height:90vh}.preview-help{font-size:11px;color:var(--muted);padding:12px 24px}#report-frame{display:block;width:100%;height:calc(100% - 147px);min-height:260px;border:0;border-top:1px solid var(--border);background:#fff}[hidden]{display:none!important}
+@media(min-width:1600px){.workspace{grid-template-columns:238px minmax(420px,1fr) 295px;gap:32px}.panel-body{padding:24px}.actual-head,.actual-row{grid-template-columns:minmax(130px,1fr) 83px 130px 95px}}
+@media(max-width:1190px){.app-header{padding:23px 24px}.file-bar{padding:11px 24px}.workspace{padding:25px 24px;grid-template-columns:180px minmax(380px,1fr);gap:22px}.summary-column{position:static;grid-column:2}.summary-card{display:grid;grid-template-columns:1fr 1fr}.summary-top,.summary-caption{grid-column:1/-1}.metric:nth-child(even){border-right:1px solid #e7e1d8}.report-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.report-tools h3,.report-warning{grid-column:1/-1}.report-tools .report-group{margin:0}.sidebar{grid-row:1/span 2}.header-meta{gap:12px}.offline-mark{display:none}.app-footer{padding-inline:24px}.summary-idle{max-width:500px}}
+@media(max-width:760px){.app-header{padding:20px 17px;align-items:start}.brand{gap:11px}.brand-mark{width:36px;height:39px;font-size:22px}h1{font-size:23px}h1 span{display:block;margin:4px 0 0;font-size:16px}.brand .eyebrow{font-size:8px;letter-spacing:.7px;margin-bottom:6px}.header-meta button{font-size:10px;max-width:70px;text-align:right;min-height:40px}.file-bar{padding:12px 17px;display:block}.file-bar p{font-size:10px;margin-bottom:10px}.file-bar .button-row{gap:6px}.file-bar button{font-size:10px;flex:1;padding:8px 6px;min-height:38px}.file-bar button span{display:none}#notice{margin:12px 17px 0}.workspace{padding:22px 17px 30px;grid-template-columns:minmax(0,1fr);gap:22px}.sidebar{display:contents}.job-panel{grid-row:1}.section-heading{margin-bottom:10px}.job-panel>.full{width:auto;min-width:140px}.job-list{display:flex;overflow-x:auto;max-height:180px;margin:12px 0 10px;padding-bottom:4px}.job-select{width:190px;min-width:190px}.list-empty{width:100%;padding:12px;text-align:left}.example-button{width:auto;min-height:34px}.job-panel>.micro{display:inline-block;font-size:9px;margin-left:3px;max-width:165px;vertical-align:middle}.storage-panel{grid-row:4;margin:0;padding:20px;background:#efede6;border:1px solid var(--border)}.sidebar-foot{grid-row:5;margin:0}.summary-column{grid-column:auto;grid-row:3}main{grid-row:2}.editor-heading h2{font-size:24px}.editor-heading{margin-bottom:15px}.workflow{margin-bottom:17px}.workflow div{font-size:10px}.workflow span{margin-right:4px}.panel-header{padding:15px}.panel-header h2{font-size:15px}.panel-header .snapshot-note{font-size:9px}.panel-body{padding:15px}.field-grid{gap:13px}.field>span{font-size:10px}.field .optional{font-size:9px}.item-labels,.item-row{grid-template-columns:minmax(65px,1fr) 40px 73px 24px;gap:5px;padding:8px}.item-labels{font-size:8px}.item-row input{font-size:11px!important;padding:8px 5px!important}.item-row button{font-size:14px;min-height:34px}.subsection-heading{margin-top:22px}.planned-costs{grid-template-columns:1fr}.plan-cost:nth-child(odd){border-right:0}.plan-cost input{width:110px!important}.plan-cost small{max-width:200px}.actual-head,.actual-row{grid-template-columns:minmax(85px,1fr) 51px 85px 51px;gap:7px}.actual-head{font-size:8px}.actual-row .cost-name{font-size:11px}.actual-row .cost-name small{font-size:9px}.actual-row input{font-size:11px!important;padding:9px 7px!important}.actual-row .plan-value,.actual-row .variance-value{font-size:9px}.reserve-row span:nth-child(3){font-size:9px}.actual-intro{padding:12px 15px;font-size:10px}.form-foot{padding:14px 15px;align-items:start;flex-direction:column;gap:12px}.form-foot p{font-size:10px}.form-foot button{width:100%;min-height:40px}.actual-tools{align-items:start}.actual-tools button{max-width:147px;font-size:9px}.actual-tools p{font-size:9px;padding-top:6px}.metric{padding:13px 12px}.metric .metric-value{font-size:23px}.metric .metric-value.unknown{font-size:15px}.metric .metric-label{font-size:10px}.metric .metric-value small{font-size:8px}.metric.compact{display:block}.metric.compact .metric-label{margin-bottom:5px}.metric.compact .metric-value{text-align:left;font-size:11px}.summary-caption{padding:12px}.summary-top{padding:13px 12px}.report-group button{font-size:9px;padding:7px 6px}.report-tools .report-group{padding:11px}.empty-art{height:145px}.empty-copy{padding:23px 20px}.empty-copy h2{font-size:27px}.empty-copy .lead{font-size:12px}.empty-copy .button-row button{font-size:11px}.app-footer{padding:17px;flex-direction:column;gap:7px;font-size:8px}.dialog-header{padding:16px;align-items:start}.dialog-header h2{font-size:19px}.dialog-header button{font-size:10px}.guide-body{padding:18px;font-size:12px}.preview-help{padding:10px 16px;font-size:10px}.report-dialog .dialog-header{flex-direction:column;gap:12px}#report-frame{height:calc(100% - 193px)}.report-dialog{height:92vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Quote vs Actual additions: 3D print helper, job limit, letterhead panel. */
+.print-helper{border:1px solid var(--border);background:#fbfaf6;margin:22px 0 4px;min-width:0}
+.print-helper>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px;padding:13px 14px;flex-wrap:wrap}
+.print-helper>summary::-webkit-details-marker{display:none}
+.print-helper>summary:after{content:"+";font-family:var(--mono);margin-left:auto;color:var(--accent);font-size:16px}
+.print-helper[open]>summary:after{content:"−"}
+.print-helper[open]>summary{border-bottom:1px solid var(--border)}
+.print-helper>summary .eyebrow{margin:0;color:var(--accent)}
+.print-helper .summary-title{font-size:13px;font-weight:600}
+.helper-body{padding:14px;display:grid;gap:14px;min-width:0}
+.helper-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 14px}
+.helper-field .unit{font-style:normal;font-family:var(--mono);font-weight:400;font-size:10px;color:var(--muted);margin-left:4px}
+.helper-field input{font-family:var(--mono);text-align:right}
+.helper-field small{display:block;margin-top:3px;line-height:1.4}
+.helper-profiles{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.helper-profiles .field{flex:1 1 150px}
+.helper-profiles button{min-height:38px}
+.helper-result{min-width:0;overflow-x:auto}
+.helper-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.helper-table th,.helper-table td{border-bottom:1px solid #e8e3db;padding:6px 8px;text-align:right}
+.helper-table th:first-child{text-align:left;font-weight:500}
+.helper-table thead th{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:500}
+.helper-table td{font-family:var(--mono)}
+.helper-table tr.sum th,.helper-table tr.sum td{font-weight:650;border-bottom:1px solid var(--border)}
+.helper-error{border:1px solid #cba59b;background:#fbefe9;color:#843c2f;padding:9px 12px;font-size:12px}
+.print-helper .action-bar{margin:0}
+.job-limit{margin:4px 0 10px;font-family:var(--mono);font-size:10px;letter-spacing:.4px}
+.job-limit[data-full=true]{color:var(--red)}
+.branding-panel{border-top:1px solid var(--border);margin-top:24px;padding-top:20px;display:grid;gap:10px}
+.branding-panel h2{font-size:14px;margin:0 0 4px}
+.branding-panel input[type=file]{font-size:11px;max-width:100%}
+.logo-preview{max-width:160px;max-height:64px;object-fit:contain;border:1px solid var(--border);background:#fff;padding:4px}
+@media(max-width:760px){.helper-grid{grid-template-columns:1fr 1fr}.helper-body{padding:12px}.branding-panel{grid-row:6;margin:0}}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">Q<span>↗</span></span><div><p class="eyebrow"><a class="shell-link" href="../../">Hawkridge apps</a> / 3D print jobs</p><h1>Quote <span>vs Actual</span></h1></div></div>
+    <div class="header-meta"><span class="offline-mark">Nothing is uploaded</span><button id="open-pro" class="quiet">What Pro adds</button><button id="open-guide" class="quiet">How it works <span aria-hidden="true">↗</span></button></div>
+  </header>
+  <p id="pro-notice" class="pro-notice" role="status" hidden></p>
+  <div class="file-bar" aria-label="Portable files">
+    <p><span class="small-square" aria-hidden="true"></span> Your jobs. Your files. No account.</p>
+    <div class="button-row"><button id="export-backup">Download backup <span aria-hidden="true">↓</span></button><button id="export-csv">CSV summary <span aria-hidden="true">↓</span></button><button id="import-backup">Import backup <span aria-hidden="true">↑</span></button><input id="import-file" type="file" accept=".json,application/json" hidden aria-label="Import JSON backup"></div>
+  </div>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Jobs and local saving">
+      <section class="job-panel"><div class="section-heading"><h2>Job ledger</h2><span id="job-count" class="count">00</span></div><p id="job-limit" class="job-limit micro" role="status"></p><button id="new-job" class="primary full">+ New job</button><div id="job-list" class="job-list"></div><button id="load-example" class="example-button">Load synthetic example <span aria-hidden="true">↗</span></button><p class="micro">Example data only. No real customer or completed work.</p></section>
+      <section class="storage-panel" aria-labelledby="storage-heading"><p class="eyebrow">Storage / your choice</p><h2 id="storage-heading">Keep a device copy?</h2><label class="check-label"><input id="save-device" type="checkbox"><span>Save on this device</span></label><p id="storage-status" role="status" data-state="memory">Memory only. Download a backup before leaving.</p><div class="storage-actions"><button id="recover-device" hidden>Download recovery copy</button><button id="forget-device" class="quiet">Forget device copy</button></div><p class="micro">A device copy is not a backup. Clearing browser data or switching browser makes it unavailable.</p></section>
+      <section id="branding-panel" class="branding-panel" aria-label="Customer quote letterhead" hidden></section>
+      <div class="sidebar-foot"><span id="edition-label" class="mono">FREE EDITION</span><p>No cloud sync. No tracking.<br>No money moves here.</p></div>
+    </aside>
+    <main id="main" tabindex="-1"><div id="editor"></div></main>
+    <aside id="summary" class="summary-column" aria-label="Selected job figures"></aside>
+  </div>
+  <footer class="app-footer"><span>Keep the estimate. Measure the difference.</span><span>Contribution ≠ business net profit · Taxes not calculated</span></footer>
+  <dialog id="guide-dialog" aria-labelledby="guide-title"><div class="dialog-header"><div><p class="eyebrow">Field guide / 01</p><h2 id="guide-title">From quote to actual.</h2></div><button id="close-guide" aria-label="Close guide">Close ×</button></div><div class="guide-body"><p class="lead">A small job ledger for 3D print jobs: see where the time and money really went. All work stays in this browser unless you download a file.</p><ol class="guide-steps"><li><strong>Price the print.</strong> Use the 3D print helper with your slicer figures: filament grams, print time, power draw, post-processing and a failure reserve. It adds ordinary quote lines and planned costs that you can still edit.</li><li><strong>Build the quote.</strong> Enter line items and planned costs. Blank means unknown, not zero. Enter an explicit 0 when there is no cost.</li><li><strong>Lock the original.</strong> Locking creates a snapshot of your price and assumptions. Customer quotes never include costs or internal notes. Duplicate a job to create a new quote; its actuals start blank.</li><li><strong>Record the whole job.</strong> Include actual reprints and failed attempts in your totals. Machine cost excludes labour and electricity. Include your own labour at the rate you choose.</li><li><strong>Close and compare.</strong> Complete every actual amount before closing. Reserve belongs to the plan only; it is not an extra actual expense. Reopen to correct actuals without rewriting the quote.</li></ol><h3>Know what the figures mean</h3><p>Contribution is revenue less the costs entered here. It is not business net profit: overhead, tax, depreciation or other expenses are only included if you explicitly account for them. No VAT, sales tax or currency conversion is calculated. Keep tax treatment consistent between revenue and costs. Jobs in different currencies are never added together.</p><p>Cost variance is actual minus planned (a positive number means an overrun). Contribution variance is actual minus planned (a negative number means you kept less). A cancelled job can have revenue 0 and incurred costs; its margin is not applicable, not 0%.</p><h3>Backups travel. Browser storage may not.</h3><p>Download a full JSON backup regularly and keep it somewhere safe. CSV and reports are useful exports, but cannot restore this ledger. Import replaces all jobs only after confirmation; it never silently merges. Save a backup before importing.</p><p>Optional device saving uses this browser's local storage, not the HTML file itself. Private browsing, file:// restrictions, storage limits, moving the file or clearing browser data can lose that copy. A saving warning means you should download a backup now. Forgetting the device copy keeps your current jobs in memory.</p><div class="note-box">This is a local working tool, not accounting software. Customer quote documents are not tax invoices. All built-in example data is synthetic.</div></div></dialog>
+  <dialog id="report-dialog" class="report-dialog" aria-labelledby="preview-title"><div class="dialog-header"><div><p class="eyebrow">Document preview</p><h2 id="preview-title">Customer quote</h2></div><div class="button-row"><button id="print-preview" class="primary">Print / save PDF</button><button id="close-preview">Close ×</button></div></div><p class="preview-help">Print from this preview, or download the HTML report and open it in your browser. Paper size and PDF destination are chosen in the print dialog.</p><iframe id="report-frame" title="Printable report preview" sandbox="allow-same-origin allow-modals"></iframe></dialog>
+  <dialog id="pro-dialog" class="pro-dialog" aria-labelledby="pro-title"><div class="dialog-header"><div><p class="eyebrow">Hawkridge Pro</p><h2 id="pro-title">What Pro adds</h2></div><button id="close-pro" aria-label="Close Pro panel">Close ×</button></div><div class="guide-body"><p id="pro-status" class="lead"></p><ul id="pro-features" class="pro-features"></ul><p class="micro">One club pass unlocks Pro in every Hawkridge app. Your jobs, backups, restores and customer quotes stay free, and Pro data is always included in your backups.</p><div id="pro-key-form" class="pro-key-form" hidden><p class="club-note">Pro is included with membership of <a id="club-link" class="club-link" target="_blank" rel="noopener noreferrer">Tommie’s club on Printables</a>. Members get a new club pass each month in the club. Paste it below: it is checked in this browser and nothing is sent anywhere.</p><label class="field" for="pro-key"><span>Club pass</span><textarea id="pro-key" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="800" placeholder="HWKCLUB1.…"></textarea></label><div class="button-row"><button id="pro-activate" type="button" class="primary">Turn on Pro</button></div><p id="pro-key-message" class="pass-message" role="status" aria-live="polite"></p></div><button id="pro-deactivate" class="quiet" hidden>Remove the club pass from this browser</button></div></dialog>
+  <noscript><p class="note-box">JavaScript is required to calculate and manage jobs. Nothing is sent to a server.</p></noscript>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"club","app":"quote-actual"});
+// ---- core.mjs
+const VERSION = '0.2.0';
+const STORAGE_KEY = 'workshop.quote-actual.v1';
+const COSTS = Object.freeze([
+  { key: 'material', label: 'Material', help: 'Total material, including supports, purge and actual reprints.' },
+  { key: 'machine', label: 'Machine wear', help: 'Allocated machine wear and maintenance. Exclude electricity and labour.' },
+  { key: 'electricity', label: 'Electricity', help: 'Power cost for all production attempts.' },
+  { key: 'labour', label: 'Hands-on labour', help: 'Your allocated time cost: setup, finishing, packing and rework.' },
+  { key: 'delivery', label: 'Packing & shipping', help: 'Packaging and delivery costs you cover.' },
+  { key: 'fees', label: 'Selling fees', help: 'Actual channel and payment fees. No tax or fee schedule is assumed.' }
+]);
+const wKeys = COSTS.map(c => c.key);
+const wPlanKeys = [...wKeys, 'reserve'];
+const wMaxBytes = 1024 * 1024;
+// Every quote must fit the actual revenue field when the job is paid in full.
+const wMaxTotal = 1_000_000_000;
+const wFail = message => { throw new Error(message); };
+const wClone = value => structuredClone(value);
+const wBytes = value => new TextEncoder().encode(value).length;
+function wExact(obj, keys, label) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) wFail(`${label}: expected an object.`);
+  if (Object.keys(obj).some(k => !keys.includes(k)) || keys.some(k => !Object.hasOwn(obj, k))) wFail(`${label}: missing or unexpected field.`);
+}
+function wText(value, max, label) {
+  if (typeof value !== 'string' || value.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value)) wFail(`${label}: invalid text or length limit exceeded.`);
+}
+function wId(value) { if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(value)) wFail('Invalid identifier.'); }
+function wTime(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString() !== value) wFail('Expected a valid ISO timestamp.');
+}
+function wCanonical(value) {
+  if (Array.isArray(value)) return value.map(wCanonical);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(k => [k, wCanonical(value[k])]));
+  return value;
+}
+function parseMoney(value, allowBlank = false) {
+  if (typeof value !== 'string' || value.length > 32) wFail('Money amount must be decimal text.');
+  const trimmed = value.trim();
+  if (trimmed === '' && allowBlank) return null;
+  if (!/^\d{1,8}(?:[.,]\d{1,2})?$/.test(trimmed)) wFail('Enter a non-negative amount with at most two decimal places.');
+  const [whole, fraction = ''] = trimmed.replace(',', '.').split('.');
+  const result = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  if (!Number.isSafeInteger(result) || result > 1_000_000_000) wFail('Money amount exceeds the 10,000,000.00 limit.');
+  return result;
+}
+function amount(cents) {
+  if (cents === null) return '';
+  if (!Number.isSafeInteger(cents)) wFail('Invalid amount in cents.');
+  const magnitude = Math.abs(cents);
+  return `${cents < 0 ? '-' : ''}${Math.floor(magnitude / 100)}.${String(magnitude % 100).padStart(2, '0')}`;
+}
+const wSum = values => values.some(v => v === null) ? null : values.reduce((s,v) => s + v, 0);
+const wDifference = (a,b) => a === null || b === null ? null : a - b;
+function wEstimate(estimate, complete) {
+  wExact(estimate, ['business','reference','customer','title','currency','items','costs','publicNote'], 'Quote');
+  for (const key of ['business','reference','customer','title']) wText(estimate[key], key === 'reference' ? 120 : 200, key);
+  wText(estimate.publicNote, 4000, 'Public quote note');
+  if (!['SEK','EUR','USD','GBP'].includes(estimate.currency)) wFail('Choose SEK, EUR, USD or GBP.');
+  if (complete && !estimate.reference.trim()) wFail('A quote reference is required.');
+  if (!Array.isArray(estimate.items) || estimate.items.length < 1 || estimate.items.length > 100) wFail('A quote needs 1–100 line items.');
+  const seen = new Set();
+  const lineTotals = Array.from(estimate.items, item => {
+    wExact(item, ['id','description','quantity','unitPrice'], 'Quote item'); wId(item.id);
+    if (seen.has(item.id)) wFail('Line item identifiers must be unique.'); seen.add(item.id);
+    wText(item.description, 300, 'Item description');
+    if (complete && !item.description.trim()) wFail('Every quoted item needs a description.');
+    if (typeof item.quantity !== 'string' || !/^\d{1,4}$/.test(item.quantity) || Number(item.quantity) < 1) wFail('Item quantity must be a whole number from 1 to 9999.');
+    const price = parseMoney(item.unitPrice, !complete);
+    return price === null ? null : price * Number(item.quantity);
+  });
+  // Even an incomplete quote may not hide an oversized known subtotal.
+  if (lineTotals.filter(x => x !== null).reduce((s,v) => s + v, 0) > wMaxTotal) wFail('Quote total exceeds the supported limit.');
+  wExact(estimate.costs, wPlanKeys, 'Planned costs');
+  for (const key of wPlanKeys) {
+    if (complete && estimate.costs[key] === '') wFail(`Complete planned ${key}, using 0 only when known.`);
+    parseMoney(estimate.costs[key], !complete);
+  }
+}
+function wActual(actual) {
+  wExact(actual, ['revenue','costs','notes'], 'Actuals');
+  parseMoney(actual.revenue, true); wText(actual.notes,4000,'Internal notes');
+  wExact(actual.costs,wKeys,'Actual costs');
+  for (const key of wKeys) parseMoney(actual.costs[key],true);
+}
+function wMissing(actual) { return ['revenue',...wKeys].filter(k => parseMoney(k === 'revenue' ? actual.revenue : actual.costs[k],true) === null); }
+function createJob(id) {
+  wId(id);
+  return { id, status:'draft', estimate:{business:'',reference:'',customer:'',title:'',currency:'SEK',items:[{id:'line-1',description:'',quantity:'1',unitPrice:''}],costs:Object.fromEntries(wPlanKeys.map(k=>[k,''])),publicNote:''},snapshot:null,actual:{revenue:'',costs:Object.fromEntries(wKeys.map(k=>[k,''])),notes:''},closedAt:null };
+}
+function validateJob(job) {
+  wExact(job,['id','status','estimate','snapshot','actual','closedAt'],'Job'); wId(job.id);
+  if (!['draft','quoted','closed'].includes(job.status)) wFail('Invalid job status.');
+  wEstimate(job.estimate, job.status !== 'draft'); wActual(job.actual);
+  if (job.status === 'draft') {
+    if (job.snapshot !== null || job.closedAt !== null) wFail('Draft cannot have a locked snapshot or closure.');
+    if (job.actual.revenue !== '' || job.actual.notes !== '' || Object.values(job.actual.costs).some(v => v !== '')) wFail('Lock the quote before recording actuals.');
+  } else {
+    wExact(job.snapshot,['at','estimate'],'Snapshot'); wTime(job.snapshot.at); wEstimate(job.snapshot.estimate,true);
+    if (JSON.stringify(wCanonical(job.snapshot.estimate)) !== JSON.stringify(wCanonical(job.estimate))) wFail('Locked quote must match its original snapshot.');
+    if (job.status === 'closed') {
+      wTime(job.closedAt); if (job.closedAt < job.snapshot.at) wFail('Closure cannot predate the quote.');
+      if (wMissing(job.actual).length) wFail('Complete every actual amount before closing.');
+    } else if (job.closedAt !== null) wFail('Open quoted job cannot have a closure timestamp.');
+  }
+  return wClone(job);
+}
+function updateEstimate(job, estimate) {
+  const copy=validateJob(job); if (copy.status !== 'draft') wFail('The quote is locked. Duplicate it to make a new draft.');
+  copy.estimate=wClone(estimate); return validateJob(copy);
+}
+function lockQuote(job, at) {
+  const copy=validateJob(job); if(copy.status !== 'draft') wFail('Only a draft can be locked.');
+  wTime(at); wEstimate(copy.estimate,true);copy.status='quoted';copy.snapshot={at,estimate:wClone(copy.estimate)};return validateJob(copy);
+}
+function updateActual(job, actual) {
+  const copy=validateJob(job);if(copy.status !== 'quoted') wFail('Lock the quote first, or reopen this closed job to change actuals.');
+  copy.actual=wClone(actual);return validateJob(copy);
+}
+function closeJob(job, at) {
+  const copy=validateJob(job);if(copy.status !== 'quoted') wFail('Only an open quoted job can be closed.');
+  if(wMissing(copy.actual).length) wFail(`Complete actual amounts: ${wMissing(copy.actual).join(', ')}. Unknown is not zero.`);
+  wTime(at);copy.status='closed';copy.closedAt=at;return validateJob(copy);
+}
+function reopenJob(job) {
+  const copy=validateJob(job);if(copy.status !== 'closed') wFail('Only a closed job can be reopened.');
+  copy.status='quoted';copy.closedAt=null;return validateJob(copy);
+}
+function duplicateJob(job,id) {
+  const source=validateJob(job), result=createJob(id);result.estimate=wClone(source.estimate);result.estimate.reference='';return validateJob(result);
+}
+function calculate(input) {
+  const job=validateJob(input), estimate=job.estimate, actual=job.actual;
+  const quotedRevenue=wSum(estimate.items.map(item=>{const price=parseMoney(item.unitPrice,true);return price===null?null:price*Number(item.quantity);}));
+  const plannedCost=wSum(wPlanKeys.map(k=>parseMoney(estimate.costs[k],true)));
+  const actualRevenue=parseMoney(actual.revenue,true),actualCost=wSum(wKeys.map(k=>parseMoney(actual.costs[k],true)));
+  const plannedContribution=wDifference(quotedRevenue,plannedCost),actualContribution=wDifference(actualRevenue,actualCost);
+  let actualMarginBps=null;
+  if(actualRevenue !== null && actualRevenue > 0 && actualContribution !== null) {
+    const magnitude=BigInt(Math.abs(actualContribution))*10000n, denominator=BigInt(actualRevenue);
+    const rounded=(magnitude*2n+denominator)/(denominator*2n);
+    actualMarginBps=Number(rounded)*(actualContribution<0?-1:1);
+  }
+  return {quotedRevenue,plannedCost,plannedContribution,actualRevenue,actualCost,actualContribution,costVariance:wDifference(actualCost,plannedCost),revenueVariance:wDifference(actualRevenue,quotedRevenue),contributionVariance:wDifference(actualContribution,plannedContribution),actualMarginBps,missingActuals:wMissing(actual),categoryVariances:Object.fromEntries(wPlanKeys.map(k=>[k,wDifference(k==='reserve'?0:parseMoney(actual.costs[k],true),parseMoney(estimate.costs[k],true))]))};
+}
+function wJobs(jobs) {
+  if(!Array.isArray(jobs)||jobs.length>100)wFail('A workspace may contain at most 100 jobs.');
+  const seen=new Set();return Array.from(jobs,job=>{const copy=validateJob(job);if(seen.has(copy.id))wFail('Duplicate job identifier.');seen.add(copy.id);return copy;});
+}
+function exportBackup(jobs) {
+  const result=JSON.stringify({format:'workshop-quote-actual',version:1,jobs:wJobs(jobs)});
+  if(wBytes(result)>wMaxBytes)wFail('Backup exceeds the 1 MiB limit.');return result;
+}
+function importBackup(value) {
+  if(typeof value!=='string'||wBytes(value)>wMaxBytes)wFail('Backup exceeds the 1 MiB limit.');
+  let data;try{data=JSON.parse(value);}catch{wFail('Invalid JSON backup.');}
+  wExact(data,['format','version','jobs'],'Backup');
+  if(data.format!=='workshop-quote-actual'||data.version!==1)wFail('Unsupported backup format or version.');return wJobs(data.jobs);
+}
+const wEscape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wDisplay = value => value === null ? 'Not entered' : amount(value);
+function exportCsv(jobs) {
+  const csvCell=value=>`"${String(value).replace(/"/g,'""')}"`;
+  const safeText=value=>/^[\s]*[=+@-]/.test(value)||/^[\t\r\n]/.test(value)?`'${value}`:value;
+  const rows=[['Reference','Title','Currency','Status','Quoted revenue','Planned cost','Planned contribution','Actual revenue','Actual cost','Actual contribution','Contribution change','Actual margin percent']];
+  for(const j of wJobs(jobs)) {const r=calculate(j);rows.push([safeText(j.estimate.reference),safeText(j.estimate.title),j.estimate.currency,j.status,...['quotedRevenue','plannedCost','plannedContribution','actualRevenue','actualCost','actualContribution','contributionVariance'].map(k=>amount(r[k])),r.actualMarginBps===null?'':amount(r.actualMarginBps)]);}
+  return rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+function renderReport(input,kind) {
+  const job=validateJob(input);if(!job.snapshot)wFail('Lock a complete quote before exporting a report.');
+  if(!['quote','internal'].includes(kind))wFail('Unknown report type.');
+  const q=job.snapshot.estimate,r=calculate(job),e=wEscape;
+  const head=`<p class="eyebrow">${kind==='quote'?'Customer quote':'Internal job comparison'} · ${e(q.currency)}</p><h1>${e(q.title||'Job quote')}</h1><p>${e(q.business)}</p><dl><dt>Reference</dt><dd>${e(q.reference)}</dd><dt>Customer</dt><dd>${e(q.customer||'Not specified')}</dd><dt>Quote locked (UTC)</dt><dd>${e(job.snapshot.at)}</dd></dl>`;
+  let body;
+  if(kind==='quote') {
+    body=`<table><thead><tr><th>Description</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${q.items.map(item=>`<tr><td>${e(item.description)}</td><td>${e(item.quantity)}</td><td>${amount(parseMoney(item.unitPrice))}</td><td>${amount(parseMoney(item.unitPrice)*Number(item.quantity))}</td></tr>`).join('')}</tbody></table><h2>Quote total: ${amount(r.quotedRevenue)} ${e(q.currency)}</h2><p class="pre">${e(q.publicNote)}</p><footer>Amounts exclude tax; no tax calculation is included. This is a quote, not a tax invoice.</footer>`;
+  } else {
+    const moneyRows=[['Revenue',r.quotedRevenue,r.actualRevenue,r.revenueVariance],...wPlanKeys.map(key=>[COSTS.find(c=>c.key===key)?.label||'Failure reserve (planned only)',parseMoney(q.costs[key]),key==='reserve'?0:parseMoney(job.actual.costs[key],true),r.categoryVariances[key]]),['Entered costs',r.plannedCost,r.actualCost,r.costVariance],['Contribution after entered costs',r.plannedContribution,r.actualContribution,r.contributionVariance]];
+    body=`<p>Status: ${e(job.status)}${job.closedAt?` · Closed (UTC): ${e(job.closedAt)}`:''}</p><table><thead><tr><th>Category</th><th>Quote</th><th>Actual</th><th>Actual − quote</th></tr></thead><tbody>${moneyRows.map(row=>`<tr><th>${e(row[0])}</th>${row.slice(1).map(v=>`<td>${wDisplay(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><p>Actual contribution margin: ${r.actualMarginBps===null?(r.actualRevenue===0?'Undefined (zero revenue)':'Not entered'):amount(r.actualMarginBps)+'%'}</p><h2>Internal notes</h2><p class="pre">${e(job.actual.notes||'No internal notes.')}</p><footer>Not business net profit or take-home pay. Calculations cover entered costs, including allocated labour and wear. Unknown values remain unknown. Actual reprints belong in actual categories, not in an extra failure reserve. No tax calculation or currency conversion. Keep original source records separately.</footer>`;
+  }
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>${e(q.reference)} — ${kind==='quote'?'quote':'internal comparison'}</title><style>*{box-sizing:border-box}body{font:15px/1.55 system-ui,sans-serif;color:#2a241f;background:#fff;margin:0}main{max-width:900px;padding:36px;margin:auto}h1{font-size:30px;line-height:1.2;overflow-wrap:anywhere}h2{font-size:19px}p,dd,td,th{overflow-wrap:anywhere}.eyebrow{font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:#3a5a7a}dl{display:grid;grid-template-columns:150px 1fr;gap:6px}dd{margin:0}table{width:100%;border-collapse:collapse;table-layout:fixed;margin:24px 0}th,td{border-bottom:1px solid #d4ccc0;padding:10px 8px;text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left;width:40%}thead{display:table-header-group}tr{break-inside:avoid}.pre{white-space:pre-wrap}footer{border-top:2px solid #3a5a7a;margin-top:28px;padding-top:16px;font-size:12px;color:#5b554e}@media(max-width:500px){main{padding:18px}th,td{padding:8px 4px;font-size:12px}dl{grid-template-columns:110px 1fr}}@media print{main{padding:0;max-width:none}@page{size:A4;margin:16mm}}</style></head><body><main>${head}${body}</main></body></html>`;
+}
+function saveDevice(storage,jobs,optedIn=false) {
+  if(optedIn!==true)return {ok:false,message:'Memory only — download a backup before closing.'};
+  let data;
+  try{data=exportBackup(jobs);}catch(error){return {ok:false,message:`Workspace cannot be saved: ${error.message} Correct the data or reduce its size before saving.`};}
+  try{storage.setItem(STORAGE_KEY,data);if(storage.getItem(STORAGE_KEY)!==data)wFail('Storage readback failed.');return {ok:true,message:'Saved on this device. Keep a downloaded backup too.'};}
+  catch{return {ok:false,message:'Device save failed or storage is blocked/full. Jobs remain in memory; download a backup now.'};}
+}
+function loadDevice(storage) {
+  try{const raw=storage.getItem(STORAGE_KEY);if(raw===null)return {ok:true,jobs:[],message:'No device copy. Memory only until you enable saving.'};return {ok:true,jobs:importBackup(raw),message:'Device copy restored. Keep a downloaded backup too.'};}
+  catch{return {ok:false,jobs:[],message:'Device copy is corrupt or storage is blocked. It has not been overwritten. Restore a trusted backup or explicitly forget the device copy.'};}
+}
+function clearDevice(storage,confirmed=false) {
+  if(confirmed!==true)return {ok:false,message:'Device copy kept.'};
+  try{storage.removeItem(STORAGE_KEY);if(storage.getItem(STORAGE_KEY)!==null)wFail('Removal not confirmed.');return {ok:true,message:'Device copy removed. Current jobs remain in memory; download a backup before closing.'};}
+  catch{return {ok:false,message:'Could not remove the device copy. Check browser storage permissions.'};}
+}
+
+// ---- print3d.mjs
+// 3D-print line-item helper. Turns slicer figures and your own rates into
+// ordinary planned costs and one customer quote line, which stay editable.
+//
+// Money rules match core.mjs: integer minor units (cents), blank = unknown
+// (never zero), exact rational arithmetic with one half-up rounding per
+// component. Every component is computed per copy, rounded to cents, then
+// multiplied by the number of copies, so totals are reproducible by hand.
+
+const PRINT_FIELDS = Object.freeze([
+  { key: 'copies', label: 'Copies', unit: 'pcs', decimals: 0, min: 1, max: 9999, required: true, help: 'How many identical parts the customer gets.' },
+  { key: 'grams', label: 'Filament per copy', unit: 'g', decimals: 2, max: 100000, help: 'From the slicer, including supports and purge.' },
+  { key: 'pricePerKg', label: 'Filament price', unit: 'per kg', decimals: 2, max: 100000, money: true, help: 'What a 1 kg spool costs you.' },
+  { key: 'hours', label: 'Print time per copy', unit: 'h', decimals: 0, max: 9999, help: 'Hours part of the slicer estimate.' },
+  { key: 'minutes', label: 'and minutes', unit: 'min', decimals: 0, max: 59, help: '0–59.' },
+  { key: 'machineRate', label: 'Machine rate', unit: 'per hour', decimals: 2, max: 100000, money: true, help: 'Wear and maintenance per printing hour. Exclude power and labour.' },
+  { key: 'watts', label: 'Average power draw', unit: 'W', decimals: 0, max: 10000, help: 'Average while printing, not the PSU rating.' },
+  { key: 'kwhPrice', label: 'Electricity price', unit: 'per kWh', decimals: 4, max: 100, help: 'Up to four decimals.' },
+  { key: 'postMinutes', label: 'Post-processing per copy', unit: 'min', decimals: 0, max: 100000, help: 'Support removal, sanding, packing.' },
+  { key: 'labourRate', label: 'Labour rate', unit: 'per hour', decimals: 2, max: 100000, money: true, help: 'Your own time.' },
+  { key: 'reservePercent', label: 'Failure reserve', unit: '%', decimals: 2, max: 100, help: 'Share of material, machine and power held back for failed prints.' },
+  { key: 'markupPercent', label: 'Markup (optional)', unit: '%', decimals: 2, max: 1000, help: 'Leave blank to set the unit price yourself.' }
+]);
+const PRINT_COMPONENTS = Object.freeze(['material', 'machine', 'electricity', 'labour', 'reserve']);
+
+const p3Fail = message => { throw new Error(message); };
+const p3Pow = decimals => 10n ** BigInt(decimals);
+
+// Parses decimal text into an exact scaled BigInt at `decimals` places.
+// Returns null for blank. Accepts dot or comma.
+function parseDecimal(text, decimals, max, label = 'Value') {
+  if (typeof text !== 'string' || text.length > 32) p3Fail(`${label}: enter a number.`);
+  const trimmed = text.trim();
+  if (trimmed === '') return null;
+  const pattern = decimals === 0 ? /^\d{1,9}$/ : new RegExp(`^\\d{1,9}(?:[.,]\\d{1,${decimals}})?$`);
+  if (!pattern.test(trimmed)) p3Fail(decimals === 0 ? `${label}: enter a whole number.` : `${label}: enter a non-negative number with at most ${decimals} decimals.`);
+  const [whole, fraction = ''] = trimmed.replace(',', '.').split('.');
+  const scaled = BigInt(whole) * p3Pow(decimals) + BigInt(fraction.padEnd(decimals, '0') || '0');
+  if (scaled > BigInt(max) * p3Pow(decimals)) p3Fail(`${label}: maximum is ${max}.`);
+  return scaled;
+}
+
+// Half-up rounding of a non-negative rational to an integer.
+const p3Round = (num, den) => Number((num * 2n + den) / (den * 2n));
+
+function p3Read(input) {
+  if (!input || typeof input !== 'object') p3Fail('Missing helper input.');
+  const values = {};
+  for (const f of PRINT_FIELDS) {
+    const raw = input[f.key] ?? '';
+    values[f.key] = parseDecimal(raw, f.decimals, f.max, f.label);
+    if (f.required && values[f.key] === null) p3Fail(`${f.label} is required.`);
+    if (f.min !== undefined && values[f.key] !== null && values[f.key] < BigInt(f.min)) p3Fail(`${f.label}: minimum is ${f.min}.`);
+  }
+  if (values.minutes !== null && values.hours === null) values.hours = 0n;
+  if (values.hours !== null && values.minutes === null) values.minutes = 0n;
+  return values;
+}
+
+// Returns per-copy and total cents for every component; null = unknown.
+function computePrintCost(input) {
+  const v = p3Read(input);
+  const known = (...keys) => keys.every(k => v[k] !== null);
+  const printMinutes = known('hours') ? v.hours * 60n + v.minutes : null;
+  const per = {};
+  // grams (2 dp) x price per kg (cents, 2 dp) / 1000 g
+  per.material = known('grams', 'pricePerKg') ? p3Round(v.grams * v.pricePerKg, 100n * 1000n) : null;
+  // minutes / 60 x machine rate (cents)
+  per.machine = printMinutes !== null && known('machineRate') ? p3Round(printMinutes * v.machineRate, 60n) : null;
+  // W x minutes / 60 / 1000 = kWh; x price (4 dp currency = cents x 100)
+  per.electricity = printMinutes !== null && known('watts', 'kwhPrice') ? p3Round(v.watts * printMinutes * v.kwhPrice, 60n * 1000n * 100n) : null;
+  per.labour = known('postMinutes', 'labourRate') ? p3Round(v.postMinutes * v.labourRate, 60n) : null;
+  const reserveBase = [per.material, per.machine, per.electricity];
+  per.reserve = known('reservePercent') && reserveBase.every(x => x !== null)
+    ? p3Round(BigInt(reserveBase.reduce((s, x) => s + x, 0)) * v.reservePercent, 100n * 100n) : null;
+  per.cost = PRINT_COMPONENTS.every(k => per[k] !== null) ? PRINT_COMPONENTS.reduce((s, k) => s + per[k], 0) : null;
+  per.price = per.cost !== null && known('markupPercent') ? p3Round(BigInt(per.cost) * (10000n + v.markupPercent), 10000n) : null;
+  const copies = Number(v.copies);
+  const total = Object.fromEntries(Object.entries(per).map(([k, x]) => [k, x === null ? null : x * copies]));
+  for (const [k, x] of Object.entries(total)) if (x !== null && x > 1_000_000_000) p3Fail(`The ${k} total exceeds the 10,000,000.00 limit.`);
+  return { copies, perCopy: per, total, missing: PRINT_COMPONENTS.filter(k => per[k] === null) };
+}
+
+// Writes the helper result into a draft estimate as ordinary, editable data:
+// known component totals are ADDED to the planned costs (blank counts as
+// nothing entered yet), unknown components leave their planned field alone,
+// and one customer line is added (or fills the untouched first line).
+function applyToEstimate(estimate, result, description, lineId) {
+  const next = structuredClone(estimate);
+  for (const key of PRINT_COMPONENTS) {
+    const add = result.total[key];
+    if (add === null) continue;
+    const existing = parseMoney(next.costs[key], true);
+    next.costs[key] = amount((existing ?? 0) + add);
+  }
+  const line = {
+    id: lineId,
+    description: String(description ?? '').trim() || '3D printed part',
+    quantity: String(result.copies),
+    unitPrice: result.perCopy.price === null ? '' : amount(result.perCopy.price)
+  };
+  const blankFirst = next.items.length === 1 && !next.items[0].description.trim() && !next.items[0].unitPrice.trim();
+  if (blankFirst) next.items = [{ ...line, id: next.items[0].id }];
+  else {
+    if (next.items.length >= 100) p3Fail('A quote can hold at most 100 line items.');
+    next.items.push(line);
+  }
+  return next;
+}
+
+// ---- plan.mjs
+// Free / Pro split for Quote vs Actual.
+//
+// Free: the calculator and 3D-print helper, up to 3 jobs in the workspace,
+//       customer quote, internal comparison, JSON backup and restore.
+// Pro:  unlimited jobs, saved printer and filament profiles, CSV summaries,
+//       own logo and business details on the customer quote.
+//
+// The limit only stops NEW jobs (new, duplicate, example). It never blocks
+// viewing, editing, exporting, backing up, restoring or device-saving jobs a
+// user already has: restoring a backup with more than 3 jobs always works.
+
+const FREE_JOB_LIMIT = 3;
+
+const PRO_FEATURES = Object.freeze([
+  { key: 'unlimitedJobs', title: 'Unlimited saved jobs', text: `Free keeps up to ${FREE_JOB_LIMIT} jobs at a time. Pro removes the limit.` },
+  { key: 'profiles', title: 'Printer and filament profiles', text: 'Save machine rate, power draw, filament prices and your labour rate, then fill the print helper in one click.' },
+  { key: 'csv', title: 'CSV summaries', text: 'One row per job with quote, actuals and margin, ready for a spreadsheet.' },
+  { key: 'branding', title: 'Your logo and business details', text: 'Put your logo, address and contact details on the customer quote.' }
+]);
+
+function canAddJob(jobCount, pro) {
+  if (!Number.isSafeInteger(jobCount) || jobCount < 0) throw new Error('Invalid job count.');
+  if (pro === true || jobCount < FREE_JOB_LIMIT) return { ok: true, reason: '' };
+  return {
+    ok: false,
+    reason: `The free edition keeps ${FREE_JOB_LIMIT} jobs at a time. Download a backup, then delete a finished job to start another. Restoring a backup is never limited.`
+  };
+}
+
+// Data-safety actions are free in every mode and never consult the plan.
+const ALWAYS_FREE = Object.freeze(['calculator', 'printHelper', 'customerQuote', 'internalReport', 'backup', 'restore', 'deviceSave']);
+
+function jobCountLabel(jobCount, pro) {
+  return pro ? `${jobCount} jobs` : `${Math.min(jobCount, 999)} of ${FREE_JOB_LIMIT} free jobs`;
+}
+
+// ---- settings.mjs
+// Settings (printer/filament profiles, labour rate, quote branding) and the
+// version 2 workspace backup that carries them next to the jobs.
+// Settings are user data: they are always included in backups and restores,
+// even in the free edition, where they are kept but not used.
+
+const SETTINGS_KEY = 'workshop.quote-actual.settings.v1';
+const stMaxBytes = 1024 * 1024;
+const stFail = message => { throw new Error(message); };
+const stLogo = /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
+const LOGO_MAX_CHARS = 200_000;
+
+function emptySettings() {
+  return { printers: [], filaments: [], labourRate: '', branding: { details: '', logo: '' } };
+}
+function stExact(obj, keys, label) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) stFail(`${label}: expected an object.`);
+  if (Object.keys(obj).some(k => !keys.includes(k)) || keys.some(k => !Object.hasOwn(obj, k))) stFail(`${label}: missing or unexpected field.`);
+}
+function stText(value, max, label) {
+  if (typeof value !== 'string' || value.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value)) stFail(`${label}: invalid text or length limit exceeded.`);
+}
+function stList(list, keys, label, check) {
+  if (!Array.isArray(list) || list.length > 50) stFail(`${label}: at most 50 profiles.`);
+  const seen = new Set();
+  return Array.from(list, item => {
+    stExact(item, keys, label);
+    if (typeof item.id !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(item.id) || seen.has(item.id)) stFail(`${label}: invalid or duplicate identifier.`);
+    seen.add(item.id);
+    stText(item.name, 80, `${label} name`);
+    if (!item.name.trim()) stFail(`${label}: a name is required.`);
+    check(item);
+    return { ...item };
+  });
+}
+function validateSettings(settings) {
+  stExact(settings, ['printers', 'filaments', 'labourRate', 'branding'], 'Settings');
+  const printers = stList(settings.printers, ['id', 'name', 'watts', 'machineRate'], 'Printer profile', p => {
+    parseDecimal(p.watts, 0, 10000, 'Power draw'); parseDecimal(p.machineRate, 2, 100000, 'Machine rate');
+  });
+  const filaments = stList(settings.filaments, ['id', 'name', 'pricePerKg'], 'Filament profile', f => {
+    parseDecimal(f.pricePerKg, 2, 100000, 'Filament price');
+  });
+  parseDecimal(settings.labourRate, 2, 100000, 'Labour rate');
+  stExact(settings.branding, ['details', 'logo'], 'Branding');
+  stText(settings.branding.details, 600, 'Business details');
+  if (typeof settings.branding.logo !== 'string' || settings.branding.logo.length > LOGO_MAX_CHARS || (settings.branding.logo && !stLogo.test(settings.branding.logo))) stFail('Logo must be a PNG or JPEG under about 140 KB.');
+  return { printers, filaments, labourRate: settings.labourRate, branding: { ...settings.branding } };
+}
+
+function exportWorkspace(jobs, settings) {
+  const { jobs: checked } = JSON.parse(exportBackup(jobs));
+  const text = JSON.stringify({ format: 'workshop-quote-actual', version: 2, jobs: checked, settings: validateSettings(settings) });
+  if (new TextEncoder().encode(text).length > stMaxBytes) stFail('Backup exceeds the 1 MiB limit.');
+  return text;
+}
+// Accepts version 1 (jobs only, from the original workshop app) and version 2.
+function importWorkspace(text) {
+  if (typeof text !== 'string' || new TextEncoder().encode(text).length > stMaxBytes) stFail('Backup exceeds the 1 MiB limit.');
+  let data; try { data = JSON.parse(text); } catch { stFail('Invalid JSON backup.'); }
+  if (data && data.version === 2 && data.format === 'workshop-quote-actual') {
+    stExact(data, ['format', 'version', 'jobs', 'settings'], 'Backup');
+    const jobs = importBackup(JSON.stringify({ format: 'workshop-quote-actual', version: 1, jobs: data.jobs }));
+    return { jobs, settings: validateSettings(data.settings) };
+  }
+  return { jobs: importBackup(text), settings: emptySettings() };
+}
+
+function saveSettings(storage, settings, optedIn) {
+  if (optedIn !== true) return false;
+  try {
+    const text = JSON.stringify(validateSettings(settings));
+    storage.setItem(SETTINGS_KEY, text);
+    return storage.getItem(SETTINGS_KEY) === text;
+  } catch { return false; }
+}
+function loadSettings(storage) {
+  try {
+    const raw = storage.getItem(SETTINGS_KEY);
+    return raw === null ? emptySettings() : validateSettings(JSON.parse(raw));
+  } catch { return emptySettings(); }
+}
+
+const stEscape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Adds the Pro letterhead (logo + business details) to a rendered customer
+// quote. Only the logo data URL is allowed as an image source.
+function brandQuote(html, branding) {
+  const b = validateSettings({ ...emptySettings(), branding }).branding;
+  if (!b.details.trim() && !b.logo) return html;
+  const csp = `default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`;
+  if (html.split(csp).length !== 2 || html.split('<main>').length !== 2) stFail('Unexpected quote template.');
+  const head = `<header class="letterhead" style="display:flex;gap:20px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #d4ccc0;padding-bottom:16px;margin-bottom:8px">${b.logo ? `<img src="${b.logo}" alt="Logo" style="max-width:180px;max-height:80px;object-fit:contain">` : ''}<p class="pre" style="margin:0;text-align:right;font-size:13px">${stEscape(b.details)}</p></header>`;
+  return html.replace(csp, `${csp}; img-src data:`).replace('<main>', `<main>${head}`);
+}
+
+// ---- club-public-key.mjs
+// Generated by scripts/club-keygen.mjs. Public half of the club pass signing key
+// (ECDSA P-256). The private half is never in this repository.
+// Fingerprint: SHA256:hHYXboMTFHRBHpadMPq9Q9dML7JFeH1EHMC0hGgL0I0
+const CLUB_PUBLIC_KEY = Object.freeze({"kty":"EC","crv":"P-256","x":"NiK6ueGeVGYswzIaTcZmiL1WbfaMNjJP-t1NDXmhCP0","y":"Nzvu2gNWjv13IKraQVcvSv6SyYoAUhJXZ2B3P6sLrEU"});
+
+// ---- pro.js
+// Hawkridge Pro entitlement, shared by every Hawkridge app.
+//
+// Client-side gating only: anyone who reads this code can bypass it, which is
+// accepted at this price level. No secret is ever placed in the client: the
+// club adapter holds only the PUBLIC half of the signing key.
+// One pass unlocks Pro in every Hawkridge app (one shared storage key).
+//
+// Adapter interface: { name, acceptsKeys, verifyOnLoad?, normalize?(key),
+//                      validate(key) -> {valid, reason, ...} | Promise<same> }
+//   club: members of Tommie's Printables club paste the monthly club pass, a
+//         signed, dated key (ECDSA P-256 / SHA-256, checked with WebCrypto in
+//         the browser, no network request). Re-checked on every page load.
+//   none: Pro cannot be obtained; every key is refused.
+//   dev:  test-only. The build strips the dev-only block from every dist/ build
+//         and fails if any trace of it remains.
+
+// The one place the club address is configured.
+const CLUB_URL = 'https://www.printables.com/@TomKnox_1638033';
+
+const PRO_STORAGE_KEY = 'hawkridge.pro.v1';
+const PRO_MODES = Object.freeze(['hidden', 'locked']);
+
+// ---- Club pass format ------------------------------------------------------
+// HWKCLUB1.<payload>.<signature>, both parts base64url without padding.
+// payload = UTF-8 JSON {"kind":"hawkridge-club-pass","v":1,"month":"YYYY-MM","exp":"<ISO UTC>"}
+// signature = ECDSA P-256 / SHA-256 (IEEE P1363 r||s, 64 bytes) over the ASCII
+// text "HWKCLUB1.<payload>". A pass for month M expires 7 days after the end of
+// M (UTC): it works while now < exp, exp = 00:00 UTC on the 8th of month M+1.
+const CLUB_PASS_PREFIX = 'HWKCLUB1';
+const CLUB_PASS_KIND = 'hawkridge-club-pass';
+const CLUB_GRACE_DAYS = 7;
+const MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/;
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function clubPassExpiry(month) {
+  const m = MONTH_RE.exec(String(month));
+  if (!m) throw new Error('Month must be YYYY-MM.');
+  // Date.UTC months are 0-based, so Number(m[2]) is already the month after M.
+  return Date.UTC(Number(m[1]), Number(m[2]), 1) + CLUB_GRACE_DAYS * 86400000;
+}
+function clubPassPayload(month) {
+  return { kind: CLUB_PASS_KIND, v: 1, month, exp: new Date(clubPassExpiry(month)).toISOString().replace('.000Z', 'Z') };
+}
+function monthName(month) {
+  const m = MONTH_RE.exec(month);
+  return m ? `${MONTH_NAMES[Number(m[2]) - 1]} ${m[1]}` : String(month);
+}
+// The last day a pass works, e.g. "7 January 2027" (it stops at the end of that day, UTC).
+function lastDayText(expiresAt) {
+  const d = new Date(expiresAt - 1);
+  return `${d.getUTCDate()} ${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+function b64url(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function fromB64url(text) {
+  if (!/^[A-Za-z0-9_-]+$/.test(text) || text.length % 4 === 1) throw new Error('base64url');
+  const s = atob(text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - text.length % 4) % 4));
+  return Uint8Array.from(s, c => c.charCodeAt(0));
+}
+
+const NOT_A_PASS = 'That is not a club pass. Copy the whole pass from the club post; it starts with HWKCLUB1.';
+const DAMAGED = 'This club pass is incomplete or damaged. Copy the whole pass from the club post again.';
+// Parses the text form only; says nothing about the signature.
+function parseClubPass(text) {
+  if (typeof text !== 'string') return { ok: false, reason: NOT_A_PASS };
+  const parts = text.split('.');
+  if (parts.length !== 3 || parts[0] !== CLUB_PASS_PREFIX) return { ok: false, reason: NOT_A_PASS };
+  let payload, signature;
+  try {
+    payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromB64url(parts[1])));
+    signature = fromB64url(parts[2]);
+  } catch { return { ok: false, reason: DAMAGED }; }
+  if (signature.length !== 64 || !payload || typeof payload !== 'object' || payload.kind !== CLUB_PASS_KIND || payload.v !== 1
+      || typeof payload.month !== 'string' || !MONTH_RE.test(payload.month) || typeof payload.exp !== 'string'
+      || Date.parse(payload.exp) !== clubPassExpiry(payload.month)) {
+    return { ok: false, reason: DAMAGED };
+  }
+  return { ok: true, month: payload.month, expiresAt: clubPassExpiry(payload.month), signature, signed: new TextEncoder().encode(`${parts[0]}.${parts[1]}`) };
+}
+
+function createClubAdapter({ publicKey = CLUB_PUBLIC_KEY, now = () => Date.now(), subtle = globalThis.crypto?.subtle } = {}) {
+  let keyPromise = null;
+  const importKey = () => (keyPromise ??= subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: publicKey.x, y: publicKey.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']));
+  return Object.freeze({
+    name: 'club',
+    acceptsKeys: true,
+    verifyOnLoad: true,
+    normalize: key => key.replace(/\s+/g, ''),
+    async validate(key) {
+      try {
+        const pass = parseClubPass(key);
+        if (!pass.ok) return { valid: false, reason: pass.reason };
+        if (!subtle || !publicKey) return { valid: false, reason: 'This browser cannot check club passes here. Open the app over https in a current browser.' };
+        const genuine = await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await importKey(), pass.signature, pass.signed);
+        if (!genuine) return { valid: false, reason: 'This club pass is not genuine. Copy the whole pass from the club post again.' };
+        const info = { month: pass.month, expiresAt: pass.expiresAt };
+        if (now() >= pass.expiresAt) return { valid: false, expired: true, ...info, reason: `The club pass for ${monthName(pass.month)} expired at the end of ${lastDayText(pass.expiresAt)} (UTC). Paste the current pass from the club to turn Pro on again.` };
+        return { valid: true, ...info, reason: `Club pass for ${monthName(pass.month)} accepted. Pro is on until the end of ${lastDayText(pass.expiresAt)} (UTC).` };
+      } catch {
+        return { valid: false, reason: 'This club pass could not be checked. Copy the whole pass from the club post again.' };
+      }
+    }
+  });
+}
+
+const noneAdapter = Object.freeze({
+  name: 'none',
+  acceptsKeys: false,
+  validate() { return { valid: false, reason: 'Pro licences are not on sale yet.' }; }
+});
+
+
+const proAdapters = {
+  club: () => createClubAdapter(),
+  none: () => noneAdapter,
+};
+
+function adapterFor(name) {
+  if (!Object.hasOwn(proAdapters, name)) throw new Error(`Unknown Pro adapter: ${name}`);
+  return proAdapters[name]();
+}
+
+function proRead(storage) {
+  try {
+    const raw = storage?.getItem(PRO_STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data.adapter !== 'string' || typeof data.key !== 'string') return null;
+    return data;
+  } catch { return null; }
+}
+
+function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = () => Date.now() } = {}) {
+  if (!PRO_MODES.includes(mode)) throw new Error(`PRO_MODE must be one of: ${PRO_MODES.join(', ')}.`);
+  if (!adapter || typeof adapter.name !== 'string' || typeof adapter.validate !== 'function') throw new Error('Invalid Pro adapter.');
+  const verifyOnLoad = adapter.verifyOnLoad === true;
+  const isClub = adapter.name === 'club';
+  // Result of the last check of the stored key (verifyOnLoad adapters only).
+  let checked = null;
+  const stored = () => { const s = proRead(storage); return s && s.adapter === adapter.name ? s : null; };
+  const isPro = () => {
+    if (adapter.name === 'none') return false;
+    const state = stored();
+    if (!state) return false;
+    if (!verifyOnLoad) return true;
+    return checked !== null && checked.key === state.key && checked.valid && (checked.expiresAt === undefined || now() < checked.expiresAt);
+  };
+  const remember = (key, result) => { checked = { key, valid: result.valid === true, expired: result.expired === true, month: result.month, expiresAt: result.expiresAt, reason: typeof result.reason === 'string' ? result.reason : '' }; };
+  return Object.freeze({
+    mode,
+    adapterName: adapter.name,
+    acceptsKeys: adapter.acceptsKeys === true,
+    isPro,
+    // 'on' when Pro is active; otherwise 'locked' (shown with a lock) or 'hidden'.
+    feature() { return isPro() ? 'on' : mode; },
+    // Re-checks the stored key (signature and expiry). Call on every page load.
+    // Never throws. Returns { active, stored, expired, reason }; reason says why a stored key is off.
+    async refresh() {
+      const state = stored();
+      if (!state) { checked = null; return { active: false, stored: false, expired: false, reason: '' }; }
+      if (!verifyOnLoad) return { active: isPro(), stored: true, expired: false, reason: '' };
+      let result;
+      try { result = await adapter.validate(state.key); } catch { result = null; }
+      remember(state.key, result || { valid: false, reason: 'The stored club pass could not be checked.' });
+      const active = isPro();
+      return { active, stored: true, expired: result?.expired === true, reason: active ? '' : `Pro is off. ${checked.reason || 'The stored club pass is not valid.'}` };
+    },
+    // Why a stored key is not active (empty when Pro is on or nothing is stored).
+    storedProblem() {
+      const state = stored();
+      if (!state || !verifyOnLoad || isPro() || !checked || checked.key !== state.key) return '';
+      if ((checked.valid || checked.expired) && checked.expiresAt !== undefined) return `The club pass for ${monthName(checked.month)} expired at the end of ${lastDayText(checked.expiresAt)} (UTC).`;
+      return checked.reason;
+    },
+    hasStoredKey() { return stored() !== null; },
+    async activate(key) {
+      const empty = isClub ? 'Paste the club pass first.' : 'Enter a licence key.';
+      if (typeof key !== 'string') return { valid: false, reason: empty };
+      const trimmed = typeof adapter.normalize === 'function' ? adapter.normalize(key) : key.trim();
+      if (!trimmed) return { valid: false, reason: empty };
+      if (trimmed.length > 600 || /[^\x21-\x7e]/.test(trimmed)) return { valid: false, reason: isClub ? NOT_A_PASS : 'Enter a licence key.' };
+      let result;
+      try { result = await adapter.validate(trimmed); } catch { result = null; }
+      const valid = result?.valid === true;
+      const reason = typeof result?.reason === 'string' ? result.reason : '';
+      if (!valid) return { valid: false, reason: reason || 'That licence key is not valid.' };
+      try {
+        storage.setItem(PRO_STORAGE_KEY, JSON.stringify({ adapter: adapter.name, key: trimmed }));
+        if (verifyOnLoad) remember(trimmed, result);
+        if (!isPro()) throw new Error('readback');
+      } catch { checked = null; return { valid: false, reason: 'The key is valid, but this browser blocked storing it.' }; }
+      return { valid: true, reason };
+    },
+    deactivate() {
+      try { storage?.removeItem(PRO_STORAGE_KEY); } catch { /* storage blocked: nothing stored */ }
+      checked = null;
+      return !isPro();
+    }
+  });
+}
+
+// Fills the shared parts of the Pro panel (status line, club link, pass form,
+// remove button). `ui` looks an element up by id; missing elements are skipped.
+function renderProPanel(entitlement, ui) {
+  const pro = entitlement.isPro();
+  const set = (id, fn) => { const el = ui(id); if (el) fn(el); };
+  set('pro-status', el => { el.textContent = proStatusText(entitlement); });
+  set('club-link', el => { el.href = CLUB_URL; });
+  set('pro-key-form', el => { el.hidden = pro || !entitlement.acceptsKeys; });
+  set('pro-deactivate', el => { el.hidden = !entitlement.hasStoredKey(); });
+  // Plain, persistent line while a stored pass is expired or invalid; never blocks anything.
+  set('pro-notice', el => {
+    const problem = pro ? '' : entitlement.storedProblem();
+    el.hidden = !problem;
+    el.textContent = problem ? `Pro is off. ${problem} Everything you made stays available: viewing, editing, downloads, backup and restore all still work. Open Pro to paste the current pass or remove the old one.` : '';
+  });
+}
+// Shows a pass check result under the field.
+function showPassMessage(el, result) {
+  if (!el) return;
+  el.textContent = result.reason;
+  el.dataset.state = result.valid ? 'ok' : 'error';
+}
+
+// Text for the Pro panel status line, shared by every app.
+function proStatusText(entitlement) {
+  if (entitlement.isPro()) return entitlement.adapterName === 'club' ? 'Pro is active in this browser through your club pass.' : 'Pro is active in this browser.';
+  const problem = entitlement.storedProblem();
+  if (problem) return `Free edition. ${problem} Everything you made stays available.`;
+  if (entitlement.adapterName === 'club') return 'Free edition. Pro is included with membership of Tommie\u2019s club on Printables.';
+  return entitlement.acceptsKeys ? 'Free edition. Enter a licence key to turn on Pro.' : 'Free edition. Pro is not available to buy yet; everything in the free edition works without it.';
+}
+
+// ---- app.mjs
+
+// The site build prepends HAWKRIDGE_BUILD (PRO_MODE and adapter name). The
+// unbundled source falls back to the locked mode with no way to buy Pro.
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+
+// Validated workspace and the visible form are separate: rejected edits stay on
+// screen, never enter backups, and cannot be silently lost by navigation.
+const ui = id => document.getElementById(id);
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const storage = {
+  getItem: key => window.localStorage.getItem(key),
+  setItem: (key, value) => window.localStorage.setItem(key, value),
+  removeItem: key => window.localStorage.removeItem(key)
+};
+let jobs = [], selectedId = null, invalid = false, optedIn = false;
+let protectedCopy = false, rawRecovery = null, unsaved = false;
+let revision = 0;
+let settings = emptySettings();
+const helperValues = { copies: '1', description: '' };
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const feature = () => entitlement.feature(); // 'on' | 'locked' | 'hidden'
+const isPro = () => entitlement.isPro();
+const lockTag = key => `<button type="button" class="pro-lock" data-pro="${key}"><span class="pro-badge">PRO</span> ${esc(PRO_FEATURES.find(f => f.key === key).title)}</button>`;
+const current = () => jobs.find(job => job.id === selectedId);
+function newId(prefix = 'job') {
+  const random = globalThis.crypto;
+  if (typeof random?.randomUUID === 'function') return `${prefix}-${random.randomUUID()}`;
+  // Plain HTTP exposes getRandomValues, but not randomUUID. Preserve 128 bits
+  // of cryptographic entropy for local IDs; never fall back to Math.random.
+  if (typeof random?.getRandomValues !== 'function') throw new Error('Secure random ID generation is unavailable in this browser.');
+  const bytes = random.getRandomValues(new Uint8Array(16));
+  return `${prefix}-${Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')}`;
+}
+const planCosts = [...COSTS, { key: 'reserve', label: 'Failure reserve', help: 'Planned buffer only. Record actual reprints in the actual cost categories, never as an extra reserve.' }];
+const money = value => value === null ? 'Not entered' : amount(value);
+
+function notice(message, error = false) {
+  ui('notice').hidden = !message;
+  ui('notice').textContent = message;
+  ui('notice').className = error ? 'error' : '';
+}
+function storageStatus(message, state) {
+  ui('storage-status').textContent = message;
+  ui('storage-status').dataset.state = state;
+  ui('save-device').checked = optedIn;
+}
+function persist() {
+  if (!optedIn || protectedCopy) {
+    unsaved = true;
+    if (protectedCopy) storageStatus('Device copy is corrupt or storage is unavailable. No save was attempted. Download a backup; recover or explicitly forget the device copy before saving.', 'error');
+    else storageStatus('Memory only. Download a backup before leaving.', 'memory');
+    return;
+  }
+  const result = saveDevice(storage, jobs, true);
+  const settingsOk = saveSettings(storage, settings, true);
+  unsaved = !result.ok || !settingsOk;
+  storageStatus(result.ok && !settingsOk ? 'Jobs saved, but profiles and branding could not be saved on this device. Download a backup.' : result.message, result.ok && settingsOk ? 'saved' : 'error');
+}
+function acceptWorkspace(nextJobs, nextId = selectedId, render = true) {
+  // Enforce backupability BEFORE accepting any mutation, including locking,
+  // duplicating and importing. Snapshot duplication also counts toward size.
+  exportWorkspace(nextJobs, settings);
+  jobs = nextJobs;
+  selectedId = nextId;
+  revision++;
+  invalid = false;
+  persist();
+  if (render) renderAll();
+  else { renderList(); refreshFigures(); }
+}
+function replaceJob(job, render = true) {
+  acceptWorkspace(jobs.map(old => old.id === job.id ? job : old), job.id, render);
+}
+function showValidation(message, isInvalid = invalid) {
+  const box = ui('validation');
+  if (!box) return notice(message, true);
+  box.hidden = !message;
+  ui('validation-message').textContent = message;
+  ui('discard-invalid').hidden = !isInvalid;
+}
+function guardExport() {
+  if (!invalid) return true;
+  showValidation('Fix the invalid edits or explicitly discard them before exporting or changing this job.', true);
+  notice('Nothing exported. The visible form has invalid edits.', true);
+  return false;
+}
+function guardNavigation() {
+  if (!invalid) return true;
+  if (!confirm('Discard the invalid edits? They have not been saved. Cancel to keep correcting them.')) return false;
+  invalid = false;
+  renderAll();
+  return true;
+}
+function attempt(action) {
+  const fail = error => { showValidation(error.message); notice(error.message, true); };
+  try { const result = action(); if (result && typeof result.catch === 'function') result.catch(fail); }
+  catch (error) { fail(error); }
+}
+function field(id, label, value, options = {}) {
+  const { disabled = false, max = 200, decimal = false, wide = false, help = '', textarea = false } = options;
+  const attrs = `id="${id}" ${disabled ? 'disabled' : ''} maxlength="${max}" ${decimal ? 'inputmode="decimal" autocomplete="off"' : ''} ${help ? `aria-describedby="${id}-help"` : ''}`;
+  return `<label class="field${wide ? ' wide' : ''}" for="${id}"><span>${esc(label)}</span>${textarea ? `<textarea ${attrs} rows="3">${esc(value)}</textarea>` : `<input ${attrs} type="text" value="${esc(value)}">`}${help ? `<small class="micro" id="${id}-help">${esc(help)}</small>` : ''}</label>`;
+}
+// ---- 3D print helper -------------------------------------------------------
+let helperOpen = true;
+const helperLabels = { material: 'Filament', machine: 'Machine time', electricity: 'Electricity', labour: 'Post-processing', reserve: 'Failure reserve' };
+function helperField(f) {
+  const id = `h-${f.key}`;
+  return `<label class="field helper-field" for="${id}"><span>${esc(f.label)} <em class="unit">${esc(f.unit)}</em></span><input id="${id}" data-helper="${f.key}" type="text" inputmode="${f.decimals ? 'decimal' : 'numeric'}" autocomplete="off" maxlength="32" value="${esc(helperValues[f.key] ?? '')}" aria-describedby="${id}-help"><small class="micro" id="${id}-help">${esc(f.help)}</small></label>`;
+}
+function renderProfiles() {
+  const state = feature();
+  if (state === 'hidden') return '';
+  if (state === 'locked') return `<div class="helper-profiles locked">${lockTag('profiles')}</div>`;
+  const options = (list, label) => `<option value="">${label}</option>${list.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}`;
+  return `<div class="helper-profiles"><label class="field" for="h-printer"><span>Printer profile</span><select id="h-printer" data-profile="printer">${options(settings.printers, 'Choose…')}</select></label><button type="button" id="save-printer" class="quiet">Save printer</button><label class="field" for="h-filament"><span>Filament profile</span><select id="h-filament" data-profile="filament">${options(settings.filaments, 'Choose…')}</select></label><button type="button" id="save-filament" class="quiet">Save filament</button><button type="button" id="save-labour" class="quiet">Save labour rate</button></div>`;
+}
+function renderHelper() {
+  if (feature() === 'on' && helperValues.labourRate === undefined && settings.labourRate) helperValues.labourRate = settings.labourRate;
+  return `<details id="print-helper" class="print-helper"${helperOpen ? ' open' : ''}><summary><span class="eyebrow">3D print helper</span><span class="summary-title">Price a print from slicer figures</span></summary><div class="helper-body">${renderProfiles()}<label class="field wide" for="h-description"><span>Quote line description</span><input id="h-description" data-helper="description" type="text" maxlength="300" placeholder="3D printed part" value="${esc(helperValues.description)}"></label><div class="helper-grid">${PRINT_FIELDS.map(helperField).join('')}</div><div id="helper-result" class="helper-result" aria-live="polite"></div><div class="action-bar"><p class="micro">Adds the known amounts to the planned costs below and adds one customer line. Blank fields stay unknown. Everything stays editable.</p><button id="helper-apply" class="primary" type="button">Add to quote</button></div></div></details>`;
+}
+function refreshHelper() {
+  const box = ui('helper-result');
+  if (!box) return;
+  const currency = current()?.estimate.currency || '';
+  try {
+    const r = computePrintCost(helperValues);
+    const row = (label, a, b, css = '') => `<tr class="${css}"><th scope="row">${esc(label)}</th><td>${money(a)}</td><td>${money(b)}</td></tr>`;
+    box.innerHTML = `<table class="helper-table"><thead><tr><th scope="col">${esc(currency)}</th><th scope="col">Per copy</th><th scope="col">× ${r.copies}</th></tr></thead><tbody>${PRINT_COMPONENTS.map(k => row(helperLabels[k], r.perCopy[k], r.total[k])).join('')}${row('Cost', r.perCopy.cost, r.total.cost, 'sum')}${row('Price with markup', r.perCopy.price, r.total.price, 'sum')}</tbody></table>`;
+  } catch (error) { box.innerHTML = `<p class="helper-error" role="alert">${esc(error.message)}</p>`; }
+}
+function setHelperValue(key, value) {
+  helperValues[key] = value;
+  const input = ui(`h-${key}`);
+  if (input) input.value = value;
+}
+function applyHelper() {
+  if (!guardExport()) return;
+  const job = current();
+  if (!job || job.status !== 'draft') throw new Error('The helper writes into a draft quote only.');
+  const result = computePrintCost(helperValues);
+  if (result.missing.length === PRINT_COMPONENTS.length) throw new Error('Enter at least one complete cost (for example filament grams and price per kg).');
+  if (result.missing.length && !confirm(`Not entered: ${result.missing.map(k => helperLabels[k]).join(', ')}. Those planned costs are left as they are. Add the rest?`)) return;
+  const next = applyToEstimate(job.estimate, result, helperValues.description, newId('line'));
+  replaceJob(updateEstimate(job, next));
+  notice('Added to the quote. Check the line price and the planned costs before locking.');
+}
+// ---- Settings, profiles and branding (Pro) ----------------------------------
+function acceptSettings(next) {
+  const checked = validateSettings(next);
+  exportWorkspace(jobs, checked);
+  settings = checked;
+  revision++;
+  persist();
+  renderBranding();
+  renderAll();
+}
+function saveProfile(kind) {
+  if (feature() !== 'on') return openPro('profiles');
+  const name = (prompt(kind === 'printer' ? 'Name for this printer profile' : 'Name for this filament profile', kind === 'printer' ? 'My printer' : 'My filament') || '').trim();
+  if (!name) return;
+  const next = structuredClone(settings);
+  if (kind === 'printer') next.printers.push({ id: newId('printer'), name, watts: helperValues.watts ?? '', machineRate: helperValues.machineRate ?? '' });
+  else next.filaments.push({ id: newId('filament'), name, pricePerKg: helperValues.pricePerKg ?? '' });
+  acceptSettings(next);
+  notice(`Saved ${kind} profile “${name}”.`);
+}
+function useProfile(select) {
+  if (select.dataset.profile === 'printer') {
+    const p = settings.printers.find(x => x.id === select.value);
+    if (p) { setHelperValue('watts', p.watts); setHelperValue('machineRate', p.machineRate); }
+  } else {
+    const f = settings.filaments.find(x => x.id === select.value);
+    if (f) setHelperValue('pricePerKg', f.pricePerKg);
+  }
+  refreshHelper();
+}
+function renderBranding() {
+  const box = ui('branding-panel');
+  if (!box) return;
+  const state = feature();
+  box.hidden = state === 'hidden';
+  if (state === 'hidden') { box.innerHTML = ''; return; }
+  if (state === 'locked') { box.innerHTML = `<p class="eyebrow">Customer quote</p><h2>Your letterhead</h2>${lockTag('branding')}`; return; }
+  const b = settings.branding;
+  box.innerHTML = `<p class="eyebrow">Customer quote · Pro</p><h2>Your letterhead</h2><label class="field" for="b-details"><span>Business details</span><textarea id="b-details" rows="4" maxlength="600" placeholder="Name, address, email, VAT or org. number">${esc(b.details)}</textarea></label><label class="field" for="b-logo"><span>Logo (PNG or JPEG)</span><input id="b-logo" type="file" accept="image/png,image/jpeg"></label>${b.logo ? `<img class="logo-preview" src="${b.logo}" alt="Current logo"><button type="button" id="remove-logo" class="quiet">Remove logo</button>` : ''}`;
+}
+// ---- Pro panel ---------------------------------------------------------------
+function renderPro() {
+  const pro = isPro();
+  document.documentElement.dataset.edition = pro ? 'pro' : 'free';
+  const label = ui('edition-label');
+  if (label) label.textContent = `${pro ? 'PRO' : 'FREE'} EDITION · V${VERSION}`;
+  const csv = ui('export-csv');
+  if (csv) {
+    const state = feature();
+    if (state === 'hidden') csv.remove();
+    else if (state === 'locked') { csv.dataset.pro = 'csv'; csv.innerHTML = '<span class="pro-badge">PRO</span> CSV summary'; }
+    else { delete csv.dataset.pro; csv.innerHTML = 'CSV summary <span aria-hidden="true">↓</span>'; }
+  }
+  renderProPanel(entitlement, ui);
+  const list = ui('pro-features');
+  if (list && !list.childElementCount) list.innerHTML = PRO_FEATURES.map(f => `<li data-feature="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+}
+function openPro(featureKey = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  for (const li of dialog.querySelectorAll('[data-feature]')) li.classList.toggle('focus', li.dataset.feature === featureKey);
+  renderPro();
+  dialog.showModal();
+}
+function guardLimit() {
+  const check = canAddJob(jobs.length, isPro());
+  if (check.ok) return true;
+  notice(check.reason + (feature() === 'locked' ? ' Pro removes the limit.' : ''), true);
+  return false;
+}
+function renderList() {
+  ui('job-count').textContent = String(jobs.length).padStart(2, '0');
+  const limit = ui('job-limit');
+  if (limit) {
+    const pro = isPro();
+    limit.textContent = jobCountLabel(jobs.length, pro);
+    limit.dataset.full = String(!pro && jobs.length >= FREE_JOB_LIMIT);
+  }
+  ui('job-list').innerHTML = jobs.length ? jobs.map(job => `<button class="job-select${job.id === selectedId ? ' selected' : ''}" data-job="${job.id}" aria-pressed="${job.id === selectedId}" aria-current="${job.id === selectedId}"><strong class="job-reference">${esc(job.estimate.reference || 'Untitled quote')}</strong><span class="job-title">${esc(job.estimate.title || 'New print job')}</span><span class="job-meta"><span class="status-badge ${job.status}">${job.status}</span> <span>${job.estimate.currency}</span></span></button>`).join('') : '<p class="list-empty micro">No jobs yet. Start with a blank quote.</p>';
+}
+function renderAll() {
+  renderList();
+  const job = current();
+  if (!job) {
+    ui('editor').innerHTML = `<section id="empty-state" class="empty-state"><div class="empty-art" aria-hidden="true"><div class="brand-mark">Q<span>↗</span></div></div><div class="empty-copy"><p class="eyebrow">Know your next job better</p><h2>Quote the print. Then see what it really cost.</h2><p class="lead">Keep your original estimate. Record what the job really cost. See what changed before you price the next one.</p><div class="button-row"><button data-action="new-job" class="primary">+ New job</button><button data-action="load-example">Try the synthetic example</button></div><div class="empty-steps"><div class="empty-step"><span class="mono">01</span><div><h3>Quote with your assumptions</h3><p>Price filament, machine time, power and your own time.</p></div></div><div class="empty-step"><span class="mono">02</span><div><h3>Keep the original intact</h3><p>Lock the quote before entering actuals.</p></div></div><div class="empty-step"><span class="mono">03</span><div><h3>Learn from the difference</h3><p>Compare contribution, not just revenue.</p></div></div></div></div></section>`;
+    ui('summary').innerHTML = '<section class="summary-idle"><p class="eyebrow">A clearer view of the work</p><h2>Not a business dashboard.<br>A ledger for one job at a time.</h2><p>No invented profit, no hidden averages. Blank amounts stay unknown. Different currencies stay separate.</p><span class="mono">PRIVATE BY DEFAULT</span><p>Runs in your browser. Nothing is uploaded. Download a backup to keep your work.</p></section>';
+    return;
+  }
+  const q = job.estimate, locked = job.status !== 'draft', closed = job.status === 'closed';
+  ui('editor').innerHTML = `<div class="editor-heading"><div><p class="eyebrow">Job workspace / ${esc(q.currency)}</p><h2 id="editor-title">${esc(q.title || 'New print job')}</h2><p class="job-subtitle">${esc(q.reference || 'Add a reference to identify this quote.')}</p></div><span id="job-status" class="status-badge ${job.status}">${job.status}</span></div>
+    <div class="workflow" aria-label="Job stages"><div class="${!locked ? 'active' : ''}"><span>01</span>Build quote</div><div class="${job.status === 'quoted' ? 'active' : ''}"><span>02</span>Record actuals</div><div class="${closed ? 'active' : ''}"><span>03</span>Close & compare</div></div>
+    <div id="validation" class="validation-box" role="alert" hidden><p id="validation-message"></p><button id="discard-invalid" hidden>Discard invalid edits</button></div>
+    <section class="panel"><div class="panel-header"><div><p class="eyebrow">01 / Original estimate</p><h2>${locked ? 'Locked quote' : 'Build the quote'}</h2></div>${locked ? `<p class="snapshot-note">Snapshot kept<br>${esc(job.snapshot.at.slice(0, 10))} UTC</p>` : '<p>Blank ≠ zero</p>'}</div><div class="panel-body"><div class="field-grid">
+    ${field('e-business', 'Your business / workshop', q.business, { disabled: locked })}
+    ${field('e-reference', 'Quote reference', q.reference, { disabled: locked, max: 120 })}
+    ${field('e-customer', 'Customer', q.customer, { disabled: locked })}
+    ${field('e-title', 'Job title', q.title, { disabled: locked })}
+    <label class="field" for="e-currency"><span>Currency</span><select id="e-currency" ${locked ? 'disabled' : ''}>${['SEK','EUR','USD','GBP'].map(c => `<option ${c === q.currency ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+    ${!locked ? renderHelper() : ''}<div class="subsection-heading"><h3>Customer line items</h3><span class="micro">Amounts exclude tax</span></div><div class="item-table"><div class="item-labels" aria-hidden="true"><span>Description</span><span>Qty</span><span>Unit price</span><span></span></div>${q.items.map((item, i) => `<div class="item-row" data-item="${item.id}"><input data-item-field="description" aria-label="Item ${i + 1} description" maxlength="300" value="${esc(item.description)}" ${locked ? 'disabled' : ''}><input class="quantity" data-item-field="quantity" aria-label="Item ${i + 1} quantity" inputmode="numeric" maxlength="4" value="${esc(item.quantity)}" ${locked ? 'disabled' : ''}><input data-item-field="unitPrice" aria-label="Item ${i + 1} unit price" inputmode="decimal" maxlength="32" value="${esc(item.unitPrice)}" ${locked ? 'disabled' : ''}><button class="remove-item" data-remove="${item.id}" aria-label="Remove item ${i + 1}" ${locked || q.items.length === 1 ? 'disabled' : ''}>×</button></div>`).join('')}</div>${!locked ? '<button id="add-item" class="quiet">+ Add line item</button>' : ''}
+    <div class="subsection-heading"><h3>Planned costs</h3><span class="micro">Whole-job totals · ${q.currency}</span></div><p class="cost-help">Include your own time and all expected production costs. Use an explicit 0 for a known zero cost.</p><div class="planned-costs">${planCosts.map(c => `<div class="plan-cost">${field(`e-${c.key}`, c.label, q.costs[c.key], { disabled: locked, decimal: true, max: 32, help: c.help })}</div>`).join('')}</div><div class="subsection-heading"><h3>Customer-facing note</h3></div>${field('e-publicNote', 'Public quote note', q.publicNote, { disabled: locked, textarea: true, max: 4000, help: 'Included in the customer quote. Keep internal cost assumptions out of this note.' })}
+    ${!locked ? '<div class="action-bar"><p class="micro">Lock a complete quote to preserve the price and assumptions.</p><button id="lock-quote" class="primary">Lock quote →</button></div>' : '<p class="micro">Original estimate is read-only. Duplicate this job to make a new quote.</p>'}</div></section>
+    ${locked ? `<section class="panel"><div class="panel-header"><div><p class="eyebrow">02 / What happened</p><h2>Actual job totals</h2></div><p>${closed ? 'Closed · read-only' : 'Unknown until entered'}</p></div><p class="actual-intro">Include reprints, failed attempts and rework in each actual category. No extra failure reserve is charged here.</p><div class="panel-body"><div class="actual-revenue">${field('a-revenue', `Final revenue · ${q.currency}`, job.actual.revenue, { disabled: closed, decimal: true, max: 32, help: 'Revenue after discounts and refunds, excluding tax, BEFORE selling or payment fees. Enter fees separately below. Do not enter a net payout after fees: that would count fees twice.' })}</div><div class="actual-head"><span>Cost category</span><span>Planned</span><span>Actual</span><span>Change</span></div>${COSTS.map(c => `<div class="actual-row"><label class="cost-name" for="a-${c.key}">${esc(c.label)}<small id="a-${c.key}-help">${esc(c.help)}</small></label><span class="plan-value">${money(parseMoney(q.costs[c.key], true))}</span><input id="a-${c.key}" aria-describedby="a-${c.key}-help" inputmode="decimal" maxlength="32" value="${esc(job.actual.costs[c.key])}" ${closed ? 'disabled' : ''}><span class="variance-value" id="variance-${c.key}"></span></div>`).join('')}<div class="actual-row reserve-row"><span>Planned reserve only</span><span class="plan-value">${money(parseMoney(q.costs.reserve, true))}</span><span class="plan-value">Not charged</span><span id="variance-reserve" class="variance-value"></span></div><div class="actual-tools"><p id="missing-actuals"></p>${!closed ? '<button id="fill-zero">Fill remaining actuals with zero</button>' : ''}</div>${field('a-notes', 'Internal notes — never on the customer quote', job.actual.notes, { disabled: closed, textarea: true, max: 4000 })}<div class="action-bar"><p class="micro">${closed ? 'Reopen to correct actuals. The original quote stays locked.' : 'Complete every actual amount before closing.'}</p>${closed ? '<button id="reopen-job">Reopen actuals</button>' : '<button id="close-job" class="primary">Close job →</button>'}</div></div></section>` : ''}
+    <div class="job-actions"><button id="duplicate-job">Duplicate as new quote</button><button id="delete-job" class="danger quiet">Delete job</button></div>`;
+  refreshFigures();
+  refreshHelper();
+}
+function refreshFigures() {
+  const job = current();
+  if (!job) return;
+  const r = calculate(job), currency = job.estimate.currency;
+  const metric = (id, label, value, note = '', css = '') => `<div class="metric ${css}"><p class="metric-label">${label}</p><div id="${id}" class="metric-value${value === null ? ' unknown' : ''}" data-cents="${value === null ? '' : value}">${money(value)}${value === null ? '' : `<small>${currency}</small>`}</div>${note ? `<p class="metric-note">${note}</p>` : ''}</div>`;
+  // Summary is outside the editable form; focused inputs are never replaced.
+  ui('summary').innerHTML = `<section class="summary-card"><div class="summary-top"><h2>Job figures</h2><span class="mono">${currency}</span></div>${metric('metric-revenue', 'Quoted revenue', r.quotedRevenue)}${metric('metric-plan', 'Planned contribution', r.plannedContribution, 'Revenue − planned costs, including reserve', 'key')}${metric('metric-actual', 'Actual contribution', r.actualContribution, 'Revenue − actual entered costs', 'key')}${metric('metric-variance', 'Contribution change', r.contributionVariance, 'Actual − planned. Negative means less kept.')}${metric('metric-plan-cost', 'Planned costs', r.plannedCost, '', 'compact')}${metric('metric-actual-cost', 'Actual costs', r.actualCost, '', 'compact')}${metric('metric-cost-variance', 'Cost change', r.costVariance, '', 'compact')}<div class="metric compact"><p class="metric-label">Actual contribution margin</p><div id="metric-margin" class="metric-value">${r.actualMarginBps === null ? (r.actualRevenue === 0 ? 'Not applicable (zero revenue)' : 'Not entered') : amount(r.actualMarginBps) + '%'}</div></div><p class="summary-caption">${invalid ? '<strong>Invalid edits not included. Fix or discard them.</strong><br>' : ''}Contribution is not business net profit. Only entered costs are included. Taxes are not calculated. Jobs are never summed across currencies.</p></section><section class="report-tools"><h3>Documents / this job</h3><div class="report-group"><p>Customer quote</p><small>Original price and public note only. No costs or internal notes.</small><div class="button-row"><button id="download-quote" ${!job.snapshot ? 'disabled' : ''}>Download HTML</button><button id="preview-quote" ${!job.snapshot ? 'disabled' : ''}>Preview / print</button></div></div><div class="report-group"><p>Internal comparison</p><small>Plan, actuals, variances and private notes.</small><div class="button-row"><button id="download-internal" ${!job.snapshot ? 'disabled' : ''}>Download HTML</button><button id="preview-internal" ${!job.snapshot ? 'disabled' : ''}>Preview / print</button></div></div><p class="report-warning">${job.snapshot ? 'Check the document before sharing. Neither document is a tax invoice.' : 'Lock a complete quote to create documents.'}</p></section>`;
+  for (const c of planCosts) if (ui(`variance-${c.key}`)) ui(`variance-${c.key}`).textContent = money(r.categoryVariances[c.key]);
+  if (ui('missing-actuals')) ui('missing-actuals').textContent = r.missingActuals.length ? `${r.missingActuals.length} actual amounts still unknown.` : 'Every actual amount is entered.';
+  if (ui('close-job')) ui('close-job').disabled = invalid || r.missingActuals.length > 0;
+}
+function readVisibleJob() {
+  const job = current();
+  if (job.status === 'draft') {
+    const q = structuredClone(job.estimate);
+    for (const key of ['business','reference','customer','title','currency','publicNote']) q[key] = ui(`e-${key}`).value;
+    for (const c of planCosts) q.costs[c.key] = ui(`e-${c.key}`).value;
+    q.items = [...ui('editor').querySelectorAll('.item-row')].map(row => ({ id: row.dataset.item, ...Object.fromEntries([...row.querySelectorAll('[data-item-field]')].map(input => [input.dataset.itemField, input.value])) }));
+    return updateEstimate(job, q);
+  }
+  const actual = structuredClone(job.actual);
+  actual.revenue = ui('a-revenue').value;
+  actual.notes = ui('a-notes').value;
+  for (const c of COSTS) actual.costs[c.key] = ui(`a-${c.key}`).value;
+  return updateActual(job, actual);
+}
+function commitVisible(event) {
+  const input = event.target;
+  if (!input.matches('input,textarea,select') || input.disabled) return;
+  if (input.dataset.helper !== undefined) { if (event.type === 'input') { helperValues[input.dataset.helper] = input.value; refreshHelper(); } return; }
+  if (input.dataset.profile !== undefined) { if (event.type === 'change') useProfile(input); return; }
+  try {
+    const next = readVisibleJob();
+    replaceJob(next, false);
+    for (const field of ui('editor').querySelectorAll('[aria-invalid]')) field.removeAttribute('aria-invalid');
+    showValidation('');
+    notice('');
+  } catch (error) {
+    invalid = true;
+    input.setAttribute('aria-invalid', 'true');
+    showValidation(`Fix invalid edits: ${error.message}`, true);
+    refreshFigures();
+  }
+}
+function downloadText(text, name, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement('a');
+  link.href = url; link.download = name;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function addBlank() {
+  if (!guardNavigation() || !guardLimit()) return;
+  const job = createJob(newId());
+  acceptWorkspace([...jobs, job], job.id);
+  ui('e-reference').focus();
+}
+function addExample() {
+  if (!guardNavigation() || !guardLimit()) return;
+  const job = createJob(newId());
+  Object.assign(job.estimate, { business: 'Synthetic workshop', reference: 'EXAMPLE-001', customer: 'Synthetic customer — not a real order', title: 'Synthetic example · small-batch parts', publicNote: 'Synthetic example for learning only. No real customer or completed work.' });
+  job.estimate.items = [{ id: 'line-1', description: 'Synthetic custom parts', quantity: '4', unitPrice: '150' }];
+  job.estimate.costs = { material: '60', machine: '20', electricity: '5', labour: '150', delivery: '25', fees: '40', reserve: '20' };
+  acceptWorkspace([...jobs, job], job.id);
+  notice('Synthetic example loaded. This is demonstration data, not a real order.');
+}
+function documentAction(kind, preview) {
+  if (!guardExport()) return;
+  let html = renderReport(current(), kind);
+  if (kind === 'quote' && feature() === 'on') html = brandQuote(html, settings.branding);
+  if (preview) {
+    ui('preview-title').textContent = kind === 'quote' ? 'Customer quote' : 'Internal comparison';
+    ui('report-frame').srcdoc = html;
+    ui('report-dialog').showModal();
+  } else downloadText(html, `quote-actual-${current().id}-${kind}.html`, 'text/html;charset=utf-8');
+}
+const actions = {
+  'new-job': addBlank,
+  'load-example': addExample,
+  'discard-invalid': () => { if (guardNavigation()) notice('Invalid edits discarded. Last valid values restored.'); },
+  'add-item': () => {
+    if (!guardExport()) return;
+    const job = current(), q = structuredClone(job.estimate);
+    q.items.push({ id: newId('line'), description: '', quantity: '1', unitPrice: '' });
+    replaceJob(updateEstimate(job, q));
+  },
+  'lock-quote': () => {
+    if (!guardExport()) return;
+    const locked = lockQuote(current(), new Date().toISOString());
+    if (confirm('Lock this original quote? Prices and planned costs become read-only. Actuals will start blank.')) replaceJob(locked);
+  },
+  'fill-zero': () => {
+    if (!guardExport() || !confirm('Set every remaining blank actual amount to 0? Do this only if each unknown amount is genuinely zero. Existing entries will be kept.')) return;
+    const actual = structuredClone(current().actual);
+    if (parseMoney(actual.revenue, true) === null) actual.revenue = '0';
+    for (const c of COSTS) if (parseMoney(actual.costs[c.key], true) === null) actual.costs[c.key] = '0';
+    replaceJob(updateActual(current(), actual));
+  },
+  'close-job': () => { if (guardExport() && confirm('Close this job and make actuals read-only? You can explicitly reopen it later.')) replaceJob(closeJob(current(), new Date().toISOString())); },
+  'reopen-job': () => { if (guardExport() && confirm('Reopen actuals for editing? The original quote remains locked.')) replaceJob(reopenJob(current())); },
+  'duplicate-job': () => { if (!guardNavigation() || !guardLimit()) return; const job = duplicateJob(current(), newId()); acceptWorkspace([...jobs, job], job.id); },
+  'delete-job': () => { if (!guardNavigation() || !confirm('Delete this job from the workspace? This cannot be undone here. Keep a backup if needed.')) return; const next = jobs.filter(j => j.id !== selectedId); acceptWorkspace(next, next[0]?.id || null); },
+  'export-backup': () => { if (!guardExport()) return; downloadText(exportWorkspace(jobs, settings), 'quote-actual-backup.json', 'application/json;charset=utf-8'); notice('Backup download started. Keep the downloaded file somewhere safe. The browser cannot verify that you saved it.'); },
+  'export-csv': () => { if (feature() !== 'on') return openPro('csv'); if (guardExport()) downloadText(exportCsv(jobs), 'quote-actual-summary.csv', 'text/csv;charset=utf-8'); },
+  'helper-apply': applyHelper,
+  'save-printer': () => saveProfile('printer'),
+  'save-filament': () => saveProfile('filament'),
+  'save-labour': () => { if (feature() !== 'on') return openPro('profiles'); acceptSettings({ ...structuredClone(settings), labourRate: helperValues.labourRate ?? '' }); notice('Labour rate saved.'); },
+  'remove-logo': () => acceptSettings({ ...structuredClone(settings), branding: { ...settings.branding, logo: '' } }),
+  'open-pro': () => openPro(),
+  'close-pro': () => ui('pro-dialog').close(),
+  'pro-deactivate': () => { if (!confirm('Remove the club pass from this browser? Pro turns off; your jobs, profiles and backups are kept.')) return; entitlement.deactivate(); ui('pro-key-message').textContent = ''; renderPro(); renderBranding(); renderAll(); notice('Club pass removed. Pro is off in this browser.'); },
+  'pro-activate': async () => { const result = await entitlement.activate(ui('pro-key').value); showPassMessage(ui('pro-key-message'), result); if (result.valid) { ui('pro-key').value = ''; renderPro(); renderBranding(); renderAll(); notice('Pro is on. Thank you for supporting the club.'); } },
+  'import-backup': () => { if (guardExport()) ui('import-file').click(); },
+  'download-quote': () => documentAction('quote', false),
+  'download-internal': () => documentAction('internal', false),
+  'preview-quote': () => documentAction('quote', true),
+  'preview-internal': () => documentAction('internal', true),
+  'open-guide': () => ui('guide-dialog').showModal(),
+  'close-guide': () => ui('guide-dialog').close(),
+  'close-preview': () => ui('report-dialog').close(),
+  'print-preview': () => { if (guardExport()) { ui('report-frame').contentWindow.focus(); ui('report-frame').contentWindow.print(); } },
+  'forget-device': () => {
+    if (!confirm('Forget the device copy? This removes browser storage but keeps current jobs in memory. Download a backup first if needed.')) return;
+    const result = clearDevice(storage, true);
+    if (result.ok) { optedIn = false; protectedCopy = false; rawRecovery = null; ui('recover-device').hidden = true; unsaved = jobs.length > 0; }
+    storageStatus(result.message, result.ok ? 'memory' : 'error');
+  },
+  'recover-device': () => { if (rawRecovery !== null) downloadText(rawRecovery, 'workshop-device-recovery.txt', 'text/plain;charset=utf-8'); }
+};
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || button.disabled) return;
+  attempt(() => {
+    if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+    if (button.dataset.job) { if (button.dataset.job !== selectedId && guardNavigation()) { selectedId = button.dataset.job; renderAll(); } return; }
+    if (button.dataset.remove) {
+      if (!guardExport()) return;
+      const q = structuredClone(current().estimate);
+      q.items = q.items.filter(item => item.id !== button.dataset.remove);
+      replaceJob(updateEstimate(current(), q));
+      return;
+    }
+    actions[button.dataset.action || button.id]?.();
+  });
+});
+ui('editor').addEventListener('input', commitVisible);
+ui('editor').addEventListener('toggle', event => { if (event.target.id === 'print-helper') helperOpen = event.target.open; }, true);
+ui('branding-panel')?.addEventListener('change', event => attempt(async () => {
+  if (feature() !== 'on') return;
+  const input = event.target;
+  if (input.id === 'b-details') acceptSettings({ ...structuredClone(settings), branding: { ...settings.branding, details: input.value } });
+  if (input.id === 'b-logo' && input.files[0]) {
+    const file = input.files[0];
+    if (!['image/png', 'image/jpeg'].includes(file.type)) throw new Error('Choose a PNG or JPEG logo.');
+    const dataUrl = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Could not read the logo file.')); reader.readAsDataURL(file); });
+    if (dataUrl.length > LOGO_MAX_CHARS) throw new Error('Logo is too large. Use a PNG or JPEG under about 140 KB.');
+    acceptSettings({ ...structuredClone(settings), branding: { ...settings.branding, logo: dataUrl } });
+    notice('Logo saved for customer quotes.');
+  }
+}));
+ui('editor').addEventListener('change', commitVisible);
+ui('save-device').addEventListener('change', () => {
+  if (invalid) { ui('save-device').checked = optedIn; guardExport(); return; }
+  if (ui('save-device').checked && protectedCopy && rawRecovery !== null) {
+    ui('save-device').checked = false;
+    notice('Existing device data is protected. Download its recovery copy if available, then explicitly forget the device copy before enabling saving.', true);
+    return;
+  }
+  optedIn = ui('save-device').checked;
+  persist();
+  if (!optedIn) storageStatus('Automatic saving off. An older device copy may remain; use Forget device copy to remove it. Download a backup before leaving.', 'memory');
+});
+ui('import-file').addEventListener('change', async event => {
+  const input = event.target, file = input.files[0];
+  try {
+    if (!file || !guardExport()) return;
+    if (file.size > 1024 * 1024) throw new Error('Backup exceeds the 1 MiB limit.');
+    const before = revision;
+    const restored = importWorkspace(await file.text());
+    const next = restored.jobs;
+    exportWorkspace(next, restored.settings);
+    if (revision !== before) throw new Error('Workspace changed while reading the backup. Import again when edits are complete.');
+    if (!guardExport() || !confirm(`Replace the entire workspace with ${next.length} imported jobs? Existing in-memory jobs will be replaced, not merged. Download a backup first if needed.`)) return;
+    settings = restored.settings;
+    renderBranding();
+    acceptWorkspace(next, next[0]?.id || null);
+    notice(`Imported ${next.length} jobs. Workspace replaced successfully.`);
+  } catch (error) { notice(`Import rejected. ${error.message} Existing jobs were kept.`, true); }
+  finally { input.value = ''; }
+});
+window.addEventListener('beforeunload', event => {
+  if (invalid || unsaved) { event.preventDefault(); event.returnValue = ''; }
+});
+const loaded = loadDevice(storage);
+try { rawRecovery = storage.getItem(STORAGE_KEY); } catch { /* Storage getter itself may be blocked. */ }
+if (loaded.ok) {
+  jobs = loaded.jobs;
+  selectedId = jobs[0]?.id || null;
+  optedIn = rawRecovery !== null;
+  if (optedIn) settings = loadSettings(storage);
+  rawRecovery = null;
+  storageStatus(loaded.message, optedIn ? 'saved' : 'memory');
+} else {
+  protectedCopy = true;
+  ui('recover-device').hidden = rawRecovery === null;
+  storageStatus(loaded.message, 'error');
+}
+renderPro();
+renderBranding();
+renderAll();
+// The stored club pass is re-checked (signature and expiry) on every load.
+entitlement.refresh().then(() => { renderPro(); renderBranding(); renderAll(); })
+  .finally(() => { document.documentElement.dataset.ready = 'true'; });
+</script>
+</body>
+</html>

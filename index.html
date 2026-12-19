@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <meta name="description" content="Small browser tools for 3D printing by Hawkridge. They run in your browser; nothing is uploaded.">
+  <title>Hawkridge apps — browser tools for 3D printing</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+.pro-badge{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.8px;border:1px solid var(--accent);color:var(--accent);padding:1px 4px;line-height:1.3;border-radius:var(--radius);vertical-align:1px}
+button.pro-lock{background:transparent;border:1px dashed var(--border);color:var(--muted);font-weight:500;text-align:left;display:inline-flex;gap:8px;align-items:center;min-height:34px}
+button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+.pro-features{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.pro-features li{border:1px solid var(--border);padding:10px 12px;display:grid;gap:2px;background:var(--surface)}
+.pro-features li.focus{border-color:var(--accent);background:var(--accent-soft)}
+.pro-features strong{font-size:13px}
+.pro-features span{font-size:12px;color:var(--muted);line-height:1.6}
+.pro-key-form{display:grid;gap:8px;margin:12px 0}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+/* Club pass panel */
+.club-note{margin:0;font-size:13px;line-height:1.6}
+.club-link{color:var(--accent)}
+.pro-key-form textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;min-height:64px}
+.pass-message{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pass-message:empty{display:none}
+.pass-message[data-state=ok]{color:var(--green);border-left:2px solid var(--green);padding-left:8px}
+.pass-message[data-state=error]{color:var(--red);border-left:2px solid var(--red);padding-left:8px}
+.pro-notice{margin:0;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--accent-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pro-notice[hidden]{display:none}
+</style>
+</head>
+<body class="site">
+  <header class="site-header"><div class="site-wrap"><a class="site-brand" href="./"><span class="site-mark" aria-hidden="true">H</span>Hawkridge apps</a><span class="site-meta">Browser tools for 3D printing</span></div></header>
+  <main>
+    <section class="site-hero"><div class="site-wrap">
+      <p class="eyebrow">Hawkridge / apps</p>
+      <h1>Small, accurate tools for people who print for others.</h1>
+      <p>Each app runs entirely in your browser. No account, no tracking, no uploads. Your files and figures stay on your device until you download them.</p>
+    </div></section>
+    <section class="site-wrap" aria-label="Apps">
+      <div class="app-grid">
+        <article class="app-card">
+          <div class="tags"><span class="tag">Calculator</span><span class="tag">Print jobs</span><span class="tag">Free + Pro</span></div>
+          <h2>Quote vs Actual</h2>
+          <p>Price a 3D print job from your slicer figures, lock the quote, then record what the job really cost and see the difference.</p>
+          <ul>
+            <li>Filament, machine time, power, post-processing and a failure reserve</li>
+            <li>Customer quote document without your internal costs</li>
+            <li>JSON backup and restore, always free</li>
+          </ul>
+          <a class="app-open" href="apps/quote-actual/">Open Quote vs Actual →</a>
+        </article>
+        <article class="app-card">
+          <div class="tags"><span class="tag">Generator</span><span class="tag">Enclosures</span><span class="tag">Free + Pro</span></div>
+          <h2>BoardBox</h2>
+          <p>A two-part case for a Raspberry Pi or Arduino board, with standoffs on the real hole pattern and openings for the ports, taken from the manufacturer drawings.</p>
+          <ul>
+            <li>Pico, Pico W, Zero 2 W, Pi 4, Pi 5, UNO R3 and Nano</li>
+            <li>Screw or snap lid, vent slots, fit-test slice</li>
+            <li>STL of base, lid and fit test, always free</li>
+          </ul>
+          <a class="app-open" href="apps/boardbox/">Open BoardBox →</a>
+        </article>
+        <article class="app-card">
+          <div class="tags"><span class="tag">Designer</span><span class="tag">Front panels</span><span class="tag">Free + Pro</span></div>
+          <h2>PanelPlan</h2>
+          <p>Lay out switches, pots, encoders, jacks, fuse holders, USB-C and small displays on a front panel, with cutout sizes taken from the manufacturer datasheets.</p>
+          <ul>
+            <li>21 sourced parts, snap grid, rounded or square panel</li>
+            <li>Warnings for collisions, edge distance and panel thickness</li>
+            <li>Panel STL and per-part fit test, always free</li>
+          </ul>
+          <a class="app-open" href="apps/panelplan/">Open PanelPlan →</a>
+        </article>
+      </div>
+    </section>
+    <section class="site-section"><div class="site-wrap site-columns">
+      <div><h2>Private by design</h2><p>The apps make no network requests after the page loads. There is no analytics and no account. Optional device saving uses your browser's local storage, and only after you switch it on.</p></div>
+      <div><h2>Your data stays yours</h2><p>Every app can download a full backup and restore it, in every edition. Keep your backups somewhere safe; clearing browser data removes the device copy.</p></div>
+      <div><h2>Free and Pro</h2><p>Every app is useful in its free edition, and your own work (backups, restores and the basic downloads) is never behind Pro. Pro adds extras such as unlimited saved jobs, profiles and CSV summaries in Quote vs Actual, labels and mounting ears in BoardBox, and labels and templates in PanelPlan. Pro is included with membership of Tommie’s club on Printables: members paste the monthly club pass into any app, and one pass unlocks Pro in all of them.</p></div>
+    </div></section>
+  </main>
+  <footer class="site-footer"><div class="site-wrap"><span>Hawkridge apps</span><span>No cookies · No tracking · No uploads</span></div></footer>
+</body>
+</html>
