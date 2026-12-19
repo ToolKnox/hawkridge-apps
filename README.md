@@ -10,7 +10,7 @@ Small, free browser tools for 3D printing and electronics projects, by Hawkridge
 Open them at **https://toolknox.github.io/hawkridge-apps/**
 
 Everything runs in your browser. No account, no tracking, nothing is uploaded.
-Most features are free; members of the Hawkridge Printables club can unlock Pro with a club pass.
+Most features are free. Each app also shows its Pro extras, which are not on sale yet.
 
 This repository holds only the built website that GitHub Pages serves.
 

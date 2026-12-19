@@ -53,9 +53,6 @@ button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:
 .site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
 .site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 @media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
-/* Club pass panel */
-.club-note{margin:0;font-size:13px;line-height:1.6}
-.club-link{color:var(--accent)}
 .pro-key-form textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;min-height:64px}
 .pass-message{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .pass-message:empty{display:none}
@@ -131,9 +128,9 @@ button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:
   <footer class="app-footer"><span>Keep the estimate. Measure the difference.</span><span>Contribution ≠ business net profit · Taxes not calculated</span></footer>
   <dialog id="guide-dialog" aria-labelledby="guide-title"><div class="dialog-header"><div><p class="eyebrow">Field guide / 01</p><h2 id="guide-title">From quote to actual.</h2></div><button id="close-guide" aria-label="Close guide">Close ×</button></div><div class="guide-body"><p class="lead">A small job ledger for 3D print jobs: see where the time and money really went. All work stays in this browser unless you download a file.</p><ol class="guide-steps"><li><strong>Price the print.</strong> Use the 3D print helper with your slicer figures: filament grams, print time, power draw, post-processing and a failure reserve. It adds ordinary quote lines and planned costs that you can still edit.</li><li><strong>Build the quote.</strong> Enter line items and planned costs. Blank means unknown, not zero. Enter an explicit 0 when there is no cost.</li><li><strong>Lock the original.</strong> Locking creates a snapshot of your price and assumptions. Customer quotes never include costs or internal notes. Duplicate a job to create a new quote; its actuals start blank.</li><li><strong>Record the whole job.</strong> Include actual reprints and failed attempts in your totals. Machine cost excludes labour and electricity. Include your own labour at the rate you choose.</li><li><strong>Close and compare.</strong> Complete every actual amount before closing. Reserve belongs to the plan only; it is not an extra actual expense. Reopen to correct actuals without rewriting the quote.</li></ol><h3>Know what the figures mean</h3><p>Contribution is revenue less the costs entered here. It is not business net profit: overhead, tax, depreciation or other expenses are only included if you explicitly account for them. No VAT, sales tax or currency conversion is calculated. Keep tax treatment consistent between revenue and costs. Jobs in different currencies are never added together.</p><p>Cost variance is actual minus planned (a positive number means an overrun). Contribution variance is actual minus planned (a negative number means you kept less). A cancelled job can have revenue 0 and incurred costs; its margin is not applicable, not 0%.</p><h3>Backups travel. Browser storage may not.</h3><p>Download a full JSON backup regularly and keep it somewhere safe. CSV and reports are useful exports, but cannot restore this ledger. Import replaces all jobs only after confirmation; it never silently merges. Save a backup before importing.</p><p>Optional device saving uses this browser's local storage, not the HTML file itself. Private browsing, file:// restrictions, storage limits, moving the file or clearing browser data can lose that copy. A saving warning means you should download a backup now. Forgetting the device copy keeps your current jobs in memory.</p><div class="note-box">This is a local working tool, not accounting software. Customer quote documents are not tax invoices. All built-in example data is synthetic.</div></div></dialog>
   <dialog id="report-dialog" class="report-dialog" aria-labelledby="preview-title"><div class="dialog-header"><div><p class="eyebrow">Document preview</p><h2 id="preview-title">Customer quote</h2></div><div class="button-row"><button id="print-preview" class="primary">Print / save PDF</button><button id="close-preview">Close ×</button></div></div><p class="preview-help">Print from this preview, or download the HTML report and open it in your browser. Paper size and PDF destination are chosen in the print dialog.</p><iframe id="report-frame" title="Printable report preview" sandbox="allow-same-origin allow-modals"></iframe></dialog>
-  <dialog id="pro-dialog" class="pro-dialog" aria-labelledby="pro-title"><div class="dialog-header"><div><p class="eyebrow">Hawkridge Pro</p><h2 id="pro-title">What Pro adds</h2></div><button id="close-pro" aria-label="Close Pro panel">Close ×</button></div><div class="guide-body"><p id="pro-status" class="lead"></p><ul id="pro-features" class="pro-features"></ul><p class="micro">One club pass unlocks Pro in every Hawkridge app. Your jobs, backups, restores and customer quotes stay free, and Pro data is always included in your backups.</p><div id="pro-key-form" class="pro-key-form" hidden><p class="club-note">Pro is included with membership of <a id="club-link" class="club-link" target="_blank" rel="noopener noreferrer">Tommie’s club on Printables</a>. Members get a new club pass each month in the club. Paste it below: it is checked in this browser and nothing is sent anywhere.</p><label class="field" for="pro-key"><span>Club pass</span><textarea id="pro-key" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="800" placeholder="HWKCLUB1.…"></textarea></label><div class="button-row"><button id="pro-activate" type="button" class="primary">Turn on Pro</button></div><p id="pro-key-message" class="pass-message" role="status" aria-live="polite"></p></div><button id="pro-deactivate" class="quiet" hidden>Remove the club pass from this browser</button></div></dialog>
+  <dialog id="pro-dialog" class="pro-dialog" aria-labelledby="pro-title"><div class="dialog-header"><div><p class="eyebrow">Hawkridge Pro</p><h2 id="pro-title">What Pro adds</h2></div><button id="close-pro" aria-label="Close Pro panel">Close ×</button></div><div class="guide-body"><p id="pro-status" class="lead"></p><ul id="pro-features" class="pro-features"></ul><p class="micro">Once Pro is available, it will work in every Hawkridge app. Your jobs, backups, restores and customer quotes stay free.</p></div></dialog>
   <noscript><p class="note-box">JavaScript is required to calculate and manage jobs. Nothing is sent to a server.</p></noscript>
-  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"club","app":"quote-actual"});
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"quote-actual"});
 // ---- core.mjs
 const VERSION = '0.2.0';
 const STORAGE_KEY = 'workshop.quote-actual.v1';
@@ -574,121 +571,38 @@ function brandQuote(html, branding) {
   return html.replace(csp, `${csp}; img-src data:`).replace('<main>', `<main>${head}`);
 }
 
-// ---- club-public-key.mjs
-// Generated by scripts/club-keygen.mjs. Public half of the club pass signing key
-// (ECDSA P-256). The private half is never in this repository.
-// Fingerprint: SHA256:hHYXboMTFHRBHpadMPq9Q9dML7JFeH1EHMC0hGgL0I0
-const CLUB_PUBLIC_KEY = Object.freeze({"kty":"EC","crv":"P-256","x":"NiK6ueGeVGYswzIaTcZmiL1WbfaMNjJP-t1NDXmhCP0","y":"Nzvu2gNWjv13IKraQVcvSv6SyYoAUhJXZ2B3P6sLrEU"});
-
 // ---- pro.js
 // Hawkridge Pro entitlement, shared by every Hawkridge app.
 //
 // Client-side gating only: anyone who reads this code can bypass it, which is
-// accepted at this price level. No secret is ever placed in the client: the
-// club adapter holds only the PUBLIC half of the signing key.
-// One pass unlocks Pro in every Hawkridge app (one shared storage key).
+// accepted at this price level. No secret is ever placed in the client.
+// One key unlocks Pro in every Hawkridge app (one shared storage key).
 //
-// Adapter interface: { name, acceptsKeys, verifyOnLoad?, normalize?(key),
+// Adapter interface: { name, acceptsKeys, verifyOnLoad?, normalize?(key), texts?,
 //                      validate(key) -> {valid, reason, ...} | Promise<same> }
-//   club: members of Tommie's Printables club paste the monthly club pass, a
-//         signed, dated key (ECDSA P-256 / SHA-256, checked with WebCrypto in
-//         the browser, no network request). Re-checked on every page load.
-//   none: Pro cannot be obtained; every key is refused.
+//   none: Pro cannot be obtained yet; every key is refused (the public default).
 //   dev:  test-only. The build strips the dev-only block from every dist/ build
 //         and fails if any trace of it remains.
-
-// The one place the club address is configured.
-const CLUB_URL = 'https://www.printables.com/@TomKnox_1638033';
-
+// Marked blocks below stay in the source but are stripped from builds
+// that use the none adapter (see scripts/build.mjs).
 const PRO_STORAGE_KEY = 'hawkridge.pro.v1';
 const PRO_MODES = Object.freeze(['hidden', 'locked']);
 
-// ---- Club pass format ------------------------------------------------------
-// HWKCLUB1.<payload>.<signature>, both parts base64url without padding.
-// payload = UTF-8 JSON {"kind":"hawkridge-club-pass","v":1,"month":"YYYY-MM","exp":"<ISO UTC>"}
-// signature = ECDSA P-256 / SHA-256 (IEEE P1363 r||s, 64 bytes) over the ASCII
-// text "HWKCLUB1.<payload>". A pass for month M expires 7 days after the end of
-// M (UTC): it works while now < exp, exp = 00:00 UTC on the 8th of month M+1.
-const CLUB_PASS_PREFIX = 'HWKCLUB1';
-const CLUB_PASS_KIND = 'hawkridge-club-pass';
-const CLUB_GRACE_DAYS = 7;
-const MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/;
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// Messages an adapter may override with its own `texts`.
+const GENERIC_TEXTS = Object.freeze({
+  empty: 'Enter a licence key.',
+  malformed: 'Enter a licence key.',
+  storedUnchecked: 'The stored key could not be checked.',
+  storedInvalid: 'The stored key is not valid.',
+  activeStatus: 'Pro is active in this browser.',
+  freeStatus: '',
+  noticeTail: 'Open Pro to enter a current key or remove the old one.',
+  removed: 'Key removed. Pro is off in this browser.',
+  activated: 'Pro is on.',
+  removeConfirm: 'Remove the key from this browser? Pro turns off; your work and backups are kept.',
+  expired: null
+});
 
-function clubPassExpiry(month) {
-  const m = MONTH_RE.exec(String(month));
-  if (!m) throw new Error('Month must be YYYY-MM.');
-  // Date.UTC months are 0-based, so Number(m[2]) is already the month after M.
-  return Date.UTC(Number(m[1]), Number(m[2]), 1) + CLUB_GRACE_DAYS * 86400000;
-}
-function clubPassPayload(month) {
-  return { kind: CLUB_PASS_KIND, v: 1, month, exp: new Date(clubPassExpiry(month)).toISOString().replace('.000Z', 'Z') };
-}
-function monthName(month) {
-  const m = MONTH_RE.exec(month);
-  return m ? `${MONTH_NAMES[Number(m[2]) - 1]} ${m[1]}` : String(month);
-}
-// The last day a pass works, e.g. "7 January 2027" (it stops at the end of that day, UTC).
-function lastDayText(expiresAt) {
-  const d = new Date(expiresAt - 1);
-  return `${d.getUTCDate()} ${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-}
-
-function b64url(bytes) {
-  let s = '';
-  for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-function fromB64url(text) {
-  if (!/^[A-Za-z0-9_-]+$/.test(text) || text.length % 4 === 1) throw new Error('base64url');
-  const s = atob(text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - text.length % 4) % 4));
-  return Uint8Array.from(s, c => c.charCodeAt(0));
-}
-
-const NOT_A_PASS = 'That is not a club pass. Copy the whole pass from the club post; it starts with HWKCLUB1.';
-const DAMAGED = 'This club pass is incomplete or damaged. Copy the whole pass from the club post again.';
-// Parses the text form only; says nothing about the signature.
-function parseClubPass(text) {
-  if (typeof text !== 'string') return { ok: false, reason: NOT_A_PASS };
-  const parts = text.split('.');
-  if (parts.length !== 3 || parts[0] !== CLUB_PASS_PREFIX) return { ok: false, reason: NOT_A_PASS };
-  let payload, signature;
-  try {
-    payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromB64url(parts[1])));
-    signature = fromB64url(parts[2]);
-  } catch { return { ok: false, reason: DAMAGED }; }
-  if (signature.length !== 64 || !payload || typeof payload !== 'object' || payload.kind !== CLUB_PASS_KIND || payload.v !== 1
-      || typeof payload.month !== 'string' || !MONTH_RE.test(payload.month) || typeof payload.exp !== 'string'
-      || Date.parse(payload.exp) !== clubPassExpiry(payload.month)) {
-    return { ok: false, reason: DAMAGED };
-  }
-  return { ok: true, month: payload.month, expiresAt: clubPassExpiry(payload.month), signature, signed: new TextEncoder().encode(`${parts[0]}.${parts[1]}`) };
-}
-
-function createClubAdapter({ publicKey = CLUB_PUBLIC_KEY, now = () => Date.now(), subtle = globalThis.crypto?.subtle } = {}) {
-  let keyPromise = null;
-  const importKey = () => (keyPromise ??= subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: publicKey.x, y: publicKey.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']));
-  return Object.freeze({
-    name: 'club',
-    acceptsKeys: true,
-    verifyOnLoad: true,
-    normalize: key => key.replace(/\s+/g, ''),
-    async validate(key) {
-      try {
-        const pass = parseClubPass(key);
-        if (!pass.ok) return { valid: false, reason: pass.reason };
-        if (!subtle || !publicKey) return { valid: false, reason: 'This browser cannot check club passes here. Open the app over https in a current browser.' };
-        const genuine = await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await importKey(), pass.signature, pass.signed);
-        if (!genuine) return { valid: false, reason: 'This club pass is not genuine. Copy the whole pass from the club post again.' };
-        const info = { month: pass.month, expiresAt: pass.expiresAt };
-        if (now() >= pass.expiresAt) return { valid: false, expired: true, ...info, reason: `The club pass for ${monthName(pass.month)} expired at the end of ${lastDayText(pass.expiresAt)} (UTC). Paste the current pass from the club to turn Pro on again.` };
-        return { valid: true, ...info, reason: `Club pass for ${monthName(pass.month)} accepted. Pro is on until the end of ${lastDayText(pass.expiresAt)} (UTC).` };
-      } catch {
-        return { valid: false, reason: 'This club pass could not be checked. Copy the whole pass from the club post again.' };
-      }
-    }
-  });
-}
 
 const noneAdapter = Object.freeze({
   name: 'none',
@@ -698,7 +612,6 @@ const noneAdapter = Object.freeze({
 
 
 const proAdapters = {
-  club: () => createClubAdapter(),
   none: () => noneAdapter,
 };
 
@@ -721,7 +634,7 @@ function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = 
   if (!PRO_MODES.includes(mode)) throw new Error(`PRO_MODE must be one of: ${PRO_MODES.join(', ')}.`);
   if (!adapter || typeof adapter.name !== 'string' || typeof adapter.validate !== 'function') throw new Error('Invalid Pro adapter.');
   const verifyOnLoad = adapter.verifyOnLoad === true;
-  const isClub = adapter.name === 'club';
+  const T = Object.freeze({ ...GENERIC_TEXTS, ...(adapter.texts || {}) });
   // Result of the last check of the stored key (verifyOnLoad adapters only).
   let checked = null;
   const stored = () => { const s = proRead(storage); return s && s.adapter === adapter.name ? s : null; };
@@ -736,6 +649,7 @@ function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = 
   return Object.freeze({
     mode,
     adapterName: adapter.name,
+    texts: T,
     acceptsKeys: adapter.acceptsKeys === true,
     isPro,
     // 'on' when Pro is active; otherwise 'locked' (shown with a lock) or 'hidden'.
@@ -748,24 +662,24 @@ function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = 
       if (!verifyOnLoad) return { active: isPro(), stored: true, expired: false, reason: '' };
       let result;
       try { result = await adapter.validate(state.key); } catch { result = null; }
-      remember(state.key, result || { valid: false, reason: 'The stored club pass could not be checked.' });
+      remember(state.key, result || { valid: false, reason: T.storedUnchecked });
       const active = isPro();
-      return { active, stored: true, expired: result?.expired === true, reason: active ? '' : `Pro is off. ${checked.reason || 'The stored club pass is not valid.'}` };
+      return { active, stored: true, expired: result?.expired === true, reason: active ? '' : `Pro is off. ${checked.reason || T.storedInvalid}` };
     },
     // Why a stored key is not active (empty when Pro is on or nothing is stored).
     storedProblem() {
       const state = stored();
       if (!state || !verifyOnLoad || isPro() || !checked || checked.key !== state.key) return '';
-      if ((checked.valid || checked.expired) && checked.expiresAt !== undefined) return `The club pass for ${monthName(checked.month)} expired at the end of ${lastDayText(checked.expiresAt)} (UTC).`;
+      if ((checked.valid || checked.expired) && checked.expiresAt !== undefined && T.expired) return T.expired(checked);
       return checked.reason;
     },
     hasStoredKey() { return stored() !== null; },
     async activate(key) {
-      const empty = isClub ? 'Paste the club pass first.' : 'Enter a licence key.';
+      const empty = T.empty;
       if (typeof key !== 'string') return { valid: false, reason: empty };
       const trimmed = typeof adapter.normalize === 'function' ? adapter.normalize(key) : key.trim();
       if (!trimmed) return { valid: false, reason: empty };
-      if (trimmed.length > 600 || /[^\x21-\x7e]/.test(trimmed)) return { valid: false, reason: isClub ? NOT_A_PASS : 'Enter a licence key.' };
+      if (trimmed.length > 600 || /[^\x21-\x7e]/.test(trimmed)) return { valid: false, reason: T.malformed };
       let result;
       try { result = await adapter.validate(trimmed); } catch { result = null; }
       const valid = result?.valid === true;
@@ -786,23 +700,22 @@ function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = 
   });
 }
 
-// Fills the shared parts of the Pro panel (status line, club link, pass form,
-// remove button). `ui` looks an element up by id; missing elements are skipped.
+// Fills the shared parts of the Pro panel (status line, key form, remove
+// button). `ui` looks an element up by id; missing elements are skipped.
 function renderProPanel(entitlement, ui) {
   const pro = entitlement.isPro();
   const set = (id, fn) => { const el = ui(id); if (el) fn(el); };
   set('pro-status', el => { el.textContent = proStatusText(entitlement); });
-  set('club-link', el => { el.href = CLUB_URL; });
   set('pro-key-form', el => { el.hidden = pro || !entitlement.acceptsKeys; });
   set('pro-deactivate', el => { el.hidden = !entitlement.hasStoredKey(); });
-  // Plain, persistent line while a stored pass is expired or invalid; never blocks anything.
+  // Plain, persistent line while a stored key is expired or invalid; never blocks anything.
   set('pro-notice', el => {
     const problem = pro ? '' : entitlement.storedProblem();
     el.hidden = !problem;
-    el.textContent = problem ? `Pro is off. ${problem} Everything you made stays available: viewing, editing, downloads, backup and restore all still work. Open Pro to paste the current pass or remove the old one.` : '';
+    el.textContent = problem ? `Pro is off. ${problem} Everything you made stays available: viewing, editing, downloads, backup and restore all still work. ${entitlement.texts.noticeTail}` : '';
   });
 }
-// Shows a pass check result under the field.
+// Shows a key check result under the field.
 function showPassMessage(el, result) {
   if (!el) return;
   el.textContent = result.reason;
@@ -811,10 +724,10 @@ function showPassMessage(el, result) {
 
 // Text for the Pro panel status line, shared by every app.
 function proStatusText(entitlement) {
-  if (entitlement.isPro()) return entitlement.adapterName === 'club' ? 'Pro is active in this browser through your club pass.' : 'Pro is active in this browser.';
+  if (entitlement.isPro()) return entitlement.texts.activeStatus;
   const problem = entitlement.storedProblem();
   if (problem) return `Free edition. ${problem} Everything you made stays available.`;
-  if (entitlement.adapterName === 'club') return 'Free edition. Pro is included with membership of Tommie\u2019s club on Printables.';
+  if (entitlement.texts.freeStatus) return entitlement.texts.freeStatus;
   return entitlement.acceptsKeys ? 'Free edition. Enter a licence key to turn on Pro.' : 'Free edition. Pro is not available to buy yet; everything in the free edition works without it.';
 }
 
@@ -1183,8 +1096,8 @@ const actions = {
   'remove-logo': () => acceptSettings({ ...structuredClone(settings), branding: { ...settings.branding, logo: '' } }),
   'open-pro': () => openPro(),
   'close-pro': () => ui('pro-dialog').close(),
-  'pro-deactivate': () => { if (!confirm('Remove the club pass from this browser? Pro turns off; your jobs, profiles and backups are kept.')) return; entitlement.deactivate(); ui('pro-key-message').textContent = ''; renderPro(); renderBranding(); renderAll(); notice('Club pass removed. Pro is off in this browser.'); },
-  'pro-activate': async () => { const result = await entitlement.activate(ui('pro-key').value); showPassMessage(ui('pro-key-message'), result); if (result.valid) { ui('pro-key').value = ''; renderPro(); renderBranding(); renderAll(); notice('Pro is on. Thank you for supporting the club.'); } },
+  'pro-deactivate': () => { if (!confirm(entitlement.texts.removeConfirm)) return; entitlement.deactivate(); ui('pro-key-message').textContent = ''; renderPro(); renderBranding(); renderAll(); notice(entitlement.texts.removed); },
+  'pro-activate': async () => { const result = await entitlement.activate(ui('pro-key').value); showPassMessage(ui('pro-key-message'), result); if (result.valid) { ui('pro-key').value = ''; renderPro(); renderBranding(); renderAll(); notice(entitlement.texts.activated); } },
   'import-backup': () => { if (guardExport()) ui('import-file').click(); },
   'download-quote': () => documentAction('quote', false),
   'download-internal': () => documentAction('internal', false),
@@ -1283,7 +1196,7 @@ if (loaded.ok) {
 renderPro();
 renderBranding();
 renderAll();
-// The stored club pass is re-checked (signature and expiry) on every load.
+// A stored Pro key is re-checked on every load.
 entitlement.refresh().then(() => { renderPro(); renderBranding(); renderAll(); })
   .finally(() => { document.documentElement.dataset.ready = 'true'; });
 </script>
