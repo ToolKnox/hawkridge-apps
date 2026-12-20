@@ -131,7 +131,7 @@ button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:
   <dialog id="report-dialog" class="report-dialog" aria-labelledby="preview-title"><div class="dialog-header"><div><p class="eyebrow">Document preview</p><h2 id="preview-title">Customer quote</h2></div><div class="button-row"><button id="print-preview" class="primary">Print / save PDF</button><button id="close-preview">Close ×</button></div></div><p class="preview-help">Print from this preview, or download the HTML report and open it in your browser. Paper size and PDF destination are chosen in the print dialog.</p><iframe id="report-frame" title="Printable report preview" sandbox="allow-same-origin allow-modals"></iframe></dialog>
   <dialog id="pro-dialog" class="pro-dialog" aria-labelledby="pro-title"><div class="dialog-header"><div><p class="eyebrow">Hawkridge Pro</p><h2 id="pro-title">What Pro adds</h2></div><button id="close-pro" aria-label="Close Pro panel">Close ×</button></div><div class="guide-body"><p id="pro-status" class="lead"></p><ul id="pro-features" class="pro-features"></ul><p class="micro">Once Pro is available, it will work in every Hawkridge app. Your jobs, backups, restores and customer quotes stay free.</p></div></dialog>
   <noscript><p class="note-box">JavaScript is required to calculate and manage jobs. Nothing is sent to a server.</p></noscript>
-  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"quote-actual"});
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"quote-actual","edition":"freemium"});
 // ---- core.mjs
 const VERSION = '0.2.0';
 const STORAGE_KEY = 'workshop.quote-actual.v1';
@@ -721,6 +721,14 @@ function showPassMessage(el, result) {
   if (!el) return;
   el.textContent = result.reason;
   el.dataset.state = result.valid ? 'ok' : 'error';
+}
+
+// Edition line in the app header and data-edition on <html>, shared by every app.
+// (Free apps are built with site/free.js, which has its own showEdition.)
+function showEdition(entitlement, version, el) {
+  const pro = entitlement.isPro();
+  document.documentElement.dataset.edition = pro ? 'pro' : 'free';
+  if (el) el.textContent = `${pro ? 'PRO' : 'FREE'} EDITION · V${version}`;
 }
 
 // Text for the Pro panel status line, shared by every app.

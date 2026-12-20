@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="InsertBoss: heat-set insert holes, bosses and a test coupon from the insert makers' own datasheets (CNC Kitchen and ruthex, M2 to M6). Runs in your browser.">
+  <title>InsertBoss — heat-set insert holes and bosses · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+
+/* InsertBoss — light engineer style on the shared tokens. */
+.ib{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.ib *{box-sizing:border-box}
+.ib [hidden]{display:none!important}
+.ib .mono{font-family:var(--mono);font-size:11px;letter-spacing:.6px;color:var(--muted)}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--surface);border:1px solid var(--accent);padding:6px 10px;z-index:5}
+.skip-link:focus{left:8px}
+.ib-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+.ib-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.ib-brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.ib-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ib button,.ib select,.ib input{font:inherit;color:inherit}
+.ib button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;min-height:34px}
+.ib button:hover:not(:disabled){background:var(--accent);color:#fff}
+.ib button:disabled{opacity:.5;cursor:default}
+.ib button.quiet{border-color:var(--border);color:var(--text)}
+.ib button:focus-visible,.ib select:focus-visible,.ib input:focus-visible,#view:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ib-main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"controls preview preview" "controls spec exports" "controls spec sources" "table table table";gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.panel{border:1px solid var(--border);background:var(--surface);padding:16px;min-width:0}
+.controls{grid-area:controls;display:grid;gap:14px;align-content:start}
+.preview{grid-area:preview;display:grid;gap:8px;align-content:start}
+.exports{grid-area:exports}
+.exports h2{font-size:15px;margin:0 0 10px}
+.field{display:grid;gap:4px}
+.field>span,.inline>span,legend{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.ib select,.ib input[type=number],.ib input[type=text],.ib textarea{border:1px solid var(--border);background:#fff;padding:6px 8px;border-radius:var(--radius);width:100%;max-width:100%;min-height:34px}
+.ib textarea{font-family:var(--mono);font-size:12px}
+.group{border:1px solid var(--border);padding:10px 12px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
+.radio-row{display:flex;flex-wrap:wrap;gap:6px 16px}
+.check,.radio-row label{display:flex;gap:6px;align-items:center}
+.inline{display:flex;gap:6px;align-items:center}
+.inline select{width:auto}
+.notes{font-size:12px;color:var(--muted);display:grid;gap:4px}
+.notes p{margin:0}
+.notes .warn{color:var(--red)}
+.preview-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#view{width:100%;height:min(52vh,500px);min-height:300px;border:1px solid var(--border);background:#fbfaf6;touch-action:none;display:block;cursor:grab}
+.status{margin:0}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.micro{font-size:12px;color:var(--muted);margin:10px 0 0}
+.pro-controls{display:grid;gap:10px}
+.pro-controls:empty{display:none}
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:min(520px,calc(100vw - 32px));padding:20px;border-radius:var(--radius)}
+dialog::backdrop{background:rgba(42,36,31,.35)}
+dialog h2{margin:0 0 6px;font-size:18px}
+.ib-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 24px 32px;font-size:12px;color:var(--muted);max-width:1400px;margin:0 auto}
+@media(max-width:860px){.ib-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "spec" "exports" "controls" "sources" "table";padding:12px}.ib-header{padding:12px}#view{height:46vh}}
+.radio-col{display:grid;gap:6px}
+.radio-col label{display:flex;gap:8px;align-items:center}
+.tight{margin:0}
+.button-col{display:grid;gap:8px;justify-items:start}
+.spec{grid-area:spec;display:grid;gap:10px;align-content:start}
+.spec h2,.sources h2,.table-panel h2{font-size:15px;margin:0}
+.spec-list{margin:0;display:grid;gap:0}
+.spec-list>div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 12px;padding:7px 0;border-bottom:1px solid var(--border)}
+.spec-list>div:last-child{border-bottom:0}
+.spec-list dt{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.spec-list dd{margin:0;display:grid;gap:1px;min-width:0}
+.spec-list .mono-val{font-family:var(--mono);font-size:15px;color:var(--accent)}
+.spec-list dd span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.sources{grid-area:sources;display:grid;gap:8px;align-content:start}
+.source-list{display:grid;gap:8px;font-size:12px}
+.source-list ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.source-list li{display:grid;gap:2px;border-left:2px solid var(--border);padding-left:8px;overflow-wrap:anywhere}
+.source-list li span{color:var(--muted)}
+.source-list a{color:var(--accent)}
+.revision{margin:0;border-left:2px solid var(--accent);padding-left:8px;background:var(--accent-soft);padding:6px 8px}
+.table-panel{grid-area:table;display:grid;gap:10px;min-width:0}
+.ins-table{width:100%;border-collapse:collapse;font-size:13px}
+.ins-table th{font-family:var(--mono);font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;border-bottom:1px solid var(--border);padding:6px 8px}
+.ins-table td{border-bottom:1px solid var(--border);padding:6px 8px;font-family:var(--mono);font-size:12px}
+.ins-table td:nth-child(1),.ins-table td:nth-child(2){font-family:var(--sans);font-size:13px}
+.ins-table tr.current td{background:var(--accent-soft)}
+.ins-table td strong{color:var(--accent)}
+.custom-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.custom-list li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.custom-list .mono{overflow-wrap:anywhere;min-width:0}
+.ib select[multiple]{min-height:110px}
+@media(max-width:860px){.ins-table thead{display:none}.ins-table,.ins-table tbody,.ins-table tr,.ins-table td{display:block;width:100%}.ins-table tr{border:1px solid var(--border);margin:0 0 8px;padding:4px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.ins-table td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:8px;min-width:0}.ins-table td::before{content:attr(data-k);font-family:var(--mono);font-size:10px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}.ins-table td:nth-child(1),.ins-table td:nth-child(2){grid-column:span 1}}
+@media(max-width:420px){.spec-list>div{grid-template-columns:minmax(0,1fr)}.ins-table tr{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body class="ib">
+  <a class="skip-link" href="#controls">Skip to settings</a>
+  <header class="ib-header">
+    <div class="ib-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>InsertBoss</h1></div>
+    <div class="ib-header-right"><span id="edition" class="mono"></span></div>
+  </header>
+  
+  <main class="ib-main">
+    <section id="controls" class="panel controls" aria-label="Settings" tabindex="-1">
+      <fieldset class="group"><legend>Insert</legend>
+        <label class="field" for="insert"><span>Insert (maker's datasheet)</span><select id="insert"></select></label>
+        <p id="insert-line" class="micro tight mono"></p>
+      </fieldset>
+      <fieldset class="group"><legend>Show</legend>
+        <div class="radio-row" role="radiogroup" aria-label="What to show">
+          <label for="view-boss"><input type="radio" name="view" id="view-boss" value="boss" checked> Boss</label>
+          <label for="view-coupon"><input type="radio" name="view" id="view-coupon" value="coupon"> Test coupon</label>
+        </div>
+      </fieldset>
+      <fieldset class="group"><legend>Sizes (mm)</legend><div id="dims" class="dims"></div></fieldset>
+      <div id="pro-controls" class="pro-controls"></div>
+      <div id="notes" class="notes" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel preview" aria-label="Preview">
+      <div class="preview-bar">
+        <label class="check" for="show-insert"><input type="checkbox" id="show-insert" checked> Show the insert</label>
+        <button id="reset-view" type="button" class="quiet">Reset view</button>
+      </div>
+      <canvas id="view" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn; mouse wheel or plus and minus to zoom."></canvas>
+      <p id="status" class="status mono" aria-live="polite">Loading the geometry engine…</p>
+    </section>
+    <section class="panel spec" aria-labelledby="spec-title">
+      <h2 id="spec-title">Hole for this insert</h2>
+      <dl id="spec" class="spec-list"></dl>
+    </section>
+    <section class="panel exports" aria-label="Download">
+      <h2>Download</h2>
+      <div class="button-row">
+        <button id="dl-boss" type="button" disabled>Boss STL</button>
+        <button id="dl-cutter" type="button" disabled>Hole cutter STL</button>
+        <button id="dl-coupon" type="button" disabled>Test coupon STL</button>
+        <span id="slot-3mf"></span>
+      </div>
+      <p class="micro">The boss is a round post with the insert hole in its top, to merge into your design. The hole cutter is the hole as a solid with its top at zero, to subtract where you want an insert. The test coupon has the hole to draw in the middle (its label is underlined) and steps either side, each labelled with its drawn diameter: melt an insert into each and keep the one that sits in the hole with a little resistance before heating and leaves no plastic pushed out underneath. Printed holes, filaments and inserts from other makers or clones vary, so print the coupon in the plastic you will use.</p>
+    </section>
+    <section class="panel sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Where the figures come from</h2>
+      <div id="sources" class="source-list"></div>
+    </section>
+    <section class="panel table-panel" aria-labelledby="table-title">
+      <h2 id="table-title">All inserts at these settings</h2>
+      <p class="micro tight">Datasheet hole = the maker's hole diameter (the finished hole). Hole to draw = datasheet hole + 2 × the print allowance. Depth = insert length + the maker's 1 mm below it (+ extra screw depth). Wall is measured from the hole.</p>
+      <table id="table" class="ins-table"></table>
+    </section>
+  </main>
+  
+  <footer class="ib-footer"><span>InsertBoss · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"insertboss","edition":"free"});
+const G = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+  C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+  G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.####'],
+  H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  I: ['.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  J: ['..###', '...#.', '...#.', '...#.', '...#.', '#..#.', '.##..'],
+  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+  Q: ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
+  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  V: ['#...#', '#...#', '#...#', '#...#', '#...#', '.#.#.', '..#..'],
+  W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '#.#.#', '.#.#.'],
+  X: ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
+  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+  Z: ['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
+  0: ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
+  1: ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  2: ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+  3: ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+  4: ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+  5: ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+  6: ['.###.', '#....', '#....', '####.', '#...#', '#...#', '.###.'],
+  7: ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+  8: ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+  9: ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
+  '.': ['.....', '.....', '.....', '.....', '.....', '.##..', '.##..'],
+  '-': ['.....', '.....', '.....', '#####', '.....', '.....', '.....'],
+  '/': ['....#', '....#', '...#.', '..#..', '.#...', '#....', '#....'],
+  '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
+  ':': ['.....', '.##..', '.##..', '.....', '.##..', '.##..', '.....'],
+  '#': ['.#.#.', '.#.#.', '#####', '.#.#.', '#####', '.#.#.', '.#.#.'],
+  ' ': ['.....', '.....', '.....', '.....', '.....', '.....', '.....']
+};
+
+function labelPixels(text) {
+  const rects = [];
+  [...text].forEach((ch, i) => {
+    const glyph = G[ch] || G[' '];
+    glyph.forEach((row, r) => {
+      let start = -1;
+      for (let c = 0; c <= 5; c++) {
+        const on = c < 5 && row[c] === '#';
+        if (on && start < 0) start = c;
+        if (!on && start >= 0) { rects.push({ x: i * 6 + start, y: 6 - r, w: c - start, h: 1 }); start = -1; }
+      }
+    });
+  });
+  return { rects, width: text.length * 6 - 1, height: 7 };
+}
+const FONT_CHARS = Object.keys(G).join('');
+
+const INSERTS = Object.freeze([{"id":"cnck-m2x3","maker":"CNC Kitchen","name":"M2 x 3","article":"M2 x 3","thread":"M2","length":3,"outer":3.6,"pilot":null,"hole":3.2,"wall":1.3,"margin":1,"source":[{"title":"CNC Kitchen — Dimensions & Design Guidelines (threaded inserts sheet, PDF dated 2025-06-30)","url":"https://www.cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf","where":"page 2: METRIC INSERTS table (L, D1, D2, W) and the section drawing (blind hole 'min. L+1mm'; 'W min.' from the hole wall Ø D2 to the outside)","date":"2025-06-30"},{"title":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","url":"https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong","where":"TL;DR and 'Should we change the numbers on the packaging?': the datasheet D2 stays the nominal (finished) hole; as printed, 4.2 mm in CAD is the sweet spot for the M3 x 5.7; 'For smaller inserts I simply add 0.2 to 0.3 mm in CAD'","date":"2026-03-28"}],"revision":{"document":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","date":"2026-03-28","change":"CNC Kitchen re-tested its own M3 hole size (almost 50 inserts, pull-out tested). It kept D2 on the datasheet as the nominal (finished) hole and now recommends drawing the hole 0.2 to 0.3 mm larger in CAD for smaller inserts, because printed holes come out about 0.25 mm small (4.2 mm in CAD for the M3 x 5.7, as printed). InsertBoss keeps D2 as the nominal hole and applies the CAD offset as the print allowance (default 0.10 mm each side = 0.2 mm on the diameter)."}},{"id":"ruthex-rx-m2x4","maker":"ruthex","name":"RX-M2x4","article":"RX-M2x4","thread":"M2","length":4,"outer":3.6,"pilot":3.1,"hole":3.2,"wall":1.3,"margin":1,"source":[{"title":"ruthex — size table 'Größe' (product image on ruthex.de, file version 2025-05-27)","url":"https://www.ruthex.de/cdn/shop/files/1Tabelle.PT05_eb2a30fa-5c34-46f8-b557-a6c432354560_1600x.jpg?v=1748341911","where":"table (Ø d1, Ø d2, Ø d3, L, W) and the drawing: blind hole 'L + 1 mm min', 'min. w' from the hole wall Ø d3 to the outside","date":"2025-05-27"},{"title":"ruthex — Produktdatenblatt RX-Reihe, metrisches ISO-Gewinde (status 15.08.2022; copy hosted by the reseller igo3d)","url":"https://igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf","where":"page 1: Maßtabelle (Ø d1, Ø d2, Länge L, W min., Ø d3 Nennmaß)","date":"2022-08-15"}],"revision":null},{"id":"cnck-m2-5x4","maker":"CNC Kitchen","name":"M2.5 x 4","article":"M2.5 x 4","thread":"M2.5","length":4,"outer":4.6,"pilot":null,"hole":4,"wall":1.6,"margin":1,"source":[{"title":"CNC Kitchen — Dimensions & Design Guidelines (threaded inserts sheet, PDF dated 2025-06-30)","url":"https://www.cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf","where":"page 2: METRIC INSERTS table (L, D1, D2, W) and the section drawing (blind hole 'min. L+1mm'; 'W min.' from the hole wall Ø D2 to the outside)","date":"2025-06-30"},{"title":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","url":"https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong","where":"TL;DR and 'Should we change the numbers on the packaging?': the datasheet D2 stays the nominal (finished) hole; as printed, 4.2 mm in CAD is the sweet spot for the M3 x 5.7; 'For smaller inserts I simply add 0.2 to 0.3 mm in CAD'","date":"2026-03-28"}],"revision":{"document":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","date":"2026-03-28","change":"CNC Kitchen re-tested its own M3 hole size (almost 50 inserts, pull-out tested). It kept D2 on the datasheet as the nominal (finished) hole and now recommends drawing the hole 0.2 to 0.3 mm larger in CAD for smaller inserts, because printed holes come out about 0.25 mm small (4.2 mm in CAD for the M3 x 5.7, as printed). InsertBoss keeps D2 as the nominal hole and applies the CAD offset as the print allowance (default 0.10 mm each side = 0.2 mm on the diameter)."}},{"id":"ruthex-rx-m2-5x5-7","maker":"ruthex","name":"RX-M2.5x5.7","article":"RX-M2,5x5,7","thread":"M2.5","length":5.7,"outer":4.6,"pilot":3.9,"hole":4,"wall":1.6,"margin":1,"source":[{"title":"ruthex — size table 'Größe' (product image on ruthex.de, file version 2025-05-27)","url":"https://www.ruthex.de/cdn/shop/files/1Tabelle.PT05_eb2a30fa-5c34-46f8-b557-a6c432354560_1600x.jpg?v=1748341911","where":"table (Ø d1, Ø d2, Ø d3, L, W) and the drawing: blind hole 'L + 1 mm min', 'min. w' from the hole wall Ø d3 to the outside","date":"2025-05-27"},{"title":"ruthex — Produktdatenblatt RX-Reihe, metrisches ISO-Gewinde (status 15.08.2022; copy hosted by the reseller igo3d)","url":"https://igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf","where":"page 1: Maßtabelle (Ø d1, Ø d2, Länge L, W min., Ø d3 Nennmaß)","date":"2022-08-15"}],"revision":null},{"id":"cnck-m3x3","maker":"CNC Kitchen","name":"M3 x 3 (short)","article":"M3 x 3","thread":"M3","length":3,"outer":4.6,"pilot":null,"hole":4,"wall":1.6,"margin":1,"source":[{"title":"CNC Kitchen — Dimensions & Design Guidelines (threaded inserts sheet, PDF dated 2025-06-30)","url":"https://www.cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf","where":"page 2: METRIC INSERTS table (L, D1, D2, W) and the section drawing (blind hole 'min. L+1mm'; 'W min.' from the hole wall Ø D2 to the outside)","date":"2025-06-30"},{"title":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","url":"https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong","where":"TL;DR and 'Should we change the numbers on the packaging?': the datasheet D2 stays the nominal (finished) hole; as printed, 4.2 mm in CAD is the sweet spot for the M3 x 5.7; 'For smaller inserts I simply add 0.2 to 0.3 mm in CAD'","date":"2026-03-28"}],"revision":{"document":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","date":"2026-03-28","change":"CNC Kitchen re-tested its own M3 hole size (almost 50 inserts, pull-out tested). It kept D2 on the datasheet as the nominal (finished) hole and now recommends drawing the hole 0.2 to 0.3 mm larger in CAD for smaller inserts, because printed holes come out about 0.25 mm small (4.2 mm in CAD for the M3 x 5.7, as printed). InsertBoss keeps D2 as the nominal hole and applies the CAD offset as the print allowance (default 0.10 mm each side = 0.2 mm on the diameter)."}},{"id":"cnck-m3x5x4-voron","maker":"CNC Kitchen","name":"M3 x 5 x 4 (Voron)","article":"M3 x 5 x 4 VORON","thread":"M3","length":4,"outer":5,"pilot":null,"hole":4.4,"wall":1.6,"margin":1,"source":[{"title":"CNC Kitchen — Dimensions & Design Guidelines (threaded inserts sheet, PDF dated 2025-06-30)","url":"https://www.cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf","where":"page 2: METRIC INSERTS table (L, D1, D2, W) and the section drawing (blind hole 'min. L+1mm'; 'W min.' from the hole wall Ø D2 to the outside)","date":"2025-06-30"},{"title":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","url":"https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong","where":"TL;DR and 'Should we change the numbers on the packaging?': the datasheet D2 stays the nominal (finished) hole; as printed, 4.2 mm in CAD is the sweet spot for the M3 x 5.7; 'For smaller inserts I simply add 0.2 to 0.3 mm in CAD'","date":"2026-03-28"}],"revision":{"document":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","date":"2026-03-28","change":"CNC Kitchen re-tested its own M3 hole size (almost 50 inserts, pull-out tested). It kept D2 on the datasheet as the nominal (finished) hole and now recommends drawing the hole 0.2 to 0.3 mm larger in CAD for smaller inserts, because printed holes come out about 0.25 mm small (4.2 mm in CAD for the M3 x 5.7, as printed). InsertBoss keeps D2 as the nominal hole and applies the CAD offset as the print allowance (default 0.10 mm each side = 0.2 mm on the diameter)."}},{"id":"cnck-m3x5-7","maker":"CNC Kitchen","name":"M3 x 5.7","article":"M3 x 5.7","thread":"M3","length":5.7,"outer":4.6,"pilot":null,"hole":4,"wall":1.6,"margin":1,"source":[{"title":"CNC Kitchen — Dimensions & Design Guidelines (threaded inserts sheet, PDF dated 2025-06-30)","url":"https://www.cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf","where":"page 2: METRIC INSERTS table (L, D1, D2, W) and the section drawing (blind hole 'min. L+1mm'; 'W min.' from the hole wall Ø D2 to the outside)","date":"2025-06-30"},{"title":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","url":"https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong","where":"TL;DR and 'Should we change the numbers on the packaging?': the datasheet D2 stays the nominal (finished) hole; as printed, 4.2 mm in CAD is the sweet spot for the M3 x 5.7; 'For smaller inserts I simply add 0.2 to 0.3 mm in CAD'","date":"2026-03-28"}],"revision":{"document":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","date":"2026-03-28","change":"CNC Kitchen re-tested its own M3 hole size (almost 50 inserts, pull-out tested). It kept D2 on the datasheet as the nominal (finished) hole and now recommends drawing the hole 0.2 to 0.3 mm larger in CAD for smaller inserts, because printed holes come out about 0.25 mm small (4.2 mm in CAD for the M3 x 5.7, as printed). InsertBoss keeps D2 as the nominal hole and applies the CAD offset as the print allowance (default 0.10 mm each side = 0.2 mm on the diameter)."}},{"id":"ruthex-rx-m3sx4","maker":"ruthex","name":"RX-M3Sx4.0 (short)","article":"RX-M3Sx4,0","thread":"M3","length":4,"outer":4.6,"pilot":3.9,"hole":4,"wall":1.6,"margin":1,"source":[{"title":"ruthex — size table 'Größe' (product image on ruthex.de, file version 2025-05-27)","url":"https://www.ruthex.de/cdn/shop/files/1Tabelle.PT05_eb2a30fa-5c34-46f8-b557-a6c432354560_1600x.jpg?v=1748341911","where":"table (Ø d1, Ø d2, Ø d3, L, W) and the drawing: blind hole 'L + 1 mm min', 'min. w' from the hole wall Ø d3 to the outside","date":"2025-05-27"},{"title":"ruthex — Produktdatenblatt RX-Reihe, metrisches ISO-Gewinde (status 15.08.2022; copy hosted by the reseller igo3d)","url":"https://igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf","where":"page 1: Maßtabelle (Ø d1, Ø d2, Länge L, W min., Ø d3 Nennmaß)","date":"2022-08-15"}],"revision":null},{"id":"ruthex-rx-m3x5x4","maker":"ruthex","name":"RX-M3x5x4 (Voron)","article":"RX-M3x5x4","thread":"M3","length":4,"outer":5,"pilot":4.25,"hole":4.4,"wall":1.3,"margin":1,"source":[{"title":"ruthex — size table 'Größe' (product image on ruthex.de, file version 2025-05-27)","url":"https://www.ruthex.de/cdn/shop/files/1Tabelle.PT05_eb2a30fa-5c34-46f8-b557-a6c432354560_1600x.jpg?v=1748341911","where":"table (Ø d1, Ø d2, Ø d3, L, W) and the drawing: blind hole 'L + 1 mm min', 'min. w' from the hole wall Ø d3 to the outside","date":"2025-05-27"},{"title":"ruthex — Produktdatenblatt RX-Reihe, metrisches ISO-Gewinde (status 15.08.2022; copy hosted by the reseller igo3d)","url":"https://igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf","where":"page 1: Maßtabelle (Ø d1, Ø d2, Länge L, W min., Ø d3 Nennmaß)","date":"2022-08-15"}],"revision":null},{"id":"ruthex-rx-m3x5-7","maker":"ruthex","name":"RX-M3x5.7","article":"RX-M3x5,7","thread":"M3","length":5.7,"outer":4.6,"pilot":3.9,"hole":4,"wall":1.6,"margin":1,"source":[{"title":"ruthex — size table 'Größe' (product image on ruthex.de, file version 2025-05-27)","url":"https://www.ruthex.de/cdn/shop/files/1Tabelle.PT05_eb2a30fa-5c34-46f8-b557-a6c432354560_1600x.jpg?v=1748341911","where":"table (Ø d1, Ø d2, Ø d3, L, W) and the drawing: blind hole 'L + 1 mm min', 'min. w' from the hole wall Ø d3 to the outside","date":"2025-05-27"},{"title":"ruthex — Produktdatenblatt RX-Reihe, metrisches ISO-Gewinde (status 15.08.2022; copy hosted by the reseller igo3d)","url":"https://igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf","where":"page 1: Maßtabelle (Ø d1, Ø d2, Länge L, W min., Ø d3 Nennmaß)","date":"2022-08-15"}],"revision":null},{"id":"cnck-m4x4","maker":"CNC Kitchen","name":"M4 x 4 (short)","article":"M4 x 4","thread":"M4","length":4,"outer":6.3,"pilot":null,"hole":5.7,"wall":2.1,"margin":1,"source":[{"title":"CNC Kitchen — Dimensions & Design Guidelines (threaded inserts sheet, PDF dated 2025-06-30)","url":"https://www.cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf","where":"page 2: METRIC INSERTS table (L, D1, D2, W) and the section drawing (blind hole 'min. L+1mm'; 'W min.' from the hole wall Ø D2 to the outside)","date":"2025-06-30"},{"title":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","url":"https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong","where":"TL;DR and 'Should we change the numbers on the packaging?': the datasheet D2 stays the nominal (finished) hole; as printed, 4.2 mm in CAD is the sweet spot for the M3 x 5.7; 'For smaller inserts I simply add 0.2 to 0.3 mm in CAD'","date":"2026-03-28"}],"revision":{"document":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","date":"2026-03-28","change":"CNC Kitchen re-tested its own M3 hole size (almost 50 inserts, pull-out tested). It kept D2 on the datasheet as the nominal (finished) hole and now recommends drawing the hole 0.2 to 0.3 mm larger in CAD for smaller inserts, because printed holes come out about 0.25 mm small (4.2 mm in CAD for the M3 x 5.7, as printed). InsertBoss keeps D2 as the nominal hole and applies the CAD offset as the print allowance (default 0.10 mm each side = 0.2 mm on the diameter)."}},{"id":"cnck-m4x8-1","maker":"CNC Kitchen","name":"M4 x 8.1","article":"M4 x 8.1","thread":"M4","length":8.1,"outer":6.3,"pilot":null,"hole":5.7,"wall":2.1,"margin":1,"source":[{"title":"CNC Kitchen — Dimensions & Design Guidelines (threaded inserts sheet, PDF dated 2025-06-30)","url":"https://www.cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf","where":"page 2: METRIC INSERTS table (L, D1, D2, W) and the section drawing (blind hole 'min. L+1mm'; 'W min.' from the hole wall Ø D2 to the outside)","date":"2025-06-30"},{"title":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","url":"https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong","where":"TL;DR and 'Should we change the numbers on the packaging?': the datasheet D2 stays the nominal (finished) hole; as printed, 4.2 mm in CAD is the sweet spot for the M3 x 5.7; 'For smaller inserts I simply add 0.2 to 0.3 mm in CAD'","date":"2026-03-28"}],"revision":{"document":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","date":"2026-03-28","change":"CNC Kitchen re-tested its own M3 hole size (almost 50 inserts, pull-out tested). It kept D2 on the datasheet as the nominal (finished) hole and now recommends drawing the hole 0.2 to 0.3 mm larger in CAD for smaller inserts, because printed holes come out about 0.25 mm small (4.2 mm in CAD for the M3 x 5.7, as printed). InsertBoss keeps D2 as the nominal hole and applies the CAD offset as the print allowance (default 0.10 mm each side = 0.2 mm on the diameter)."}},{"id":"ruthex-rx-m4sx4","maker":"ruthex","name":"RX-M4Sx4.0 (short)","article":"RX-M4Sx4,0","thread":"M4","length":4,"outer":6.3,"pilot":5.5,"hole":5.6,"wall":2.1,"margin":1,"source":[{"title":"ruthex — size table 'Größe' (product image on ruthex.de, file version 2025-05-27)","url":"https://www.ruthex.de/cdn/shop/files/1Tabelle.PT05_eb2a30fa-5c34-46f8-b557-a6c432354560_1600x.jpg?v=1748341911","where":"table (Ø d1, Ø d2, Ø d3, L, W) and the drawing: blind hole 'L + 1 mm min', 'min. w' from the hole wall Ø d3 to the outside","date":"2025-05-27"},{"title":"ruthex — Produktdatenblatt RX-Reihe, metrisches ISO-Gewinde (status 15.08.2022; copy hosted by the reseller igo3d)","url":"https://igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf","where":"page 1: Maßtabelle (Ø d1, Ø d2, Länge L, W min., Ø d3 Nennmaß)","date":"2022-08-15"}],"revision":null},{"id":"ruthex-rx-m4x8-1","maker":"ruthex","name":"RX-M4x8.1","article":"RX-M4x8,1","thread":"M4","length":8.1,"outer":6.3,"pilot":5.5,"hole":5.6,"wall":2.1,"margin":1,"source":[{"title":"ruthex — size table 'Größe' (product image on ruthex.de, file version 2025-05-27)","url":"https://www.ruthex.de/cdn/shop/files/1Tabelle.PT05_eb2a30fa-5c34-46f8-b557-a6c432354560_1600x.jpg?v=1748341911","where":"table (Ø d1, Ø d2, Ø d3, L, W) and the drawing: blind hole 'L + 1 mm min', 'min. w' from the hole wall Ø d3 to the outside","date":"2025-05-27"},{"title":"ruthex — Produktdatenblatt RX-Reihe, metrisches ISO-Gewinde (status 15.08.2022; copy hosted by the reseller igo3d)","url":"https://igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf","where":"page 1: Maßtabelle (Ø d1, Ø d2, Länge L, W min., Ø d3 Nennmaß)","date":"2022-08-15"}],"revision":null},{"id":"cnck-m5x5-8","maker":"CNC Kitchen","name":"M5 x 5.8 (short)","article":"M5 x 5.8","thread":"M5","length":5.8,"outer":7.1,"pilot":null,"hole":6.5,"wall":2.6,"margin":1,"source":[{"title":"CNC Kitchen — Dimensions & Design Guidelines (threaded inserts sheet, PDF dated 2025-06-30)","url":"https://www.cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf","where":"page 2: METRIC INSERTS table (L, D1, D2, W) and the section drawing (blind hole 'min. L+1mm'; 'W min.' from the hole wall Ø D2 to the outside)","date":"2025-06-30"},{"title":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","url":"https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong","where":"TL;DR and 'Should we change the numbers on the packaging?': the datasheet D2 stays the nominal (finished) hole; as printed, 4.2 mm in CAD is the sweet spot for the M3 x 5.7; 'For smaller inserts I simply add 0.2 to 0.3 mm in CAD'","date":"2026-03-28"}],"revision":{"document":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","date":"2026-03-28","change":"CNC Kitchen re-tested its own M3 hole size (almost 50 inserts, pull-out tested). It kept D2 on the datasheet as the nominal (finished) hole and now recommends drawing the hole 0.2 to 0.3 mm larger in CAD for smaller inserts, because printed holes come out about 0.25 mm small (4.2 mm in CAD for the M3 x 5.7, as printed). InsertBoss keeps D2 as the nominal hole and applies the CAD offset as the print allowance (default 0.10 mm each side = 0.2 mm on the diameter)."}},{"id":"cnck-m5x9-5","maker":"CNC Kitchen","name":"M5 x 9.5","article":"M5 x 9.5","thread":"M5","length":9.5,"outer":7.1,"pilot":null,"hole":6.5,"wall":2.6,"margin":1,"source":[{"title":"CNC Kitchen — Dimensions & Design Guidelines (threaded inserts sheet, PDF dated 2025-06-30)","url":"https://www.cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf","where":"page 2: METRIC INSERTS table (L, D1, D2, W) and the section drawing (blind hole 'min. L+1mm'; 'W min.' from the hole wall Ø D2 to the outside)","date":"2025-06-30"},{"title":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","url":"https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong","where":"TL;DR and 'Should we change the numbers on the packaging?': the datasheet D2 stays the nominal (finished) hole; as printed, 4.2 mm in CAD is the sweet spot for the M3 x 5.7; 'For smaller inserts I simply add 0.2 to 0.3 mm in CAD'","date":"2026-03-28"}],"revision":{"document":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","date":"2026-03-28","change":"CNC Kitchen re-tested its own M3 hole size (almost 50 inserts, pull-out tested). It kept D2 on the datasheet as the nominal (finished) hole and now recommends drawing the hole 0.2 to 0.3 mm larger in CAD for smaller inserts, because printed holes come out about 0.25 mm small (4.2 mm in CAD for the M3 x 5.7, as printed). InsertBoss keeps D2 as the nominal hole and applies the CAD offset as the print allowance (default 0.10 mm each side = 0.2 mm on the diameter)."}},{"id":"ruthex-rx-m5s","maker":"ruthex","name":"RX-M5S (short, 5.8 mm)","article":"RX-M5Sx9,5","thread":"M5","length":5.8,"outer":7.1,"pilot":6.3,"hole":6.4,"wall":2.6,"margin":1,"source":[{"title":"ruthex — size table 'Größe' (product image on ruthex.de, file version 2025-05-27)","url":"https://www.ruthex.de/cdn/shop/files/1Tabelle.PT05_eb2a30fa-5c34-46f8-b557-a6c432354560_1600x.jpg?v=1748341911","where":"table (Ø d1, Ø d2, Ø d3, L, W) and the drawing: blind hole 'L + 1 mm min', 'min. w' from the hole wall Ø d3 to the outside","date":"2025-05-27"},{"title":"ruthex — Produktdatenblatt RX-Reihe, metrisches ISO-Gewinde (status 15.08.2022; copy hosted by the reseller igo3d)","url":"https://igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf","where":"page 1: Maßtabelle (Ø d1, Ø d2, Länge L, W min., Ø d3 Nennmaß)","date":"2022-08-15"}],"revision":null},{"id":"ruthex-rx-m5x9-5","maker":"ruthex","name":"RX-M5x9.5","article":"RX-M5x9,5","thread":"M5","length":9.5,"outer":7.1,"pilot":6.3,"hole":6.4,"wall":2.6,"margin":1,"source":[{"title":"ruthex — size table 'Größe' (product image on ruthex.de, file version 2025-05-27)","url":"https://www.ruthex.de/cdn/shop/files/1Tabelle.PT05_eb2a30fa-5c34-46f8-b557-a6c432354560_1600x.jpg?v=1748341911","where":"table (Ø d1, Ø d2, Ø d3, L, W) and the drawing: blind hole 'L + 1 mm min', 'min. w' from the hole wall Ø d3 to the outside","date":"2025-05-27"},{"title":"ruthex — Produktdatenblatt RX-Reihe, metrisches ISO-Gewinde (status 15.08.2022; copy hosted by the reseller igo3d)","url":"https://igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf","where":"page 1: Maßtabelle (Ø d1, Ø d2, Länge L, W min., Ø d3 Nennmaß)","date":"2022-08-15"}],"revision":null},{"id":"cnck-m6x12-7","maker":"CNC Kitchen","name":"M6 x 12.7","article":"M6 x 12.7","thread":"M6","length":12.7,"outer":8.7,"pilot":null,"hole":8.1,"wall":3.3,"margin":1,"source":[{"title":"CNC Kitchen — Dimensions & Design Guidelines (threaded inserts sheet, PDF dated 2025-06-30)","url":"https://www.cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf","where":"page 2: METRIC INSERTS table (L, D1, D2, W) and the section drawing (blind hole 'min. L+1mm'; 'W min.' from the hole wall Ø D2 to the outside)","date":"2025-06-30"},{"title":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","url":"https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong","where":"TL;DR and 'Should we change the numbers on the packaging?': the datasheet D2 stays the nominal (finished) hole; as printed, 4.2 mm in CAD is the sweet spot for the M3 x 5.7; 'For smaller inserts I simply add 0.2 to 0.3 mm in CAD'","date":"2026-03-28"}],"revision":{"document":"CNC Kitchen — Are Our Heat-Set Insert Datasheets Wrong? (blog, 2026-03-28)","date":"2026-03-28","change":"CNC Kitchen re-tested its own M3 hole size (almost 50 inserts, pull-out tested). It kept D2 on the datasheet as the nominal (finished) hole and now recommends drawing the hole 0.2 to 0.3 mm larger in CAD for smaller inserts, because printed holes come out about 0.25 mm small (4.2 mm in CAD for the M3 x 5.7, as printed). InsertBoss keeps D2 as the nominal hole and applies the CAD offset as the print allowance (default 0.10 mm each side = 0.2 mm on the diameter)."}},{"id":"ruthex-m6-short","maker":"ruthex","name":"M6 Short (6.8 mm)","article":null,"thread":"M6","length":6.8,"outer":8.7,"pilot":7.9,"hole":8,"wall":3.3,"margin":1,"source":[{"title":"ruthex — size table 'Größe' (product image on ruthex.de, file version 2025-05-27)","url":"https://www.ruthex.de/cdn/shop/files/1Tabelle.PT05_eb2a30fa-5c34-46f8-b557-a6c432354560_1600x.jpg?v=1748341911","where":"table (Ø d1, Ø d2, Ø d3, L, W) and the drawing: blind hole 'L + 1 mm min', 'min. w' from the hole wall Ø d3 to the outside","date":"2025-05-27"}],"revision":null},{"id":"ruthex-rx-m6x12-7","maker":"ruthex","name":"RX-M6x12.7","article":"RX-M6x12,7","thread":"M6","length":12.7,"outer":8.7,"pilot":7.9,"hole":8,"wall":3.3,"margin":1,"source":[{"title":"ruthex — size table 'Größe' (product image on ruthex.de, file version 2025-05-27)","url":"https://www.ruthex.de/cdn/shop/files/1Tabelle.PT05_eb2a30fa-5c34-46f8-b557-a6c432354560_1600x.jpg?v=1748341911","where":"table (Ø d1, Ø d2, Ø d3, L, W) and the drawing: blind hole 'L + 1 mm min', 'min. w' from the hole wall Ø d3 to the outside","date":"2025-05-27"},{"title":"ruthex — Produktdatenblatt RX-Reihe, metrisches ISO-Gewinde (status 15.08.2022; copy hosted by the reseller igo3d)","url":"https://igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf","where":"page 1: Maßtabelle (Ø d1, Ø d2, Länge L, W min., Ø d3 Nennmaß)","date":"2022-08-15"}],"revision":null}]);
+
+
+const VERSION = '1.0';
+const RANGES = Object.freeze({
+  allowance: { min: 0, max: 0.15, step: 0.01, label: 'Print allowance, each side' },
+  extraDepth: { min: 0, max: 10, step: 0.1, label: 'Extra depth for the screw' },
+  extraWall: { min: 0, max: 3, step: 0.1, label: 'Extra wall' },
+  floor: { min: 0.6, max: 5, step: 0.1, label: 'Floor under the hole' },
+  steps: { min: 1, max: 4, step: 1, label: 'Coupon steps each way' },
+  stepSize: { min: 0.05, max: 0.2, step: 0.01, label: 'Coupon step, on the Ø' }
+});
+const DEFAULTS = Object.freeze({ insert: 'cnck-m3x5-7', allowance: 0.1, extraDepth: 0, extraWall: 0, floor: 1, steps: 2, stepSize: 0.1, extra: [], custom: [] });
+const MAX_EXTRA = 5;
+const MAX_CUSTOM = 8;
+const MIN_BITE = 0.05;
+const CUSTOM_RANGES = Object.freeze({
+  length: { min: 2, max: 20 }, outer: { min: 2, max: 16 }, hole: { min: 1.5, max: 15 }, wall: { min: 0.8, max: 8 }, margin: { min: 0.5, max: 3 }
+});
+
+const PIXEL = 0.5;
+const ENGRAVE = 0.4;
+const LABEL_GAP = 0.8;
+const EDGE = 1.5;
+const CORNER = 1;
+const ROW_GAP = 2;
+const LABEL_SPACE = 4;
+const INSERT_LIFT = 3;
+
+const round2 = v => Math.round(v * 100) / 100;
+const round3 = v => Math.round(v * 1000) / 1000;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const num = (v, fallback) => (v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v)) ? Number(v) : fallback);
+const mm = v => round2(v).toFixed(2);
+const short = v => (Number.isInteger(round2(v)) ? round2(v).toFixed(1) : String(round2(v)));
+
+function sanitizeCustom(c, i = 0) {
+  const r = {};
+  for (const [k, lim] of Object.entries(CUSTOM_RANGES)) r[k] = round2(clamp(num(c?.[k], k === 'margin' ? 1 : lim.min), lim.min, lim.max));
+  if (r.hole > r.outer - 2 * MIN_BITE) r.hole = round2(r.outer - 2 * MIN_BITE);
+  const name = String(c?.name ?? '').replace(/[^\w .+\-/]/g, '').trim().slice(0, 32) || `Custom ${i + 1}`;
+  return { id: `custom-${i + 1}`, maker: 'Custom', name, article: null, thread: '', length: r.length, outer: r.outer, pilot: null, hole: r.hole, wall: r.wall, margin: r.margin, source: [], revision: null, custom: true };
+}
+function allInserts(params = {}) {
+  const custom = Array.isArray(params.custom) ? params.custom : [];
+  return [...INSERTS, ...custom.slice(0, MAX_CUSTOM).map(sanitizeCustom)];
+}
+function findInsert(id, params = {}) { return allInserts(params).find(i => i.id === id) || null; }
+const insertLabel = ins => (ins.custom ? `${ins.name} (your figures)` : `${ins.maker} ${ins.name}`);
+
+function normalizeParams(input = {}) {
+  const notes = [];
+  const p = {};
+  for (const key of ['allowance', 'extraDepth', 'extraWall', 'floor', 'stepSize']) {
+    const r = RANGES[key];
+    p[key] = round2(clamp(num(input[key], DEFAULTS[key]), r.min, r.max));
+  }
+  p.steps = Math.round(clamp(num(input.steps, DEFAULTS.steps), RANGES.steps.min, RANGES.steps.max));
+  p.custom = (Array.isArray(input.custom) ? input.custom : []).slice(0, MAX_CUSTOM).map((c, i) => {
+    const s = sanitizeCustom(c, i);
+    return { name: s.name, length: s.length, outer: s.outer, hole: s.hole, wall: s.wall, margin: s.margin };
+  });
+  const ids = new Set(allInserts(p).map(i => i.id));
+  p.insert = ids.has(input.insert) ? input.insert : DEFAULTS.insert;
+  if (input.insert && !ids.has(input.insert)) notes.push('That insert is not in the library; the default M3 insert is shown.');
+  p.extra = [...new Set((Array.isArray(input.extra) ? input.extra : []).filter(id => ids.has(id) && id !== p.insert))].slice(0, MAX_EXTRA);
+  return { params: p, notes };
+}
+
+function allowanceFor(ins, allowance) {
+  return round2(Math.max(0, Math.min(allowance, (ins.outer - ins.hole) / 2 - MIN_BITE)));
+}
+
+function holeSpec(ins, p) {
+  const allowance = allowanceFor(ins, p.allowance);
+  const printed = round2(ins.hole + 2 * allowance);
+  const depth = round2(ins.length + ins.margin + p.extraDepth);
+  const wall = round2(ins.wall + p.extraWall);
+  return {
+    id: ins.id, nominal: ins.hole, allowance, printed, depth, minDepth: round2(ins.length + ins.margin),
+    minWall: ins.wall, wall, boss: round2(printed + 2 * wall), height: round2(depth + p.floor),
+    bite: round3((ins.outer - printed) / 2), length: ins.length, outer: ins.outer, pilot: ins.pilot, margin: ins.margin
+  };
+}
+
+function segments(r) { return clamp(4 * Math.ceil((Math.PI * Math.sqrt(Math.max(r, 0.1) / 0.004)) / 4), 64, 256); }
+function outsideCircle(cx, cy, r, n = segments(r)) {
+  const R = r / Math.cos(Math.PI / n);
+  return Array.from({ length: n }, (_, k) => { const a = ((k + 0.5) * 2 * Math.PI) / n; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+}
+const cornerRadius = (r, n = segments(r)) => r / Math.cos(Math.PI / n);
+function roundedRect(x0, y0, x1, y1, r = CORNER, n = 8) {
+  const pts = [];
+  const corners = [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]];
+  for (const [cx, cy, a0] of corners) for (let i = 0; i <= n; i++) { const a = ((a0 + (90 * i) / n) * Math.PI) / 180; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return pts;
+}
+
+function layoutBoss(input) {
+  const { params: p, notes } = normalizeParams(input);
+  const ins = findInsert(p.insert, p);
+  const s = holeSpec(ins, p);
+  const r = s.printed / 2;
+  const rb = cornerRadius(r) + s.wall;
+  if (s.allowance < p.allowance) notes.push(`The allowance is limited to ${mm(s.allowance)} mm each side for this insert, so the hole stays ${MIN_BITE.toFixed(2)} mm per side inside the insert's ${mm(ins.outer)} mm outside diameter.`);
+  return {
+    kind: 'boss', params: p, notes, insert: ins, spec: s,
+    boss: { outline: outsideCircle(0, 0, rb), r: rb, z0: 0, z1: s.height },
+    hole: { x: 0, y: 0, r, shape: outsideCircle(0, 0, r), z0: s.height - s.depth, z1: s.height },
+    cutter: { shape: outsideCircle(0, 0, r), z0: -s.depth, z1: 0 }
+  };
+}
+
+function placeLabel(text, cx, yTop) {
+  const { rects, width, height } = labelPixels(text);
+  const x0 = cx - (width * PIXEL) / 2, y0 = yTop - height * PIXEL;
+  return {
+    text, x: x0, y: y0, w: width * PIXEL, h: height * PIXEL,
+    rects: rects.map(q => ({ x: x0 + q.x * PIXEL, y: y0 + q.y * PIXEL, w: q.w * PIXEL, h: q.h * PIXEL }))
+  };
+}
+const fmtLen = v => String(round2(v));
+function couponTag(ins) {
+  if (ins.custom) return `${fmtLen(ins.hole)}X${fmtLen(ins.length)} C`;
+  return `${ins.thread}X${fmtLen(ins.length)} ${ins.maker === 'ruthex' ? 'RX' : 'CK'}${ins.outer !== Math.min(...INSERTS.filter(i => i.thread === ins.thread && i.maker === ins.maker).map(i => i.outer)) ? ` D${fmtLen(ins.outer)}` : ''}`;
+}
+function couponSizes(s, p) {
+  return Array.from({ length: 2 * p.steps + 1 }, (_, i) => round2(s.printed + (i - p.steps) * p.stepSize)).filter(d => d > 0.8);
+}
+
+function layoutCoupon(input, { ids = null } = {}) {
+  const { params: p, notes } = normalizeParams(input);
+  const list = (ids || [p.insert, ...p.extra]).map(id => findInsert(id, p)).filter(Boolean);
+  const labelH = 7 * PIXEL;
+  const rows = [];
+  let v = 0, width = 0;
+  for (const ins of list) {
+    const s = holeSpec(ins, p);
+    const sizes = couponSizes(s, p);
+    const loose = sizes.filter(d => d >= ins.outer - 1e-9);
+    if (loose.length) notes.push(`${couponTag(ins)}: the coupon ${loose.length === 1 ? 'hole' : 'holes'} of Ø ${loose.map(short).join(', ')} mm ${loose.length === 1 ? 'is' : 'are'} as large as the insert (Ø ${short(ins.outer)}) or larger, so the insert drops in loose there. They only show where the grip ends; use a smaller step or fewer steps to keep every hole below the insert.`);
+    const dMax = Math.max(...sizes);
+    const rMaxC = cornerRadius(dMax / 2);
+    const edge = s.wall + EDGE;
+    const labelW = Math.max(...sizes.map(d => (short(d).length * 6 - 1) * PIXEL));
+    const pitch = round2(Math.max(2 * rMaxC + 2 * s.wall + 0.02, labelW + LABEL_SPACE));
+    const tag = couponTag(ins);
+    const tagW = (tag.length * 6 - 1) * PIXEL;
+    const rowW = Math.max(2 * (edge - s.wall) + sizes.length * pitch, tagW + 2 * EDGE);
+    const top = v;
+    const vc = v + edge + dMax / 2;
+    const vLabel = vc + rMaxC + s.wall + LABEL_GAP;
+    const vTag = vLabel + labelH + 1.2 + 0.5 + 1;
+    const bottom = vTag + labelH + EDGE;
+    rows.push({ ins, s, sizes, pitch, top, vc, vLabel, vTag, bottom, rowW, edge, tag, height: s.height });
+    v = bottom + ROW_GAP;
+    width = Math.max(width, rowW);
+  }
+  const H = v - ROW_GAP, W = width;
+  const y = vv => H - vv;
+  const t = Math.max(...rows.map(r => r.height));
+  const holes = [], labels = [], marks = [];
+  for (const [ri, r] of rows.entries()) {
+    const x0 = (W - r.sizes.length * r.pitch) / 2;
+    r.sizes.forEach((d, i) => {
+      const cx = round3(x0 + r.pitch / 2 + i * r.pitch), cy = round3(y(r.vc));
+      const index = holes.length;
+      const recommended = i === Math.floor(r.sizes.length / 2) && Math.abs(d - r.s.printed) < 1e-9;
+      holes.push({ index, row: ri, insert: r.ins.id, d, r: d / 2, x: cx, y: cy, shape: outsideCircle(cx, cy, d / 2), z0: t - r.s.depth, z1: t, depth: r.s.depth, recommended, wall: r.s.wall });
+      const label = { ...placeLabel(short(d), cx, y(r.vLabel)), kind: 'size', hole: index };
+      labels.push(label);
+      if (recommended) marks.push({ hole: index, x: label.x, y: label.y - 1.2, w: label.w, h: 0.5 });
+    });
+    labels.push({ ...placeLabel(r.tag, W / 2, y(r.vTag)), kind: 'tag', row: ri });
+  }
+  return {
+    kind: 'coupon', params: p, notes, engrave: ENGRAVE,
+    rows: rows.map(r => ({ insert: r.ins.id, spec: r.s, sizes: r.sizes, pitch: r.pitch, tag: r.tag })),
+    plate: { x0: 0, y0: 0, x1: W, y1: H, t, outline: roundedRect(0, 0, W, H) },
+    holes, labels, marks
+  };
+}
+
+function insertTable(input) {
+  const { params: p } = normalizeParams(input);
+  return allInserts(p).map(ins => ({ insert: ins, spec: holeSpec(ins, p) }));
+}
+
+
+const IB_PRO_FEATURES = Object.freeze([
+  { key: 'multi', title: 'Several inserts on one coupon plate', text: 'Up to five more inserts on the same test coupon, each with its own row of holes and its own engraved name.' },
+  { key: 'custom', title: 'Your own insert entries', text: 'Enter the length, outside diameter, hole and wall of an insert that is not in the library, and use it for bosses and coupons.' },
+  { key: '3mf', title: 'Two-colour coupon labels (3MF)', text: 'A 3MF with the coupon and its labels as separate objects, so the sizes print in a second colour.' }
+]);
+const IB_FREE_EXPORTS = Object.freeze(['boss', 'cutter', 'coupon']);
+const IB_FREE_DATA = Object.freeze(['projects', 'table']);
+
+function canUseIb(key, pro) {
+  if (IB_FREE_EXPORTS.includes(key) || IB_FREE_DATA.includes(key)) return true;
+  if (!IB_PRO_FEATURES.some(f => f.key === key)) throw new Error(`Unknown feature: ${key}`);
+  return pro === true;
+}
+
+function effectiveIb(params, pro) {
+  if (pro === true) return { params: { ...params }, notes: [] };
+}
+
+const IB_PROJECT_FORMAT = 'hawkridge-insertboss-project';
+function exportIbProject(params) {
+  const { params: p } = normalizeParams(params);
+  return JSON.stringify({ format: IB_PROJECT_FORMAT, version: 1, params: p }, null, 2);
+}
+function importIbProject(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('That file is not an InsertBoss project (not JSON).'); }
+  if (!data || data.format !== IB_PROJECT_FORMAT || data.version !== 1 || typeof data.params !== 'object' || data.params === null) throw new Error('That file is not an InsertBoss project.');
+  return normalizeParams(data.params).params;
+}
+
+const TEXTS = Object.freeze({ empty: '', malformed: '', storedUnchecked: '', storedInvalid: '', activeStatus: '', freeStatus: '', noticeTail: '', removed: '', activated: '', removeConfirm: '', expired: null });
+
+function createEntitlement({ mode = 'locked' } = {}) {
+  return Object.freeze({
+    mode,
+    adapterName: 'none',
+    texts: TEXTS,
+    acceptsKeys: false,
+    isPro: () => true,
+    feature: () => 'on',
+    async refresh() { return { active: true, stored: false, expired: false, reason: '' }; },
+    storedProblem: () => '',
+    hasStoredKey: () => false,
+    async activate() { return { valid: false, reason: '' }; },
+    deactivate: () => true
+  });
+}
+
+function adapterFor(name) { return { name: String(name), acceptsKeys: false, validate: () => ({ valid: false, reason: '' }) }; }
+
+function renderProPanel() {}
+function showPassMessage() {}
+
+function showEdition(entitlement, version, el) {
+  document.documentElement.dataset.edition = 'free';
+  if (el) el.textContent = `FREE · V${version}`;
+}
+
+function boxMesh(x0, y0, z0, x1, y1, z1) {
+  const p = [x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1];
+  const f = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
+  return { positions: new Float32Array(p), indices: new Uint32Array(f) };
+}
+
+const DEFAULT_VIEW = Object.freeze({ yaw: -0.65, pitch: 0.62, zoom: 1 });
+const BG = [251, 250, 246];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+
+function rasterize(items, view, W, H, ss = 1) {
+  const w = W * ss, h = H * ss;
+  const color = new Uint8ClampedArray(w * h * 3);
+  for (let i = 0; i < w * h; i++) { color[i * 3] = BG[0]; color[i * 3 + 1] = BG[1]; color[i * 3 + 2] = BG[2]; }
+  const depth = new Float32Array(w * h).fill(Infinity);
+  if (items.length) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const it of items) for (let i = 0; i < it.positions.length; i += 3) for (let j = 0; j < 3; j++) {
+      const v = it.positions[i + j] + (it.offset?.[j] || 0);
+      if (v < min[j]) min[j] = v; if (v > max[j]) max[j] = v;
+    }
+    const c = min.map((v, j) => (v + max[j]) / 2);
+    const R = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 || 1;
+    const scale = (Math.min(w, h) * 0.9) / (2 * R) * view.zoom;
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const light = norm([-0.35, -0.55, 0.75]);
+    for (const it of items) {
+      const P = it.positions, I = it.indices, o = it.offset || [0, 0, 0];
+      const n = P.length / 3, sx = new Float32Array(n), syy = new Float32Array(n), dz = new Float32Array(n), wx = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const x = P[i * 3] + o[0] - c[0], y = P[i * 3 + 1] + o[1] - c[1], z = P[i * 3 + 2] + o[2] - c[2];
+        const X = cy * x - sy * y, Y = sy * x + cy * y;
+        wx[i * 3] = X; wx[i * 3 + 1] = Y; wx[i * 3 + 2] = z;
+        sx[i] = w / 2 + X * scale; syy[i] = h / 2 - (Y * sp + z * cp) * scale; dz[i] = Y * cp - z * sp;
+      }
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t], b = I[t + 1], d = I[t + 2];
+        const ux = wx[b * 3] - wx[a * 3], uy = wx[b * 3 + 1] - wx[a * 3 + 1], uz = wx[b * 3 + 2] - wx[a * 3 + 2];
+        const vx = wx[d * 3] - wx[a * 3], vy = wx[d * 3 + 1] - wx[a * 3 + 1], vz = wx[d * 3 + 2] - wx[a * 3 + 2];
+        const nn = norm([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]);
+        if (nn[1] * cp - nn[2] * sp > 1e-6) continue;
+        const k = 0.42 + 0.58 * Math.max(0, nn[0] * light[0] + nn[1] * light[1] + nn[2] * light[2]);
+        const cr = it.color[0] * k, cg = it.color[1] * k, cb = it.color[2] * k;
+        const x0 = sx[a], y0 = syy[a], x1 = sx[b], y1 = syy[b], x2 = sx[d], y2 = syy[d];
+        const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+        if (Math.abs(area) < 1e-9) continue;
+        const bx0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), bx1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const by0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), by1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const inv = 1 / area, z0 = dz[a], z1 = dz[b], z2 = dz[d], eps = -1e-6;
+        for (let py = by0; py <= by1; py++) {
+          const cyp = py + 0.5;
+          for (let px = bx0; px <= bx1; px++) {
+            const cxp = px + 0.5;
+            const w0 = ((x1 - cxp) * (y2 - cyp) - (x2 - cxp) * (y1 - cyp)) * inv;
+            const w1 = ((x2 - cxp) * (y0 - cyp) - (x0 - cxp) * (y2 - cyp)) * inv;
+            const w2 = 1 - w0 - w1;
+            if (w0 < eps || w1 < eps || w2 < eps) continue;
+            const zz = w0 * z0 + w1 * z1 + w2 * z2, idx = py * w + px;
+            if (zz >= depth[idx]) continue;
+            depth[idx] = zz; color[idx * 3] = cr; color[idx * 3 + 1] = cg; color[idx * 3 + 2] = cb;
+          }
+        }
+      }
+    }
+  }
+  const out = new Uint8ClampedArray(W * H * 4), n2 = ss * ss;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, g = 0, b = 0;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) { const q = ((y * ss + j) * w + x * ss + i) * 3; r += color[q]; g += color[q + 1]; b += color[q + 2]; }
+    const o = (y * W + x) * 4; out[o] = r / n2; out[o + 1] = g / n2; out[o + 2] = b / n2; out[o + 3] = 255;
+  }
+  return out;
+}
+
+function createViewer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const view = { ...DEFAULT_VIEW };
+  let items = [];
+
+  function draw() {
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200, dpr = globalThis.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const px = rasterize(items, view, W, H, dpr < 1.5 ? 2 : 1);
+    ctx.putImageData(new ImageData(px, W, H), 0, 0);
+  }
+
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    view.yaw += (e.clientX - drag.x) * 0.01; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY }; draw();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.min(4, Math.max(0.4, view.zoom * (e.deltaY > 0 ? 0.9 : 1.1))); draw(); }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const step = { ArrowLeft: ['yaw', -0.1], ArrowRight: ['yaw', 0.1], ArrowUp: ['pitch', -0.1], ArrowDown: ['pitch', 0.1] }[e.key];
+    if (step) { e.preventDefault(); view[step[0]] += step[1]; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch)); draw(); }
+    if (e.key === '+' || e.key === '=') { view.zoom = Math.min(4, view.zoom * 1.1); draw(); }
+    if (e.key === '-') { view.zoom = Math.max(0.4, view.zoom / 1.1); draw(); }
+  });
+  if (globalThis.ResizeObserver) new ResizeObserver(() => draw()).observe(canvas);
+  return {
+    set(list) { items = list; draw(); },
+    reset() { Object.assign(view, DEFAULT_VIEW); draw(); },
+    draw
+  };
+}
+
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+const feature = () => entitlement.feature();
+
+let params = { ...DEFAULTS, extra: [], custom: [] };
+let view = 'boss';
+let layout = null, last = null, buildCount = 0, pending = 0, timer = 0, reqId = 0, effNotes = [];
+const waiting = new Map();
+const viewer = createViewer(ui('view'));
+
+const worker = new Worker('worker.js', { type: 'module' });
+const workerReady = new Promise((resolve, reject) => {
+  worker.addEventListener('message', ({ data }) => {
+    if (data.type === 'ready') return resolve();
+    if (data.type === 'fatal') return reject(new Error(data.error));
+    const done = waiting.get(data.id);
+    if (done) { waiting.delete(data.id); done(data); }
+  });
+  worker.addEventListener('error', e => reject(new Error(e.message || 'The geometry worker failed to start.')));
+});
+function ask(message) {
+  return workerReady.then(() => new Promise(resolve => { const id = ++reqId; waiting.set(id, resolve); worker.postMessage({ ...message, id }); }));
+}
+
+function effective() {
+  const { params: p } = normalizeParams(params);
+  const e = effectiveIb(p, isPro());
+  effNotes = e.notes;
+  return e.params;
+}
+const current = () => { const p = effective(); return { p, ins: findInsert(p.insert, p) }; };
+
+const FIELDS = ['allowance', 'extraDepth', 'extraWall', 'floor', 'steps', 'stepSize'];
+function renderDims() {
+  ui('dims').innerHTML = FIELDS.map(key => {
+    const r = RANGES[key];
+    return `<label class="field" for="p-${key}"><span>${esc(r.label)}</span><input id="p-${key}" data-param="${key}" type="number" inputmode="decimal" min="${r.min}" max="${r.max}" step="${r.step}" value="${esc(params[key])}"></label>`;
+  }).join('');
+}
+function insertOptions(p, selected) {
+  const groups = new Map();
+  for (const ins of allInserts(p)) {
+    if (ins.custom && !isPro()) continue;
+    const g = ins.custom ? 'Your own entries' : ins.thread;
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(ins);
+  }
+  return [...groups].map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(ins => `<option value="${esc(ins.id)}"${ins.id === selected ? ' selected' : ''}>${esc(insertLabel(ins))}</option>`).join('')}</optgroup>`).join('');
+}
+function renderInsertSelect() {
+  const p = effective();
+  ui('insert').innerHTML = insertOptions(p, p.insert);
+  ui('insert').value = p.insert;
+}
+const PROJECT_GROUP = '<fieldset class="group"><legend>Project</legend><div class="button-row"><button type="button" id="save-project" class="quiet">Save project</button><button type="button" id="open-project" class="quiet">Open project</button><input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file"></div></fieldset>';
+function renderProControls() {
+  const state = feature();
+  const box = ui('pro-controls');
+  if (state === 'hidden') { box.innerHTML = PROJECT_GROUP; return; }
+  const p = normalizeParams(params).params;
+  const options = allInserts(p).filter(i => i.id !== p.insert).map(i => `<option value="${esc(i.id)}"${p.extra.includes(i.id) ? ' selected' : ''}>${esc(insertLabel(i))}</option>`).join('');
+  const customs = p.custom.map((c, i) => `<li><span class="mono">${esc(c.name)} · L ${mm(c.length)} · Ø ${mm(c.outer)} · hole ${mm(c.hole)} · wall ${mm(c.wall)}</span><button type="button" class="quiet" data-remove-custom="${i}">Remove</button></li>`).join('');
+  const cf = Object.entries({ length: 'Length L', outer: 'Insert Ø', hole: 'Hole Ø', wall: 'Min wall' }).map(([k, label]) => `<label class="field" for="c-${k}"><span>${label}</span><input id="c-${k}" type="number" inputmode="decimal" min="${CUSTOM_RANGES[k].min}" max="${CUSTOM_RANGES[k].max}" step="0.01"></label>`).join('');
+  box.innerHTML = `<fieldset class="group"><legend>Coupon and your own inserts</legend>
+    <label class="field" for="p-extra"><span>More inserts on the coupon (up to ${MAX_EXTRA})</span><select id="p-extra" data-param="extra" multiple size="5">${options}</select></label>
+    <p class="micro tight">Your own insert (from its datasheet), up to ${MAX_CUSTOM}:</p>
+    <label class="field" for="c-name"><span>Name</span><input id="c-name" type="text" maxlength="32" placeholder="e.g. M3 brand X"></label>
+    <div class="dims">${cf}</div>
+    <div class="button-row"><button type="button" id="add-custom">Add insert</button></div>
+    <ul class="custom-list">${customs}</ul></fieldset>${PROJECT_GROUP}`;
+}
+function render3mfSlot() {
+  const state = feature();
+  ui('slot-3mf').innerHTML = state === 'on' ? '<button id="dl-3mf" type="button">Coupon 3MF (two colours)</button>' : '';
+  if (ui('dl-3mf')) ui('dl-3mf').disabled = !last;
+}
+function renderPro() {
+  showEdition(entitlement, VERSION, ui('edition'));
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = IB_PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+function renderSpec() {
+  const { p, ins } = current();
+  const s = holeSpec(ins, p);
+  ui('insert-line').textContent = `${ins.custom ? 'your figures' : ins.article ? `${ins.maker} ${ins.article}` : ins.maker} · L ${mm(ins.length)} · Ø ${mm(ins.outer)}${ins.pilot ? ` · pilot Ø ${mm(ins.pilot)}` : ''}`;
+  const rows = [
+    ['Datasheet hole Ø', `${mm(s.nominal)} mm`, ins.custom ? 'your figure' : ins.maker === 'ruthex' ? 'Ø d3' : 'D2'],
+    ['Hole to draw Ø', `${mm(s.printed)} mm`, `datasheet + 2 × ${mm(s.allowance)} allowance`],
+    ['Hole depth', `${mm(s.depth)} mm`, `L ${mm(ins.length)} + ${mm(ins.margin)} below${p.extraDepth ? ` + ${mm(p.extraDepth)} extra` : ''}`],
+    ['Wall around the hole', `${mm(s.wall)} mm`, `maker's minimum ${mm(s.minWall)}`],
+    ['Boss Ø', `${mm(s.boss)} mm`, 'hole to draw + 2 × wall'],
+    ['Boss height', `${mm(s.height)} mm`, `depth + ${mm(p.floor)} floor`],
+    ['Insert bites in', `${mm(s.bite)} mm`, 'each side, insert Ø vs hole to draw']
+  ];
+  ui('spec').innerHTML = rows.map(([k, v, why]) => `<div><dt>${esc(k)}</dt><dd><strong class="mono-val">${esc(v)}</strong><span>${esc(why)}</span></dd></div>`).join('');
+}
+function renderSources() {
+  const { ins } = current();
+  if (ins.custom) { ui('sources').innerHTML = '<p class="micro tight">Your own entry: the figures are the ones you typed in. Check them against the insert\'s datasheet.</p>'; return; }
+  const docs = ins.source.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a><span>${esc(s.where)}</span></li>`).join('');
+  const rev = ins.revision ? `<p class="revision"><strong>Updated advice from the maker, ${esc(ins.revision.date)}:</strong> ${esc(ins.revision.change)}</p>` : '';
+  ui('sources').innerHTML = `<p class="micro tight">${esc(ins.maker)} ${esc(ins.name)}: every figure is dimensioned on the maker's own document; the boss diameter is worked out from them.</p><ul>${docs}</ul>${rev}`;
+}
+function renderTable() {
+  const p = effective();
+  const rows = insertTable(p).filter(r => isPro() || !r.insert.custom);
+  const head = ['Maker', 'Insert', 'L', 'Insert Ø', 'Datasheet hole', 'Hole to draw', 'Depth', 'Min wall', 'Boss Ø'];
+  ui('table').innerHTML = `<thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(({ insert: i, spec: s }) => `<tr${i.id === p.insert ? ' class="current"' : ''} data-id="${esc(i.id)}"><td data-k="Maker">${esc(i.maker)}</td><td data-k="Insert">${esc(i.name)}</td><td data-k="L">${mm(i.length)}</td><td data-k="Insert Ø">${mm(i.outer)}</td><td data-k="Datasheet hole">${mm(s.nominal)}</td><td data-k="Hole to draw"><strong>${mm(s.printed)}</strong></td><td data-k="Depth">${mm(s.depth)}</td><td data-k="Min wall">${mm(s.minWall)}</td><td data-k="Boss Ø">${mm(s.boss)}</td></tr>`).join('')}</tbody>`;
+}
+function renderAll() { renderPro(); renderInsertSelect(); renderDims(); renderProControls(); render3mfSlot(); renderSpec(); renderSources(); renderTable(); }
+
+function showNotes(list, warn = false) {
+  ui('notes').innerHTML = list.map(n => `<p${warn ? ' class="warn"' : ''}>${esc(n)}</p>`).join('');
+}
+function updateView() {
+  if (!last) return;
+  const m = last.meshes;
+  const list = [{ ...m.main, color: [222, 216, 204] }];
+  if (m.inlay) list.push({ ...m.inlay, color: [58, 52, 46] });
+  if (m.insert && ui('show-insert').checked) list.push({ ...m.insert, color: [201, 162, 74] });
+  viewer.set(list);
+}
+
+function makeLayout(kind) {
+  const p = effective();
+  return kind === 'boss' ? layoutBoss(p) : layoutCoupon(p);
+}
+function schedule(delay = 120) { clearTimeout(timer); timer = setTimeout(rebuild, delay); }
+const fmt = v => (Math.round(v * 10) / 10).toString();
+async function rebuild() {
+  const ticket = ++pending;
+  layout = makeLayout(view);
+  ui('status').textContent = 'Building…';
+  renderSpec(); renderSources(); renderTable();
+  const result = await ask({ type: 'build', layout });
+  if (ticket !== pending) return;
+  if (!result.ok) { ui('status').textContent = 'Could not build this part.'; showNotes([result.error], true); return; }
+  last = result;
+  buildCount++;
+  const { ins } = current();
+  const s = layout.kind === 'boss' ? layout.spec : layout.rows[0].spec;
+  ui('status').textContent = layout.kind === 'boss'
+    ? `Boss · ${insertLabel(ins)} · Ø ${mm(s.boss)} × ${mm(s.height)} mm · hole Ø ${mm(s.printed)} × ${mm(s.depth)} deep · ${result.tris} triangles · ${result.ms} ms`
+    : `Test coupon · ${layout.rows.length} ${layout.rows.length === 1 ? 'insert' : 'inserts'} · ${layout.holes.length} holes · ${fmt(result.size[0])} × ${fmt(result.size[1])} × ${fmt(result.size[2])} mm · ${result.tris} triangles · ${result.ms} ms`;
+  showNotes([...effNotes, ...layout.notes]);
+  for (const id of ['dl-boss', 'dl-cutter', 'dl-coupon', 'dl-3mf']) if (ui(id)) ui(id).disabled = false;
+  updateView();
+  document.documentElement.dataset.build = String(buildCount);
+  document.documentElement.dataset.ready = 'true';
+}
+
+async function download(kind) {
+  if (!canUseIb(kind, isPro())) return openPro(kind);
+  const button = ui(`dl-${kind}`);
+  if (button) button.disabled = true;
+  try {
+    const L = makeLayout(kind === 'boss' || kind === 'cutter' ? 'boss' : 'coupon');
+    const { ins } = current();
+    const result = await ask({ type: 'export', layout: L, kind, title: `InsertBoss ${insertLabel(ins)}` });
+    if (!result.ok) { showNotes([`Export failed: ${result.error}`], true); return; }
+    const name = kind === '3mf' ? `insertboss-${ins.id}-coupon.3mf` : `insertboss-${ins.id}-${kind}.stl`;
+    saveBytes(result.bytes, name, kind === '3mf' ? 'model/3mf' : 'model/stl');
+  } finally { if (button) button.disabled = false; }
+}
+function saveBytes(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.dataset.param) return;
+  const key = el.dataset.param;
+  if (key === 'extra') params.extra = [...el.selectedOptions].map(o => o.value).slice(0, MAX_EXTRA);
+  else if (el.value !== '' && Number.isFinite(Number(el.value))) params[key] = Number(el.value);
+  else return;
+  schedule();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.name === 'view') { view = el.value; schedule(0); }
+  else if (el.id === 'insert') { params.insert = el.value; params.extra = params.extra.filter(id => id !== el.value); renderProControls(); schedule(0); }
+  else if (el.dataset.param && el.dataset.param !== 'extra') {
+    params = { ...normalizeParams(params).params, extra: params.extra, custom: params.custom };
+    el.value = params[el.dataset.param];
+  } else if (el.id === 'show-insert') updateView();
+  else if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => {
+      params = importIbProject(text);
+      renderAll(); schedule(0);
+      showNotes(['Project opened.', ...effNotes]);
+    }).catch(error => showNotes([error.message], true)).finally(() => { el.value = ''; });
+  }
+});
+const actions = {
+  'dl-boss': () => download('boss'), 'dl-cutter': () => download('cutter'), 'dl-coupon': () => download('coupon'), 'dl-3mf': () => download('3mf'),
+  'reset-view': () => viewer.reset(),
+  'open-pro': () => openPro(),
+  'close-pro': () => ui('pro-dialog').close(),
+  'add-custom': () => {
+    const c = { name: ui('c-name').value };
+    for (const k of ['length', 'outer', 'hole', 'wall']) c[k] = ui(`c-${k}`).value;
+    if (['length', 'outer', 'hole', 'wall'].some(k => c[k] === '')) { showNotes(['Fill in length, insert Ø, hole Ø and minimum wall.'], true); return; }
+    if (params.custom.length >= MAX_CUSTOM) { showNotes([`Up to ${MAX_CUSTOM} own entries.`], true); return; }
+    params.custom = [...params.custom, { ...c, margin: 1 }];
+    params = normalizeParams(params).params;
+    params.insert = `custom-${params.custom.length}`;
+    renderAll(); schedule(0);
+  },
+  'save-project': () => saveBytes(new TextEncoder().encode(exportIbProject(params)), 'insertboss-project.json', 'application/json'),
+  'open-project': () => ui('project-file').click(),
+};
+function afterProChange(message) { renderAll(); schedule(0); showNotes([message]); }
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  if (button.dataset.removeCustom !== undefined) {
+    const i = Number(button.dataset.removeCustom);
+    params.custom = params.custom.filter((_, j) => j !== i);
+    if (/^custom-/.test(params.insert)) params.insert = DEFAULTS.insert;
+    params.extra = params.extra.filter(id => !/^custom-/.test(id));
+    renderAll(); schedule(0);
+    return;
+  }
+  const action = actions[button.id];
+  if (action) action();
+});
+
+renderAll();
+entitlement.refresh().then(() => renderAll())
+  .then(() => workerReady).then(() => rebuild()).catch(error => { ui('status').textContent = 'The geometry engine could not start in this browser.'; showNotes([error.message], true); });
+</script>
+</body>
+</html>

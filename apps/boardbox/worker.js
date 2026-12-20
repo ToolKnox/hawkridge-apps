@@ -255,6 +255,9 @@ const FONT_CHARS = Object.keys(G).join('');
 // `M` is an initialised manifold-3d module (wasm.setup() already called).
 // All parts are returned in the world frame described in params.mjs.
 
+// Growth (mm) of each engraved label pixel square on every side.
+const LABEL_FUSE = 0.02;
+
 // Multiple of 4, so every circle has vertices on both axes (exact outer extents).
 const segs = r => 4 * Math.ceil(Math.min(72, Math.max(20, Math.ceil((2 * Math.PI * r) / 0.5))) / 4);
 
@@ -334,8 +337,11 @@ function buildParts(M, board, input, { want = ['base', 'lid', 'fit'], closedWind
     if (params.label) {
       label = placeLabel(params.label, ix0, ix1, iy0, iy1, L.lidT);
       if (label) {
-        const sq = label.rects.map(q => k(k(CrossSection.square([q.w, q.h])).translate([q.x, q.y])));
-        const text = k(CrossSection.union(sq));
+        // Pixel squares grown by LABEL_FUSE on every side so diagonal
+        // neighbours overlap instead of touching at a corner (a zero-thickness
+        // wall that makes the welded STL non-manifold).
+        const g = LABEL_FUSE;
+        const text = k(new CrossSection(label.rects.map(q => [[q.x - g, q.y - g], [q.x + q.w + g, q.y - g], [q.x + q.w + g, q.y + q.h + g], [q.x - g, q.y + q.h + g]])));
         holes.push(k(k(text.extrude(label.depth + 1)).translate([0, 0, top - label.depth])));
         iy0 = label.y1 + 2;
         if (label.truncated) notes.push(`The label was shortened to “${label.text}” to fit this lid.`);

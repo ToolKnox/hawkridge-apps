@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="BearingSeat: press-in pocket rings, flanged housings and bolt-down blocks for 623 to 6205 ball bearings and LM6UU to LM12UU linear bushings, sized from the bearing makers' catalogues. Runs in your browser.">
+  <title>BearingSeat — pockets and housings for bearings · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+
+/* BearingSeat — light engineer style on the shared tokens. */
+.bs{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.bs *{box-sizing:border-box}
+.bs [hidden]{display:none!important}
+.bs .mono{font-family:var(--mono);font-size:11px;letter-spacing:.6px;color:var(--muted)}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--surface);border:1px solid var(--accent);padding:6px 10px;z-index:5}
+.skip-link:focus{left:8px}
+.bs-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+.bs-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.bs-brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.bs-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bs button,.bs select,.bs input{font:inherit;color:inherit}
+.bs button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;min-height:34px}
+.bs button:hover:not(:disabled){background:var(--accent);color:#fff}
+.bs button:disabled{opacity:.5;cursor:default}
+.bs button.quiet{border-color:var(--border);color:var(--text)}
+.bs button:focus-visible,.bs select:focus-visible,.bs input:focus-visible,#view:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bs-main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"controls preview preview" "controls spec exports" "controls spec sources" "table table table";gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.panel{border:1px solid var(--border);background:var(--surface);padding:16px;min-width:0}
+.controls{grid-area:controls;display:grid;gap:14px;align-content:start}
+.preview{grid-area:preview;display:grid;gap:8px;align-content:start}
+.exports{grid-area:exports}
+.exports h2{font-size:15px;margin:0 0 10px}
+.field{display:grid;gap:4px}
+.field>span,.inline>span,legend{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.bs select,.bs input[type=number],.bs input[type=text],.bs textarea{border:1px solid var(--border);background:#fff;padding:6px 8px;border-radius:var(--radius);width:100%;max-width:100%;min-height:34px}
+.bs textarea{font-family:var(--mono);font-size:12px}
+.group{border:1px solid var(--border);padding:10px 12px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
+.radio-row{display:flex;flex-wrap:wrap;gap:6px 16px}
+.check,.radio-row label{display:flex;gap:6px;align-items:center}
+.inline{display:flex;gap:6px;align-items:center}
+.inline select{width:auto}
+.notes{font-size:12px;color:var(--muted);display:grid;gap:4px}
+.notes p{margin:0}
+.notes .warn{color:var(--red)}
+.preview-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#view{width:100%;height:min(52vh,500px);min-height:300px;border:1px solid var(--border);background:#fbfaf6;touch-action:none;display:block;cursor:grab}
+.status{margin:0}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.micro{font-size:12px;color:var(--muted);margin:10px 0 0}
+.pro-controls{display:grid;gap:10px}
+.pro-controls:empty{display:none}
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:min(520px,calc(100vw - 32px));padding:20px;border-radius:var(--radius)}
+dialog::backdrop{background:rgba(42,36,31,.35)}
+dialog h2{margin:0 0 6px;font-size:18px}
+.bs-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 24px 32px;font-size:12px;color:var(--muted);max-width:1400px;margin:0 auto}
+@media(max-width:860px){.bs-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "spec" "exports" "controls" "sources" "table";padding:12px}.bs-header{padding:12px}#view{height:46vh}}
+.radio-col{display:grid;gap:6px}
+.radio-col label{display:flex;gap:8px;align-items:center}
+.tight{margin:0}
+.button-col{display:grid;gap:8px;justify-items:start}
+.spec{grid-area:spec;display:grid;gap:10px;align-content:start}
+.spec h2,.sources h2,.table-panel h2{font-size:15px;margin:0}
+.spec-list{margin:0;display:grid;gap:0}
+.spec-list>div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 12px;padding:7px 0;border-bottom:1px solid var(--border)}
+.spec-list>div:last-child{border-bottom:0}
+.spec-list dt{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.spec-list dd{margin:0;display:grid;gap:1px;min-width:0}
+.spec-list .mono-val{font-family:var(--mono);font-size:15px;color:var(--accent)}
+.spec-list dd span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.sources{grid-area:sources;display:grid;gap:8px;align-content:start}
+.source-list{display:grid;gap:8px;font-size:12px}
+.source-list ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.source-list li{display:grid;gap:2px;border-left:2px solid var(--border);padding-left:8px;overflow-wrap:anywhere}
+.source-list li span{color:var(--muted)}
+.source-list a{color:var(--accent)}
+.revision{margin:0;border-left:2px solid var(--accent);padding-left:8px;background:var(--accent-soft);padding:6px 8px}
+.table-panel{grid-area:table;display:grid;gap:10px;min-width:0}
+.bs-table{width:100%;border-collapse:collapse;font-size:13px}
+.bs-table th{font-family:var(--mono);font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;border-bottom:1px solid var(--border);padding:6px 8px}
+.bs-table td{border-bottom:1px solid var(--border);padding:6px 8px;font-family:var(--mono);font-size:12px}
+.bs-table td:nth-child(1),.bs-table td:nth-child(2){font-family:var(--sans);font-size:13px}
+.bs-table tr.current td{background:var(--accent-soft)}
+.bs-table td strong{color:var(--accent)}
+.custom-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.custom-list li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.custom-list .mono{overflow-wrap:anywhere;min-width:0}
+.bs select[multiple]{min-height:110px}
+@media(max-width:860px){.bs-table thead{display:none}.bs-table,.bs-table tbody,.bs-table tr,.bs-table td{display:block;width:100%}.bs-table tr{border:1px solid var(--border);margin:0 0 8px;padding:4px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.bs-table td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:8px;min-width:0}.bs-table td::before{content:attr(data-k);font-family:var(--mono);font-size:10px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}.bs-table td:nth-child(1),.bs-table td:nth-child(2){grid-column:span 1}}
+@media(max-width:420px){.spec-list>div{grid-template-columns:minmax(0,1fr)}.bs-table tr{grid-template-columns:minmax(0,1fr)}}
+.bs-table+.bs-table{margin-top:12px}
+.bs-table caption{text-align:left;font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:0 0 4px}
+.derived{color:var(--muted);font-style:italic}
+</style>
+</head>
+<body class="bs">
+  <a class="skip-link" href="#controls">Skip to settings</a>
+  <header class="bs-header">
+    <div class="bs-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>BearingSeat</h1></div>
+    <div class="bs-header-right"><span id="edition" class="mono"></span></div>
+  </header>
+  
+  <main class="bs-main">
+    <section id="controls" class="panel controls" aria-label="Settings" tabindex="-1">
+      <fieldset class="group"><legend>Bearing</legend>
+        <label class="field" for="bearing"><span>Bearing (maker's catalogue)</span><select id="bearing"></select></label>
+        <p id="part-line" class="micro tight mono"></p>
+        <div class="radio-row" role="radiogroup" aria-label="Bearing type" id="variant-row">
+          <label for="variant-shielded"><input type="radio" name="variant" id="variant-shielded" value="shielded" checked> Shielded or sealed</label>
+          <label for="variant-open"><input type="radio" name="variant" id="variant-open" value="open"> Open</label>
+        </div>
+      </fieldset>
+      <fieldset class="group"><legend>Housing</legend>
+        <div class="radio-col" role="radiogroup" aria-label="Housing">
+          <label for="type-ring"><input type="radio" name="type" id="type-ring" value="ring" checked> Press-in pocket ring</label>
+          <label for="type-flange"><input type="radio" name="type" id="type-flange" value="flange"> Flanged housing</label>
+          <label for="type-block"><input type="radio" name="type" id="type-block" value="block"> Bolt-down block</label>
+        </div>
+        <div id="screw-fields" class="dims" hidden>
+          <label class="field" for="bolt"><span>Screws (maker's table)</span><select id="bolt"></select></label>
+          <label class="field" id="holes-field" for="holes"><span>Screw holes</span><select id="holes"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset class="group"><legend>Fit</legend>
+        <div class="radio-row" role="radiogroup" aria-label="Fit">
+          <label for="fit-slip"><input type="radio" name="fit" id="fit-slip" value="slip"> Slip fit</label>
+          <label for="fit-press"><input type="radio" name="fit" id="fit-press" value="press" checked> Press fit</label>
+        </div>
+        <p id="fit-note" class="micro tight"></p>
+        <p class="micro tight">Both come on top of the print allowance. Slip: the bearing slides in by hand. Press: the pocket is smaller than the bearing by the interference you set.</p>
+      </fieldset>
+      <fieldset class="group"><legend>Sizes (mm)</legend><div id="dims" class="dims"></div></fieldset>
+      <div id="pro-controls" class="pro-controls"></div>
+      <div id="notes" class="notes" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel preview" aria-label="Preview">
+      <div class="preview-bar">
+        <div class="radio-row" role="radiogroup" aria-label="What to show" id="view-row">
+          <label for="view-part"><input type="radio" name="view" id="view-part" value="part" checked> Housing</label>
+          <label for="view-fittest"><input type="radio" name="view" id="view-fittest" value="fittest"> Fit test</label>
+        </div>
+        <label class="check" for="show-part"><input type="checkbox" id="show-part" checked> Show the bearing</label>
+        <button id="reset-view" type="button" class="quiet">Reset view</button>
+      </div>
+      <canvas id="view" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn; mouse wheel or plus and minus to zoom."></canvas>
+      <p id="status" class="status mono" aria-live="polite">Loading the geometry engine…</p>
+    </section>
+    <section class="panel spec" aria-labelledby="spec-title">
+      <h2 id="spec-title">Seat for this bearing</h2>
+      <dl id="spec" class="spec-list"></dl>
+    </section>
+    <section class="panel exports" aria-label="Download">
+      <h2>Download</h2>
+      <div class="button-row">
+        <button id="dl-part" type="button" disabled>Housing STL</button>
+        <button id="dl-fittest" type="button" disabled>Fit test STL</button>
+        <span id="slot-3mf"></span>
+      </div>
+      <p class="micro">The fit test is a thin ring with the same pocket and shoulder: print it first and press your bearing in. If it is too tight or too loose, change the print allowance or the fit. The figures come from the bearing makers' catalogues; bearings from other makers and cheap clones vary, and so do printers and filaments.</p>
+    </section>
+    <section class="panel sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Where the figures come from</h2>
+      <div id="sources" class="source-list"></div>
+    </section>
+    <section class="panel table-panel" aria-labelledby="table-title">
+      <h2 id="table-title">All bearings at these settings</h2>
+      <p class="micro tight">Catalogue = the maker's figure. Pocket to draw = D + 2 × (print allowance ± fit), each side. Shoulder = the largest housing shoulder the maker allows (Da max) + 2 × the print allowance, so it bears on the outer ring only.</p>
+      <table id="table-bearings" class="bs-table" aria-label="Bearings"></table>
+    </section>
+  </main>
+  
+  <footer class="bs-footer"><span>BearingSeat · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"bearingseat","edition":"free"});
+const BEARINGS = Object.freeze([{"id":"nsk-623","maker":"NSK","kind":"ball","designation":"623","series":"miniature","name":"623 miniature ball bearing","d":3,"D":10,"B":4,"B1":4,"r":0.15,"abutment":{"daMin":4.2,"daMax":null,"dbMax":4.3,"DaMax":8.8,"DbMin":8,"raMax":0.15},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 058 to C 059 (bore 1 to 4 mm): EXTRA SMALL BALL BEARINGS · MINIATURE BALL BEARINGS, Metric Series table, Boundary Dimensions (d, D, B open, B1 shielded / sealed, r min.) and Abutment and Fillet Dimensions (da min., db max., Da max., Db min.) with the abutment drawings","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (B open and B1 shielded / sealed are the same)","abutment":"dimensioned (Da max. 8.8, Db min. 8): the housing shoulder is drawn at Da max., which is also at or above Db min., so it bears on the outer ring only and clears the shield","innerRing":"derived for the clearance test: the inner ring is modelled out to 4.3 mm, the larger of da min. and db max."},"notes":"The same size is sold by many makers under the same number. Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-624","maker":"NSK","kind":"ball","designation":"624","series":"miniature","name":"624 miniature ball bearing","d":4,"D":13,"B":5,"B1":5,"r":0.2,"abutment":{"daMin":5.6,"daMax":null,"dbMax":6,"DaMax":11.4,"DbMin":11.3,"raMax":0.2},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 058 to C 059 (bore 1 to 4 mm): EXTRA SMALL BALL BEARINGS · MINIATURE BALL BEARINGS, Metric Series table, Boundary Dimensions (d, D, B open, B1 shielded / sealed, r min.) and Abutment and Fillet Dimensions (da min., db max., Da max., Db min.) with the abutment drawings","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (B open and B1 shielded / sealed are the same)","abutment":"dimensioned (Da max. 11.4, Db min. 11.3): the housing shoulder is drawn at Da max., which is also at or above Db min., so it bears on the outer ring only and clears the shield","innerRing":"derived for the clearance test: the inner ring is modelled out to 6 mm, the larger of da min. and db max."},"notes":"The same size is sold by many makers under the same number. Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-625","maker":"NSK","kind":"ball","designation":"625","series":"miniature","name":"625 miniature ball bearing","d":5,"D":16,"B":5,"B1":5,"r":0.3,"abutment":{"daMin":7,"daMax":null,"dbMax":7.5,"DaMax":14,"DbMin":13.8,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 060 to C 061 (bore 5 to 9 mm): EXTRA SMALL BALL BEARINGS · MINIATURE BALL BEARINGS, Metric Series table, Boundary Dimensions (d, D, B open, B1 shielded / sealed, r min.) and Abutment and Fillet Dimensions (da min., db max., Da max., Db min.) with the abutment drawings","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (B open and B1 shielded / sealed are the same)","abutment":"dimensioned (Da max. 14, Db min. 13.8): the housing shoulder is drawn at Da max., which is also at or above Db min., so it bears on the outer ring only and clears the shield","innerRing":"derived for the clearance test: the inner ring is modelled out to 7.5 mm, the larger of da min. and db max."},"notes":"The same size is sold by many makers under the same number. Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-626","maker":"NSK","kind":"ball","designation":"626","series":"miniature","name":"626 miniature ball bearing","d":6,"D":19,"B":6,"B1":6,"r":0.3,"abutment":{"daMin":8,"daMax":null,"dbMax":8.5,"DaMax":17,"DbMin":16.5,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 060 to C 061 (bore 5 to 9 mm): EXTRA SMALL BALL BEARINGS · MINIATURE BALL BEARINGS, Metric Series table, Boundary Dimensions (d, D, B open, B1 shielded / sealed, r min.) and Abutment and Fillet Dimensions (da min., db max., Da max., Db min.) with the abutment drawings","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (B open and B1 shielded / sealed are the same)","abutment":"dimensioned (Da max. 17, Db min. 16.5): the housing shoulder is drawn at Da max., which is also at or above Db min., so it bears on the outer ring only and clears the shield","innerRing":"derived for the clearance test: the inner ring is modelled out to 8.5 mm, the larger of da min. and db max."},"notes":"The same size is sold by many makers under the same number. Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-688","maker":"NSK","kind":"ball","designation":"688","series":"miniature","name":"688 miniature ball bearing","d":8,"D":16,"B":4,"B1":5,"r":0.2,"abutment":{"daMin":9.6,"daMax":null,"dbMax":10.2,"DaMax":14.4,"DbMin":14.2,"raMax":0.2},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 060 to C 061 (bore 5 to 9 mm): EXTRA SMALL BALL BEARINGS · MINIATURE BALL BEARINGS, Metric Series table, Boundary Dimensions (d, D, B open, B1 shielded / sealed, r min.) and Abutment and Fillet Dimensions (da min., db max., Da max., Db min.) with the abutment drawings","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (B 4 open, B1 5 shielded / sealed: the pocket depth follows the type you pick)","abutment":"dimensioned (Da max. 14.4, Db min. 14.2): the housing shoulder is drawn at Da max., which is also at or above Db min., so it bears on the outer ring only and clears the shield","innerRing":"derived for the clearance test: the inner ring is modelled out to 10.2 mm, the larger of da min. and db max."},"notes":"The same size is sold by many makers under the same number. Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-608","maker":"NSK","kind":"ball","designation":"608","series":"miniature","name":"608 miniature ball bearing","d":8,"D":22,"B":7,"B1":7,"r":0.3,"abutment":{"daMin":10,"daMax":null,"dbMax":10.5,"DaMax":20,"DbMin":19,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 060 to C 061 (bore 5 to 9 mm): EXTRA SMALL BALL BEARINGS · MINIATURE BALL BEARINGS, Metric Series table, Boundary Dimensions (d, D, B open, B1 shielded / sealed, r min.) and Abutment and Fillet Dimensions (da min., db max., Da max., Db min.) with the abutment drawings","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (B open and B1 shielded / sealed are the same)","abutment":"dimensioned (Da max. 20, Db min. 19): the housing shoulder is drawn at Da max., which is also at or above Db min., so it bears on the outer ring only and clears the shield","innerRing":"derived for the clearance test: the inner ring is modelled out to 10.5 mm, the larger of da min. and db max."},"notes":"The same size is sold by many makers under the same number. Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6800","maker":"NSK","kind":"ball","designation":"6800","series":"68","name":"6800 deep groove ball bearing","d":10,"D":19,"B":5,"B1":5,"r":0.3,"abutment":{"daMin":12,"daMax":12,"dbMax":null,"DaMax":17,"DbMin":null,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6801","maker":"NSK","kind":"ball","designation":"6801","series":"68","name":"6801 deep groove ball bearing","d":12,"D":21,"B":5,"B1":5,"r":0.3,"abutment":{"daMin":14,"daMax":14,"dbMax":null,"DaMax":19,"DbMin":null,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6802","maker":"NSK","kind":"ball","designation":"6802","series":"68","name":"6802 deep groove ball bearing","d":15,"D":24,"B":5,"B1":5,"r":0.3,"abutment":{"daMin":17,"daMax":17,"dbMax":null,"DaMax":22,"DbMin":null,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6803","maker":"NSK","kind":"ball","designation":"6803","series":"68","name":"6803 deep groove ball bearing","d":17,"D":26,"B":5,"B1":5,"r":0.3,"abutment":{"daMin":19,"daMax":19,"dbMax":null,"DaMax":24,"DbMin":null,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6804","maker":"NSK","kind":"ball","designation":"6804","series":"68","name":"6804 deep groove ball bearing","d":20,"D":32,"B":7,"B1":7,"r":0.3,"abutment":{"daMin":22,"daMax":22,"dbMax":null,"DaMax":30,"DbMin":null,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 022 to C 023 (bore 20 to 30 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6805","maker":"NSK","kind":"ball","designation":"6805","series":"68","name":"6805 deep groove ball bearing","d":25,"D":37,"B":7,"B1":7,"r":0.3,"abutment":{"daMin":27,"daMax":27,"dbMax":null,"DaMax":35,"DbMin":null,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 022 to C 023 (bore 20 to 30 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6000","maker":"NSK","kind":"ball","designation":"6000","series":"60","name":"6000 deep groove ball bearing","d":10,"D":26,"B":8,"B1":8,"r":0.3,"abutment":{"daMin":12,"daMax":13,"dbMax":null,"DaMax":24,"DbMin":null,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6001","maker":"NSK","kind":"ball","designation":"6001","series":"60","name":"6001 deep groove ball bearing","d":12,"D":28,"B":8,"B1":8,"r":0.3,"abutment":{"daMin":14,"daMax":15.5,"dbMax":null,"DaMax":26,"DbMin":null,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6002","maker":"NSK","kind":"ball","designation":"6002","series":"60","name":"6002 deep groove ball bearing","d":15,"D":32,"B":9,"B1":9,"r":0.3,"abutment":{"daMin":17,"daMax":19,"dbMax":null,"DaMax":30,"DbMin":null,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6003","maker":"NSK","kind":"ball","designation":"6003","series":"60","name":"6003 deep groove ball bearing","d":17,"D":35,"B":10,"B1":10,"r":0.3,"abutment":{"daMin":19,"daMax":21.5,"dbMax":null,"DaMax":33,"DbMin":null,"raMax":0.3},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6004","maker":"NSK","kind":"ball","designation":"6004","series":"60","name":"6004 deep groove ball bearing","d":20,"D":42,"B":12,"B1":12,"r":0.6,"abutment":{"daMin":24,"daMax":25.5,"dbMax":null,"DaMax":38,"DbMin":null,"raMax":0.6},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 022 to C 023 (bore 20 to 30 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6005","maker":"NSK","kind":"ball","designation":"6005","series":"60","name":"6005 deep groove ball bearing","d":25,"D":47,"B":12,"B1":12,"r":0.6,"abutment":{"daMin":29,"daMax":30,"dbMax":null,"DaMax":43,"DbMin":null,"raMax":0.6},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 022 to C 023 (bore 20 to 30 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6200","maker":"NSK","kind":"ball","designation":"6200","series":"62","name":"6200 deep groove ball bearing","d":10,"D":30,"B":9,"B1":9,"r":0.6,"abutment":{"daMin":14,"daMax":16,"dbMax":null,"DaMax":26,"DbMin":null,"raMax":0.6},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6201","maker":"NSK","kind":"ball","designation":"6201","series":"62","name":"6201 deep groove ball bearing","d":12,"D":32,"B":10,"B1":10,"r":0.6,"abutment":{"daMin":16,"daMax":17,"dbMax":null,"DaMax":28,"DbMin":null,"raMax":0.6},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6202","maker":"NSK","kind":"ball","designation":"6202","series":"62","name":"6202 deep groove ball bearing","d":15,"D":35,"B":11,"B1":11,"r":0.6,"abutment":{"daMin":19,"daMax":20.5,"dbMax":null,"DaMax":31,"DbMin":null,"raMax":0.6},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6203","maker":"NSK","kind":"ball","designation":"6203","series":"62","name":"6203 deep groove ball bearing","d":17,"D":40,"B":12,"B1":12,"r":0.6,"abutment":{"daMin":21,"daMax":23.5,"dbMax":null,"DaMax":36,"DbMin":null,"raMax":0.6},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 020 to C 021 (bore 10 to 17 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6204","maker":"NSK","kind":"ball","designation":"6204","series":"62","name":"6204 deep groove ball bearing","d":20,"D":47,"B":14,"B1":14,"r":1,"abutment":{"daMin":25,"daMax":26.5,"dbMax":null,"DaMax":42,"DbMin":null,"raMax":1},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 022 to C 023 (bore 20 to 30 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"nsk-6205","maker":"NSK","kind":"ball","designation":"6205","series":"62","name":"6205 deep groove ball bearing","d":25,"D":52,"B":15,"B1":15,"r":1,"abutment":{"daMin":30,"daMax":32,"dbMax":null,"DaMax":47,"DbMin":null,"raMax":1},"source":[{"title":"NSK Rolling Bearings for Industrial Machinery, CAT. No. E1103d (2025), Part C Bearing Tables","url":"https://nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_partc.pdf","where":"pages C 022 to C 023 (bore 20 to 30 mm): SINGLE-ROW DEEP GROOVE BALL BEARINGS table, Boundary Dimensions (d, D, B, r min.) and Abutment and Fillet Dimensions (da min., da max., Da max., ra max.)","date":"2025-09"}],"basis":{"d":"dimensioned (bore d)","D":"dimensioned (outside diameter D)","B":"dimensioned (width B; the shielded and sealed types share the row, so the same width)","abutment":"dimensioned (da min., da max., Da max.): the housing shoulder is drawn at Da max., the largest housing abutment NSK allows, so it bears on the outer ring only","innerRing":"derived for the clearance test: the inner ring and anything that turns with it is modelled out to da max., the largest shaft abutment NSK allows"},"notes":"The same size is sold by many makers under the same number (ISO dimension series). Other makers give their own abutment figures; check yours if it is not NSK."},{"id":"thk-lm6uu","maker":"THK","kind":"linear","designation":"LM6UU","series":"LM","name":"LM6UU linear bushing","d":6,"D":12,"B":19,"B1":19,"r":null,"abutment":null,"source":[{"title":"THK General Catalog 513-2E, Linear Bushing, Model LM (THK PDF, distributor-hosted copy)","url":"http://5.imimg.com/data5/SELLER/Doc/2022/12/HL/SG/KO/148975/thk-linear-bushing-lm.pdf","where":"pages A4-42 and A4-43: Model LM table (inscribed bore diameter dr, outer diameter D, length L)","date":"2021-12"}],"basis":{"d":"dimensioned (inscribed bore dr = shaft Ø)","D":"dimensioned (outer diameter D)","B":"dimensioned (length L)","abutment":"derived: THK gives no housing abutment for model LM. The shoulder is drawn at D − 2 mm (a 1 mm ledge under the outer cylinder), well clear of the shaft","innerRing":"not applicable: a linear bushing has no inner ring; the shaft is what has to run free"},"notes":"The LM..UU size is made by many companies to the same main dimensions; cheap clones vary, so print the fit test first."},{"id":"thk-lm8uu","maker":"THK","kind":"linear","designation":"LM8UU","series":"LM","name":"LM8UU linear bushing","d":8,"D":15,"B":24,"B1":24,"r":null,"abutment":null,"source":[{"title":"THK General Catalog 513-2E, Linear Bushing, Model LM (THK PDF, distributor-hosted copy)","url":"http://5.imimg.com/data5/SELLER/Doc/2022/12/HL/SG/KO/148975/thk-linear-bushing-lm.pdf","where":"pages A4-42 and A4-43: Model LM table (inscribed bore diameter dr, outer diameter D, length L)","date":"2021-12"}],"basis":{"d":"dimensioned (inscribed bore dr = shaft Ø)","D":"dimensioned (outer diameter D)","B":"dimensioned (length L)","abutment":"derived: THK gives no housing abutment for model LM. The shoulder is drawn at D − 2 mm (a 1 mm ledge under the outer cylinder), well clear of the shaft","innerRing":"not applicable: a linear bushing has no inner ring; the shaft is what has to run free"},"notes":"The LM..UU size is made by many companies to the same main dimensions; cheap clones vary, so print the fit test first."},{"id":"thk-lm10uu","maker":"THK","kind":"linear","designation":"LM10UU","series":"LM","name":"LM10UU linear bushing","d":10,"D":19,"B":29,"B1":29,"r":null,"abutment":null,"source":[{"title":"THK General Catalog 513-2E, Linear Bushing, Model LM (THK PDF, distributor-hosted copy)","url":"http://5.imimg.com/data5/SELLER/Doc/2022/12/HL/SG/KO/148975/thk-linear-bushing-lm.pdf","where":"pages A4-42 and A4-43: Model LM table (inscribed bore diameter dr, outer diameter D, length L)","date":"2021-12"}],"basis":{"d":"dimensioned (inscribed bore dr = shaft Ø)","D":"dimensioned (outer diameter D)","B":"dimensioned (length L)","abutment":"derived: THK gives no housing abutment for model LM. The shoulder is drawn at D − 2 mm (a 1 mm ledge under the outer cylinder), well clear of the shaft","innerRing":"not applicable: a linear bushing has no inner ring; the shaft is what has to run free"},"notes":"The LM..UU size is made by many companies to the same main dimensions; cheap clones vary, so print the fit test first."},{"id":"thk-lm12uu","maker":"THK","kind":"linear","designation":"LM12UU","series":"LM","name":"LM12UU linear bushing","d":12,"D":21,"B":30,"B1":30,"r":null,"abutment":null,"source":[{"title":"THK General Catalog 513-2E, Linear Bushing, Model LM (THK PDF, distributor-hosted copy)","url":"http://5.imimg.com/data5/SELLER/Doc/2022/12/HL/SG/KO/148975/thk-linear-bushing-lm.pdf","where":"pages A4-42 and A4-43: Model LM table (inscribed bore diameter dr, outer diameter D, length L)","date":"2021-12"}],"basis":{"d":"dimensioned (inscribed bore dr = shaft Ø)","D":"dimensioned (outer diameter D)","B":"dimensioned (length L)","abutment":"derived: THK gives no housing abutment for model LM. The shoulder is drawn at D − 2 mm (a 1 mm ledge under the outer cylinder), well clear of the shaft","innerRing":"not applicable: a linear bushing has no inner ring; the shaft is what has to run free"},"notes":"The LM..UU size is made by many companies to the same main dimensions; cheap clones vary, so print the fit test first."}]);
+const BOLTS = Object.freeze([{"id":"bolt-m4","thread":"M4","name":"M4 hex head screw (ISO 4017)","d":4,"s":7,"e":7.66,"k":2.925,"source":[{"title":"Bossard BN 56 Hex head screws fully threaded (ISO 4017, DIN 933), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_56_eng_tds.pdf","where":"page 1, table Article# / d1 / e / k / s / L"},{"title":"RC Fasteners & Components, Metric hex head cap screws, full thread, ISO 4017, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Cap_Screw_FT_8.8_10.9_ISO4017.pdf","where":"page 1, METRIC - HEX HEAD CAP SCREWS, FULL THREAD, PRODUCT GRADE A, ISO 4017 table (head height max/min, width across flats max/min)"}]},{"id":"bolt-m5","thread":"M5","name":"M5 hex head screw (ISO 4017)","d":5,"s":8,"e":8.79,"k":3.65,"source":[{"title":"Bossard BN 56 Hex head screws fully threaded (ISO 4017, DIN 933), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_56_eng_tds.pdf","where":"page 1, table Article# / d1 / e / k / s / L"},{"title":"RC Fasteners & Components, Metric hex head cap screws, full thread, ISO 4017, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Cap_Screw_FT_8.8_10.9_ISO4017.pdf","where":"page 1, METRIC - HEX HEAD CAP SCREWS, FULL THREAD, PRODUCT GRADE A, ISO 4017 table (head height max/min, width across flats max/min)"}]},{"id":"bolt-m6","thread":"M6","name":"M6 hex head screw (ISO 4017)","d":6,"s":10,"e":11.05,"k":4.15,"source":[{"title":"Bossard BN 56 Hex head screws fully threaded (ISO 4017, DIN 933), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_56_eng_tds.pdf","where":"page 1, table Article# / d1 / e / k / s / L"},{"title":"RC Fasteners & Components, Metric hex head cap screws, full thread, ISO 4017, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Cap_Screw_FT_8.8_10.9_ISO4017.pdf","where":"page 1, METRIC - HEX HEAD CAP SCREWS, FULL THREAD, PRODUCT GRADE A, ISO 4017 table (head height max/min, width across flats max/min)"}]},{"id":"bolt-m8","thread":"M8","name":"M8 hex head screw (ISO 4017)","d":8,"s":13,"e":14.38,"k":5.45,"source":[{"title":"Bossard BN 56 Hex head screws fully threaded (ISO 4017, DIN 933), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_56_eng_tds.pdf","where":"page 1, table Article# / d1 / e / k / s / L"},{"title":"RC Fasteners & Components, Metric hex head cap screws, full thread, ISO 4017, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Cap_Screw_FT_8.8_10.9_ISO4017.pdf","where":"page 1, METRIC - HEX HEAD CAP SCREWS, FULL THREAD, PRODUCT GRADE A, ISO 4017 table (head height max/min, width across flats max/min)"}]}]);
+
+
+const VERSION = '1.0';
+const TYPES = Object.freeze(['ring', 'flange', 'block']);
+const TYPE_INFO = Object.freeze({ ring: 'Press-in pocket ring', flange: 'Flanged housing', block: 'Bolt-down block' });
+const FITS = Object.freeze(['slip', 'press']);
+const VARIANTS = Object.freeze(['shielded', 'open']);
+const HOLE_COUNTS = Object.freeze([2, 3, 4]);
+const RANGES = Object.freeze({
+  allowance: { min: 0.05, max: 0.3, step: 0.01, label: 'Print allowance, each side' },
+  slip: { min: 0, max: 0.2, step: 0.01, label: 'Slip clearance, each side' },
+  press: { min: 0.01, max: 0.15, step: 0.01, label: 'Press interference, each side' },
+  wall: { min: 1.6, max: 10, step: 0.1, label: 'Wall around the pocket' },
+  floor: { min: 1, max: 6, step: 0.1, label: 'Shoulder thickness' },
+  flange: { min: 3, max: 12, step: 0.5, label: 'Flange thickness' },
+  centre: { min: 5, max: 60, step: 0.5, label: 'Centre height (axis to base)' },
+  foot: { min: 3, max: 20, step: 0.5, label: 'Foot height' }
+});
+const DEFAULTS = Object.freeze({ type: 'ring', bearing: 'nsk-608', variant: 'shielded', fit: 'press', allowance: 0.2, slip: 0.05, press: 0.05, wall: 3, floor: 2, flange: 5, holes: 3, bolt: 'bolt-m4', centre: 15, foot: 6, plate: [], custom: null });
+const CUSTOM_RANGES = Object.freeze({ d: { min: 2, max: 60 }, D: { min: 5, max: 100 }, B: { min: 2, max: 60 } });
+const PLATE_MAX = 6;
+
+const HEAD_CLEAR = 0.5;
+const RIM = 1;
+const LINEAR_LEDGE = 1;
+const THIN_LEDGE = 0.8;
+const PLATE_GAP = 3;
+const FIT_TEST = Object.freeze({ wall: 1.6, floor: 1, depth: 6 });
+
+const round2 = v => Math.round(v * 100) / 100;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const num = (v, fallback) => (v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v)) ? Number(v) : fallback);
+const up = (v, step = 0.5) => Math.ceil(v / step - 1e-9) * step;
+const mm = v => round2(v).toFixed(2);
+
+function sanitizeCustom(c) {
+  if (!c || typeof c !== 'object') return null;
+  const kind = c.kind === 'linear' ? 'linear' : 'ball';
+  const d = round2(clamp(num(c.d, 8), CUSTOM_RANGES.d.min, CUSTOM_RANGES.d.max));
+  const D = round2(clamp(num(c.D, d + 14), Math.max(CUSTOM_RANGES.D.min, d + 2), CUSTOM_RANGES.D.max));
+  const B = round2(clamp(num(c.B, 7), CUSTOM_RANGES.B.min, CUSTOM_RANGES.B.max));
+  const shoulderDefault = kind === 'linear' ? D - 2 * LINEAR_LEDGE : D - 0.15 * (D - d);
+  const shoulder = round2(clamp(num(c.shoulder, shoulderDefault), d + 1, D - 0.6));
+  const name = String(c.name ?? '').replace(/[^\w .+\-/]/g, '').trim().slice(0, 32) || 'Your bearing';
+  return { id: 'custom', maker: 'Custom', kind, designation: name, series: 'custom', name, d, D, B, B1: B, r: null, abutment: null, shoulder, source: [], basis: {}, notes: '', custom: true };
+}
+function allBearings(params = {}) { const c = sanitizeCustom(params.custom); return c ? [...BEARINGS, c] : [...BEARINGS]; }
+const findBearing = (id, params = {}) => allBearings(params).find(b => b.id === id) || null;
+const findBolt = id => BOLTS.find(b => b.id === id) || null;
+const BEARING_LIST = BEARINGS, BOLT_LIST = BOLTS;
+const bearingLabel = b => (b.custom ? `${b.name} (your figures)` : `${b.maker} ${b.designation}`);
+const isShieldable = b => b.kind === 'ball' && !b.custom;
+
+function normalizeParams(input = {}) {
+  const notes = [];
+  const p = {};
+  for (const key of Object.keys(RANGES)) { const r = RANGES[key]; p[key] = round2(clamp(num(input[key], DEFAULTS[key]), r.min, r.max)); }
+  p.type = TYPES.includes(input.type) ? input.type : DEFAULTS.type;
+  p.fit = FITS.includes(input.fit) ? input.fit : DEFAULTS.fit;
+  p.variant = VARIANTS.includes(input.variant) ? input.variant : DEFAULTS.variant;
+  p.holes = HOLE_COUNTS.includes(Number(input.holes)) ? Number(input.holes) : DEFAULTS.holes;
+  p.bolt = findBolt(input.bolt) ? input.bolt : DEFAULTS.bolt;
+  const c = sanitizeCustom(input.custom);
+  p.custom = c ? { name: c.name, kind: c.kind, d: c.d, D: c.D, B: c.B, shoulder: c.shoulder } : null;
+  p.bearing = findBearing(input.bearing, p) ? input.bearing : DEFAULTS.bearing;
+  if (input.bearing && p.bearing !== input.bearing) notes.push('That bearing is not in the library; the 608 is shown.');
+  p.plate = (Array.isArray(input.plate) ? input.plate : []).filter(id => findBearing(id, p)).slice(0, PLATE_MAX);
+  return { params: p, notes };
+}
+
+function seatSpec(b, p) {
+  const a = p.allowance;
+  const fitEach = p.fit === 'slip' ? p.slip : -p.press;
+  const width = b.kind === 'ball' && p.variant === 'open' ? b.B : b.B1;
+  const shoulderNominal = b.custom ? b.shoulder : b.kind === 'ball' ? b.abutment.DaMax : b.D - 2 * LINEAR_LEDGE;
+  const innerReach = b.custom ? null : b.kind === 'ball' ? Math.max(b.abutment.daMin, b.abutment.daMax ?? 0, b.abutment.dbMax ?? 0) : null;
+  const pocket = b.D + 2 * a + 2 * fitEach;
+  return {
+    kind: b.kind, a, fit: p.fit, fitEach, d: b.d, D: b.D, width,
+    pocket: b.D + 2 * a + 2 * fitEach,
+    pocketNominal: b.D,
+    shoulderNominal, shoulder: shoulderNominal + 2 * a,
+    ledge: (pocket - shoulderNominal - 2 * a) / 2,
+    innerReach,
+    shieldMin: b.kind === 'ball' && !b.custom ? b.abutment.DbMin : null,
+    interference: p.fit === 'press' ? p.press : 0, clearance: p.fit === 'slip' ? p.slip : 0
+  };
+}
+
+function segments(r) { return clamp(4 * Math.ceil((Math.PI * Math.sqrt(Math.max(r, 0.1) / 0.004)) / 4), 64, 256); }
+function outsideCircle(cx, cy, r, n = segments(r)) {
+  const R = r / Math.cos(Math.PI / n);
+  return Array.from({ length: n }, (_, k) => { const t = ((k + 0.5) * 2 * Math.PI) / n; return [cx + R * Math.cos(t), cy + R * Math.sin(t)]; });
+}
+const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+const hexagon = (s, rot = 0) => Array.from({ length: 6 }, (_, k) => { const t = rot + (k * Math.PI) / 3; return [(s / Math.sqrt(3)) * Math.cos(t), (s / Math.sqrt(3)) * Math.sin(t)]; });
+function hull(points) {
+  const pts = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower = [], upper = [];
+  for (const p of pts) { while (lower.length >= 2 && cross(lower.at(-2), lower.at(-1), p) <= 0) lower.pop(); lower.push(p); }
+  for (const p of pts.reverse()) { while (upper.length >= 2 && cross(upper.at(-2), upper.at(-1), p) <= 0) upper.pop(); upper.push(p); }
+  return lower.slice(0, -1).concat(upper.slice(0, -1));
+}
+
+function seat(spec, { x = 0, y = 0, floor, wall }) {
+  const R = spec.pocket / 2 + wall;
+  return { x, y, spec, floor, depth: spec.width, H: floor + spec.width, R };
+}
+
+function boltSpec(bolt, p) {
+  const a = p.allowance;
+  return { bolt, hole: bolt.d + 2 * a, holeR: bolt.d / 2 + a, headR: bolt.e / 2 + a, k: bolt.k };
+}
+
+function layoutSeat(input, { fitTest = false } = {}) {
+  const { params: p, notes } = normalizeParams(input);
+  const b = findBearing(p.bearing, p);
+  const spec = seatSpec(b, p);
+  const type = fitTest ? 'fittest' : p.type;
+  const out = { kind: type, params: p, notes, bearing: b, spec, seats: [], holes: [], bolts: null, flange: null, block: null };
+  if (fitTest) {
+    const s = seat({ ...spec, width: Math.min(spec.width, FIT_TEST.depth) }, { floor: FIT_TEST.floor, wall: FIT_TEST.wall });
+    out.seats.push(s);
+    out.size = [2 * s.R, 2 * s.R, s.H];
+    return out;
+  }
+  const s = seat(spec, { floor: p.floor, wall: p.wall });
+  out.seats.push(s);
+  if (spec.ledge < THIN_LEDGE) notes.push(`The shoulder ledge is ${mm(spec.ledge)} mm wide: it only locates the bearing and should not take load along the axis.`);
+  if (type === 'ring') { out.size = [2 * s.R, 2 * s.R, s.H]; return out; }
+  const bs = boltSpec(findBolt(p.bolt), p);
+  out.bolts = bs;
+  if (type === 'flange') {
+    const n = p.holes;
+    let T = p.flange;
+    if (T > s.H) { T = round2(s.H); notes.push(`The flange is ${mm(T)} mm thick: no thicker than the housing (${mm(s.H)} mm).`); }
+    const rp = up(Math.max(s.R + bs.headR + HEAD_CLEAR, (2 * bs.headR + HEAD_CLEAR) / (2 * Math.sin(Math.PI / n))));
+    const start = n === 2 ? 0 : n === 3 ? Math.PI / 2 : Math.PI / 4;
+    for (let i = 0; i < n; i++) { const t = start + (i * 2 * Math.PI) / n; out.holes.push({ x: rp * Math.cos(t), y: rp * Math.sin(t) }); }
+    const rimR = bs.headR + RIM;
+    out.flange = { T, rp, rimR, outline: hull([...outsideCircle(0, 0, s.R + RIM, 96), ...out.holes.flatMap(h => outsideCircle(h.x, h.y, rimR, 48))]) };
+    const xs = out.flange.outline.map(q => q[0]), ys = out.flange.outline.map(q => q[1]);
+    out.size = [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), s.H];
+    return out;
+  }
+  let centre = p.centre;
+  const cMin = up(s.R);
+  if (centre < cMin) { centre = cMin; notes.push(`The centre height is ${mm(centre)} mm: the smallest that keeps the ${mm(p.wall)} mm wall under the pocket.`); }
+  let foot = p.foot;
+  if (foot > centre) { foot = centre; notes.push(`The feet are ${mm(foot)} mm high: no higher than the axis.`); }
+  const xb = up(s.R + bs.headR + HEAD_CLEAR);
+  const xf = round2(xb + bs.headR + RIM);
+  const Tf = round2(Math.max(s.H, 2 * (bs.headR + RIM)));
+  const zb = Tf / 2;
+  out.holes.push({ x: -xb, z: zb }, { x: xb, z: zb });
+  out.block = { centre, foot, base: -centre, footTop: -centre + foot, xb, xf, Tf, tower: hull([...outsideCircle(0, 0, s.R, 128), [-s.R, -centre], [s.R, -centre]]) };
+  out.size = [2 * xf, centre + s.R, Tf];
+  return out;
+}
+
+function layoutPlate(input) {
+  const { params: p, notes } = normalizeParams(input);
+  const ids = p.plate.length ? p.plate : [p.bearing];
+  const out = { kind: 'plate', params: p, notes, seats: [], holes: [] };
+  let x = 0;
+  for (const id of ids) {
+    const b = findBearing(id, p);
+    const s = seat(seatSpec(b, p), { floor: p.floor, wall: p.wall });
+    s.bearing = b;
+    if (out.seats.length) x += s.R;
+    s.x = x;
+    out.seats.push(s);
+    x += s.R + PLATE_GAP;
+  }
+  const shift = (out.seats[0].x - out.seats[0].R + out.seats.at(-1).x + out.seats.at(-1).R) / 2;
+  for (const s of out.seats) s.x = round2(s.x - shift);
+  out.base = { T: p.floor, outline: hull(out.seats.flatMap(s => outsideCircle(s.x, 0, s.R, 96))) };
+  const xs = out.base.outline.map(q => q[0]), ys = out.base.outline.map(q => q[1]);
+  out.size = [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), Math.max(...out.seats.map(s => s.H))];
+  return out;
+}
+
+function bearingTable(input) { const { params: p } = normalizeParams(input); return allBearings(p).map(b => ({ bearing: b, spec: seatSpec(b, p) })); }
+
+
+const BS_PRO_FEATURES = Object.freeze([
+  { key: 'plate', title: 'Several seats on one plate', text: 'Up to six pocket rings for different bearings on one base plate, with the same fit and allowance, in one STL.' },
+  { key: 'custom', title: 'Your own bearing', text: 'Enter the bore, outside diameter, width and shoulder diameter of a bearing that is not in the library.' },
+  { key: '3mf', title: '3MF export', text: 'The housing or plate as a 3MF file, named after the bearing.' }
+]);
+const BS_FREE_EXPORTS = Object.freeze(['part', 'fittest']);
+const BS_FREE_DATA = Object.freeze(['projects', 'table']);
+
+function canUseBs(key, pro) {
+  if (BS_FREE_EXPORTS.includes(key) || BS_FREE_DATA.includes(key)) return true;
+  if (!BS_PRO_FEATURES.some(f => f.key === key)) throw new Error(`Unknown feature: ${key}`);
+  return pro === true;
+}
+
+function effectiveBs(params, pro) {
+  if (pro === true) return { params: { ...params }, notes: [] };
+}
+
+const BS_PROJECT_FORMAT = 'hawkridge-bearingseat-project';
+function exportBsProject(params) {
+  const { params: p } = normalizeParams(params);
+  return JSON.stringify({ format: BS_PROJECT_FORMAT, version: 1, params: p }, null, 2);
+}
+function importBsProject(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('That file is not a BearingSeat project (not JSON).'); }
+  if (!data || data.format !== BS_PROJECT_FORMAT || data.version !== 1 || typeof data.params !== 'object' || data.params === null) throw new Error('That file is not a BearingSeat project.');
+  return normalizeParams(data.params).params;
+}
+
+const TEXTS = Object.freeze({ empty: '', malformed: '', storedUnchecked: '', storedInvalid: '', activeStatus: '', freeStatus: '', noticeTail: '', removed: '', activated: '', removeConfirm: '', expired: null });
+
+function createEntitlement({ mode = 'locked' } = {}) {
+  return Object.freeze({
+    mode,
+    adapterName: 'none',
+    texts: TEXTS,
+    acceptsKeys: false,
+    isPro: () => true,
+    feature: () => 'on',
+    async refresh() { return { active: true, stored: false, expired: false, reason: '' }; },
+    storedProblem: () => '',
+    hasStoredKey: () => false,
+    async activate() { return { valid: false, reason: '' }; },
+    deactivate: () => true
+  });
+}
+
+function adapterFor(name) { return { name: String(name), acceptsKeys: false, validate: () => ({ valid: false, reason: '' }) }; }
+
+function renderProPanel() {}
+function showPassMessage() {}
+
+function showEdition(entitlement, version, el) {
+  document.documentElement.dataset.edition = 'free';
+  if (el) el.textContent = `FREE · V${version}`;
+}
+
+function boxMesh(x0, y0, z0, x1, y1, z1) {
+  const p = [x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1];
+  const f = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
+  return { positions: new Float32Array(p), indices: new Uint32Array(f) };
+}
+
+const DEFAULT_VIEW = Object.freeze({ yaw: -0.65, pitch: 0.62, zoom: 1 });
+const BG = [251, 250, 246];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+
+function rasterize(items, view, W, H, ss = 1) {
+  const w = W * ss, h = H * ss;
+  const color = new Uint8ClampedArray(w * h * 3);
+  for (let i = 0; i < w * h; i++) { color[i * 3] = BG[0]; color[i * 3 + 1] = BG[1]; color[i * 3 + 2] = BG[2]; }
+  const depth = new Float32Array(w * h).fill(Infinity);
+  if (items.length) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const it of items) for (let i = 0; i < it.positions.length; i += 3) for (let j = 0; j < 3; j++) {
+      const v = it.positions[i + j] + (it.offset?.[j] || 0);
+      if (v < min[j]) min[j] = v; if (v > max[j]) max[j] = v;
+    }
+    const c = min.map((v, j) => (v + max[j]) / 2);
+    const R = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 || 1;
+    const scale = (Math.min(w, h) * 0.9) / (2 * R) * view.zoom;
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const light = norm([-0.35, -0.55, 0.75]);
+    for (const it of items) {
+      const P = it.positions, I = it.indices, o = it.offset || [0, 0, 0];
+      const n = P.length / 3, sx = new Float32Array(n), syy = new Float32Array(n), dz = new Float32Array(n), wx = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const x = P[i * 3] + o[0] - c[0], y = P[i * 3 + 1] + o[1] - c[1], z = P[i * 3 + 2] + o[2] - c[2];
+        const X = cy * x - sy * y, Y = sy * x + cy * y;
+        wx[i * 3] = X; wx[i * 3 + 1] = Y; wx[i * 3 + 2] = z;
+        sx[i] = w / 2 + X * scale; syy[i] = h / 2 - (Y * sp + z * cp) * scale; dz[i] = Y * cp - z * sp;
+      }
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t], b = I[t + 1], d = I[t + 2];
+        const ux = wx[b * 3] - wx[a * 3], uy = wx[b * 3 + 1] - wx[a * 3 + 1], uz = wx[b * 3 + 2] - wx[a * 3 + 2];
+        const vx = wx[d * 3] - wx[a * 3], vy = wx[d * 3 + 1] - wx[a * 3 + 1], vz = wx[d * 3 + 2] - wx[a * 3 + 2];
+        const nn = norm([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]);
+        if (nn[1] * cp - nn[2] * sp > 1e-6) continue;
+        const k = 0.42 + 0.58 * Math.max(0, nn[0] * light[0] + nn[1] * light[1] + nn[2] * light[2]);
+        const cr = it.color[0] * k, cg = it.color[1] * k, cb = it.color[2] * k;
+        const x0 = sx[a], y0 = syy[a], x1 = sx[b], y1 = syy[b], x2 = sx[d], y2 = syy[d];
+        const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+        if (Math.abs(area) < 1e-9) continue;
+        const bx0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), bx1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const by0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), by1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const inv = 1 / area, z0 = dz[a], z1 = dz[b], z2 = dz[d], eps = -1e-6;
+        for (let py = by0; py <= by1; py++) {
+          const cyp = py + 0.5;
+          for (let px = bx0; px <= bx1; px++) {
+            const cxp = px + 0.5;
+            const w0 = ((x1 - cxp) * (y2 - cyp) - (x2 - cxp) * (y1 - cyp)) * inv;
+            const w1 = ((x2 - cxp) * (y0 - cyp) - (x0 - cxp) * (y2 - cyp)) * inv;
+            const w2 = 1 - w0 - w1;
+            if (w0 < eps || w1 < eps || w2 < eps) continue;
+            const zz = w0 * z0 + w1 * z1 + w2 * z2, idx = py * w + px;
+            if (zz >= depth[idx]) continue;
+            depth[idx] = zz; color[idx * 3] = cr; color[idx * 3 + 1] = cg; color[idx * 3 + 2] = cb;
+          }
+        }
+      }
+    }
+  }
+  const out = new Uint8ClampedArray(W * H * 4), n2 = ss * ss;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, g = 0, b = 0;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) { const q = ((y * ss + j) * w + x * ss + i) * 3; r += color[q]; g += color[q + 1]; b += color[q + 2]; }
+    const o = (y * W + x) * 4; out[o] = r / n2; out[o + 1] = g / n2; out[o + 2] = b / n2; out[o + 3] = 255;
+  }
+  return out;
+}
+
+function createViewer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const view = { ...DEFAULT_VIEW };
+  let items = [];
+
+  function draw() {
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200, dpr = globalThis.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const px = rasterize(items, view, W, H, dpr < 1.5 ? 2 : 1);
+    ctx.putImageData(new ImageData(px, W, H), 0, 0);
+  }
+
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    view.yaw += (e.clientX - drag.x) * 0.01; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY }; draw();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.min(4, Math.max(0.4, view.zoom * (e.deltaY > 0 ? 0.9 : 1.1))); draw(); }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const step = { ArrowLeft: ['yaw', -0.1], ArrowRight: ['yaw', 0.1], ArrowUp: ['pitch', -0.1], ArrowDown: ['pitch', 0.1] }[e.key];
+    if (step) { e.preventDefault(); view[step[0]] += step[1]; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch)); draw(); }
+    if (e.key === '+' || e.key === '=') { view.zoom = Math.min(4, view.zoom * 1.1); draw(); }
+    if (e.key === '-') { view.zoom = Math.max(0.4, view.zoom / 1.1); draw(); }
+  });
+  if (globalThis.ResizeObserver) new ResizeObserver(() => draw()).observe(canvas);
+  return {
+    set(list) { items = list; draw(); },
+    reset() { Object.assign(view, DEFAULT_VIEW); draw(); },
+    draw
+  };
+}
+
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const RETAIN_SLIP = 'Press fit (the default): the interference holds the bearing in. Slip fit: nothing in the open pocket holds it, so hold it with glue, a cap over the pocket or the shaft’s own shoulder.';
+const RETAIN_LINEAR = 'Linear bushing: the shaft drags it along its axis and the pocket has a shoulder at one end only, so the open end needs a retaining ring, a cap or glue, whatever the fit.';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+const feature = () => entitlement.feature();
+
+let params = { ...DEFAULTS };
+let view = 'part';
+let layout = null, last = null, buildCount = 0, pending = 0, timer = 0, reqId = 0, effNotes = [];
+const waiting = new Map();
+const viewer = createViewer(ui('view'));
+
+const worker = new Worker('worker.js', { type: 'module' });
+const workerReady = new Promise((resolve, reject) => {
+  worker.addEventListener('message', ({ data }) => {
+    if (data.type === 'ready') return resolve();
+    if (data.type === 'fatal') return reject(new Error(data.error));
+    const done = waiting.get(data.id);
+    if (done) { waiting.delete(data.id); done(data); }
+  });
+  worker.addEventListener('error', e => reject(new Error(e.message || 'The geometry worker failed to start.')));
+});
+function ask(message) {
+  return workerReady.then(() => new Promise(resolve => { const id = ++reqId; waiting.set(id, resolve); worker.postMessage({ ...message, id }); }));
+}
+
+function effective() {
+  const { params: p } = normalizeParams(params);
+  const e = effectiveBs(p, isPro());
+  effNotes = e.notes;
+  return e.params;
+}
+const GROUPS = { miniature: 'Miniature ball bearings', 68: 'Thin-section ball bearings (68)', 60: 'Ball bearings, 60 series', 62: 'Ball bearings, 62 series', LM: 'Linear bushings (LM..UU)', custom: 'Your own bearing' };
+const sizeText = b => `${mm(b.d)} × ${mm(b.D)} × ${mm(b.B1)}`;
+const widthName = b => (b.kind === 'linear' ? 'Length L' : 'Width');
+
+function renderDims() {
+  const p = effective();
+  const keys = ['allowance', p.fit === 'slip' ? 'slip' : 'press', 'wall', 'floor', ...(p.type === 'flange' ? ['flange'] : p.type === 'block' ? ['centre', 'foot'] : [])];
+  ui('dims').innerHTML = keys.map(key => {
+    const r = RANGES[key];
+    return `<label class="field" for="p-${key}"><span>${esc(r.label)}</span><input id="p-${key}" data-param="${key}" type="number" inputmode="decimal" min="${r.min}" max="${r.max}" step="${r.step}" value="${esc(params[key])}"></label>`;
+  }).join('');
+}
+function renderSelects() {
+  const p = effective();
+  const groups = new Map();
+  for (const b of allBearings(p)) {
+    if (b.custom && !isPro()) continue;
+    const g = GROUPS[b.series];
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(b);
+  }
+  ui('bearing').innerHTML = [...groups].map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(b => `<option value="${esc(b.id)}">${esc(b.custom ? b.name : b.designation)} · ${sizeText(b)}</option>`).join('')}</optgroup>`).join('');
+  ui('bearing').value = p.bearing;
+  const b = findBearing(p.bearing, p);
+  ui('variant-row').hidden = b.kind !== 'ball' || b.custom;
+  ui('variant-shielded').checked = p.variant === 'shielded';
+  ui('variant-open').checked = p.variant === 'open';
+  for (const t of ['ring', 'flange', 'block']) ui(`type-${t}`).checked = p.type === t;
+  ui('fit-slip').checked = p.fit === 'slip';
+  ui('fit-press').checked = p.fit === 'press';
+  ui('fit-note').textContent = `${RETAIN_SLIP}${b.kind === 'linear' ? ` ${RETAIN_LINEAR}` : ''}`;
+  ui('screw-fields').hidden = p.type === 'ring';
+  ui('holes-field').hidden = p.type !== 'flange';
+  ui('bolt').innerHTML = BOLT_LIST.map(f => `<option value="${esc(f.id)}">${esc(f.thread)} hex head</option>`).join('');
+  ui('bolt').value = p.bolt;
+  ui('holes').value = String(p.holes);
+  ui('view-row').innerHTML = `<label for="view-part"><input type="radio" name="view" id="view-part" value="part"${view === 'part' ? ' checked' : ''}> Housing</label><label for="view-fittest"><input type="radio" name="view" id="view-fittest" value="fittest"${view === 'fittest' ? ' checked' : ''}> Fit test</label>${isPro() ? `<label for="view-plate"><input type="radio" name="view" id="view-plate" value="plate"${view === 'plate' ? ' checked' : ''}> Plate</label>` : ''}`;
+  ui('dl-part').textContent = view === 'plate' ? 'Plate STL' : 'Housing STL';
+}
+const PROJECT_GROUP = '<fieldset class="group"><legend>Project</legend><div class="button-row"><button type="button" id="save-project" class="quiet">Save project</button><button type="button" id="open-project" class="quiet">Open project</button><input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file"></div></fieldset>';
+function renderProControls() {
+  const state = feature();
+  const box = ui('pro-controls');
+  if (state === 'hidden') { box.innerHTML = PROJECT_GROUP; return; }
+  const p = normalizeParams(params).params;
+  const c = p.custom || { name: '', kind: 'ball', d: 5, D: 10, B: 4, shoulder: '' };
+  const kinds = [['ball', 'Ball bearing'], ['linear', 'Linear bushing']].map(([v, t]) => `<option value="${v}"${c.kind === v ? ' selected' : ''}>${t}</option>`).join('');
+  const field = (id, label, v, r) => `<label class="field" for="c-${id}"><span>${label}</span><input id="c-${id}" type="number" inputmode="decimal" min="${r.min}" max="${r.max}" step="0.01" value="${esc(v ?? '')}"></label>`;
+  const plateOptions = BEARING_LIST.map(b => `<option value="${esc(b.id)}"${p.plate.includes(b.id) ? ' selected' : ''}>${esc(b.designation)} · ${sizeText(b)}</option>`).join('');
+  box.innerHTML = `<fieldset class="group"><legend>Plate and your own bearing</legend>
+    <p class="micro tight">Your own bearing (from its datasheet):</p>
+    <label class="field" for="c-name"><span>Name</span><input id="c-name" type="text" maxlength="32" value="${esc(c.name)}" placeholder="e.g. MR105"></label>
+    <label class="field" for="c-kind"><span>Kind</span><select id="c-kind">${kinds}</select></label>
+    <div class="dims">${field('d', 'Bore d', c.d, CUSTOM_RANGES.d)}${field('D', 'Outside Ø D', c.D, CUSTOM_RANGES.D)}${field('B', 'Width', c.B, CUSTOM_RANGES.B)}${field('shoulder', 'Shoulder Ø (Da max)', c.shoulder, { min: 1, max: 100 })}</div>
+    <div class="button-row"><button type="button" id="use-custom">Use my bearing</button></div>
+    <label class="field" for="p-plate"><span>Plate: up to ${PLATE_MAX} bearings (Ctrl or Shift to pick several)</span><select id="p-plate" multiple size="6">${plateOptions}</select></label>
+  </fieldset>${PROJECT_GROUP}`;
+}
+function render3mfSlot() {
+  const state = feature();
+  ui('slot-3mf').innerHTML = state === 'on' ? '<button id="dl-3mf" type="button">3MF</button>' : '';
+  if (ui('dl-3mf')) ui('dl-3mf').disabled = !last;
+}
+function renderPro() {
+  showEdition(entitlement, VERSION, ui('edition'));
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = BS_PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+function specRows(p) {
+  const b = findBearing(p.bearing, p), s = seatSpec(b, p);
+  const src = b.custom ? 'your figure' : 'catalogue';
+  const rows = [
+    ['Bearing', `${mm(b.d)} × ${mm(b.D)} × ${mm(s.width)} mm`, `bore × outside Ø × ${b.kind === 'linear' ? 'length' : 'width'}, ${src}${b.kind === 'ball' && !b.custom && b.B !== b.B1 ? ` (${p.variant === 'open' ? 'open' : 'shielded / sealed'})` : ''}`],
+    ['Pocket to draw Ø', `${mm(s.pocket)} mm`, p.fit === 'slip' ? `D + 2 × ${mm(s.a)} allowance + 2 × ${mm(s.clearance)} slip` : `D + 2 × ${mm(s.a)} allowance − 2 × ${mm(s.interference)} press`],
+    ['Pocket depth', `${mm(s.width)} mm`, `the ${b.kind === 'linear' ? 'length' : 'width'} of the bearing: it sits flush`],
+    ['Shoulder Ø', `${mm(s.shoulder)} mm`, b.custom ? `your figure ${mm(s.shoulderNominal)} + 2 × ${mm(s.a)}` : b.kind === 'ball' ? `Da max ${mm(s.shoulderNominal)} + 2 × ${mm(s.a)}: bears on the outer ring only` : `D − 2 (${mm(s.shoulderNominal)}) + 2 × ${mm(s.a)}: worked out, THK gives none`]
+  ];
+  if (s.innerReach) rows.push(['Inner ring reaches', `Ø ${mm(s.innerReach)} mm`, 'largest shaft shoulder the maker allows; the shoulder stays clear of it']);
+  if (s.shieldMin) rows.push(['Shield clearance', `Ø ${mm(s.shieldMin)} mm min.`, 'Db min: a shielded bearing\'s housing shoulder must not reach inside this']);
+  rows.push(['Shaft', `Ø ${mm(b.d)} mm`, 'passes through the shoulder hole']);
+  if (p.type !== 'ring' && view === 'part') {
+    const bs = boltSpec(findBolt(p.bolt), p);
+    rows.push(['Screw holes', `${p.type === 'flange' ? p.holes : 2} × Ø ${mm(bs.hole)} mm`, `${bs.bolt.thread} + 2 × ${mm(p.allowance)}; head seats clear the ${p.type === 'flange' ? 'boss' : 'pocket tower'} and each other`]);
+  }
+  return rows;
+}
+function renderSpec() {
+  const p = effective();
+  const b = findBearing(p.bearing, p);
+  ui('part-line').textContent = b.custom ? `your figures · ${sizeText(b)}` : `${b.name} · ${b.maker} · d ${mm(b.d)} · D ${mm(b.D)} · ${widthName(b).toLowerCase()} ${b.B === b.B1 ? mm(b.B) : `${mm(b.B)} open / ${mm(b.B1)} shielded`}`;
+  ui('spec').innerHTML = specRows(p).map(([k, v, why]) => `<div><dt>${esc(k)}</dt><dd><strong class="mono-val">${esc(v)}</strong><span>${esc(why)}</span></dd></div>`).join('');
+}
+function renderSources() {
+  const p = effective();
+  const b = findBearing(p.bearing, p);
+  let bolt = '';
+  if (p.type !== 'ring') { const f = findBolt(p.bolt); bolt = `<p class="micro tight">Screws: ${esc(f.name)}, head across flats ${mm(f.s)}, corners ${mm(f.e)}, head height ${mm(f.k)}.</p><ul>${f.source.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a><span>${esc(s.where)}</span></li>`).join('')}</ul>`; }
+  if (b.custom) { ui('sources').innerHTML = `<p class="micro tight">Your own bearing: the figures are the ones you typed in. Check them against the bearing's datasheet, and print the fit test first.</p>${bolt}`; return; }
+  const docs = b.source.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a><span>${esc(s.where)}</span></li>`).join('');
+  const basis = Object.entries(b.basis || {}).map(([k, v]) => `<li><strong class="mono">${esc(k)}</strong><span${/derived|not applicable/i.test(v) ? ' class="derived"' : ''}>${esc(v)}</span></li>`).join('');
+  ui('sources').innerHTML = `<p class="micro tight">${esc(b.maker)} ${esc(b.name)}</p><ul>${docs}</ul><p class="micro tight">How each figure was read:</p><ul>${basis}</ul>${b.notes ? `<p class="micro tight">${esc(b.notes)}</p>` : ''}${bolt}`;
+}
+function renderTable() {
+  const p = effective();
+  const rows = bearingTable(p).filter(r => isPro() || !r.bearing.custom);
+  ui('table-bearings').innerHTML = `<caption>Bearings</caption><thead><tr>${['Bearing', 'Maker', 'Bore d', 'Outside D', 'Width', 'Pocket to draw', 'Shoulder Da max', 'Shoulder to draw'].map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(({ bearing: b, spec: s }) => `<tr${b.id === p.bearing ? ' class="current"' : ''} data-id="${esc(b.id)}"><td data-k="Bearing">${esc(b.custom ? b.name : b.designation)}</td><td data-k="Maker">${esc(b.maker)}</td><td data-k="Bore d">${mm(b.d)}</td><td data-k="Outside D">${mm(b.D)}</td><td data-k="Width">${mm(s.width)}</td><td data-k="Pocket to draw"><strong>${mm(s.pocket)}</strong></td><td data-k="Shoulder Da max">${b.kind === 'ball' && !b.custom ? mm(s.shoulderNominal) : `${mm(s.shoulderNominal)}*`}</td><td data-k="Shoulder to draw">${mm(s.shoulder)}</td></tr>`).join('')}</tbody>`;
+}
+function renderAll() { renderPro(); renderSelects(); renderDims(); renderProControls(); render3mfSlot(); renderSpec(); renderSources(); renderTable(); }
+
+function showNotes(list, warn = false) {
+  ui('notes').innerHTML = list.map(n => `<p${warn ? ' class="warn"' : ''}>${esc(n)}</p>`).join('');
+}
+function updateView() {
+  if (!last) return;
+  const m = last.meshes;
+  const list = [{ ...m.main, color: [222, 216, 204] }];
+  if (m.part && ui('show-part').checked) list.push({ ...m.part, color: [150, 156, 164] });
+  viewer.set(list);
+}
+
+function makeLayout(kind) {
+  const p = effective();
+  if (kind === 'plate' && isPro()) return layoutPlate(p);
+  return layoutSeat(p, { fitTest: kind === 'fittest' });
+}
+function schedule(delay = 120) { clearTimeout(timer); timer = setTimeout(rebuild, delay); }
+function statusText(L, result) {
+  const sz = `${mm(L.size[0])} × ${mm(L.size[1])} × ${mm(L.size[2])} mm`;
+  if (L.kind === 'plate') return `Plate · ${L.seats.length} seats · ${L.seats.map(s => s.bearing.custom ? s.bearing.name : s.bearing.designation).join(', ')} · ${sz} · ${result.tris} triangles · ${result.ms} ms`;
+  const b = L.bearing, s = L.spec;
+  const head = L.kind === 'fittest' ? 'Fit test' : TYPE_INFO[L.kind];
+  return `${head} · ${b.custom ? b.name : `${b.maker} ${b.designation}`} · ${sz} · pocket Ø ${mm(s.pocket)} × ${mm(L.seats[0].depth)} deep · ${s.fit === 'slip' ? 'slip' : 'press'} fit · ${result.tris} triangles · ${result.ms} ms`;
+}
+async function rebuild() {
+  const ticket = ++pending;
+  layout = makeLayout(view);
+  ui('status').textContent = 'Building…';
+  renderSpec(); renderSources(); renderTable();
+  const result = await ask({ type: 'build', layout });
+  if (ticket !== pending) return;
+  if (!result.ok) { ui('status').textContent = 'Could not build this part.'; showNotes([result.error], true); return; }
+  last = result;
+  buildCount++;
+  ui('status').textContent = statusText(layout, result);
+  showNotes([...effNotes, ...layout.notes]);
+  for (const id of ['dl-part', 'dl-fittest']) ui(id).disabled = false;
+  render3mfSlot();
+  updateView();
+  document.documentElement.dataset.build = String(buildCount);
+  document.documentElement.dataset.ready = 'true';
+}
+
+async function download(kind) {
+  const key = kind === 'part' && view === 'plate' ? 'plate' : kind;
+  if (!canUseBs(key, isPro())) return openPro(key);
+  const button = ui(`dl-${kind}`);
+  if (button) button.disabled = true;
+  try {
+    const L = makeLayout(kind === 'fittest' ? 'fittest' : view === 'plate' ? 'plate' : 'part');
+    const id = L.kind === 'plate' ? 'plate' : L.bearing.custom ? 'custom' : L.bearing.designation.toLowerCase();
+    const what = L.kind === 'fittest' ? 'fit-test' : L.kind;
+    const result = await ask({ type: 'export', layout: L, kind: key === 'plate' ? 'plate' : kind, title: `BearingSeat ${id} ${what}` });
+    if (!result.ok) { showNotes([`Export failed: ${result.error}`], true); return; }
+    const name = kind === '3mf' ? `bearingseat-${id}-${what}.3mf` : `bearingseat-${id}-${what}.stl`;
+    saveBytes(result.bytes, name, kind === '3mf' ? 'model/3mf' : 'model/stl');
+  } finally { if (button) button.disabled = false; }
+}
+function saveBytes(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.dataset.param || el.tagName === 'SELECT') return;
+  if (el.value !== '' && Number.isFinite(Number(el.value))) params[el.dataset.param] = Number(el.value);
+  else return;
+  schedule();
+});
+const relist = () => { renderSelects(); renderDims(); renderProControls(); schedule(0); };
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.name === 'view') { view = el.value; renderSelects(); schedule(0); }
+  else if (el.name === 'type') { params.type = el.value; relist(); }
+  else if (el.name === 'fit') { params.fit = el.value; renderDims(); schedule(0); }
+  else if (el.name === 'variant') { params.variant = el.value; schedule(0); }
+  else if (el.id === 'bearing') { params.bearing = el.value; relist(); }
+  else if (el.id === 'bolt') { params.bolt = el.value; schedule(0); }
+  else if (el.id === 'holes') { params.holes = Number(el.value); schedule(0); }
+  else if (el.id === 'p-plate') { params.plate = [...el.selectedOptions].map(o => o.value).slice(0, PLATE_MAX); if (view === 'plate') schedule(0); }
+  else if (el.dataset.param) {
+    params = normalizeParams(params).params;
+    el.value = params[el.dataset.param];
+  } else if (el.id === 'show-part') updateView();
+  else if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => {
+      params = importBsProject(text);
+      view = 'part';
+      renderAll(); schedule(0);
+      showNotes(['Project opened.', ...effNotes]);
+    }).catch(error => showNotes([error.message], true)).finally(() => { el.value = ''; });
+  }
+});
+const actions = {
+  'dl-part': () => download('part'), 'dl-fittest': () => download('fittest'), 'dl-3mf': () => download('3mf'),
+  'reset-view': () => viewer.reset(),
+  'open-pro': () => openPro(),
+  'close-pro': () => ui('pro-dialog').close(),
+  'use-custom': () => {
+    const c = { name: ui('c-name').value, kind: ui('c-kind').value };
+    for (const k of ['d', 'D', 'B', 'shoulder']) c[k] = ui(`c-${k}`).value;
+    if (c.d === '' || c.D === '' || c.B === '') { showNotes(['Fill in the bore, the outside diameter and the width.'], true); return; }
+    if (c.shoulder === '') delete c.shoulder;
+    params = normalizeParams({ ...params, custom: c, bearing: 'custom' }).params;
+    renderAll(); schedule(0);
+  },
+  'save-project': () => saveBytes(new TextEncoder().encode(exportBsProject(params)), 'bearingseat-project.json', 'application/json'),
+  'open-project': () => ui('project-file').click(),
+};
+function afterProChange(message) { renderAll(); schedule(0); showNotes([message]); }
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+
+renderAll();
+entitlement.refresh().then(() => renderAll())
+  .then(() => workerReady).then(() => rebuild()).catch(error => { ui('status').textContent = 'The geometry engine could not start in this browser.'; showNotes([error.message], true); });
+</script>
+</body>
+</html>

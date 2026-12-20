@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="KnobFit: knobs for potentiometer and encoder shafts (D, knurled and round, from the makers' datasheets) and clamp knobs for M4 to M8 nuts and bolts. Runs in your browser.">
+  <title>KnobFit — knobs for shafts, nuts and bolts · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+
+/* KnobFit — light engineer style on the shared tokens. */
+.km{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.km *{box-sizing:border-box}
+.km [hidden]{display:none!important}
+.km .mono{font-family:var(--mono);font-size:11px;letter-spacing:.6px;color:var(--muted)}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--surface);border:1px solid var(--accent);padding:6px 10px;z-index:5}
+.skip-link:focus{left:8px}
+.km-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+.km-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.km-brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.km-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.km button,.km select,.km input{font:inherit;color:inherit}
+.km button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;min-height:34px}
+.km button:hover:not(:disabled){background:var(--accent);color:#fff}
+.km button:disabled{opacity:.5;cursor:default}
+.km button.quiet{border-color:var(--border);color:var(--text)}
+.km button:focus-visible,.km select:focus-visible,.km input:focus-visible,#view:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.km-main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"controls preview preview" "controls spec exports" "controls spec sources" "table table table";gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.panel{border:1px solid var(--border);background:var(--surface);padding:16px;min-width:0}
+.controls{grid-area:controls;display:grid;gap:14px;align-content:start}
+.preview{grid-area:preview;display:grid;gap:8px;align-content:start}
+.exports{grid-area:exports}
+.exports h2{font-size:15px;margin:0 0 10px}
+.field{display:grid;gap:4px}
+.field>span,.inline>span,legend{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.km select,.km input[type=number],.km input[type=text],.km textarea{border:1px solid var(--border);background:#fff;padding:6px 8px;border-radius:var(--radius);width:100%;max-width:100%;min-height:34px}
+.km textarea{font-family:var(--mono);font-size:12px}
+.group{border:1px solid var(--border);padding:10px 12px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
+.radio-row{display:flex;flex-wrap:wrap;gap:6px 16px}
+.check,.radio-row label{display:flex;gap:6px;align-items:center}
+.inline{display:flex;gap:6px;align-items:center}
+.inline select{width:auto}
+.notes{font-size:12px;color:var(--muted);display:grid;gap:4px}
+.notes p{margin:0}
+.notes .warn{color:var(--red)}
+.preview-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#view{width:100%;height:min(52vh,500px);min-height:300px;border:1px solid var(--border);background:#fbfaf6;touch-action:none;display:block;cursor:grab}
+.status{margin:0}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.micro{font-size:12px;color:var(--muted);margin:10px 0 0}
+.pro-controls{display:grid;gap:10px}
+.pro-controls:empty{display:none}
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:min(520px,calc(100vw - 32px));padding:20px;border-radius:var(--radius)}
+dialog::backdrop{background:rgba(42,36,31,.35)}
+dialog h2{margin:0 0 6px;font-size:18px}
+.km-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 24px 32px;font-size:12px;color:var(--muted);max-width:1400px;margin:0 auto}
+@media(max-width:860px){.km-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "spec" "exports" "controls" "sources" "table";padding:12px}.km-header{padding:12px}#view{height:46vh}}
+.radio-col{display:grid;gap:6px}
+.radio-col label{display:flex;gap:8px;align-items:center}
+.tight{margin:0}
+.button-col{display:grid;gap:8px;justify-items:start}
+.spec{grid-area:spec;display:grid;gap:10px;align-content:start}
+.spec h2,.sources h2,.table-panel h2{font-size:15px;margin:0}
+.spec-list{margin:0;display:grid;gap:0}
+.spec-list>div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 12px;padding:7px 0;border-bottom:1px solid var(--border)}
+.spec-list>div:last-child{border-bottom:0}
+.spec-list dt{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.spec-list dd{margin:0;display:grid;gap:1px;min-width:0}
+.spec-list .mono-val{font-family:var(--mono);font-size:15px;color:var(--accent)}
+.spec-list dd span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.sources{grid-area:sources;display:grid;gap:8px;align-content:start}
+.source-list{display:grid;gap:8px;font-size:12px}
+.source-list ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.source-list li{display:grid;gap:2px;border-left:2px solid var(--border);padding-left:8px;overflow-wrap:anywhere}
+.source-list li span{color:var(--muted)}
+.source-list a{color:var(--accent)}
+.revision{margin:0;border-left:2px solid var(--accent);padding-left:8px;background:var(--accent-soft);padding:6px 8px}
+.table-panel{grid-area:table;display:grid;gap:10px;min-width:0}
+.km-table{width:100%;border-collapse:collapse;font-size:13px}
+.km-table th{font-family:var(--mono);font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;border-bottom:1px solid var(--border);padding:6px 8px}
+.km-table td{border-bottom:1px solid var(--border);padding:6px 8px;font-family:var(--mono);font-size:12px}
+.km-table td:nth-child(1),.km-table td:nth-child(2){font-family:var(--sans);font-size:13px}
+.km-table tr.current td{background:var(--accent-soft)}
+.km-table td strong{color:var(--accent)}
+.custom-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.custom-list li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.custom-list .mono{overflow-wrap:anywhere;min-width:0}
+.km select[multiple]{min-height:110px}
+@media(max-width:860px){.km-table thead{display:none}.km-table,.km-table tbody,.km-table tr,.km-table td{display:block;width:100%}.km-table tr{border:1px solid var(--border);margin:0 0 8px;padding:4px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.km-table td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:8px;min-width:0}.km-table td::before{content:attr(data-k);font-family:var(--mono);font-size:10px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}.km-table td:nth-child(1),.km-table td:nth-child(2){grid-column:span 1}}
+@media(max-width:420px){.spec-list>div{grid-template-columns:minmax(0,1fr)}.km-table tr{grid-template-columns:minmax(0,1fr)}}
+.km-table+.km-table{margin-top:12px}
+.km-table caption{text-align:left;font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:0 0 4px}
+.derived{color:var(--muted);font-style:italic}
+</style>
+</head>
+<body class="km">
+  <a class="skip-link" href="#controls">Skip to settings</a>
+  <header class="km-header">
+    <div class="km-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>KnobFit</h1></div>
+    <div class="km-header-right"><span id="edition" class="mono"></span></div>
+  </header>
+  
+  <main class="km-main">
+    <section id="controls" class="panel controls" aria-label="Settings" tabindex="-1">
+      <fieldset class="group"><legend>Knob for</legend>
+        <div class="radio-row" role="radiogroup" aria-label="Knob for">
+          <label for="mode-shaft"><input type="radio" name="mode" id="mode-shaft" value="shaft" checked> A shaft</label>
+          <label for="mode-clamp"><input type="radio" name="mode" id="mode-clamp" value="clamp"> A nut or bolt</label>
+        </div>
+        <label class="field" id="shaft-field" for="shaft"><span>Shaft (maker's datasheet)</span><select id="shaft"></select></label>
+        <label class="field" id="length-field" for="shaft-length" hidden><span>Shaft length (datasheet table)</span><select id="shaft-length"></select></label>
+        <label class="check" id="dscrew-field" for="p-dScrew" hidden><input type="checkbox" id="p-dScrew"> <span>M3 set screw (holds the knob on)</span></label>
+        <label class="field" id="fastener-field" for="fastener" hidden><span>Nut or bolt (maker's table)</span><select id="fastener"></select></label>
+        <p id="part-line" class="micro tight mono"></p>
+      </fieldset>
+      <fieldset class="group"><legend>Style</legend>
+        <label class="field" for="style"><span>Grip</span><select id="style"></select></label>
+      </fieldset>
+      <fieldset class="group"><legend>Sizes (mm)</legend><div id="dims" class="dims"></div></fieldset>
+      <fieldset class="group" id="skirt-group"><legend>Skirt</legend>
+        <label class="field" for="skirt"><span>Cover the panel nut of</span><select id="skirt"></select></label>
+      </fieldset>
+      <div id="pro-controls" class="pro-controls"></div>
+      <div id="notes" class="notes" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel preview" aria-label="Preview">
+      <div class="preview-bar">
+        <div class="radio-row" role="radiogroup" aria-label="What to show">
+          <label for="view-knob"><input type="radio" name="view" id="view-knob" value="knob" checked> Knob</label>
+          <label for="view-fittest"><input type="radio" name="view" id="view-fittest" value="fittest"> Fit test</label>
+        </div>
+        <label class="check" for="show-part"><input type="checkbox" id="show-part" checked> <span id="show-part-text">Show the shaft</span></label>
+        <button id="reset-view" type="button" class="quiet">Reset view</button>
+      </div>
+      <canvas id="view" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn; mouse wheel or plus and minus to zoom."></canvas>
+      <p id="status" class="status mono" aria-live="polite">Loading the geometry engine…</p>
+    </section>
+    <section class="panel spec" aria-labelledby="spec-title">
+      <h2 id="spec-title">Bore for this shaft</h2>
+      <dl id="spec" class="spec-list"></dl>
+    </section>
+    <section class="panel exports" aria-label="Download">
+      <h2>Download</h2>
+      <div class="button-row">
+        <button id="dl-knob" type="button" disabled>Knob STL</button>
+        <button id="dl-fittest" type="button" disabled>Fit test STL</button>
+        <span id="slot-3mf"></span>
+      </div>
+      <p class="micro">The fit test is a short ring with the same bore or trap: print it first, push it onto your shaft or drop your nut in, and change the keyed bore fit (D and knurled shafts) or the print allowance (round shafts, nuts and bolts) if it is too tight or too loose. The figures come from the makers' drawings; shafts, nuts and bolts from other makers or clones vary, and so do printers and filaments.</p>
+    </section>
+    <section class="panel sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Where the figures come from</h2>
+      <div id="sources" class="source-list"></div>
+    </section>
+    <section class="panel table-panel" aria-labelledby="table-title">
+      <h2 id="table-title">All shafts and fasteners at these settings</h2>
+      <p class="micro tight">Datasheet = the maker's figure for the part. To draw = datasheet + 2 × the print allowance (each side). The knurl root Ø is worked out from the tip Ø and tooth count, because no maker gives it.</p>
+      <table id="table-shafts" class="km-table" aria-label="Shafts"></table>
+      <table id="table-fasteners" class="km-table" aria-label="Nuts and bolts"></table>
+    </section>
+  </main>
+  
+  <footer class="km-footer"><span>KnobFit · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"knobfit","edition":"free"});
+const G = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+  C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+  G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.####'],
+  H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  I: ['.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  J: ['..###', '...#.', '...#.', '...#.', '...#.', '#..#.', '.##..'],
+  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+  Q: ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
+  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  V: ['#...#', '#...#', '#...#', '#...#', '#...#', '.#.#.', '..#..'],
+  W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '#.#.#', '.#.#.'],
+  X: ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
+  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+  Z: ['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
+  0: ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
+  1: ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  2: ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+  3: ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+  4: ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+  5: ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+  6: ['.###.', '#....', '#....', '####.', '#...#', '#...#', '.###.'],
+  7: ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+  8: ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+  9: ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
+  '.': ['.....', '.....', '.....', '.....', '.....', '.##..', '.##..'],
+  '-': ['.....', '.....', '.....', '#####', '.....', '.....', '.....'],
+  '/': ['....#', '....#', '...#.', '..#..', '.#...', '#....', '#....'],
+  '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
+  ':': ['.....', '.##..', '.##..', '.....', '.##..', '.##..', '.....'],
+  '#': ['.#.#.', '.#.#.', '#####', '.#.#.', '#####', '.#.#.', '.#.#.'],
+  ' ': ['.....', '.....', '.....', '.....', '.....', '.....', '.....']
+};
+
+function labelPixels(text) {
+  const rects = [];
+  [...text].forEach((ch, i) => {
+    const glyph = G[ch] || G[' '];
+    glyph.forEach((row, r) => {
+      let start = -1;
+      for (let c = 0; c <= 5; c++) {
+        const on = c < 5 && row[c] === '#';
+        if (on && start < 0) start = c;
+        if (!on && start >= 0) { rects.push({ x: i * 6 + start, y: 6 - r, w: c - start, h: 1 }); start = -1; }
+      }
+    });
+  });
+  return { rects, width: text.length * 6 - 1, height: 7 };
+}
+const FONT_CHARS = Object.keys(G).join('');
+
+const SHAFTS = Object.freeze([{"id":"bourns-pdb18-f","maker":"Bourns","name":"PDB18 pot, 6 mm D-shaft (F type)","part":"PDB181-xxxxF-xxxx","use":"pot","kind":"d","diameter":6,"flat":4.5,"teeth":null,"root":null,"slot":null,"keyLength":7,"lengths":{"15":7,"20":12,"25":12,"30":12,"35":12},"tolerance":"Ø 6.0 +0/-0.1; across the flat 4.5 with the general tolerance ±0.3 (<10 mm); flat length F and L ±0.5","source":[{"title":"Bourns PDB18 Series - 17 mm Rotary Potentiometer, datasheet REV. 05/26","url":"https://www.bourns.com/docs/Product-Datasheets/PDB18.pdf","where":"page 4, Shaft Styles, F Type drawing and table (L, F); page 4 Product Dimensions tolerance block","date":"2026-05"}],"basis":{"diameter":"dimensioned (Ø 6.0, upper limit 6.0)","flat":"dimensioned (4.5 across the flat, general tolerance)","keyLength":"dimensioned: F = 7 mm for the 15 mm shaft, the shortest flat; longer shafts have 12 mm","profile":"D: circle Ø 6.0 cut by one flat 4.5 from the far side"},"notes":"The flat runs F mm from the shaft end; below it the shaft is round, so the keyed bore is no deeper than the flat."},{"id":"bourns-pdb18-k","maker":"Bourns","name":"PDB18 pot, 6 mm 18-tooth knurled split shaft (K type)","part":"PDB181-xxxxK-xxxx","use":"pot","kind":"knurl","diameter":6,"flat":null,"teeth":18,"root":4.95,"slot":{"width":1,"length":6.5},"keyLength":6.5,"lengths":{"15":6.5,"18":9.5,"20":11.5,"25":14,"30":20},"tolerance":"Ø 6.0 +0/-0.1; slot 1.0; L ±0.5","source":[{"title":"Bourns PDB18 Series - 17 mm Rotary Potentiometer, datasheet REV. 05/26","url":"https://www.bourns.com/docs/Product-Datasheets/PDB18.pdf","where":"page 4, Shaft Styles, K Type drawings and tables (L, A); page 5 How To Order (K = Metal Knurled Type Shaft, 18 Toothed Serration Type)","date":"2026-05"}],"basis":{"diameter":"dimensioned (tip Ø 6.0, upper limit)","teeth":"dimensioned (18 teeth)","root":"derived, not printed: the datasheet gives only the tip diameter and the tooth count (no tooth form or root diameter). Modelled as 18 straight-sided teeth, sharp tip and root, tooth depth = half the tooth pitch on the tip circle (pi x 6.0 / 18 / 2 = 0.52 mm), so root Ø 6.0 - 2 x 0.52 = 4.95 mm. KnobFit cuts the ridges of its bore no deeper than Ø 5.5 mm (0.25 mm into the teeth), so a knurl with shallower teeth than modelled still slides in.","slot":"width dimensioned (1.0); length drawn over the knurl, taken as A = 6.5 (not separately dimensioned)","keyLength":"dimensioned: knurl length A = 6.5 mm for the 15 and 18 mm shafts, the shortest knurl","profile":"18 V teeth on Ø 6.0, root Ø 4.95 (derived), with the 1.0 mm slot"},"notes":"Split shaft: the slot lets the two halves spring into the knob. Below the knurl the shaft is plain, so the keyed bore is no deeper than the knurl."},{"id":"bourns-pdb18-p","maker":"Bourns","name":"PDB18 pot, 6 mm round shaft (P type)","part":"PDB181-xxxxP-xxxx","use":"pot","kind":"round","diameter":6,"flat":null,"teeth":null,"root":null,"slot":null,"keyLength":null,"lengths":null,"tolerance":"Ø 6.0 with the general tolerance ±0.3 (<10 mm)","source":[{"title":"Bourns PDB18 Series - 17 mm Rotary Potentiometer, datasheet REV. 05/26","url":"https://www.bourns.com/docs/Product-Datasheets/PDB18.pdf","where":"page 4, Shaft Styles, P Type drawing and table (L); page 4 tolerance block","date":"2026-05"}],"basis":{"diameter":"dimensioned (Ø 6.0, general tolerance)","keyLength":"not keyed: the knob is held by a set screw","profile":"circle Ø 6.0"},"notes":"A plain shaft is held by a set screw; KnobFit adds a radial M3 set screw with a nut slot (or a heat-set insert)."},{"id":"bourns-51-a","maker":"Bourns","name":"Model 51 pot, 6.35 mm (1/4 in) round shaft (A bushing)","part":"51A…","use":"pot","kind":"round","diameter":6.35,"flat":null,"teeth":null,"root":null,"slot":null,"keyLength":null,"lengths":null,"tolerance":"not printed for the shaft diameter","source":[{"title":"Bourns 51/53 - Sealed 1/2\" (12.5 mm) Square Control, datasheet REV. 04/25","url":"https://bourns.com/docs/product-datasheets/50.pdf","where":"page 4, Shaft/Bushing Styles, A Style Bushing drawing and STD. LENGTH L table","date":"2025-04"}],"basis":{"diameter":"dimensioned (6.35 mm = .250 in)","keyLength":"not keyed: the knob is held by a set screw","profile":"circle Ø 6.35"},"notes":"The optional screwdriver slot is not used by the knob. The panel nut of this pot (H-38-2) is the PanelPlan entry for the skirt."},{"id":"bourns-pec16-f","maker":"Bourns","name":"PEC16 encoder, 6 mm D-shaft (insulated flatted, F)","part":"PEC16-2xxxF-Nxxxx","use":"encoder","kind":"d","diameter":6,"flat":4.5,"teeth":null,"root":null,"slot":null,"keyLength":7,"lengths":{"15":7,"20":12,"25":12,"30":12},"tolerance":"Ø 6.0 +0/-0.05; across the flat 4.5 +0/-0.05","source":[{"title":"Bourns PEC16 - 16 mm Incremental Encoder, datasheet REV. 03/13/23","url":"https://www.bourns.com/docs/Product-Datasheets/PEC16.pdf","where":"page 3, Product Dimensions PEC16-2xxxF-Nxxxx shaft and the L1 / LB / F table; page 1 How To Order (F = Insulated Flatted Shaft)","date":"2023-03-13"}],"basis":{"diameter":"dimensioned (Ø 6.0, upper limit)","flat":"dimensioned (4.5 across the flat, upper limit)","keyLength":"dimensioned: F = 7.0 mm for the 15 mm shaft, the shortest flat","profile":"D: circle Ø 6.0 cut by one flat 4.5 from the far side"},"notes":"The 1.5 mm end chamfer makes the tip smaller and is not modelled. The panel nut of this encoder is the PanelPlan entry for the skirt."},{"id":"bourns-pec11r-k","maker":"Bourns","name":"PEC11R encoder, 6 mm 18-tooth knurled split shaft (K)","part":"PEC11R-4xxxK-xxxxx","use":"encoder","kind":"knurl","diameter":6,"flat":null,"teeth":18,"root":4.95,"slot":{"width":1,"length":7},"keyLength":6,"lengths":{"15":6,"20":6,"25":10,"30":12},"tolerance":"Ø 6.0 ± 0.1 (the only one of the six with a plus tolerance: up to 6.1); slot 1","source":[{"title":"Bourns PEC11R Series - 12 mm Incremental Encoder, datasheet REV. D04/26","url":"https://www.bourns.com/docs/Product-Datasheets/PEC11R.pdf","where":"page 3, Shaft Dimensions: Knurled Shaft drawing and the Knurled Shaft Without/With Switch tables (L, LB, P, A); How To Order (K = Metal Knurled Shaft)","date":"2026-04"}],"basis":{"diameter":"dimensioned (nominal Ø 6.0; tolerance ±0.1)","teeth":"dimensioned (18 teeth)","root":"derived, not printed: the datasheet gives only the tip diameter and the tooth count (no tooth form or root diameter). Modelled as 18 straight-sided teeth, sharp tip and root, tooth depth = half the tooth pitch on the tip circle (pi x 6.0 / 18 / 2 = 0.52 mm), so root Ø 6.0 - 2 x 0.52 = 4.95 mm. KnobFit cuts the ridges of its bore no deeper than Ø 5.5 mm (0.25 mm into the teeth), so a knurl with shallower teeth than modelled still slides in.","slot":"width dimensioned (1); length P, smallest value 7 used","keyLength":"dimensioned: knurl length A = 6 mm for the 15 and 20 mm shafts, the shortest knurl","profile":"18 V teeth on Ø 6.0, root Ø 4.95 (derived), with the 1 mm slot"},"notes":"The flatted PEC11R shaft (F) is left out: its drawing does not dimension the flat. A shaft at the top of its tolerance (6.1) needs at least 0.05 mm allowance each side."}]);
+const FASTENERS = Object.freeze([{"id":"nut-m3","kind":"nut","thread":"M3","name":"M3 hex nut (ISO 4032 / DIN 934)","d":3,"pitch":0.5,"s":5.5,"e":6.01,"m":2.4,"k":null,"uses":["setscrew"],"source":[{"title":"Bossard BN 628 Hex nuts ~0,8d (DIN 934 ~ISO 4032), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_628_eng_tds.pdf","where":"page 1, table Article# / d1 / e min. / s / m max.","date":"2018-03-12"},{"title":"RC Fasteners & Components, Metric hex nuts style 1, ISO 4032, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Nut_Style1_Class8_10_ISO4032.pdf","where":"page 1, METRIC - HEX NUTS, STYLE 1, ISO 4032 table (width across flats max/min, across corners min, thickness max/min)","date":"2018-04-24"}],"basis":{"s":"dimensioned: width across flats s (both tables agree; ISO 4032 max)","m":"the taller of the two documents: 2.4 in both","e":"dimensioned (e min); the nut is modelled as a sharp hexagon of s (corners s / cos 30°), never smaller than a real nut","d":"nominal thread diameter"}},{"id":"nut-m4","kind":"nut","thread":"M4","name":"M4 hex nut (ISO 4032 / DIN 934)","d":4,"pitch":0.7,"s":7,"e":7.66,"m":3.2,"k":null,"uses":["clamp"],"source":[{"title":"Bossard BN 628 Hex nuts ~0,8d (DIN 934 ~ISO 4032), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_628_eng_tds.pdf","where":"page 1, table Article# / d1 / e min. / s / m max.","date":"2018-03-12"},{"title":"RC Fasteners & Components, Metric hex nuts style 1, ISO 4032, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Nut_Style1_Class8_10_ISO4032.pdf","where":"page 1, METRIC - HEX NUTS, STYLE 1, ISO 4032 table (width across flats max/min, across corners min, thickness max/min)","date":"2018-04-24"}],"basis":{"s":"dimensioned: width across flats s (both tables agree; ISO 4032 max)","m":"the taller of the two documents: 3.2 in both","e":"dimensioned (e min); the nut is modelled as a sharp hexagon of s (corners s / cos 30°), never smaller than a real nut","d":"nominal thread diameter"}},{"id":"nut-m5","kind":"nut","thread":"M5","name":"M5 hex nut (ISO 4032 / DIN 934)","d":5,"pitch":0.8,"s":8,"e":8.79,"m":4.7,"k":null,"uses":["clamp"],"source":[{"title":"Bossard BN 628 Hex nuts ~0,8d (DIN 934 ~ISO 4032), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_628_eng_tds.pdf","where":"page 1, table Article# / d1 / e min. / s / m max.","date":"2018-03-12"},{"title":"RC Fasteners & Components, Metric hex nuts style 1, ISO 4032, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Nut_Style1_Class8_10_ISO4032.pdf","where":"page 1, METRIC - HEX NUTS, STYLE 1, ISO 4032 table (width across flats max/min, across corners min, thickness max/min)","date":"2018-04-24"}],"basis":{"s":"dimensioned: width across flats s (both tables agree; ISO 4032 max)","m":"the taller of the two documents: ISO 4032 m max 4.7 (DIN 934 nuts are 4)","e":"dimensioned (e min); the nut is modelled as a sharp hexagon of s (corners s / cos 30°), never smaller than a real nut","d":"nominal thread diameter"}},{"id":"nut-m6","kind":"nut","thread":"M6","name":"M6 hex nut (ISO 4032 / DIN 934)","d":6,"pitch":1,"s":10,"e":11.05,"m":5.2,"k":null,"uses":["clamp"],"source":[{"title":"Bossard BN 628 Hex nuts ~0,8d (DIN 934 ~ISO 4032), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_628_eng_tds.pdf","where":"page 1, table Article# / d1 / e min. / s / m max.","date":"2018-03-12"},{"title":"RC Fasteners & Components, Metric hex nuts style 1, ISO 4032, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Nut_Style1_Class8_10_ISO4032.pdf","where":"page 1, METRIC - HEX NUTS, STYLE 1, ISO 4032 table (width across flats max/min, across corners min, thickness max/min)","date":"2018-04-24"}],"basis":{"s":"dimensioned: width across flats s (both tables agree; ISO 4032 max)","m":"the taller of the two documents: ISO 4032 m max 5.2 (DIN 934 nuts are 5)","e":"dimensioned (e min); the nut is modelled as a sharp hexagon of s (corners s / cos 30°), never smaller than a real nut","d":"nominal thread diameter"}},{"id":"nut-m8","kind":"nut","thread":"M8","name":"M8 hex nut (ISO 4032 / DIN 934)","d":8,"pitch":1.25,"s":13,"e":14.38,"m":6.8,"k":null,"uses":["clamp"],"source":[{"title":"Bossard BN 628 Hex nuts ~0,8d (DIN 934 ~ISO 4032), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_628_eng_tds.pdf","where":"page 1, table Article# / d1 / e min. / s / m max.","date":"2018-03-12"},{"title":"RC Fasteners & Components, Metric hex nuts style 1, ISO 4032, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Nut_Style1_Class8_10_ISO4032.pdf","where":"page 1, METRIC - HEX NUTS, STYLE 1, ISO 4032 table (width across flats max/min, across corners min, thickness max/min)","date":"2018-04-24"}],"basis":{"s":"dimensioned: width across flats s (both tables agree; ISO 4032 max)","m":"the taller of the two documents: ISO 4032 m max 6.8 (DIN 934 nuts are 6.5)","e":"dimensioned (e min); the nut is modelled as a sharp hexagon of s (corners s / cos 30°), never smaller than a real nut","d":"nominal thread diameter"}},{"id":"bolt-m4","kind":"bolt","thread":"M4","name":"M4 hex head screw (ISO 4017)","d":4,"pitch":0.7,"s":7,"e":7.66,"m":null,"k":2.925,"uses":["clamp"],"source":[{"title":"Bossard BN 56 Hex head screws fully threaded (ISO 4017, DIN 933), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_56_eng_tds.pdf","where":"page 1, table Article# / d1 / e / k / s / L","date":"2018-03-12"},{"title":"RC Fasteners & Components, Metric hex head cap screws, full thread, ISO 4017, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Cap_Screw_FT_8.8_10.9_ISO4017.pdf","where":"page 1, METRIC - HEX HEAD CAP SCREWS, FULL THREAD, PRODUCT GRADE A, ISO 4017 table (head height max/min, width across flats max/min)","date":"2018-04-24"}],"basis":{"s":"dimensioned: width across flats s (both tables agree)","k":"the taller of the two documents: head height max 2.925 (Bossard lists the nominal 2.8)","e":"dimensioned; the head is modelled as a sharp hexagon of s, never smaller than a real head","d":"nominal thread diameter"}},{"id":"bolt-m5","kind":"bolt","thread":"M5","name":"M5 hex head screw (ISO 4017)","d":5,"pitch":0.8,"s":8,"e":8.79,"m":null,"k":3.65,"uses":["clamp"],"source":[{"title":"Bossard BN 56 Hex head screws fully threaded (ISO 4017, DIN 933), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_56_eng_tds.pdf","where":"page 1, table Article# / d1 / e / k / s / L","date":"2018-03-12"},{"title":"RC Fasteners & Components, Metric hex head cap screws, full thread, ISO 4017, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Cap_Screw_FT_8.8_10.9_ISO4017.pdf","where":"page 1, METRIC - HEX HEAD CAP SCREWS, FULL THREAD, PRODUCT GRADE A, ISO 4017 table (head height max/min, width across flats max/min)","date":"2018-04-24"}],"basis":{"s":"dimensioned: width across flats s (both tables agree)","k":"the taller of the two documents: head height max 3.65 (Bossard lists the nominal 3.5)","e":"dimensioned; the head is modelled as a sharp hexagon of s, never smaller than a real head","d":"nominal thread diameter"}},{"id":"bolt-m6","kind":"bolt","thread":"M6","name":"M6 hex head screw (ISO 4017)","d":6,"pitch":1,"s":10,"e":11.05,"m":null,"k":4.15,"uses":["clamp"],"source":[{"title":"Bossard BN 56 Hex head screws fully threaded (ISO 4017, DIN 933), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_56_eng_tds.pdf","where":"page 1, table Article# / d1 / e / k / s / L","date":"2018-03-12"},{"title":"RC Fasteners & Components, Metric hex head cap screws, full thread, ISO 4017, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Cap_Screw_FT_8.8_10.9_ISO4017.pdf","where":"page 1, METRIC - HEX HEAD CAP SCREWS, FULL THREAD, PRODUCT GRADE A, ISO 4017 table (head height max/min, width across flats max/min)","date":"2018-04-24"}],"basis":{"s":"dimensioned: width across flats s (both tables agree)","k":"the taller of the two documents: head height max 4.15 (Bossard lists the nominal 4)","e":"dimensioned; the head is modelled as a sharp hexagon of s, never smaller than a real head","d":"nominal thread diameter"}},{"id":"bolt-m8","kind":"bolt","thread":"M8","name":"M8 hex head screw (ISO 4017)","d":8,"pitch":1.25,"s":13,"e":14.38,"m":null,"k":5.45,"uses":["clamp"],"source":[{"title":"Bossard BN 56 Hex head screws fully threaded (ISO 4017, DIN 933), technical data sheet, 12 March 2018 (distributor-hosted copy)","url":"https://media.distrelec.com/Web/Downloads/_t/ds/BN_56_eng_tds.pdf","where":"page 1, table Article# / d1 / e / k / s / L","date":"2018-03-12"},{"title":"RC Fasteners & Components, Metric hex head cap screws, full thread, ISO 4017, spec sheet","url":"https://rcfastener.com/documents/RC_Specs/Metric_Hex_Cap_Screw_FT_8.8_10.9_ISO4017.pdf","where":"page 1, METRIC - HEX HEAD CAP SCREWS, FULL THREAD, PRODUCT GRADE A, ISO 4017 table (head height max/min, width across flats max/min)","date":"2018-04-24"}],"basis":{"s":"dimensioned: width across flats s (both tables agree)","k":"the taller of the two documents: head height max 5.45 (Bossard lists the nominal 5.3)","e":"dimensioned; the head is modelled as a sharp hexagon of s, never smaller than a real head","d":"nominal thread diameter"}}]);
+const PANEL_NUTS = Object.freeze([{"id":"bourns-51-pot-3-8-bushing","name":"Bourns 51 sealed 12.5 mm square potentiometer, 3/8-32 bushing (A style)","maker":"Bourns","d":14.66,"height":2.92,"basis":"Front: Ø14.66 = H-38-2 nut across corners as dimensioned (covers 12.52 lockwasher); height 2.92 = 2.36 nut + 0.56 lockwasher (derived); the shaft and knob extend further. Back: 12.5 wide x (6.25 + 7.00) = 13.25 high, centred 0.38 below the shaft axis (derived), depth 8.89 = single-module body length as dimensioned; PC-pin terminals extend 6.60 below the body; dual-gang units 16.51 deep.","source":[{"title":"Bourns 51/53 – Sealed 1/2\" (12.5 mm) Square Control — datasheet REV. 04/25","url":"https://bourns.com/docs/product-datasheets/50.pdf","where":"page 2 Product Dimensions (Model 51, Anti-Rotation Lug, Suggested Panel Layout); page 3 Hardware (lockwasher H-37-2, nut H-38-2); page 4 Shaft/Bushing Styles (A Style Bushing); page 1 Hardware note"}]},{"id":"bourns-pec16-encoder","name":"Bourns PEC16 16 mm incremental encoder (M9 bushing)","maker":"Bourns","d":16,"height":2.4,"basis":"Front: washer OD 15.0 +1.0 max = 16.0 mm (larger than nut across-corners 11.5/cos30 = 13.28 mm); height = nut 2.0 + washer 0.4 = 2.4 mm. Back: body/terminal envelope from the front view, 16.1 wide, from +8.3 to -12.5 about the shaft axis (h 20.8, centre y -2.1); depth 7.5 mm overall behind the mounting surface (PCB-vertical 2xxx terminal style).","source":[{"title":"Bourns PEC16 - 16 mm Incremental Encoder datasheet (REV. 03/13/23)","url":"https://www.bourns.com/docs/Product-Datasheets/PEC16.pdf","where":"page 3: Panel Hole Detail, Hardware, PEC16-2xxxF-Nxxxx product dimensions and L1/LB/F table"}]},{"id":"elma-e33-encoder","name":"ELMA E33 12 mm incremental encoder, M7x0.75 threaded bushing (THT vertical)","maker":"ELMA","d":11.55,"height":2,"basis":"Front: Ø11.55 = 10 mm across-flats nut across corners (10 / cos 30° = 11.55); height 2.0 = nut thickness; the shaft (length AL per order code) and knob extend further. Back: 13.5 x 12.7 = largest top-view outline dimensions; depth 9.05 = 5.55 body + 3.5 terminals (derived), measured from the mounting face (panel back).","source":[{"title":"ELMA Data Sheet — Incremental Encoder Type E33 (distributor-hosted, mectronic)","url":"https://app.mectronic.com/dsheet/E33VT610M01T_ELMA-ELECTRONICS.pdf","where":"page 1 preference types selection chart; page 2 specifications (nut fastening torque); page 4 Drawings (THT vertical, Nut, Front panel cut out); type key (bushing T)"}]}]);
+const M3_INSERTS = Object.freeze([{"id":"cnck-m3x3","maker":"CNC Kitchen","name":"M3 x 3 (short)","length":3,"outer":4.6,"hole":4,"wall":1.6,"margin":1},{"id":"cnck-m3x5x4-voron","maker":"CNC Kitchen","name":"M3 x 5 x 4 (Voron)","length":4,"outer":5,"hole":4.4,"wall":1.6,"margin":1},{"id":"cnck-m3x5-7","maker":"CNC Kitchen","name":"M3 x 5.7","length":5.7,"outer":4.6,"hole":4,"wall":1.6,"margin":1},{"id":"ruthex-rx-m3sx4","maker":"ruthex","name":"RX-M3Sx4.0 (short)","length":4,"outer":4.6,"hole":4,"wall":1.6,"margin":1},{"id":"ruthex-rx-m3x5x4","maker":"ruthex","name":"RX-M3x5x4 (Voron)","length":4,"outer":5,"hole":4.4,"wall":1.3,"margin":1},{"id":"ruthex-rx-m3x5-7","maker":"ruthex","name":"RX-M3x5.7","length":5.7,"outer":4.6,"hole":4,"wall":1.6,"margin":1}]);
+
+
+const VERSION = '1.0';
+const STYLES = Object.freeze(['pointer', 'fluted', 'knurled', 'lobed']);
+const STYLE_INFO = Object.freeze({ pointer: 'Round with pointer', fluted: 'Fluted', knurled: 'Knurled grip', lobed: 'Lobed clamp knob' });
+const MODES = Object.freeze(['shaft', 'clamp']);
+const RANGES = Object.freeze({
+  allowance: { min: 0.05, max: 0.3, step: 0.01, label: 'Print allowance, each side' },
+  keyFit: { min: 0, max: 0.3, step: 0.01, label: 'Keyed bore fit, each side' },
+  diameter: { min: 12, max: 60, step: 0.5, label: 'Knob diameter' },
+  height: { min: 8, max: 40, step: 0.5, label: 'Knob height' },
+  boreDepth: { min: 4, max: 20, step: 0.5, label: 'Bore depth' },
+  gap: { min: 0.5, max: 5, step: 0.1, label: 'Skirt gap above the panel' }
+});
+const DEFAULTS = Object.freeze({ mode: 'shaft', shaft: 'bourns-pdb18-f', fastener: 'nut-m6', style: 'pointer', diameter: 25, height: 16, boreDepth: 10, allowance: 0.2, keyFit: 0.05, shaftLength: '', dScrew: false, skirt: '', gap: 1, setScrew: 'nut', insert: 'cnck-m3x3', custom: null });
+const CUSTOM_RANGES = Object.freeze({ diameter: { min: 2, max: 12 }, keyLength: { min: 3, max: 25 }, teeth: { min: 12, max: 36 } });
+
+const WALL = 2;
+const TOP = 2;
+const RIDGE = 0.25;
+const KNURL_FLANK_MAX = 0.2;
+const SKIRT_CLEAR = 0.5;
+const SKIRT_ROOF = 1.6;
+const SKIRT_LIP = 2;
+const SKIRT_RIM = 1.6;
+const POINTER_W = 1.2, POINTER_D = 0.6;
+const SS_WALL = 1.2;
+const SS_SCREW = 3;
+const IB_ALLOWANCE = 0.1;
+const KNURL_DEPTH = 0.6;
+const LOBES = 6;
+
+const round2 = v => Math.round(v * 100) / 100;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const num = (v, fallback) => (v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v)) ? Number(v) : fallback);
+const mm = v => round2(v).toFixed(2);
+const SQ3 = Math.sqrt(3);
+
+const knurlRoot = (d, teeth) => round2(d - (Math.PI * d) / teeth);
+function sanitizeCustom(c) {
+  if (!c || typeof c !== 'object') return null;
+  const kind = ['round', 'd', 'knurl'].includes(c.kind) ? c.kind : 'round';
+  const d = round2(clamp(num(c.diameter, 6), CUSTOM_RANGES.diameter.min, CUSTOM_RANGES.diameter.max));
+  const out = { id: 'custom', maker: 'Custom', name: String(c.name ?? '').replace(/[^\w .+\-/]/g, '').trim().slice(0, 32) || 'Your shaft', part: '', use: 'custom', kind, diameter: d, flat: null, teeth: null, root: null, slot: null, keyLength: null, tolerance: '', source: [], basis: {}, notes: '', custom: true };
+  if (kind === 'd') out.flat = round2(clamp(num(c.flat, d * 0.75), d * 0.55, d - 0.3));
+  if (kind === 'knurl') { out.teeth = Math.round(clamp(num(c.teeth, 18), CUSTOM_RANGES.teeth.min, CUSTOM_RANGES.teeth.max)); out.root = knurlRoot(d, out.teeth); }
+  if (kind !== 'round') out.keyLength = round2(clamp(num(c.keyLength, 7), CUSTOM_RANGES.keyLength.min, CUSTOM_RANGES.keyLength.max));
+  return out;
+}
+function allShafts(params = {}) { const c = sanitizeCustom(params.custom); return c ? [...SHAFTS, c] : [...SHAFTS]; }
+const findShaft = (id, params = {}) => allShafts(params).find(s => s.id === id) || null;
+const clampFasteners = () => FASTENERS.filter(f => f.uses.includes('clamp'));
+const findFastener = id => FASTENERS.find(f => f.id === id) || null;
+const findPanelNut = id => PANEL_NUTS.find(p => p.id === id) || null;
+const findInsert = id => M3_INSERTS.find(i => i.id === id) || null;
+const PANEL_NUTS_LIST = PANEL_NUTS, M3_INSERT_LIST = M3_INSERTS;
+const SET_SCREW_NUT = FASTENERS.find(f => f.id === 'nut-m3');
+const KIND_SHORT = { d: 'D', knurl: 'knurl', round: 'round' };
+const shaftSeries = s => s.name.replace(/^Model /, '').split(/[ ,]/)[0];
+const shaftLabel = s => (s.custom ? `${s.name} (yours)` : `${s.maker} ${shaftSeries(s)} · ${String(round2(s.diameter))} mm ${KIND_SHORT[s.kind]}`);
+const shaftLengths = s => (s && s.lengths ? Object.entries(s.lengths).filter(([, v]) => v > 0).map(([L, key]) => ({ L, key })).sort((x, y) => Number(x.L) - Number(y.L)) : []);
+function keyLengthFor(s, p = {}) {
+  if (!s.keyLength) return null;
+  const hit = shaftLengths(s).find(x => x.L === String(p.shaftLength));
+  return hit ? hit.key : s.keyLength;
+}
+
+function normalizeParams(input = {}) {
+  const notes = [];
+  const p = {};
+  for (const key of Object.keys(RANGES)) { const r = RANGES[key]; p[key] = round2(clamp(num(input[key], DEFAULTS[key]), r.min, r.max)); }
+  p.mode = MODES.includes(input.mode) ? input.mode : DEFAULTS.mode;
+  p.style = STYLES.includes(input.style) ? input.style : DEFAULTS.style;
+  const c = sanitizeCustom(input.custom);
+  p.custom = c ? { name: c.name, kind: c.kind, diameter: c.diameter, flat: c.flat, teeth: c.teeth, keyLength: c.keyLength } : null;
+  p.shaft = findShaft(input.shaft, p) ? input.shaft : DEFAULTS.shaft;
+  if (input.shaft && p.shaft !== input.shaft) notes.push('That shaft is not in the library; the default D-shaft is shown.');
+  p.fastener = clampFasteners().some(f => f.id === input.fastener) ? input.fastener : DEFAULTS.fastener;
+  p.skirt = findPanelNut(input.skirt) ? input.skirt : '';
+  p.shaftLength = shaftLengths(findShaft(p.shaft, p)).some(x => x.L === String(input.shaftLength)) ? String(input.shaftLength) : '';
+  p.dScrew = input.dScrew === true || input.dScrew === 'true';
+  p.setScrew = input.setScrew === 'insert' ? 'insert' : 'nut';
+  p.insert = findInsert(input.insert) ? input.insert : DEFAULTS.insert;
+  return { params: p, notes };
+}
+
+const isKeyed = sh => sh.kind === 'd' || sh.kind === 'knurl';
+const hasSetScrew = (sh, p) => sh.kind === 'round' || (sh.kind === 'd' && p.dScrew === true);
+function boreSpec(sh, p) {
+  const a = isKeyed(sh) ? p.keyFit : p.allowance;
+  const r = sh.diameter / 2;
+  const s = { kind: sh.kind, a, fit: isKeyed(sh) ? 'key' : 'slip', nominal: sh.diameter, printed: round2(sh.diameter + 2 * a), r, R: r + a, keyLength: keyLengthFor(sh, p) };
+  if (sh.kind === 'd') { s.flatNominal = sh.flat; s.flatPrinted = round2(sh.flat + 2 * a); s.flatY = sh.flat - r + a; }
+  if (sh.kind === 'knurl') { s.teeth = sh.teeth; s.root = sh.root; s.ridge = round2(sh.diameter - 2 * RIDGE); s.slot = sh.slot; s.flank = Math.min(a, KNURL_FLANK_MAX); }
+  s.play = freePlay(s);
+  return s;
+}
+function freePlay(b) {
+  if (b.kind === 'd') {
+    const yc = b.flatNominal - b.r;
+    return ((Math.asin(Math.min(1, b.flatY / b.r)) - Math.asin(yc / b.r)) * 180) / Math.PI;
+  }
+  if (b.kind === 'knurl') {
+    const h = Math.PI / b.teeth, rr = b.root / 2, r = b.r;
+    const dx = rr * Math.cos(h) - r, dy = rr * Math.sin(h), len = Math.hypot(dx, dy);
+    const n = [dy / len, -dx / len];
+    const f = t => n[0] * (r * Math.cos(t) - r) + n[1] * r * Math.sin(t) - b.flank;
+    let lo = 0, hi = h;
+    if (f(hi) < 0) return (h * 180) / Math.PI;
+    for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; }
+    return (lo * 180) / Math.PI;
+  }
+  return null;
+}
+function trapSpec(f, p) {
+  const a = p.allowance;
+  const height = f.kind === 'nut' ? f.m : f.k;
+  return { kind: f.kind, a, s: f.s, printed: round2(f.s + 2 * a), height, depth: Math.ceil((height + a) * 100 - 1e-6) / 100  , corner: (f.s + 2 * a) / SQ3, d: f.d, hole: round2(f.d + 2 * a) };
+}
+
+function segments(r) { return clamp(4 * Math.ceil((Math.PI * Math.sqrt(Math.max(r, 0.1) / 0.004)) / 4), 64, 256); }
+function outsideCircle(cx, cy, r, n = segments(r)) {
+  const R = r / Math.cos(Math.PI / n);
+  return Array.from({ length: n }, (_, k) => { const t = ((k + 0.5) * 2 * Math.PI) / n; return [cx + R * Math.cos(t), cy + R * Math.sin(t)]; });
+}
+const hexagon = (s, rot = 0) => Array.from({ length: 6 }, (_, k) => { const t = rot + (k * Math.PI) / 3; return [(s / SQ3) * Math.cos(t), (s / SQ3) * Math.sin(t)]; });
+function clipBelow(poly, c) {
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const A = poly[i], B = poly[(i + 1) % poly.length];
+    const ina = A[1] <= c, inb = B[1] <= c;
+    if (ina) out.push(A);
+    if (ina !== inb) { const t = (c - A[1]) / (B[1] - A[1]); out.push([A[0] + t * (B[0] - A[0]), c]); }
+  }
+  return out;
+}
+function rect(x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
+function toothProfile(tip, root, teeth) {
+  const pts = [];
+  for (let k = 0; k < teeth; k++) for (const [h, r] of [[0, tip / 2], [0.5, root / 2]]) { const t = Math.PI / 2 + ((k + h) * 2 * Math.PI) / teeth; pts.push([r * Math.cos(t), r * Math.sin(t)]); }
+  return pts;
+}
+
+function fluteSet(R) { const n = 2 * clamp(Math.round((Math.PI * R) / 5), 3, 12); const rf = ((Math.PI * R) / n) * 0.55; return { n, rf, c: R + 0.4 * rf }; }
+function profileRadius(style, R, t) {
+  if (style === 'lobed') { const Rc = 0.65 * R; return Rc + (R - Rc) * ((1 + Math.cos(LOBES * (t - Math.PI / 2))) / 2) ** 1.5; }
+  if (style === 'fluted') {
+    const { n, rf, c } = fluteSet(R);
+    const step = (2 * Math.PI) / n;
+    const k = Math.round((t - Math.PI / 2) / step - 0.5);
+    const d = t - (Math.PI / 2 + (k + 0.5) * step);
+    const disc = rf * rf - c * c * Math.sin(d) ** 2;
+    return disc >= 0 ? Math.min(R, c * Math.cos(d) - Math.sqrt(disc)) : R;
+  }
+  return R;
+}
+function innerRadius(style, R) {
+  if (style === 'lobed') return 0.65 * R;
+  if (style === 'fluted') { const { rf, c } = fluteSet(R); return c - rf; }
+  if (style === 'knurled') return R - KNURL_DEPTH;
+  return R;
+}
+function gripProfile(style, R) {
+  if (style === 'pointer') return outsideCircle(0, 0, R);
+  if (style === 'knurled') {
+    const n = 2 * Math.max(12, Math.round((Math.PI * R) / 1.6));
+    return Array.from({ length: 2 * n }, (_, i) => { const t = Math.PI / 2 + (i * Math.PI) / n; const r = i % 2 ? R - KNURL_DEPTH : R; return [r * Math.cos(t), r * Math.sin(t)]; });
+  }
+  const n = style === 'lobed' ? LOBES * 48 : fluteSet(R).n * 24;
+  return Array.from({ length: n }, (_, i) => { const t = Math.PI / 2 + (i * 2 * Math.PI) / n; const r = profileRadius(style, R, t); return [r * Math.cos(t), r * Math.sin(t)]; });
+}
+
+function needRadius(p, sh, f) {
+  if (p.mode === 'clamp') return trapSpec(f, p).corner + WALL;
+  const b = boreSpec(sh, p);
+  let need = b.R + WALL;
+  if (hasSetScrew(sh, p) && p.setScrew === 'nut') need = Math.max(need, b.R + SS_WALL + SET_SCREW_NUT.m + 2 * p.allowance + SS_WALL);
+  if (hasSetScrew(sh, p) && p.setScrew === 'insert') { const ins = findInsert(p.insert); need = Math.max(need, b.R + SS_WALL + ins.length + ins.margin); }
+  return need;
+}
+function minDiameter(p, sh, f) {
+  const need = needRadius(p, sh, f);
+  let D = RANGES.diameter.min;
+  while (D < RANGES.diameter.max && innerRadius(p.style, D / 2) < need) D += 0.5;
+  return D;
+}
+
+function layoutKnob(input, { fitTest = false } = {}) {
+  const { params: p, notes } = normalizeParams(input);
+  const sh = findShaft(p.shaft, p);
+  const f = findFastener(p.fastener);
+  const style = fitTest ? 'pointer' : p.style;
+  const out = { kind: fitTest ? 'fittest' : 'knob', mode: p.mode, params: p, notes, style, shaft: p.mode === 'shaft' ? sh : null, fastener: p.mode === 'clamp' ? f : null, cuts: [], skirt: null, setScrew: null, pointer: null };
+  const a = p.allowance;
+  if (p.mode === 'shaft') {
+    const b = boreSpec(sh, p);
+    let depth = p.boreDepth;
+    const key = b.keyLength;
+    if (key && depth > key) { depth = key; if (!fitTest) notes.push(`The bore is ${mm(depth)} mm deep: the ${sh.kind === 'd' ? 'flat' : 'knurl'} of this shaft is ${mm(key)} mm long${shaftLengths(sh).length ? ` (shaft length L ${p.shaftLength || shaftLengths(sh)[0].L} mm)` : ''}, and a deeper keyed bore would not let the round part of the shaft in.`); }
+    const minRound = SET_SCREW_NUT.s / SQ3 + a + 1 + SS_SCREW / 2 + a + 0.5;
+    let screw = hasSetScrew(sh, p);
+    if (!fitTest && screw && depth < minRound) {
+      const want = round2(Math.ceil(minRound * 2) / 2);
+      if (key && want > key) { screw = false; notes.push(`No set screw: the ${sh.kind === 'd' ? 'flat' : 'knurl'} is ${mm(key)} mm long and the screw needs a ${mm(want)} mm deep bore.`); }
+      else { depth = want; notes.push(`The bore is ${mm(depth)} mm deep so the set screw meets the shaft.`); }
+    }
+    b.depth = depth;
+    out.bore = b;
+    if (fitTest) {
+      const H = round2(Math.min(depth, 6));
+      out.R = round2(b.R + 2.5); out.H = H; out.outline = outsideCircle(0, 0, out.R);
+      out.cuts.push({ what: 'bore', z0: -1, z1: H + 1 });
+      out.boreZ = [0, H];
+      return out;
+    }
+    let rd = 0;
+    if (p.skirt) {
+      const nut = findPanelNut(p.skirt);
+      rd = round2(Math.max(0, nut.height + SKIRT_CLEAR - p.gap));
+      const rr = nut.d / 2 + SKIRT_CLEAR;
+      out.skirt = { nut, gap: p.gap, recessR: rr, recessZ: rd, Rf: 0, z1: round2(rd + SKIRT_ROOF) };
+    }
+    const Dmin = minDiameter(p, sh, f);
+    let D = p.diameter;
+    if (D < Dmin) { D = Dmin; notes.push(`The knob is ${mm(D)} mm across: the smallest ${STYLE_INFO[p.style].toLowerCase()} knob that leaves ${WALL} mm of wall around this bore${hasSetScrew(sh, p) ? ' and room for the set screw' : ''}.`); }
+    out.R = D / 2;
+    if (out.skirt) out.skirt.Rf = round2(Math.max(out.R + SKIRT_LIP, out.skirt.recessR + SKIRT_RIM));
+    let H = p.height;
+    const Hmin = round2(rd + depth + TOP);
+    if (H < Hmin) { H = Hmin; notes.push(`The knob is ${mm(H)} mm tall to keep ${TOP} mm above the bore.`); }
+    out.H = H;
+    out.boreZ = [rd, round2(rd + depth)];
+    out.cuts.push({ what: 'bore', z0: rd - 1, z1: rd + depth });
+    if (screw) {
+      if (p.setScrew === 'insert') {
+        const ins = findInsert(p.insert);
+        const pr = (ins.hole + 2 * IB_ALLOWANCE) / 2;
+        const zs = round2(rd + Math.max(depth / 2, pr + ins.wall));
+        out.setScrew = { kind: 'insert', insert: ins, z: zs, screwR: SS_SCREW / 2 + a, holeR: pr, holeY: -(out.R - (ins.length + ins.margin)), outerY: -(out.R + 1) };
+        if (out.H < zs + pr + ins.wall) out.H = round2(zs + pr + ins.wall);
+      } else {
+        const n = SET_SCREW_NUT;
+        const yn = b.R + SS_WALL + n.m / 2 + a;
+        const zs = round2(rd + Math.max(depth / 2, n.s / SQ3 + a + 1));
+        out.setScrew = { kind: 'nut', nut: n, z: zs, screwR: SS_SCREW / 2 + a, yn, slot: { x: n.s / 2 + a, y0: -(yn + n.m / 2 + a), y1: -(yn - n.m / 2 - a), z0: zs - (n.s / SQ3 + a) }, outerY: -(out.R + 1) };
+      }
+    }
+    out.pointerFrom = b.R + 1.5;
+  } else {
+    const t = trapSpec(f, p);
+    out.trap = t;
+    if (fitTest) {
+      out.R = round2(t.corner + 2); out.H = round2(t.depth + 1.5); out.outline = outsideCircle(0, 0, out.R);
+    } else {
+      const Dmin = minDiameter(p, sh, f);
+      let D = p.diameter;
+      if (D < Dmin) { D = Dmin; notes.push(`The knob is ${mm(D)} mm across: the smallest ${STYLE_INFO[p.style].toLowerCase()} knob that leaves ${WALL} mm of wall around this trap.`); }
+      out.R = D / 2;
+      let H = p.height;
+      const Hmin = round2(t.depth + TOP);
+      if (H < Hmin) { H = Hmin; notes.push(`The knob is ${mm(H)} mm tall to keep ${TOP} mm of floor.`); }
+      out.H = H;
+    }
+    out.trapZ = f.kind === 'nut' ? [0, t.depth] : [round2(out.H - t.depth), out.H];
+    out.cuts.push({ what: 'trap', z0: f.kind === 'nut' ? -1 : out.trapZ[0], z1: f.kind === 'nut' ? t.depth : out.H + 1 });
+    out.cuts.push({ what: 'hole', z0: -1, z1: out.H + 1 });
+    out.pointerFrom = t.corner + 1.5;
+  }
+  if (!fitTest) {
+    out.outline = gripProfile(style, out.R);
+    if (style === 'pointer') { const y1 = out.R - 1; if (y1 - out.pointerFrom > 1) out.pointer = { poly: rect(-POINTER_W / 2, out.pointerFrom, POINTER_W / 2, y1), z0: round2(out.H - POINTER_D), z1: out.H }; }
+  }
+  return out;
+}
+
+function shaftTable(input) { const { params: p } = normalizeParams(input); return allShafts(p).map(s => ({ shaft: s, spec: boreSpec(s, p) })); }
+function fastenerTable(input) { const { params: p } = normalizeParams(input); return clampFasteners().map(f => ({ fastener: f, spec: trapSpec(f, p) })); }
+
+
+const KM_PRO_FEATURES = Object.freeze([
+  { key: '3mf', title: 'Two-colour pointer line (3MF)', text: 'A 3MF with the knob and its pointer line as separate objects, so the pointer prints in a second colour.' },
+  { key: 'custom', title: 'Your own shaft', text: 'Enter the diameter, flat or tooth count and keyed length of a shaft that is not in the library.' },
+  { key: 'insert', title: 'Heat-set insert for the set screw', text: 'For the set screw (round shafts, and D shafts with the set screw on), a hole for an M3 heat-set insert (sizes from the insert makers) instead of the nut slot.' }
+]);
+const KM_FREE_EXPORTS = Object.freeze(['knob', 'fittest']);
+const KM_FREE_DATA = Object.freeze(['projects', 'table']);
+
+function canUseKm(key, pro) {
+  if (KM_FREE_EXPORTS.includes(key) || KM_FREE_DATA.includes(key)) return true;
+  if (!KM_PRO_FEATURES.some(f => f.key === key)) throw new Error(`Unknown feature: ${key}`);
+  return pro === true;
+}
+
+function effectiveKm(params, pro) {
+  if (pro === true) return { params: { ...params }, notes: [] };
+}
+
+const KM_PROJECT_FORMAT = 'hawkridge-knobfit-project';
+function exportKmProject(params) {
+  const { params: p } = normalizeParams(params);
+  return JSON.stringify({ format: KM_PROJECT_FORMAT, version: 1, params: p }, null, 2);
+}
+function importKmProject(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('That file is not a KnobFit project (not JSON).'); }
+  if (!data || data.format !== KM_PROJECT_FORMAT || data.version !== 1 || typeof data.params !== 'object' || data.params === null) throw new Error('That file is not a KnobFit project.');
+  return normalizeParams(data.params).params;
+}
+
+const TEXTS = Object.freeze({ empty: '', malformed: '', storedUnchecked: '', storedInvalid: '', activeStatus: '', freeStatus: '', noticeTail: '', removed: '', activated: '', removeConfirm: '', expired: null });
+
+function createEntitlement({ mode = 'locked' } = {}) {
+  return Object.freeze({
+    mode,
+    adapterName: 'none',
+    texts: TEXTS,
+    acceptsKeys: false,
+    isPro: () => true,
+    feature: () => 'on',
+    async refresh() { return { active: true, stored: false, expired: false, reason: '' }; },
+    storedProblem: () => '',
+    hasStoredKey: () => false,
+    async activate() { return { valid: false, reason: '' }; },
+    deactivate: () => true
+  });
+}
+
+function adapterFor(name) { return { name: String(name), acceptsKeys: false, validate: () => ({ valid: false, reason: '' }) }; }
+
+function renderProPanel() {}
+function showPassMessage() {}
+
+function showEdition(entitlement, version, el) {
+  document.documentElement.dataset.edition = 'free';
+  if (el) el.textContent = `FREE · V${version}`;
+}
+
+function boxMesh(x0, y0, z0, x1, y1, z1) {
+  const p = [x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1];
+  const f = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
+  return { positions: new Float32Array(p), indices: new Uint32Array(f) };
+}
+
+const DEFAULT_VIEW = Object.freeze({ yaw: -0.65, pitch: 0.62, zoom: 1 });
+const BG = [251, 250, 246];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+
+function rasterize(items, view, W, H, ss = 1) {
+  const w = W * ss, h = H * ss;
+  const color = new Uint8ClampedArray(w * h * 3);
+  for (let i = 0; i < w * h; i++) { color[i * 3] = BG[0]; color[i * 3 + 1] = BG[1]; color[i * 3 + 2] = BG[2]; }
+  const depth = new Float32Array(w * h).fill(Infinity);
+  if (items.length) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const it of items) for (let i = 0; i < it.positions.length; i += 3) for (let j = 0; j < 3; j++) {
+      const v = it.positions[i + j] + (it.offset?.[j] || 0);
+      if (v < min[j]) min[j] = v; if (v > max[j]) max[j] = v;
+    }
+    const c = min.map((v, j) => (v + max[j]) / 2);
+    const R = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 || 1;
+    const scale = (Math.min(w, h) * 0.9) / (2 * R) * view.zoom;
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const light = norm([-0.35, -0.55, 0.75]);
+    for (const it of items) {
+      const P = it.positions, I = it.indices, o = it.offset || [0, 0, 0];
+      const n = P.length / 3, sx = new Float32Array(n), syy = new Float32Array(n), dz = new Float32Array(n), wx = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const x = P[i * 3] + o[0] - c[0], y = P[i * 3 + 1] + o[1] - c[1], z = P[i * 3 + 2] + o[2] - c[2];
+        const X = cy * x - sy * y, Y = sy * x + cy * y;
+        wx[i * 3] = X; wx[i * 3 + 1] = Y; wx[i * 3 + 2] = z;
+        sx[i] = w / 2 + X * scale; syy[i] = h / 2 - (Y * sp + z * cp) * scale; dz[i] = Y * cp - z * sp;
+      }
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t], b = I[t + 1], d = I[t + 2];
+        const ux = wx[b * 3] - wx[a * 3], uy = wx[b * 3 + 1] - wx[a * 3 + 1], uz = wx[b * 3 + 2] - wx[a * 3 + 2];
+        const vx = wx[d * 3] - wx[a * 3], vy = wx[d * 3 + 1] - wx[a * 3 + 1], vz = wx[d * 3 + 2] - wx[a * 3 + 2];
+        const nn = norm([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]);
+        if (nn[1] * cp - nn[2] * sp > 1e-6) continue;
+        const k = 0.42 + 0.58 * Math.max(0, nn[0] * light[0] + nn[1] * light[1] + nn[2] * light[2]);
+        const cr = it.color[0] * k, cg = it.color[1] * k, cb = it.color[2] * k;
+        const x0 = sx[a], y0 = syy[a], x1 = sx[b], y1 = syy[b], x2 = sx[d], y2 = syy[d];
+        const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+        if (Math.abs(area) < 1e-9) continue;
+        const bx0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), bx1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const by0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), by1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const inv = 1 / area, z0 = dz[a], z1 = dz[b], z2 = dz[d], eps = -1e-6;
+        for (let py = by0; py <= by1; py++) {
+          const cyp = py + 0.5;
+          for (let px = bx0; px <= bx1; px++) {
+            const cxp = px + 0.5;
+            const w0 = ((x1 - cxp) * (y2 - cyp) - (x2 - cxp) * (y1 - cyp)) * inv;
+            const w1 = ((x2 - cxp) * (y0 - cyp) - (x0 - cxp) * (y2 - cyp)) * inv;
+            const w2 = 1 - w0 - w1;
+            if (w0 < eps || w1 < eps || w2 < eps) continue;
+            const zz = w0 * z0 + w1 * z1 + w2 * z2, idx = py * w + px;
+            if (zz >= depth[idx]) continue;
+            depth[idx] = zz; color[idx * 3] = cr; color[idx * 3 + 1] = cg; color[idx * 3 + 2] = cb;
+          }
+        }
+      }
+    }
+  }
+  const out = new Uint8ClampedArray(W * H * 4), n2 = ss * ss;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, g = 0, b = 0;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) { const q = ((y * ss + j) * w + x * ss + i) * 3; r += color[q]; g += color[q + 1]; b += color[q + 2]; }
+    const o = (y * W + x) * 4; out[o] = r / n2; out[o + 1] = g / n2; out[o + 2] = b / n2; out[o + 3] = 255;
+  }
+  return out;
+}
+
+function createViewer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const view = { ...DEFAULT_VIEW };
+  let items = [];
+
+  function draw() {
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200, dpr = globalThis.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const px = rasterize(items, view, W, H, dpr < 1.5 ? 2 : 1);
+    ctx.putImageData(new ImageData(px, W, H), 0, 0);
+  }
+
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    view.yaw += (e.clientX - drag.x) * 0.01; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY }; draw();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.min(4, Math.max(0.4, view.zoom * (e.deltaY > 0 ? 0.9 : 1.1))); draw(); }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const step = { ArrowLeft: ['yaw', -0.1], ArrowRight: ['yaw', 0.1], ArrowUp: ['pitch', -0.1], ArrowDown: ['pitch', 0.1] }[e.key];
+    if (step) { e.preventDefault(); view[step[0]] += step[1]; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch)); draw(); }
+    if (e.key === '+' || e.key === '=') { view.zoom = Math.min(4, view.zoom * 1.1); draw(); }
+    if (e.key === '-') { view.zoom = Math.max(0.4, view.zoom / 1.1); draw(); }
+  });
+  if (globalThis.ResizeObserver) new ResizeObserver(() => draw()).observe(canvas);
+  return {
+    set(list) { items = list; draw(); },
+    reset() { Object.assign(view, DEFAULT_VIEW); draw(); },
+    draw
+  };
+}
+
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+const feature = () => entitlement.feature();
+
+let params = { ...DEFAULTS };
+let view = 'knob';
+let layout = null, last = null, buildCount = 0, pending = 0, timer = 0, reqId = 0, effNotes = [];
+const waiting = new Map();
+const viewer = createViewer(ui('view'));
+
+const worker = new Worker('worker.js', { type: 'module' });
+const workerReady = new Promise((resolve, reject) => {
+  worker.addEventListener('message', ({ data }) => {
+    if (data.type === 'ready') return resolve();
+    if (data.type === 'fatal') return reject(new Error(data.error));
+    const done = waiting.get(data.id);
+    if (done) { waiting.delete(data.id); done(data); }
+  });
+  worker.addEventListener('error', e => reject(new Error(e.message || 'The geometry worker failed to start.')));
+});
+function ask(message) {
+  return workerReady.then(() => new Promise(resolve => { const id = ++reqId; waiting.set(id, resolve); worker.postMessage({ ...message, id }); }));
+}
+
+function effective() {
+  const { params: p } = normalizeParams(params);
+  const e = effectiveKm(p, isPro());
+  effNotes = e.notes;
+  return e.params;
+}
+const fastenerLabel = f => `${f.thread} ${f.kind === 'nut' ? 'hex nut' : 'hex head bolt'}`;
+
+function renderDims() {
+  const p = effective();
+  const sh = p.mode === 'shaft' ? findShaft(p.shaft, p) : null;
+  const keys = p.mode === 'shaft' ? ['allowance', ...(isKeyed(sh) ? ['keyFit'] : []), 'diameter', 'height', 'boreDepth', ...(p.skirt ? ['gap'] : [])] : ['allowance', 'diameter', 'height'];
+  ui('dims').innerHTML = keys.map(key => {
+    const r = RANGES[key];
+    return `<label class="field" for="p-${key}"><span>${esc(r.label)}</span><input id="p-${key}" data-param="${key}" type="number" inputmode="decimal" min="${r.min}" max="${r.max}" step="${r.step}" value="${esc(params[key])}"></label>`;
+  }).join('');
+}
+function renderSelects() {
+  const p = effective();
+  ui('mode-shaft').checked = p.mode === 'shaft';
+  ui('mode-clamp').checked = p.mode === 'clamp';
+  ui('shaft-field').hidden = p.mode !== 'shaft';
+  ui('fastener-field').hidden = p.mode !== 'clamp';
+  ui('skirt-group').hidden = p.mode !== 'shaft';
+  const groups = new Map();
+  for (const s of allShafts(p)) {
+    if (s.custom && !isPro()) continue;
+    const g = s.custom ? 'Your own shaft' : s.use === 'encoder' ? 'Encoder shafts' : 'Potentiometer shafts';
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(s);
+  }
+  ui('shaft').innerHTML = [...groups].map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(s => `<option value="${esc(s.id)}">${esc(shaftLabel(s))}</option>`).join('')}</optgroup>`).join('');
+  ui('shaft').value = p.shaft;
+  const sh = findShaft(p.shaft, p), lengths = shaftLengths(sh);
+  ui('length-field').hidden = p.mode !== 'shaft' || lengths.length < 2;
+  ui('shaft-length').innerHTML = lengths.map(x => `<option value="${esc(x.L)}">L ${esc(x.L)} mm · ${sh.kind === 'd' ? 'flat' : 'knurl'} ${esc(String(x.key))}</option>`).join('');
+  if (lengths.length) ui('shaft-length').value = p.shaftLength || lengths[0].L;
+  ui('dscrew-field').hidden = p.mode !== 'shaft' || sh.kind !== 'd';
+  ui('p-dScrew').checked = p.dScrew;
+  ui('fastener').innerHTML = clampFasteners().map(f => `<option value="${esc(f.id)}">${esc(fastenerLabel(f))} · s ${mm(f.s)}</option>`).join('');
+  ui('fastener').value = p.fastener;
+  ui('style').innerHTML = STYLES.map(s => `<option value="${s}">${esc(STYLE_INFO[s])}</option>`).join('');
+  ui('style').value = p.style;
+  ui('skirt').innerHTML = `<option value="">No skirt</option>${PANEL_NUTS_LIST.map(n => `<option value="${esc(n.id)}">${esc(n.name)}</option>`).join('')}`;
+  ui('skirt').value = p.skirt;
+  ui('show-part-text').textContent = p.mode === 'shaft' ? 'Show the shaft' : findFastener(p.fastener).kind === 'nut' ? 'Show the nut' : 'Show the bolt';
+  ui('spec-title').textContent = p.mode === 'shaft' ? 'Bore for this shaft' : 'Trap for this nut or bolt';
+}
+const PROJECT_GROUP = '<fieldset class="group"><legend>Project</legend><div class="button-row"><button type="button" id="save-project" class="quiet">Save project</button><button type="button" id="open-project" class="quiet">Open project</button><input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file"></div></fieldset>';
+function renderProControls() {
+  const state = feature();
+  const box = ui('pro-controls');
+  if (state === 'hidden') { box.innerHTML = PROJECT_GROUP; return; }
+  const p = normalizeParams(params).params;
+  const c = p.custom || { name: '', kind: 'd', diameter: 6, flat: 4.5, teeth: 18, keyLength: 7 };
+  const kinds = [['round', 'Round'], ['d', 'D (one flat)'], ['knurl', 'Knurled']].map(([v, t]) => `<option value="${v}"${c.kind === v ? ' selected' : ''}>${t}</option>`).join('');
+  const num = (id, label, v, r, step = 0.01) => `<label class="field" for="c-${id}"><span>${label}</span><input id="c-${id}" type="number" inputmode="decimal" min="${r.min}" max="${r.max}" step="${step}" value="${esc(v ?? '')}"></label>`;
+  const inserts = M3_INSERT_LIST.map(i => `<option value="${esc(i.id)}"${i.id === p.insert ? ' selected' : ''}>${esc(i.maker)} ${esc(i.name)}</option>`).join('');
+  box.innerHTML = `<fieldset class="group"><legend>Your own shaft and set screw</legend>
+    <p class="micro tight">Your own shaft (from its datasheet):</p>
+    <label class="field" for="c-name"><span>Name</span><input id="c-name" type="text" maxlength="32" value="${esc(c.name)}" placeholder="e.g. Alps 6 mm D"></label>
+    <label class="field" for="c-kind"><span>Shaft type</span><select id="c-kind">${kinds}</select></label>
+    <div class="dims">${num('diameter', 'Shaft Ø', c.diameter, CUSTOM_RANGES.diameter)}${num('flat', 'Across the flat', c.flat, { min: 1, max: 12 })}${num('teeth', 'Teeth', c.teeth, CUSTOM_RANGES.teeth, 1)}${num('keyLength', 'Flat / knurl length', c.keyLength, CUSTOM_RANGES.keyLength)}</div>
+    <div class="button-row"><button type="button" id="use-custom">Use my shaft</button></div>
+    <label class="field" for="p-setScrew"><span>Set screw</span><select id="p-setScrew"><option value="nut"${p.setScrew === 'nut' ? ' selected' : ''}>M3 nut in a slot</option><option value="insert"${p.setScrew === 'insert' ? ' selected' : ''}>M3 heat-set insert</option></select></label>
+    <label class="field" for="p-insert"><span>Insert (maker's datasheet)</span><select id="p-insert">${inserts}</select></label>
+  </fieldset>${PROJECT_GROUP}`;
+}
+function render3mfSlot() {
+  const state = feature();
+  ui('slot-3mf').innerHTML = state === 'on' ? '<button id="dl-3mf" type="button">Knob 3MF (pointer in a second colour)</button>' : '';
+  if (ui('dl-3mf')) ui('dl-3mf').disabled = !last || !layout?.pointer;
+}
+function renderPro() {
+  showEdition(entitlement, VERSION, ui('edition'));
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = KM_PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+function specRows(p) {
+  if (p.mode === 'clamp') {
+    const f = findFastener(p.fastener), t = trapSpec(f, p);
+    const h = f.kind === 'nut' ? 'm' : 'k';
+    const rows = [
+      ['Across flats s', `${mm(f.s)} mm`, 'datasheet'],
+      ['Trap to draw', `${mm(t.printed)} mm`, `across flats, s + 2 × ${mm(t.a)} allowance`],
+      [f.kind === 'nut' ? 'Nut height m' : 'Head height k', `${mm(t.height)} mm`, 'datasheet, the taller of the two tables'],
+      ['Trap depth', `${mm(t.depth)} mm`, `${h} + ${mm(t.a)}`],
+      ['Thread hole Ø', `${mm(t.hole)} mm`, `${f.thread} + 2 × ${mm(t.a)}`]
+    ];
+    if (f.kind === 'nut') rows.push(['Nut held by', 'press fit', 'the trap is open underneath: press the nut in from below, where it bears on your work. Tune the allowance with the fit test so the nut stays in.']);
+    return rows;
+  }
+  const sh = findShaft(p.shaft, p), b = boreSpec(sh, p);
+  const L = layout?.kind === 'knob' && layout.bore ? layout : layoutKnob(p);
+  const fitWhy = b.fit === 'key' ? 'keyed bore fit' : 'allowance';
+  const rows = [
+    [sh.kind === 'knurl' ? 'Shaft tip Ø' : 'Shaft Ø', `${mm(b.nominal)} mm`, sh.custom ? 'your figure' : 'datasheet'],
+    ['Bore to draw Ø', `${mm(b.printed)} mm`, `shaft + 2 × ${mm(b.a)} ${fitWhy}`]
+  ];
+  if (sh.kind === 'd') rows.push(['Across the flat', `${mm(b.flatNominal)} mm`, sh.custom ? 'your figure' : 'datasheet'], ['Flat to draw', `${mm(b.flatPrinted)} mm`, `flat + 2 × ${mm(b.a)}`]);
+  if (sh.kind === 'knurl') rows.push(['Teeth', String(b.teeth), sh.custom ? 'your figure' : 'datasheet'], ['Root Ø', `${mm(b.root)} mm`, 'worked out: no maker gives it'], ['Bore ridges reach', `Ø ${mm(b.ridge)} mm`, 'never deeper, so shallower teeth still fit'], ['Tooth flank gap', `${mm(b.flank)} mm`, b.flank < b.a ? `capped at ${mm(b.flank)} so the ridges still reach 0.25 mm into the teeth` : 'each side of every tooth']);
+  if (b.play !== null) rows.push(['Free play', `± ${b.play.toFixed(1)}°`, `the shaft turns this far before the bore drives it, at a ${mm(b.a)} keyed bore fit (a push fit; lower it for less play)`]);
+  rows.push(['Bore depth', `${mm(L.bore.depth)} mm`, b.keyLength ? `no deeper than the ${sh.kind === 'd' ? 'flat' : 'knurl'} (${mm(b.keyLength)})` : 'as set']);
+  if (L.setScrew) rows.push(['Set screw', p.setScrew === 'insert' ? 'M3 heat-set insert' : 'M3 nut in a slot', sh.kind === 'd' ? 'presses the shaft\u2019s flat onto the bore flat, which takes out the free play, and the knob is held on by the screw\u2019s grip' : 'grips the round shaft from the side']);
+  return rows;
+}
+function renderSpec() {
+  const p = effective();
+  if (p.mode === 'shaft') {
+    const sh = findShaft(p.shaft, p);
+    ui('part-line').textContent = sh.custom ? `your figures · Ø ${mm(sh.diameter)}` : `${sh.part} · ${sh.tolerance}`;
+  } else {
+    const f = findFastener(p.fastener);
+    ui('part-line').textContent = `${f.name} · s ${mm(f.s)} · ${f.kind === 'nut' ? `m ${mm(f.m)}` : `k ${mm(f.k)}`}`;
+  }
+  ui('spec').innerHTML = specRows(p).map(([k, v, why]) => `<div><dt>${esc(k)}</dt><dd><strong class="mono-val">${esc(v)}</strong><span>${esc(why)}</span></dd></div>`).join('');
+}
+function renderSources() {
+  const p = effective();
+  const part = p.mode === 'shaft' ? findShaft(p.shaft, p) : findFastener(p.fastener);
+  if (part.custom) { ui('sources').innerHTML = '<p class="micro tight">Your own shaft: the figures are the ones you typed in. Check them against the shaft\'s datasheet, and print the fit test first.</p>'; return; }
+  const docs = part.source.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a><span>${esc(s.where)}</span></li>`).join('');
+  const basis = Object.entries(part.basis || {}).map(([k, v]) => `<li><strong class="mono">${esc(k)}</strong><span${/derived|worked out/i.test(v) ? ' class="derived"' : ''}>${esc(v)}</span></li>`).join('');
+  let extra = '';
+  if (p.mode === 'shaft' && p.skirt) { const n = PANEL_NUTS_LIST.find(x => x.id === p.skirt); extra = `<p class="micro tight">Skirt: ${esc(n.name)}, panel nut Ø ${mm(n.d)} × ${mm(n.height)} mm. ${esc(n.basis.split('. ')[0])}.</p>`; }
+  ui('sources').innerHTML = `<p class="micro tight">${esc(part.name)}</p><ul>${docs}</ul><p class="micro tight">How each figure was read:</p><ul>${basis}</ul>${part.notes ? `<p class="micro tight">${esc(part.notes)}</p>` : ''}${extra}`;
+}
+function renderTable() {
+  const p = effective();
+  const sh = shaftTable(p).filter(r => isPro() || !r.shaft.custom);
+  const kind = s => (s.kind === 'd' ? 'D' : s.kind === 'knurl' ? `${s.teeth}-tooth knurl` : 'Round');
+  const keyed = (s, b) => (s.kind === 'd' ? `flat ${mm(b.flatNominal)} → ${mm(b.flatPrinted)}` : s.kind === 'knurl' ? `root ${mm(b.root)} (worked out)` : 'set screw');
+  ui('table-shafts').innerHTML = `<caption>Shafts</caption><thead><tr>${['Maker', 'Shaft', 'Type', 'Shaft Ø', 'Bore to draw', 'Key', 'Keyed length'].map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${sh.map(({ shaft: s, spec: b }) => `<tr${p.mode === 'shaft' && s.id === p.shaft ? ' class="current"' : ''} data-id="${esc(s.id)}"><td data-k="Maker">${esc(s.maker)}</td><td data-k="Shaft">${esc(s.custom ? s.name : s.part)}</td><td data-k="Type">${kind(s)}</td><td data-k="Shaft Ø">${mm(b.nominal)}</td><td data-k="Bore to draw"><strong>${mm(b.printed)}</strong></td><td data-k="Key">${keyed(s, b)}</td><td data-k="Keyed length">${s.keyLength ? (() => { const ks = shaftLengths(s).map(x => x.key); return ks.length > 1 && Math.max(...ks) > s.keyLength ? `${mm(s.keyLength)}–${mm(Math.max(...ks))}` : mm(s.keyLength); })() : '–'}</td></tr>`).join('')}</tbody>`;
+  const fs = fastenerTable(p);
+  ui('table-fasteners').innerHTML = `<caption>Nuts and bolts</caption><thead><tr>${['Thread', 'Part', 'Across flats s', 'Trap to draw', 'Height', 'Trap depth', 'Hole Ø'].map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${fs.map(({ fastener: f, spec: t }) => `<tr${p.mode === 'clamp' && f.id === p.fastener ? ' class="current"' : ''} data-id="${esc(f.id)}"><td data-k="Thread">${esc(f.thread)}</td><td data-k="Part">${f.kind === 'nut' ? 'Hex nut' : 'Hex head bolt'}</td><td data-k="Across flats s">${mm(f.s)}</td><td data-k="Trap to draw"><strong>${mm(t.printed)}</strong></td><td data-k="Height">${mm(t.height)}</td><td data-k="Trap depth">${mm(t.depth)}</td><td data-k="Hole Ø">${mm(t.hole)}</td></tr>`).join('')}</tbody>`;
+}
+function renderAll() { renderPro(); renderSelects(); renderDims(); renderProControls(); render3mfSlot(); renderSpec(); renderSources(); renderTable(); }
+
+function showNotes(list, warn = false) {
+  ui('notes').innerHTML = list.map(n => `<p${warn ? ' class="warn"' : ''}>${esc(n)}</p>`).join('');
+}
+function updateView() {
+  if (!last) return;
+  const m = last.meshes;
+  const list = [{ ...m.main, color: [222, 216, 204] }];
+  if (m.inlay) list.push({ ...m.inlay, color: [184, 52, 42] });
+  if (m.part && ui('show-part').checked) list.push({ ...m.part, color: [150, 156, 164] });
+  viewer.set(list);
+}
+
+const makeLayout = kind => layoutKnob(effective(), { fitTest: kind === 'fittest' });
+function schedule(delay = 120) { clearTimeout(timer); timer = setTimeout(rebuild, delay); }
+function statusText(L, result) {
+  const p = L.params;
+  const what = p.mode === 'shaft' ? (L.shaft.custom ? L.shaft.name : `${L.shaft.maker} ${L.shaft.part}`) : fastenerLabel(L.fastener);
+  const head = L.kind === 'fittest' ? 'Fit test' : p.mode === 'shaft' ? 'Knob' : 'Clamp knob';
+  const size = L.kind === 'fittest' ? `Ø ${mm(2 * L.R)} × ${mm(L.H)} mm` : `${STYLE_INFO[L.style]} · Ø ${mm(2 * L.R)} × ${mm(L.H)} mm`;
+  const fit = p.mode === 'shaft' ? `bore Ø ${mm(L.bore.printed)} × ${mm(L.boreZ[1] - L.boreZ[0])} deep` : `trap ${mm(L.trap.printed)} across flats × ${mm(L.trap.depth)} deep`;
+  return `${head} · ${what} · ${size} · ${fit} · ${result.tris} triangles · ${result.ms} ms`;
+}
+async function rebuild() {
+  const ticket = ++pending;
+  layout = makeLayout(view);
+  ui('status').textContent = 'Building…';
+  renderSpec(); renderSources(); renderTable();
+  const result = await ask({ type: 'build', layout });
+  if (ticket !== pending) return;
+  if (!result.ok) { ui('status').textContent = 'Could not build this part.'; showNotes([result.error], true); return; }
+  last = result;
+  buildCount++;
+  ui('status').textContent = statusText(layout, result);
+  showNotes([...effNotes, ...layout.notes]);
+  for (const id of ['dl-knob', 'dl-fittest']) ui(id).disabled = false;
+  render3mfSlot();
+  updateView();
+  document.documentElement.dataset.build = String(buildCount);
+  document.documentElement.dataset.ready = 'true';
+}
+
+async function download(kind) {
+  if (!canUseKm(kind, isPro())) return openPro(kind);
+  const button = ui(`dl-${kind}`);
+  if (button) button.disabled = true;
+  try {
+    const L = makeLayout(kind === 'fittest' ? 'fittest' : 'knob');
+    const id = L.mode === 'shaft' ? L.shaft.id : L.fastener.id;
+    const result = await ask({ type: 'export', layout: L, kind, title: `KnobFit ${id}` });
+    if (!result.ok) { showNotes([`Export failed: ${result.error}`], true); return; }
+    const name = kind === '3mf' ? `knobfit-${id}-knob.3mf` : `knobfit-${id}-${kind === 'knob' ? 'knob' : 'fit-test'}.stl`;
+    saveBytes(result.bytes, name, kind === '3mf' ? 'model/3mf' : 'model/stl');
+  } finally { if (button) button.disabled = kind === '3mf' ? !layout?.pointer : false; }
+}
+function saveBytes(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.dataset.param || el.tagName === 'SELECT') return;
+  if (el.value !== '' && Number.isFinite(Number(el.value))) params[el.dataset.param] = Number(el.value);
+  else return;
+  schedule();
+});
+const relist = () => { renderSelects(); renderDims(); renderProControls(); schedule(0); };
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.name === 'view') { view = el.value; schedule(0); }
+  else if (el.name === 'mode') { params.mode = el.value; relist(); }
+  else if (el.id === 'shaft') { params.shaft = el.value; params.shaftLength = ''; relist(); }
+  else if (el.id === 'shaft-length') { params.shaftLength = el.value; schedule(0); }
+  else if (el.id === 'p-dScrew') { params.dScrew = el.checked; schedule(0); }
+  else if (el.id === 'fastener') { params.fastener = el.value; relist(); }
+  else if (el.id === 'style') { params.style = el.value; schedule(0); }
+  else if (el.id === 'skirt') { params.skirt = el.value; renderDims(); schedule(0); }
+  else if (el.id === 'p-setScrew') { params.setScrew = el.value; schedule(0); }
+  else if (el.id === 'p-insert') { params.insert = el.value; schedule(0); }
+  else if (el.dataset.param) {
+    params = normalizeParams(params).params;
+    el.value = params[el.dataset.param];
+  } else if (el.id === 'show-part') updateView();
+  else if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => {
+      params = importKmProject(text);
+      view = 'knob'; ui('view-knob').checked = true;
+      renderAll(); schedule(0);
+      showNotes(['Project opened.', ...effNotes]);
+    }).catch(error => showNotes([error.message], true)).finally(() => { el.value = ''; });
+  }
+});
+const actions = {
+  'dl-knob': () => download('knob'), 'dl-fittest': () => download('fittest'), 'dl-3mf': () => download('3mf'),
+  'reset-view': () => viewer.reset(),
+  'open-pro': () => openPro(),
+  'close-pro': () => ui('pro-dialog').close(),
+  'use-custom': () => {
+    const c = { name: ui('c-name').value, kind: ui('c-kind').value };
+    for (const k of ['diameter', 'flat', 'teeth', 'keyLength']) c[k] = ui(`c-${k}`).value;
+    if (c.diameter === '') { showNotes(['Fill in the shaft diameter.'], true); return; }
+    params = normalizeParams({ ...params, custom: c, shaft: 'custom', mode: 'shaft' }).params;
+    renderAll(); schedule(0);
+  },
+  'save-project': () => saveBytes(new TextEncoder().encode(exportKmProject(params)), 'knobfit-project.json', 'application/json'),
+  'open-project': () => ui('project-file').click(),
+};
+function afterProChange(message) { renderAll(); schedule(0); showNotes([message]); }
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+
+renderAll();
+entitlement.refresh().then(() => renderAll())
+  .then(() => workerReady).then(() => rebuild()).catch(error => { ui('status').textContent = 'The geometry engine could not start in this browser.'; showNotes([error.message], true); });
+</script>
+</body>
+</html>

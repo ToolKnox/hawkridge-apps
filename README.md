@@ -3,21 +3,29 @@
 
 Small, free browser tools for 3D printing and electronics projects, by Hawkridge.
 
-- **Quote vs Actual** — quote a 3D-print job, then compare the quote with what the job really cost.
-- **BoardBox** — make a printable case for a Raspberry Pi or Arduino board.
-- **PanelPlan** — design a front panel with cutouts for panel-mount parts.
+- **Quote vs Actual** — Price a 3D print job from your slicer figures, lock the quote, then record what the job really cost and see the difference.
+- **BoardBox** — A two-part case for a Raspberry Pi or Arduino board, with standoffs on the real hole pattern and openings for the ports, taken from the manufacturer drawings.
+- **PanelPlan** — Lay out switches, pots, encoders, jacks, fuse holders, USB-C and small displays on a front panel, with cutout sizes taken from the manufacturer datasheets.
+- **FitGauge** — Print a peg and a plate of labelled holes to find the clearance your printer needs for parts that fit together, and keep that value in your browser.
+- **InsertBoss** — Hole size, depth and wall for heat-set inserts, taken from the insert makers' own datasheets, with a boss to merge into your design and a test coupon.
+- **KnobFit** — Knobs for potentiometer and encoder shafts, with bore sizes from the makers' datasheets, and clamp knobs that hold an M4 to M8 nut or bolt head.
+- **BearingSeat** — Pocket rings, flanged housings and bolt-down blocks for ball bearings and linear bushings, with the pocket and shoulder sized from the bearing makers' catalogues.
+- **RailClip** — DIN rail mounts for Raspberry Pi, Pico and Arduino boards: standoffs on the board makers' hole patterns, a fixed hook and a flexing latch that clip onto a TS35 rail.
+- **MotionCalc** — Steps per mm and Klipper rotation_distance for belt and lead screw axes, extruder calibration, timing belt length and centre distance, and the top speed a flow limit allows.
 
 Open them at **https://toolknox.github.io/hawkridge-apps/**
 
 Everything runs in your browser. No account, no tracking, nothing is uploaded.
-Most features are free. Each app also shows its Pro extras, which are not on sale yet.
+
+BoardBox, FitGauge, InsertBoss, KnobFit, BearingSeat, RailClip and MotionCalc are free with every feature on and nothing to unlock.
+Quote vs Actual and PanelPlan are free too, and also show Pro extras, which are not on sale yet.
 
 This repository holds only the built website that GitHub Pages serves.
 
 ## Third-party code
 
-BoardBox and PanelPlan use [manifold-3d](https://github.com/elalish/manifold) 4.0.0
-(`apps/boardbox/manifold.*`, `apps/panelplan/manifold.*`, unmodified), copyright the Manifold
+BoardBox, PanelPlan, FitGauge, InsertBoss, KnobFit, BearingSeat and RailClip use [manifold-3d](https://github.com/elalish/manifold) 4.0.0
+(`apps/boardbox/manifold.*`, `apps/panelplan/manifold.*`, `apps/fitgauge/manifold.*`, `apps/insertboss/manifold.*`, `apps/knobfit/manifold.*`, `apps/bearingseat/manifold.*`, `apps/railclip/manifold.*`, unmodified), copyright the Manifold
 authors, under the Apache License 2.0. Its licence text follows.
 
 <details><summary>Apache License 2.0 (manifold-3d)</summary>

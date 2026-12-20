@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src about:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="MotionCalc: steps per mm, Klipper rotation_distance, extruder calibration, timing belt length and centre distance, and top speed from a flow limit, for 3D printer and CNC builds. Formulas from the Klipper and Marlin documentation and a belt maker's handbook. Runs in your browser.">
+  <title>MotionCalc — steps/mm, rotation distance, belts and flow · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+
+/* MotionCalc — light engineer style on the shared tokens. */
+.mc{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.mc *{box-sizing:border-box}
+.mc [hidden]{display:none!important}
+.mc .mono{font-family:var(--mono);font-size:11px;letter-spacing:.6px;color:var(--muted)}
+.mono-inline{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--surface);border:1px solid var(--accent);padding:6px 10px;z-index:5}
+.skip-link:focus{left:8px}
+.mc-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+.mc-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mc-brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.mc-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mc-intro{max-width:1400px;margin:16px auto 0;padding:0 24px;color:var(--muted);font-size:13px}
+.mc button,.mc select,.mc input{font:inherit;color:inherit}
+.mc button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;min-height:34px}
+.mc button:hover:not(:disabled){background:var(--accent);color:#fff}
+.mc button:disabled{opacity:.5;cursor:default}
+.mc button.quiet{border-color:var(--border);color:var(--text)}
+.mc button:focus-visible,.mc select:focus-visible,.mc input:focus-visible,.mc a:focus-visible,.panel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mc-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.panel{border:1px solid var(--border);background:var(--surface);padding:16px;min-width:0}
+.panel h2{font-size:15px;margin:0 0 12px}
+.calc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.inputs{display:grid;gap:10px;min-width:0}
+.field{display:grid;gap:4px;min-width:0}
+.field>span,legend{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.mc select,.mc input[type=text],.mc textarea{border:1px solid var(--border);background:#fff;padding:6px 8px;border-radius:var(--radius);width:100%;max-width:100%;min-height:34px}
+.mc textarea{font-family:var(--mono);font-size:12px}
+.group{border:1px solid var(--border);padding:8px 12px 10px;margin:0;display:grid;gap:8px;min-width:0}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
+.drive-fields{display:grid;gap:10px}
+.radio-wrap{display:grid;gap:4px}
+.radio-wrap label{display:flex;gap:8px;align-items:center;min-width:0}
+.results{min-width:0;border-left:2px solid var(--accent);padding:2px 0 2px 12px;display:grid;gap:10px}
+.figs{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.fig{min-width:0}
+.fig dt{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.fig dd{margin:0;overflow-wrap:anywhere}
+.fig strong{font-family:var(--mono);font-size:18px;color:var(--accent);font-weight:600}
+.fig .unit{font-size:12px;color:var(--muted)}
+.how{margin:0;color:var(--muted)}
+.code{border:1px solid var(--border);background:#fbfaf6;min-width:0}
+.code-title{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--border)}
+.code pre{margin:0;padding:8px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.notes,.errors{display:grid;gap:4px;font-size:12px}
+.notes p,.errors p{margin:0}
+.notes{color:var(--muted)}
+.errors{color:var(--red);border-left:2px solid var(--red);padding-left:8px;margin-left:-14px}
+.table-wrap{overflow-x:auto;max-width:100%}
+.mc table{border-collapse:collapse;font-size:12px;width:100%}
+.mc caption{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding-bottom:4px}
+.mc th,.mc td{border-bottom:1px solid var(--border);padding:4px 6px;text-align:left;white-space:nowrap}
+.mc td{font-family:var(--mono)}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.button-row.end{align-self:end}
+.micro{font-size:12px;color:var(--muted);margin:10px 0 0}
+.micro.warn{color:var(--red)}
+.tight{margin:0}
+.project{display:grid;gap:10px;align-content:start}
+.project h2{margin:0}
+.pro-controls{display:grid;gap:10px}
+.pro-controls:empty{display:none}
+.source-list{margin:0;padding-left:18px;font-size:13px;display:grid;gap:6px}
+.source-list ul{padding-left:16px;margin:2px 0 0;color:var(--muted);font-size:12px}
+.source-list a{color:var(--accent);overflow-wrap:anywhere}
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:min(520px,calc(100vw - 32px));padding:20px;border-radius:var(--radius)}
+dialog::backdrop{background:rgba(42,36,31,.35)}
+dialog h2{margin:0 0 6px;font-size:18px}
+.mc-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 24px 32px;font-size:12px;color:var(--muted);max-width:1400px;margin:0 auto}
+@media(max-width:1180px){.calc-body{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.mc-main{grid-template-columns:minmax(0,1fr);padding:12px}.mc-header{padding:12px}.mc-intro{padding:0 12px}}
+@media(max-width:420px){.figs{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}}
+.sheet h2{font-size:18px;margin:0 0 4px}
+.sheet th{width:110px;vertical-align:top}
+.sheet td{white-space:normal;font-family:var(--sans)}
+@media print{
+  .mc{background:#fff}
+  .mc>*:not(#sheet){display:none!important}
+  #sheet{display:block!important;padding:16px;max-width:none}
+  #sheet .code{margin-top:10px}
+}
+</style>
+</head>
+<body class="mc">
+  <a class="skip-link" href="#calc-axis">Skip to the calculators</a>
+  <header class="mc-header">
+    <div class="mc-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>MotionCalc</h1></div>
+    <div class="mc-header-right"><span id="edition" class="mono"></span></div>
+  </header>
+  
+  <p class="mc-intro">Steps per mm and Klipper <span class="mono-inline">rotation_distance</span> for belt and lead screw axes, extruder calibration from a measured feed, timing belt length and centre distance, and the top speed a flow limit allows. Every figure updates as you type; a blank field is never read as zero.</p>
+  <main class="mc-main">
+    <section id="calc-axis" class="panel calc" aria-labelledby="h-axis" tabindex="-1">
+      <h2 id="h-axis">Steps per mm and rotation distance</h2>
+      <div class="calc-body">
+        <div class="inputs">
+          <div class="row2">
+            <label class="field" for="axis-axis"><span>Axis</span><select id="axis-axis" data-group="axis" data-key="axis"><option value="X">X</option><option value="Y">Y</option><option value="Z">Z</option><option value="E">E (extruder)</option></select></label>
+            <label class="field" for="axis-microsteps"><span>Microsteps</span><select id="axis-microsteps" data-group="axis" data-key="microsteps"></select></label>
+          </div>
+          <fieldset class="group"><legend>Drive</legend>
+            <div class="radio-wrap" id="drive-radios"></div>
+          </fieldset>
+          <div class="row2">
+            <label class="field" for="axis-motor"><span>Motor</span><select id="axis-motor" data-preset="motor"></select></label>
+            <label class="field" for="axis-fullSteps"><span>Full steps per rotation</span><input id="axis-fullSteps" data-group="axis" data-key="fullSteps" type="text" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <div class="drive-fields" data-drive="belt">
+            <label class="field" for="axis-beltPreset"><span>Belt</span><select id="axis-beltPreset" data-preset="axisBelt"></select></label>
+            <div class="row2">
+              <label class="field" for="axis-pitch"><span>Belt pitch (mm)</span><input id="axis-pitch" data-group="axis" data-key="pitch" type="text" inputmode="decimal" autocomplete="off"></label>
+              <label class="field" for="axis-teeth"><span>Pulley teeth</span><input id="axis-teeth" data-group="axis" data-key="teeth" type="text" inputmode="numeric" autocomplete="off"></label>
+            </div>
+          </div>
+          <div class="drive-fields" data-drive="screw">
+            <label class="field" for="axis-screwPreset"><span>Lead screw</span><select id="axis-screwPreset" data-preset="screw"></select></label>
+            <div class="row2">
+              <label class="field" for="axis-screwPitch"><span>Screw pitch (mm)</span><input id="axis-screwPitch" data-group="axis" data-key="screwPitch" type="text" inputmode="decimal" autocomplete="off"></label>
+              <label class="field" for="axis-starts"><span>Starts (separate threads)</span><input id="axis-starts" data-group="axis" data-key="starts" type="text" inputmode="numeric" autocomplete="off"></label>
+            </div>
+          </div>
+          <div class="drive-fields" data-drive="hobbed">
+            <label class="field" for="axis-hobbed"><span>Drive gear diameter (mm)</span><input id="axis-hobbed" data-group="axis" data-key="hobbed" type="text" inputmode="decimal" autocomplete="off" placeholder="measure it"></label>
+          </div>
+          <div class="drive-fields" data-drive="rd">
+            <label class="field" for="axis-rotationDistance"><span>Rotation distance (mm)</span><input id="axis-rotationDistance" data-group="axis" data-key="rotationDistance" type="text" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="drive-fields" data-drive="steps">
+            <label class="field" for="axis-stepsPerMm"><span>Steps per mm (from Marlin M92 or the old config)</span><input id="axis-stepsPerMm" data-group="axis" data-key="stepsPerMm" type="text" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="row2">
+            <label class="field" for="axis-gearPreset"><span>Gearbox</span><select id="axis-gearPreset" data-preset="gear"></select></label>
+            <label class="field" for="axis-gear"><span>Gear ratio (blank = none)</span><input id="axis-gear" data-group="axis" data-key="gear" type="text" autocomplete="off" placeholder="e.g. 50:17"></label>
+          </div>
+        </div>
+        <div id="axis-out" class="results" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="calc-extruder" class="panel calc" aria-labelledby="h-extruder">
+      <h2 id="h-extruder">Extruder calibration</h2>
+      <div class="calc-body">
+        <div class="inputs">
+          <fieldset class="group"><legend>Firmware</legend>
+            <div class="radio-wrap">
+              <label for="fw-klipper"><input type="radio" name="firmware" id="fw-klipper" value="klipper" data-group="extruder" data-key="firmware"> Klipper (rotation_distance)</label>
+              <label for="fw-marlin"><input type="radio" name="firmware" id="fw-marlin" value="marlin" data-group="extruder" data-key="firmware"> Marlin (E steps per mm)</label>
+            </div>
+          </fieldset>
+          <label class="field fw-only" data-fw="klipper" for="extruder-previousRd"><span>Current rotation_distance (mm)</span><input id="extruder-previousRd" data-group="extruder" data-key="previousRd" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label class="field fw-only" data-fw="marlin" for="extruder-previousSteps"><span>Current E steps per mm (M92)</span><input id="extruder-previousSteps" data-group="extruder" data-key="previousSteps" type="text" inputmode="decimal" autocomplete="off"></label>
+          <div class="row2">
+            <label class="field" for="extruder-initialMark"><span>Mark to extruder before (mm)</span><input id="extruder-initialMark" data-group="extruder" data-key="initialMark" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label class="field" for="extruder-requested"><span>Extrude length asked (mm)</span><input id="extruder-requested" data-group="extruder" data-key="requested" type="text" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <label class="field" for="extruder-subsequentMark"><span>Mark to extruder after (mm)</span><input id="extruder-subsequentMark" data-group="extruder" data-key="subsequentMark" type="text" inputmode="decimal" autocomplete="off"></label>
+          <p class="micro tight">Mark the filament about 70 mm from the extruder body, measure, extrude 50 mm slowly (<span class="mono-inline">G91</span> then <span class="mono-inline">G1 E50 F60</span>) with the hotend hot, and measure again.</p>
+        </div>
+        <div id="extruder-out" class="results" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="calc-belt" class="panel calc" aria-labelledby="h-belt">
+      <h2 id="h-belt">Timing belt length and centre distance</h2>
+      <div class="calc-body">
+        <div class="inputs">
+          <fieldset class="group"><legend>Find</legend>
+            <div class="radio-wrap">
+              <label for="belt-mode-length"><input type="radio" name="belt-mode" id="belt-mode-length" value="length" data-group="belt" data-key="mode"> Belt length for a centre distance</label>
+              <label for="belt-mode-centre"><input type="radio" name="belt-mode" id="belt-mode-centre" value="centre" data-group="belt" data-key="mode"> Centre distance for a closed belt</label>
+            </div>
+          </fieldset>
+          <div class="row2">
+            <label class="field" for="belt-preset"><span>Belt</span><select id="belt-preset" data-preset="beltBelt"></select></label>
+            <label class="field" for="belt-pitch"><span>Belt pitch (mm)</span><input id="belt-pitch" data-group="belt" data-key="pitch" type="text" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="row2">
+            <label class="field" for="belt-teeth1"><span>Teeth on pulley 1</span><input id="belt-teeth1" data-group="belt" data-key="teeth1" type="text" inputmode="numeric" autocomplete="off"></label>
+            <label class="field" for="belt-teeth2"><span>Teeth on pulley 2</span><input id="belt-teeth2" data-group="belt" data-key="teeth2" type="text" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <label class="field belt-only" data-mode="length" for="belt-centre"><span>Centre distance (mm)</span><input id="belt-centre" data-group="belt" data-key="centre" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label class="field belt-only" data-mode="centre" for="belt-beltTeeth"><span>Belt teeth (closed loop)</span><input id="belt-beltTeeth" data-group="belt" data-key="beltTeeth" type="text" inputmode="numeric" autocomplete="off"></label>
+          <p id="belt-tnote" class="micro tight"></p>
+        </div>
+        <div id="belt-out" class="results" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="calc-flow" class="panel calc" aria-labelledby="h-flow">
+      <h2 id="h-flow">Top speed from a flow limit</h2>
+      <div class="calc-body">
+        <div class="inputs">
+          <label class="field" for="flow-flow"><span>Volumetric flow limit (mm³/s)</span><input id="flow-flow" data-group="flow" data-key="flow" type="text" inputmode="decimal" autocomplete="off"></label>
+          <div class="row2">
+            <label class="field" for="flow-width"><span>Line width (mm)</span><input id="flow-width" data-group="flow" data-key="width" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label class="field" for="flow-layer"><span>Layer height (mm)</span><input id="flow-layer" data-group="flow" data-key="layer" type="text" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="row2">
+            <label class="field" for="flow-filament"><span>Filament diameter (mm)</span><input id="flow-filament" data-group="flow" data-key="filament" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label class="field" for="flow-nozzle"><span>Nozzle diameter (mm)</span><input id="flow-nozzle" data-group="flow" data-key="nozzle" type="text" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <p class="micro tight">Use the flow your hotend really melts (from a flow test or its maker), not a guess: the speed scales with it one to one.</p>
+        </div>
+        <div id="flow-out" class="results" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel project" aria-labelledby="h-project">
+      <h2 id="h-project">Project</h2>
+      <p class="micro tight">Save every value on this page to a file and open it again later. The file stays on your device.</p>
+      <div class="button-row">
+        <button type="button" id="save-project" class="quiet">Save project</button>
+        <button type="button" id="open-project" class="quiet">Open project</button>
+        <button type="button" id="reset-all" class="quiet">Start again</button>
+        <input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file">
+      </div>
+      <div id="pro-controls" class="pro-controls"></div>
+      <p id="project-msg" class="micro" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel sources" aria-labelledby="h-sources">
+      <h2 id="h-sources">Where the formulas come from</h2>
+      <ul id="sources" class="source-list"></ul>
+      <p class="micro">Pulleys, belts, screws and extruders from different makers vary. These figures are the drive's nominal geometry; check a long, measured move before trusting a new value, and calibrate extruders by measuring.</p>
+    </section>
+  </main>
+  <section id="sheet" class="sheet" aria-label="Summary sheet" hidden></section>
+  
+  <footer class="mc-footer"><span>MotionCalc · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"motioncalc","edition":"free"});
+
+const SOURCES = Object.freeze({
+  klipperRd: Object.freeze({
+    id: 'klipperRd',
+    title: 'Klipper documentation: Rotation distance',
+    url: 'https://www.klipper3d.org/Rotation_Distance.html',
+    sha256: '09b1fe802fbc0b395b7472b4e929c2b1c6b8424e362ea71aac140ed3a3337d25',
+    read: '2026-12-19'
+  }),
+  klipperConfig: Object.freeze({
+    id: 'klipperConfig',
+    title: 'Klipper documentation: Configuration reference',
+    url: 'https://www.klipper3d.org/Config_Reference.html',
+    sha256: '853592a5758801ff99a487e24f4648ddaf480007628694a2c5d5146946094542',
+    read: '2026-12-19'
+  }),
+  marlinMotion: Object.freeze({
+    id: 'marlinMotion',
+    title: 'Marlin documentation: Settings, Motion (DEFAULT_AXIS_STEPS_PER_UNIT)',
+    url: 'https://marlinfw.org/docs/settings/motion.html',
+    sha256: '86fe22fff562b669570d7f6a629d14bdc445bc7fa9b80943eef7a0c7ad773996',
+    read: '2026-12-19'
+  }),
+  marlinTmc: Object.freeze({
+    id: 'marlinTmc',
+    title: 'Marlin documentation: Trinamic drivers, Microsteps and interpolation',
+    url: 'https://marlinfw.org/docs/features/trinamic_drivers.html',
+    sha256: 'a061038a63b9d84ed99f46a92b89defd6b1db0fe7057c790eac5519c0e43e2f7',
+    read: '2026-12-19'
+  }),
+  marlinM92: Object.freeze({
+    id: 'marlinM92',
+    title: 'Marlin documentation: M92 Set Axis Steps-per-unit',
+    url: 'https://marlinfw.org/docs/gcode/M092.html',
+    sha256: '87b8220af0b1f5b282068e54719852895fc23c4e9476e194ea3f1d87e4f8d380',
+    read: '2026-12-19'
+  }),
+  marlinM200: Object.freeze({
+    id: 'marlinM200',
+    title: 'Marlin documentation: M200 Volumetric Extrusion Diameter',
+    url: 'https://marlinfw.org/docs/gcode/M200.html',
+    sha256: 'd91b28cf64d013aade64596182383e993ae2017300327e91686ba4bc0a82490a',
+    read: '2026-12-19'
+  }),
+  sdpsi: Object.freeze({
+    id: 'sdpsi',
+    title: 'SDP/SI, Handbook of Timing Belts, Pulleys, Chains and Sprockets, Technical Section (D820)',
+    url: 'https://sdp-si.com/D820/PDFS/Technical-Section.pdf',
+    sha256: '192e845d9c6dde6a6a74e7f75edd7c7c210f53c47f45666604786e0256158688',
+    read: '2026-12-19'
+  })
+});
+
+const FORMULA_SOURCES = Object.freeze({
+  belt: { source: 'klipperRd', where: 'Belt driven axes', text: 'rotation_distance = belt_pitch × pulley_teeth' },
+  screw: { source: 'klipperRd', where: 'Axes with a lead screw', text: 'rotation_distance = screw_pitch × number_of_separate_threads' },
+  fromSteps: { source: 'klipperRd', where: 'Obtaining rotation_distance from steps_per_mm', text: 'rotation_distance = full_steps_per_rotation × microsteps / steps_per_mm' },
+  gear: { source: 'klipperConfig', where: '[stepper] gear_ratio', text: 'with gear_ratio, rotation_distance is the travel per turn of the final gear' },
+  extruder: { source: 'klipperRd', where: 'Calibrating rotation_distance on extruders', text: 'rotation_distance = previous × actual_extrude_distance / requested_extrude_distance, rounded to three decimals' },
+  hobbed: { source: 'klipperRd', where: 'Extruder', text: 'rotation_distance = hobbed diameter × 3.14 (π here)' },
+  marlinSteps: { source: 'marlinMotion', where: 'DEFAULT_AXIS_STEPS_PER_UNIT', text: 'steps per mm depend on belt pitch, pulley teeth, lead screw pitch and microstepping' },
+  microsteps: { source: 'marlinTmc', where: 'Microsteps and interpolation', text: 'doubling the microsteps doubles the steps per mm' },
+  pitchDiameter: { source: 'sdpsi', where: 'p. T-16, eq. (8-1)', text: 'pitch diameter = pitch × teeth / π' },
+  beltTeeth: { source: 'sdpsi', where: 'p. T-60, eq. (22-11)', text: 'belt teeth for given pulleys and centre distance' },
+  centre: { source: 'sdpsi', where: 'p. T-58 to T-59, eq. (22-1) to (22-6)', text: 'exact centre distance for a belt of NB teeth (solved numerically)' },
+  minCentre: { source: 'sdpsi', where: 'p. T-51, eq. (21-1)', text: 'minimum centre distance = (N1 + N2) / 2π × pitch' },
+  teethInMesh: { source: 'sdpsi', where: 'p. T-59 to T-60, section 22.5', text: 'teeth in mesh = φ / π × N2; recommended not less than 6' },
+  crossSection: { source: 'klipperConfig', where: '[extruder] max_extrude_cross_section', text: 'cross section = extrusion width × layer height; default limit 4 × nozzle_diameter²' },
+  volumetric: { source: 'marlinM200', where: 'M200 L', text: 'volumetric extruder limit in mm³/s' }
+});
+
+const MOTORS = Object.freeze([
+  { id: '1.8', label: '1.8° (200 full steps)', fullSteps: 200, source: 'klipperRd', where: 'Obtaining rotation_distance from steps_per_mm', basis: 'stated' },
+  { id: '0.9', label: '0.9° (400 full steps)', fullSteps: 400, source: 'klipperRd', where: 'Obtaining rotation_distance from steps_per_mm', basis: 'stated' }
+]);
+const MICROSTEPS = Object.freeze([1, 2, 4, 8, 16, 32, 64, 128, 256]);
+const MICROSTEP_SOURCE = Object.freeze({ source: 'marlinTmc', where: 'Microsteps and interpolation', basis: 'stated', note: 'default 16; valid values full steps, 2 to 256' });
+
+const BELTS = Object.freeze([
+  { id: 'gt2-2', label: 'GT2 2 mm', pitch: 2, source: 'klipperRd', where: 'Belt driven axes ("most printers use a 2mm belt pitch")', basis: 'stated' },
+  { id: 'gt3-3', label: 'GT3 3 mm', pitch: 3, source: 'sdpsi', where: 'p. T-5 (PowerGrip GT3 in 2, 3, 5, 8 and 14 mm pitches)', basis: 'stated' },
+  { id: 'gt3-5', label: 'GT3 5 mm', pitch: 5, source: 'sdpsi', where: 'p. T-5', basis: 'stated' },
+  { id: 'mxl', label: 'MXL 2.032 mm', pitch: 2.032, source: 'sdpsi', where: 'p. T-6 (MXL = .080" pitch)', basis: 'converted' },
+  { id: 'xl', label: 'XL 5.08 mm', pitch: 5.08, source: 'sdpsi', where: 'p. T-6 (XL = .200" pitch)', basis: 'converted' }
+]);
+const T_SERIES_NOTE = 'T2.5, T5 and T10 pulleys do not follow pitch diameter = pitch × teeth / π (SDP/SI p. T-16), so their belt lengths are not calculated here.';
+
+const SCREWS = Object.freeze([
+  { id: 't8', label: 'T8 (2 mm × 4 starts)', pitch: 2, starts: 4, source: 'klipperRd', where: 'Axes with a lead screw ("T8 leadscrew ... pitch of 2mm and 4 separate threads")', basis: 'stated' },
+  { id: 'm8', label: 'M8 rod (1.25 mm)', pitch: 1.25, starts: 1, source: 'klipperRd', where: 'Axes with a lead screw ("an M8 rod has a rotation distance of 1.25")', basis: 'stated' },
+  { id: 'm6', label: 'M6 rod (1 mm)', pitch: 1, starts: 1, source: 'klipperRd', where: 'Axes with a lead screw ("an M6 metric rod has a rotation distance of 1")', basis: 'stated' }
+]);
+
+const GEARS = Object.freeze([
+  { id: 'none', label: 'None', ratio: '', source: 'klipperConfig', where: '[stepper] gear_ratio (default: no gear ratio)', basis: 'stated' },
+  { id: 'bmg', label: 'BMG 50:17', ratio: '50:17', source: 'klipperRd', where: 'Using a gear_ratio ("BMG ... actually use 50:17")', basis: 'stated' },
+  { id: 'planetary', label: 'Planetary 57:11', ratio: '57:11', source: 'klipperRd', where: 'Using a gear_ratio', basis: 'stated' },
+  { id: 'pulley-80-16', label: 'Pulleys 80:16', ratio: '80:16', source: 'klipperRd', where: 'Using a gear_ratio', basis: 'stated' }
+]);
+
+const ALL_PRESETS = Object.freeze([...MOTORS, ...BELTS, ...SCREWS, ...GEARS]);
+
+
+const VERSION = '1.0.0';
+const AXES = Object.freeze(['X', 'Y', 'Z', 'E']);
+const DRIVES = Object.freeze(['belt', 'screw', 'hobbed', 'rd', 'steps']);
+const FIRMWARES = Object.freeze(['klipper', 'marlin']);
+const BELT_MODES = Object.freeze(['length', 'centre']);
+
+const FIELDS = Object.freeze({
+  fullSteps: { label: 'Full steps per rotation', min: 1, max: 2000, integer: true },
+  microsteps: { label: 'Microsteps', min: 1, max: 256, integer: true },
+  pitch: { label: 'Belt pitch', min: 0.5, max: 50, unit: 'mm' },
+  teeth: { label: 'Pulley teeth', min: 8, max: 300, integer: true },
+  teeth1: { label: 'Teeth on pulley 1', min: 8, max: 300, integer: true },
+  teeth2: { label: 'Teeth on pulley 2', min: 8, max: 300, integer: true },
+  screwPitch: { label: 'Screw pitch', min: 0.1, max: 50, unit: 'mm' },
+  starts: { label: 'Number of starts', min: 1, max: 12, integer: true },
+  hobbed: { label: 'Drive gear diameter', min: 1, max: 100, unit: 'mm' },
+  rotationDistance: { label: 'Rotation distance', min: 0.001, max: 10000, unit: 'mm' },
+  stepsPerMm: { label: 'Steps per mm', min: 0.001, max: 10000000 },
+  previousRd: { label: 'Current rotation_distance', min: 0.001, max: 10000, unit: 'mm' },
+  previousSteps: { label: 'Current E steps per mm', min: 0.001, max: 1000000 },
+  initialMark: { label: 'Mark distance before', min: 1, max: 1000, unit: 'mm' },
+  subsequentMark: { label: 'Mark distance after', min: 0, max: 1000, unit: 'mm' },
+  requested: { label: 'Requested extrude length', min: 1, max: 1000, unit: 'mm' },
+  centre: { label: 'Centre distance', min: 1, max: 10000, unit: 'mm' },
+  beltTeeth: { label: 'Belt teeth', min: 10, max: 10000, integer: true },
+  flow: { label: 'Volumetric flow limit', min: 0.1, max: 500, unit: 'mm³/s' },
+  width: { label: 'Line width', min: 0.05, max: 5, unit: 'mm' },
+  layer: { label: 'Layer height', min: 0.01, max: 2, unit: 'mm' },
+  filament: { label: 'Filament diameter', min: 0.5, max: 5, unit: 'mm' },
+  nozzle: { label: 'Nozzle diameter', min: 0.05, max: 5, unit: 'mm' }
+});
+
+const DEFAULTS = Object.freeze({
+  axis: Object.freeze({ axis: 'X', drive: 'belt', fullSteps: '200', microsteps: '16', gear: '', pitch: '2', teeth: '20', screwPitch: '2', starts: '4', hobbed: '', rotationDistance: '40', stepsPerMm: '80' }),
+  extruder: Object.freeze({ firmware: 'klipper', previousRd: '33.5', previousSteps: '93', initialMark: '70', subsequentMark: '21.5', requested: '50' }),
+  belt: Object.freeze({ mode: 'length', pitch: '2', teeth1: '20', teeth2: '20', centre: '80', beltTeeth: '100' }),
+  flow: Object.freeze({ flow: '12', width: '0.45', layer: '0.2', filament: '1.75', nozzle: '0.4' })
+});
+
+const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
+function readField(raw, key) {
+  const spec = FIELDS[key];
+  if (!spec) throw new Error(`Unknown field: ${key}`);
+  const text = raw === null || raw === undefined ? '' : String(raw).trim();
+  if (text === '') return { ok: false, field: key, error: `Enter the ${lower(spec.label)}.` };
+  const normal = /^[+-]?\d*,\d+$/.test(text) ? text.replace(',', '.') : text;
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(normal)) return { ok: false, field: key, error: `${spec.label} must be a number.` };
+  const value = Number(normal);
+  if (!Number.isFinite(value)) return { ok: false, field: key, error: `${spec.label} must be a number.` };
+  if (spec.integer && !Number.isInteger(value)) return { ok: false, field: key, error: `${spec.label} must be a whole number.` };
+  if (value < spec.min || value > spec.max) {
+    const unit = spec.unit ? ` ${spec.unit}` : '';
+    return { ok: false, field: key, error: `${spec.label} must be between ${spec.min} and ${spec.max}${unit}.` };
+  }
+  return { ok: true, field: key, value };
+}
+function readAll(raw, keys) {
+  const values = {}, errors = [];
+  for (const key of keys) {
+    const r = readField(raw[key], key);
+    if (r.ok) values[key] = r.value; else errors.push(r.error);
+  }
+  return { values, errors };
+}
+
+function fmt(value, dp = 3) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error('Not a finite number.');
+  const r = Number(value.toFixed(dp));
+  return (Object.is(r, -0) ? 0 : r).toString();
+}
+const roundTo = (value, dp) => Number(value.toFixed(dp));
+function allFinite(obj) {
+  return Object.values(obj).every(v => typeof v !== 'number' || Number.isFinite(v));
+}
+const NOT_FINITE = 'These values do not give a usable result. Check them for a typing error.';
+
+function parseGearRatio(raw) {
+  const text = raw === null || raw === undefined ? '' : String(raw).trim();
+  if (text === '') return { ok: true, ratio: 1, text: '' };
+  const parts = text.split(',').map(s => s.trim());
+  const pairs = [];
+  for (const part of parts) {
+    const m = /^(\d+(?:\.\d+)?)\s*(?::\s*(\d+(?:\.\d+)?))?$/.exec(part);
+    if (!m) return { ok: false, error: 'Write the gear ratio in the form 50:17, or 5:1, 80:16 for several stages.' };
+    const a = Number(m[1]), b = m[2] === undefined ? 1 : Number(m[2]);
+    if (!(a > 0 && b > 0) || a > 1000 || b > 1000) return { ok: false, error: 'Each side of a gear ratio must be more than 0 and at most 1000.' };
+    pairs.push([a, b]);
+  }
+  const ratio = pairs.reduce((r, [a, b]) => r * a / b, 1);
+  if (!(ratio >= 0.01 && ratio <= 1000)) return { ok: false, error: 'The overall gear ratio must be between 0.01 and 1000.' };
+  return { ok: true, ratio, text: pairs.map(([a, b]) => `${fmt(a, 4)}:${fmt(b, 4)}`).join(', ') };
+}
+
+const beltRotationDistance = (pitch, teeth) => pitch * teeth;
+const screwRotationDistance = (pitch, starts) => pitch * starts;
+const hobbedRotationDistance = diameter => diameter * Math.PI;
+const rotationDistanceFromSteps = (fullSteps, microsteps, stepsPerMm, gear = 1) => fullSteps * microsteps * gear / stepsPerMm;
+const stepsPerMmFromRotationDistance = (fullSteps, microsteps, rotationDistance, gear = 1) => fullSteps * microsteps * gear / rotationDistance;
+function wholeNumberHint(rotationDistance) {
+  const whole = Math.round(rotationDistance);
+  return whole > 0 && Math.abs(rotationDistance - whole) <= 0.01 + 1e-9 && Math.abs(rotationDistance - whole) > 1e-9 ? whole : null;
+}
+const extruderRotationDistance = (previous, actual, requested) => roundTo(previous * actual / requested, 3);
+const extruderStepsPerMm = (previous, actual, requested) => roundTo(previous * requested / actual, 2);
+
+const pitchDiameter = (teeth, pitch) => pitch * teeth / Math.PI;
+const minCentreDistance = (n1, n2, pitch) => (n1 + n2) / (2 * Math.PI) * pitch;
+function beltTeethForCentre(pitch, teethA, teethB, centre) {
+  const n1 = Math.max(teethA, teethB), n2 = Math.min(teethA, teethB);
+  const d = (n1 - n2) / Math.PI;
+  return (n1 + n2) / 2 + d * Math.asin((n1 - n2) * pitch / (2 * Math.PI * centre)) + Math.sqrt((2 * centre / pitch) ** 2 - d ** 2);
+}
+const beltLengthForCentre = (pitch, teethA, teethB, centre) => pitch * beltTeethForCentre(pitch, teethA, teethB, centre);
+function centreForBeltTeeth(pitch, teethA, teethB, beltTeeth) {
+  let lo = minCentreDistance(teethA, teethB, pitch), hi = beltTeeth * pitch / 2;
+  if (!(beltTeethForCentre(pitch, teethA, teethB, lo) < beltTeeth)) return null;
+  for (let i = 0; i < 200 && hi - lo > 1e-10; i++) {
+    const mid = (lo + hi) / 2;
+    if (beltTeethForCentre(pitch, teethA, teethB, mid) < beltTeeth) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function teethInMesh(pitch, teethA, teethB, centre) {
+  const n1 = Math.max(teethA, teethB), n2 = Math.min(teethA, teethB);
+  const phi = Math.acos((n1 - n2) * pitch / (2 * Math.PI * centre));
+  return phi / Math.PI * n2;
+}
+const crossSection = (width, layer) => width * layer;
+const klipperCrossSectionLimit = nozzle => 4 * nozzle * nozzle;
+const topSpeedForFlow = (flow, width, layer) => flow / crossSection(width, layer);
+const filamentArea = diameter => Math.PI * diameter * diameter / 4;
+const filamentFeedForFlow = (flow, diameter) => flow / filamentArea(diameter);
+
+const DRIVE_FIELDS = { belt: ['pitch', 'teeth'], screw: ['screwPitch', 'starts'], hobbed: ['hobbed'], rd: ['rotationDistance'], steps: ['stepsPerMm'] };
+
+function klipperLines({ rotationDistance, microsteps, fullSteps, gearText }) {
+  const lines = [`rotation_distance: ${fmt(rotationDistance, 4)}`, `microsteps: ${microsteps}`];
+  if (fullSteps !== 200) lines.push(`full_steps_per_rotation: ${fullSteps}`);
+  if (gearText) lines.push(`gear_ratio: ${gearText}`);
+  return lines;
+}
+function marlinM92(axis, stepsPerMm) {
+  if (!AXES.includes(axis)) throw new Error(`Unknown axis: ${axis}`);
+  return `M92 ${axis}${fmt(stepsPerMm, 3)}`;
+}
+
+function calcAxis(raw = {}) {
+  const axis = AXES.includes(raw.axis) ? raw.axis : 'X';
+  const drive = DRIVES.includes(raw.drive) ? raw.drive : 'belt';
+  const { values: v, errors } = readAll(raw, ['fullSteps', 'microsteps', ...DRIVE_FIELDS[drive]]);
+  const gear = parseGearRatio(raw.gear);
+  if (!gear.ok) errors.push(gear.error);
+  if (errors.length) return { ok: false, errors };
+  let rotationDistance, how;
+  if (drive === 'belt') { rotationDistance = beltRotationDistance(v.pitch, v.teeth); how = `${fmt(v.pitch, 3)} mm pitch × ${v.teeth} teeth`; }
+  else if (drive === 'screw') { rotationDistance = screwRotationDistance(v.screwPitch, v.starts); how = `${fmt(v.screwPitch, 3)} mm pitch × ${v.starts} start${v.starts === 1 ? '' : 's'}`; }
+  else if (drive === 'hobbed') { rotationDistance = hobbedRotationDistance(v.hobbed); how = `${fmt(v.hobbed, 3)} mm × π`; }
+  else if (drive === 'rd') { rotationDistance = v.rotationDistance; how = 'as entered'; }
+  else { rotationDistance = rotationDistanceFromSteps(v.fullSteps, v.microsteps, v.stepsPerMm, gear.ratio); how = `${v.fullSteps} × ${v.microsteps}${gear.ratio !== 1 ? ` × ${fmt(gear.ratio, 4)}` : ''} / ${fmt(v.stepsPerMm, 3)} steps per mm`; }
+  const stepsPerMm = drive === 'steps' ? v.stepsPerMm : stepsPerMmFromRotationDistance(v.fullSteps, v.microsteps, rotationDistance, gear.ratio);
+  const out = {
+    rotationDistance, stepsPerMm,
+    micronsPerMicrostep: 1000 / stepsPerMm,
+    micronsPerFullStep: 1000 * v.microsteps / stepsPerMm,
+    stepsPerRotation: v.fullSteps * v.microsteps * gear.ratio
+  };
+  if (!allFinite(out) || !(rotationDistance > 0) || !(stepsPerMm > 0)) return { ok: false, errors: [NOT_FINITE] };
+  if (rotationDistance > FIELDS.rotationDistance.max) return { ok: false, errors: [`That gives a rotation distance of more than ${FIELDS.rotationDistance.max} mm; check the steps per mm.`] };
+  if (stepsPerMm > FIELDS.stepsPerMm.max || rotationDistance < FIELDS.rotationDistance.min) return { ok: false, errors: [`That gives more than ${FIELDS.stepsPerMm.max} steps per mm; check the values.`] };
+  const notes = [];
+  const whole = drive === 'steps' && axis !== 'E' ? wholeNumberHint(rotationDistance) : null;
+  if (whole !== null) notes.push(`The rotation distance is within 0.01 of ${whole}; Klipper's guide says to round it to ${whole} for X, Y and Z type axes.`);
+  if (!MICROSTEPS.includes(v.microsteps)) notes.push(`${v.microsteps} microsteps is not a power of two; most drivers offer 1, 2, 4 … 256.`);
+  if (axis !== 'E' && drive === 'hobbed') notes.push('A drive gear diameter is how an extruder is set up; for X, Y or Z pick belt or lead screw.');
+  const klipper = klipperLines({ rotationDistance: whole ?? rotationDistance, microsteps: v.microsteps, fullSteps: v.fullSteps, gearText: gear.text });
+  return {
+    ok: true, axis, drive, how, ...out,
+    gearRatio: gear.ratio, gearText: gear.text, wholeNumber: whole,
+    klipper, marlin: [marlinM92(axis, stepsPerMm), 'M500'], notes
+  };
+}
+
+function calcExtruder(raw = {}) {
+  const firmware = FIRMWARES.includes(raw.firmware) ? raw.firmware : 'klipper';
+  const prevKey = firmware === 'klipper' ? 'previousRd' : 'previousSteps';
+  const { values: v, errors } = readAll(raw, [prevKey, 'initialMark', 'subsequentMark', 'requested']);
+  if (errors.length) return { ok: false, errors };
+  const actual = v.initialMark - v.subsequentMark;
+  if (v.requested >= v.initialMark) return { ok: false, errors: [`The mark must start further out than the extrude length: with ${fmt(v.requested)} mm requested, mark the filament more than ${fmt(v.requested)} mm from the extruder (Klipper's guide uses 70 mm for a 50 mm test).`] };
+  if (!(actual > 0)) return { ok: false, errors: ['The mark did not move towards the extruder: the distance after extruding must be shorter than the distance before.'] };
+  const previous = v[prevKey];
+  const value = firmware === 'klipper' ? extruderRotationDistance(previous, actual, v.requested) : extruderStepsPerMm(previous, actual, v.requested);
+  if (!Number.isFinite(value) || !(value > 0)) return { ok: false, errors: [NOT_FINITE] };
+  const notes = [];
+  const off = actual - v.requested;
+  if (Math.abs(off) > 2) notes.push(`The extruder moved ${fmt(Math.abs(off), 2)} mm ${off < 0 ? 'less' : 'more'} than asked. Klipper's guide says to run the test again with the new value when the difference is more than about 2 mm.`);
+  notes.push('Extrude slowly for this test (Klipper\'s guide: G91 then G1 E50 F60), with the hotend at printing temperature.');
+  return {
+    ok: true, firmware, actual, requested: v.requested, previous, value,
+    change: value / previous - 1, notes,
+    lines: firmware === 'klipper' ? [`rotation_distance: ${fmt(value, 3)}`] : [marlinM92('E', value), 'M500']
+  };
+}
+
+function calcBelt(raw = {}) {
+  const mode = BELT_MODES.includes(raw.mode) ? raw.mode : 'length';
+  const { values: v, errors } = readAll(raw, ['pitch', 'teeth1', 'teeth2', mode === 'length' ? 'centre' : 'beltTeeth']);
+  if (errors.length) return { ok: false, errors };
+  const { pitch, teeth1, teeth2 } = v;
+  const minCentre = minCentreDistance(teeth1, teeth2, pitch);
+  const shortest = beltTeethForCentre(pitch, teeth1, teeth2, minCentre);
+  let centre, beltTeeth;
+  if (mode === 'length') {
+    centre = v.centre;
+    if (!(centre > minCentre)) return { ok: false, errors: [`At ${fmt(centre, 2)} mm the pulleys overlap. The centre distance must be more than ${fmt(minCentre, 2)} mm, where their pitch circles touch.`] };
+    beltTeeth = beltTeethForCentre(pitch, teeth1, teeth2, centre);
+  } else {
+    beltTeeth = v.beltTeeth;
+    if (!(beltTeeth > shortest + 1e-9)) return { ok: false, errors: [`A ${beltTeeth}-tooth belt is too short for these pulleys: the shortest belt that goes round them has ${Math.floor(shortest) + 1} teeth.`] };
+    centre = centreForBeltTeeth(pitch, teeth1, teeth2, beltTeeth);
+    if (centre === null) return { ok: false, errors: [NOT_FINITE] };
+  }
+  const mesh = teethInMesh(pitch, teeth1, teeth2, centre);
+  const out = {
+    centre, beltTeeth, beltLength: beltTeeth * pitch, minCentre, teethInMesh: mesh,
+    pitchDiameter1: pitchDiameter(teeth1, pitch), pitchDiameter2: pitchDiameter(teeth2, pitch),
+    ratio: Math.max(teeth1, teeth2) / Math.min(teeth1, teeth2)
+  };
+  if (!allFinite(out)) return { ok: false, errors: [NOT_FINITE] };
+  const loops = [];
+  if (mode === 'length') {
+    const exact = Math.abs(beltTeeth - Math.round(beltTeeth)) < 1e-6;
+    const candidates = exact ? [Math.round(beltTeeth)] : [Math.floor(beltTeeth), Math.ceil(beltTeeth)];
+    for (const n of candidates) {
+      if (n <= shortest + 1e-9) continue;
+      const c = centreForBeltTeeth(pitch, teeth1, teeth2, n);
+      if (c !== null && Number.isFinite(c)) loops.push({ teeth: n, length: n * pitch, centre: c, shift: c - centre });
+    }
+  }
+  const notes = [];
+  if (mesh < 6) notes.push(`Only ${fmt(mesh, 1)} teeth are in mesh on the smaller pulley; SDP/SI recommends at least 6.`);
+  if (mode === 'centre' || Math.abs(beltTeeth - Math.round(beltTeeth)) < 1e-6) {   } else notes.push('A closed belt has a whole number of teeth: pick one of the belts below and set the centre distance it needs.');
+  return { ok: true, mode, pitch, teeth1, teeth2, ...out, loops, notes };
+}
+
+function calcFlow(raw = {}) {
+  const { values: v, errors } = readAll(raw, ['flow', 'width', 'layer', 'filament', 'nozzle']);
+  if (errors.length) return { ok: false, errors };
+  if (v.layer > v.width) return { ok: false, errors: [`A ${fmt(v.layer)} mm layer is taller than the ${fmt(v.width)} mm line is wide: check the two values.`] };
+  const section = crossSection(v.width, v.layer);
+  const speed = topSpeedForFlow(v.flow, v.width, v.layer);
+  const feed = filamentFeedForFlow(v.flow, v.filament);
+  const limit = klipperCrossSectionLimit(v.nozzle);
+  const out = { crossSection: section, speed, speedPerMin: speed * 60, filamentFeed: feed, klipperLimit: limit };
+  if (!allFinite(out)) return { ok: false, errors: [NOT_FINITE] };
+  const notes = [];
+  if (section > limit) notes.push(`This line (${fmt(section, 3)} mm²) is above Klipper's default max_extrude_cross_section for a ${fmt(v.nozzle)} mm nozzle (4 × ${fmt(v.nozzle)}² = ${fmt(limit, 3)} mm²); Klipper refuses such moves unless the limit is raised.`);
+  if (v.width < v.nozzle * 0.6) notes.push('The line is much narrower than the nozzle; check the line width.');
+  return { ok: true, ...v, ...out, notes };
+}
+
+const PROJECT_FORMAT = 'hawkridge-motioncalc-project';
+const PROJECT_KEYS = Object.freeze(Object.fromEntries(Object.entries(DEFAULTS).map(([k, o]) => [k, Object.keys(o)])));
+function normalizeInputs(inputs) {
+  const out = {};
+  for (const [group, keys] of Object.entries(PROJECT_KEYS)) {
+    const src = inputs && typeof inputs[group] === 'object' && inputs[group] !== null ? inputs[group] : {};
+    out[group] = {};
+    for (const key of keys) {
+      const value = src[key];
+      out[group][key] = (typeof value === 'string' || typeof value === 'number') && String(value).length <= 40 ? String(value) : DEFAULTS[group][key];
+    }
+  }
+  if (!AXES.includes(out.axis.axis)) out.axis.axis = 'X';
+  if (!DRIVES.includes(out.axis.drive)) out.axis.drive = 'belt';
+  if (!FIRMWARES.includes(out.extruder.firmware)) out.extruder.firmware = 'klipper';
+  if (!BELT_MODES.includes(out.belt.mode)) out.belt.mode = 'length';
+  return out;
+}
+const defaultInputs = () => normalizeInputs({});
+function exportProject(inputs, name = '') {
+  return JSON.stringify({ format: PROJECT_FORMAT, version: 1, name: String(name).slice(0, 60), inputs: normalizeInputs(inputs) }, null, 2);
+}
+function importProject(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('That file is not a MotionCalc project (not JSON).'); }
+  if (!data || data.format !== PROJECT_FORMAT || data.version !== 1 || typeof data.inputs !== 'object' || data.inputs === null) throw new Error('That file is not a MotionCalc project.');
+  return { name: typeof data.name === 'string' ? data.name.slice(0, 60) : '', inputs: normalizeInputs(data.inputs) };
+}
+
+function summaryLines(inputs) {
+  const i = normalizeInputs(inputs);
+  const a = calcAxis(i.axis), e = calcExtruder(i.extruder), b = calcBelt(i.belt), f = calcFlow(i.flow);
+  const rows = [];
+  rows.push(['Axis', a.ok ? `${a.axis}: ${a.how}; rotation_distance ${fmt(a.rotationDistance, 4)} mm, ${fmt(a.stepsPerMm, 3)} steps/mm (${i.axis.fullSteps} full steps, ${i.axis.microsteps} microsteps${a.gearText ? `, gear ${a.gearText}` : ''})` : a.errors.join(' ')]);
+  rows.push(['Extruder', e.ok ? (e.firmware === 'klipper' ? `rotation_distance ${fmt(e.previous, 3)} → ${fmt(e.value, 3)} (${fmt(e.actual, 2)} of ${fmt(e.requested, 2)} mm)` : `E steps/mm ${fmt(e.previous, 2)} → ${fmt(e.value, 2)} (${fmt(e.actual, 2)} of ${fmt(e.requested, 2)} mm)`) : e.errors.join(' ')]);
+  rows.push(['Belt', b.ok ? `${b.teeth1}T + ${b.teeth2}T, ${fmt(b.pitch, 3)} mm pitch: centre ${fmt(b.centre, 2)} mm, belt ${fmt(b.beltLength, 2)} mm (${fmt(b.beltTeeth, 2)} teeth)` : b.errors.join(' ')]);
+  rows.push(['Flow', f.ok ? `${fmt(f.flow, 2)} mm³/s at ${fmt(f.width, 3)} × ${fmt(f.layer, 3)} mm: ${fmt(f.speed, 1)} mm/s, filament ${fmt(f.filamentFeed, 2)} mm/s` : f.errors.join(' ')]);
+  return rows;
+}
+
+const LIBRARY = Object.freeze({ MOTORS, BELTS, SCREWS, GEARS });
+
+
+const MOTION_PRO_FEATURES = Object.freeze([
+  { key: 'profiles', title: 'Saved machine profiles', text: 'Keep the settings of each printer or CNC machine under a name in this browser and switch between them.' },
+  { key: 'sheet', title: 'Printable summary sheet', text: 'One page with every result, the Klipper and Marlin lines and the sources, ready to print or save as PDF.' }
+]);
+const MOTION_FREE = Object.freeze(['axis', 'extruder', 'belt', 'flow', 'projects']);
+
+function canUseMotion(key, pro) {
+  if (MOTION_FREE.includes(key)) return true;
+  if (!MOTION_PRO_FEATURES.some(f => f.key === key)) throw new Error(`Unknown feature: ${key}`);
+  return pro === true;
+}
+
+const PROFILES_KEY = 'hawkridge.motioncalc.profiles.v1';
+const MAX_PROFILES = 50;
+function readProfiles(storage) {
+  try {
+    const raw = storage?.getItem(PROFILES_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(list)) return [];
+    return list.filter(p => p && typeof p.name === 'string' && p.name.trim() && typeof p.inputs === 'object' && p.inputs !== null)
+      .slice(0, MAX_PROFILES).map(p => ({ name: p.name.trim().slice(0, 40), savedAt: typeof p.savedAt === 'string' ? p.savedAt : '', inputs: normalizeInputs(p.inputs) }));
+  } catch { return []; }
+}
+function saveProfile(storage, name, inputs, now = () => new Date().toISOString()) {
+  const clean = String(name ?? '').trim().slice(0, 40);
+  if (!clean) throw new Error('Give the profile a name.');
+  const list = readProfiles(storage).filter(p => p.name !== clean);
+  if (list.length >= MAX_PROFILES) throw new Error(`At most ${MAX_PROFILES} profiles; delete one first.`);
+  list.push({ name: clean, savedAt: now(), inputs: normalizeInputs(inputs) });
+  list.sort((a, b) => a.name.localeCompare(b.name));
+  storage.setItem(PROFILES_KEY, JSON.stringify(list));
+  return list;
+}
+function deleteProfile(storage, name) {
+  const list = readProfiles(storage).filter(p => p.name !== name);
+  storage.setItem(PROFILES_KEY, JSON.stringify(list));
+  return list;
+}
+
+const TEXTS = Object.freeze({ empty: '', malformed: '', storedUnchecked: '', storedInvalid: '', activeStatus: '', freeStatus: '', noticeTail: '', removed: '', activated: '', removeConfirm: '', expired: null });
+
+function createEntitlement({ mode = 'locked' } = {}) {
+  return Object.freeze({
+    mode,
+    adapterName: 'none',
+    texts: TEXTS,
+    acceptsKeys: false,
+    isPro: () => true,
+    feature: () => 'on',
+    async refresh() { return { active: true, stored: false, expired: false, reason: '' }; },
+    storedProblem: () => '',
+    hasStoredKey: () => false,
+    async activate() { return { valid: false, reason: '' }; },
+    deactivate: () => true
+  });
+}
+
+function adapterFor(name) { return { name: String(name), acceptsKeys: false, validate: () => ({ valid: false, reason: '' }) }; }
+
+function renderProPanel() {}
+function showPassMessage() {}
+
+function showEdition(entitlement, version, el) {
+  document.documentElement.dataset.edition = 'free';
+  if (el) el.textContent = `FREE · V${version}`;
+}
+
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+const feature = () => entitlement.feature();
+
+let inputs = defaultInputs();
+let calcCount = 0;
+
+const DRIVE_LABELS = { belt: 'Belt and pulley', screw: 'Lead screw or threaded rod', hobbed: 'Extruder drive gear', rd: 'Rotation distance known', steps: 'Steps per mm known' };
+
+function option(value, label) { return `<option value="${esc(value)}">${esc(label)}</option>`; }
+function fillStatic() {
+  ui('drive-radios').innerHTML = DRIVES.map(d => `<label for="drive-${d}"><input type="radio" name="drive" id="drive-${d}" value="${d}" data-group="axis" data-key="drive"> ${esc(DRIVE_LABELS[d])}</label>`).join('');
+  ui('axis-microsteps').innerHTML = MICROSTEPS.map(m => option(String(m), m === 1 ? '1 (full steps)' : String(m))).join('');
+  ui('axis-motor').innerHTML = MOTORS.map(m => option(String(m.fullSteps), `${m.id}° motor`)).join('') + option('', 'Other');
+  const belts = BELTS.map(b => option(String(b.pitch), b.label)).join('') + option('', 'Other');
+  ui('axis-beltPreset').innerHTML = belts;
+  ui('belt-preset').innerHTML = belts;
+  ui('axis-screwPreset').innerHTML = SCREWS.map(s => option(s.id, s.label)).join('') + option('', 'Other');
+  ui('axis-gearPreset').innerHTML = GEARS.map(g => option(g.ratio, g.label)).join('') + option('other', 'Other');
+  ui('belt-tnote').textContent = T_SERIES_NOTE;
+  const used = {};
+  for (const f of Object.values(FORMULA_SOURCES)) (used[f.source] ||= []).push(f);
+  ui('sources').innerHTML = Object.values(SOURCES).map(s => `<li><a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.title)}</a>
+    <ul>${(used[s.id] || []).map(f => `<li><span class="mono-inline">${esc(f.where)}</span>: ${esc(f.text)}</li>`).join('')}</ul></li>`).join('');
+}
+
+function syncPresets() {
+  const a = inputs.axis;
+  ui('axis-motor').value = MOTORS.some(m => String(m.fullSteps) === a.fullSteps) ? a.fullSteps : '';
+  ui('axis-beltPreset').value = BELTS.some(b => String(b.pitch) === a.pitch) ? a.pitch : '';
+  ui('belt-preset').value = BELTS.some(b => String(b.pitch) === inputs.belt.pitch) ? inputs.belt.pitch : '';
+  const screw = SCREWS.find(s => String(s.pitch) === a.screwPitch && String(s.starts) === a.starts);
+  ui('axis-screwPreset').value = screw ? screw.id : '';
+  ui('axis-gearPreset').value = GEARS.some(g => g.ratio === a.gear.trim()) ? a.gear.trim() : 'other';
+}
+function writeFields() {
+  for (const el of document.querySelectorAll('[data-group]')) {
+    const value = inputs[el.dataset.group][el.dataset.key];
+    if (el.type === 'radio') el.checked = el.value === value;
+    else if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === value)) el.value = el.options[0].value;
+    else el.value = value;
+  }
+  syncPresets();
+}
+function showSections() {
+  for (const el of document.querySelectorAll('.drive-fields')) el.hidden = el.dataset.drive !== inputs.axis.drive;
+  for (const el of document.querySelectorAll('.fw-only')) el.hidden = el.dataset.fw !== inputs.extruder.firmware;
+  for (const el of document.querySelectorAll('.belt-only')) el.hidden = el.dataset.mode !== inputs.belt.mode;
+}
+
+const figure = (label, value, unit = '', id = '') => `<div class="fig"${id ? ` id="${id}"` : ''}><dt>${esc(label)}</dt><dd><strong>${esc(value)}</strong>${unit ? ` <span class="unit">${esc(unit)}</span>` : ''}</dd></div>`;
+const errorsHtml = errors => `<div class="errors" role="alert">${errors.map(e => `<p>${esc(e)}</p>`).join('')}</div>`;
+const notesHtml = notes => notes.length ? `<div class="notes">${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : '';
+const code = (title, lines) => `<div class="code"><span class="code-title">${esc(title)}</span><pre>${esc(lines.join('\n'))}</pre></div>`;
+
+function renderAxis() {
+  const r = calcAxis(inputs.axis);
+  const box = ui('axis-out');
+  if (!r.ok) { box.innerHTML = errorsHtml(r.errors); return; }
+  box.innerHTML = `<dl class="figs">
+      ${figure('rotation_distance', fmt(r.wholeNumber ?? r.rotationDistance, 4), 'mm', 'axis-rd')}
+      ${figure('Steps per mm', fmt(r.stepsPerMm, 3), '', 'axis-steps')}
+      ${figure('One microstep', fmt(r.micronsPerMicrostep, 3), 'µm')}
+      ${figure('One full step', fmt(r.micronsPerFullStep, 2), 'µm')}
+    </dl>
+    <p class="how mono-inline">${esc(r.how)}${r.gearText ? ` · gear ${esc(r.gearText)}` : ''}</p>
+    ${code(r.axis === 'E' ? 'Klipper [extruder]' : `Klipper [stepper_${r.axis.toLowerCase()}]`, r.klipper)}
+    ${code('Marlin', r.marlin)}
+    ${notesHtml(r.notes)}`;
+}
+function renderExtruder() {
+  const r = calcExtruder(inputs.extruder);
+  const box = ui('extruder-out');
+  if (!r.ok) { box.innerHTML = errorsHtml(r.errors); return; }
+  const klipper = r.firmware === 'klipper';
+  const pct = r.change * 100;
+  box.innerHTML = `<dl class="figs">
+      ${figure('Extruded', fmt(r.actual, 2), `of ${fmt(r.requested, 2)} mm`)}
+      ${figure(klipper ? 'New rotation_distance' : 'New E steps per mm', fmt(r.value, klipper ? 3 : 2), klipper ? 'mm' : '', 'extruder-new')}
+      ${figure('Change', `${pct >= 0 ? '+' : ''}${fmt(pct, 2)}`, '%')}
+    </dl>
+    ${code(klipper ? 'Klipper [extruder]' : 'Marlin', r.lines)}
+    ${notesHtml(r.notes)}`;
+}
+function renderBelt() {
+  const r = calcBelt(inputs.belt);
+  const box = ui('belt-out');
+  if (!r.ok) { box.innerHTML = errorsHtml(r.errors); return; }
+  const loops = r.loops.length ? `<div class="table-wrap"><table id="belt-loops"><caption>Closed belts</caption><thead><tr><th scope="col">Teeth</th><th scope="col">Length</th><th scope="col">Centre</th><th scope="col">Change</th></tr></thead><tbody>${r.loops.map(l => `<tr><td>${l.teeth}</td><td>${fmt(l.length, 2)} mm</td><td>${fmt(l.centre, 2)} mm</td><td>${l.shift >= 0 ? '+' : ''}${fmt(l.shift, 2)} mm</td></tr>`).join('')}</tbody></table></div>` : '';
+  box.innerHTML = `<dl class="figs">
+      ${figure('Belt length', fmt(r.beltLength, 2), `mm · ${fmt(r.beltTeeth, 2)} teeth`, 'belt-length')}
+      ${figure('Centre distance', fmt(r.centre, 2), 'mm', 'belt-centre-out')}
+      ${figure('Pitch diameters', `${fmt(r.pitchDiameter1, 2)} / ${fmt(r.pitchDiameter2, 2)}`, 'mm')}
+      ${figure('Teeth in mesh (small pulley)', fmt(r.teethInMesh, 1))}
+      ${figure('Ratio', `${fmt(r.ratio, 3)} : 1`)}
+      ${figure('Shortest centre distance', fmt(r.minCentre, 2), 'mm')}
+    </dl>
+    ${loops}
+    ${notesHtml(r.notes)}`;
+}
+function renderFlow() {
+  const r = calcFlow(inputs.flow);
+  const box = ui('flow-out');
+  if (!r.ok) { box.innerHTML = errorsHtml(r.errors); return; }
+  box.innerHTML = `<dl class="figs">
+      ${figure('Top speed', fmt(r.speed, 1), 'mm/s', 'flow-speed')}
+      ${figure('As a feed rate', `F${fmt(r.speedPerMin, 0)}`, 'mm/min')}
+      ${figure('Filament feed', fmt(r.filamentFeed, 2), 'mm/s')}
+      ${figure('Line cross section', fmt(r.crossSection, 4), 'mm²')}
+      ${figure('Klipper default limit', fmt(r.klipperLimit, 3), 'mm²')}
+    </dl>
+    <p id="flow-safe" class="micro tight">This top speed divides the flow by line width × layer height, a rectangle, as Klipper's cross-section limit is defined. Slicers draw the line with rounded sides, a smaller cross section, so they reach the same flow at a higher speed: the figure here is on the safe side, and a slicer's own limit will be somewhat higher (about 10 % for 0.45 × 0.2).</p>
+    ${notesHtml(r.notes)}`;
+}
+const RENDER = { axis: renderAxis, extruder: renderExtruder, belt: renderBelt, flow: renderFlow };
+function renderGroup(group) {
+  RENDER[group]();
+  calcCount++;
+  document.documentElement.dataset.calc = String(calcCount);
+}
+function renderAllResults() { for (const g of Object.keys(RENDER)) renderGroup(g); }
+
+function renderProControls() {
+  const state = feature();
+  const box = ui('pro-controls');
+  if (state === 'hidden') { box.innerHTML = ''; return; }
+  const list = readProfiles(storage);
+  box.innerHTML = `<fieldset class="group"><legend>Machine profiles</legend>
+      <div class="row2">
+        <label class="field" for="profile-name"><span>Name</span><input id="profile-name" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Voron 2.4"></label>
+        <div class="button-row end"><button type="button" id="profile-save">Save profile</button></div>
+      </div>
+      <div class="row2">
+        <label class="field" for="profile-list"><span>Saved in this browser</span><select id="profile-list">${list.length ? list.map(p => option(p.name, p.name)).join('') : option('', 'none yet')}</select></label>
+        <div class="button-row end"><button type="button" id="profile-load" class="quiet"${list.length ? '' : ' disabled'}>Load</button><button type="button" id="profile-delete" class="quiet"${list.length ? '' : ' disabled'}>Delete</button></div>
+      </div>
+    </fieldset>
+    <div class="button-row"><button type="button" id="print-sheet">Print summary sheet</button></div>`;
+}
+function renderPro() {
+  showEdition(entitlement, VERSION, ui('edition'));
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = MOTION_PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+  renderProControls();
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+function buildSheet() {
+  const name = ui('profile-name')?.value.trim() || '';
+  const rows = summaryLines(inputs);
+  const a = calcAxis(inputs.axis);
+  ui('sheet').innerHTML = `<h2>MotionCalc summary${name ? ` · ${esc(name)}` : ''}</h2>
+    <p class="micro">${esc(new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))} · Hawkridge apps</p>
+    <table><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+    ${a.ok ? `${code('Klipper', a.klipper)}${code('Marlin', a.marlin)}` : ''}
+    <p class="micro">Sources: ${Object.values(SOURCES).map(s => esc(s.title)).join('; ')}.</p>`;
+}
+
+function setInput(group, key, value) {
+  inputs[group][key] = value;
+  if (['drive', 'firmware', 'mode'].includes(key)) showSections();
+  syncPresets();
+  renderGroup(group);
+}
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.dataset.group || el.type === 'radio') return;
+  setInput(el.dataset.group, el.dataset.key, el.value);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.group) { if (el.type !== 'radio' || el.checked) setInput(el.dataset.group, el.dataset.key, el.value); return; }
+  const preset = el.dataset.preset;
+  if (preset === 'motor' && el.value) setField('axis', 'fullSteps', el.value);
+  else if (preset === 'axisBelt' && el.value) setField('axis', 'pitch', el.value);
+  else if (preset === 'beltBelt' && el.value) setField('belt', 'pitch', el.value);
+  else if (preset === 'screw' && el.value) { const s = SCREWS.find(x => x.id === el.value); inputs.axis.starts = String(s.starts); ui('axis-starts').value = inputs.axis.starts; setField('axis', 'screwPitch', String(s.pitch)); }
+  else if (preset === 'gear' && el.value !== 'other') setField('axis', 'gear', el.value);
+  else if (preset) { const target = { motor: 'axis-fullSteps', axisBelt: 'axis-pitch', beltBelt: 'belt-pitch', screw: 'axis-screwPitch', gear: 'axis-gear' }[preset]; ui(target)?.focus(); }
+  else if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => {
+      const project = importProject(text);
+      inputs = project.inputs;
+      writeFields(); showSections(); renderAllResults();
+      message(`Project${project.name ? ` "${project.name}"` : ''} opened.`);
+    }).catch(error => message(error.message, true)).finally(() => { el.value = ''; });
+  }
+});
+function setField(group, key, value) {
+  ui(`${group}-${key}`).value = value;
+  setInput(group, key, value);
+}
+function message(text, warn = false) { const el = ui('project-msg'); el.textContent = text; el.classList.toggle('warn', warn); }
+function saveBytes(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const actions = {
+  'save-project': () => { saveBytes(new TextEncoder().encode(exportProject(inputs)), 'motioncalc-project.json', 'application/json'); message('Project saved as a file.'); },
+  'open-project': () => ui('project-file').click(),
+  'reset-all': () => { inputs = defaultInputs(); writeFields(); showSections(); renderAllResults(); message('Back to the starting values.'); },
+  'open-pro': () => openPro(),
+  'close-pro': () => ui('pro-dialog').close(),
+  'profile-save': () => {
+    if (!canUseMotion('profiles', isPro())) return openPro('profiles');
+    try { saveProfile(storage, ui('profile-name').value, inputs); const name = ui('profile-name').value.trim(); renderProControls(); ui('profile-list').value = name; message(`Profile "${name}" saved in this browser.`); }
+    catch (error) { message(`Not saved: ${error.message}`, true); }
+  },
+  'profile-load': () => {
+    const p = readProfiles(storage).find(x => x.name === ui('profile-list').value);
+    if (!p) return;
+    inputs = normalizeInputs(p.inputs); writeFields(); showSections(); renderAllResults();
+    ui('profile-name').value = p.name; message(`Profile "${p.name}" loaded.`);
+  },
+  'profile-delete': () => { const name = ui('profile-list').value; deleteProfile(storage, name); renderProControls(); message(`Profile "${name}" deleted.`); },
+  'print-sheet': () => { if (!canUseMotion('sheet', isPro())) return openPro('sheet'); buildSheet(); window.print(); },
+};
+function afterProChange(text) { renderPro(); message(text); }
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+window.addEventListener('beforeprint', () => { if (isPro()) buildSheet(); });
+
+fillStatic();
+writeFields();
+showSections();
+renderPro();
+renderAllResults();
+document.documentElement.dataset.ready = 'true';
+entitlement.refresh().then(() => renderPro()).catch(() => {});
+</script>
+</body>
+</html>

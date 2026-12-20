@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="FitGauge: print a peg and a plate of labelled holes to find the clearance your printer needs, then keep that value in your browser. Round peg, square peg and print-in-place pins. Runs in your browser.">
+  <title>FitGauge — clearance test generator · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+
+/* FitGauge — light engineer style on the shared tokens. */
+.fg{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.fg *{box-sizing:border-box}
+.fg [hidden]{display:none!important}
+.fg .mono{font-family:var(--mono);font-size:11px;letter-spacing:.6px;color:var(--muted)}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--surface);border:1px solid var(--accent);padding:6px 10px;z-index:5}
+.skip-link:focus{left:8px}
+.fg-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+.fg-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.fg-brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.fg-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fg button,.fg select,.fg input{font:inherit;color:inherit}
+.fg button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;min-height:34px}
+.fg button:hover:not(:disabled){background:var(--accent);color:#fff}
+.fg button:disabled{opacity:.5;cursor:default}
+.fg button.quiet{border-color:var(--border);color:var(--text)}
+.fg button:focus-visible,.fg select:focus-visible,.fg input:focus-visible,#view:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fg-main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"controls preview preview" "controls exports yours";gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.panel{border:1px solid var(--border);background:var(--surface);padding:16px;min-width:0}
+.controls{grid-area:controls;display:grid;gap:14px;align-content:start}
+.preview{grid-area:preview;display:grid;gap:8px;align-content:start}
+.exports{grid-area:exports}
+.exports h2{font-size:15px;margin:0 0 10px}
+.field{display:grid;gap:4px}
+.field>span,.inline>span,legend{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.fg select,.fg input[type=number],.fg input[type=text],.fg textarea{border:1px solid var(--border);background:#fff;padding:6px 8px;border-radius:var(--radius);width:100%;max-width:100%;min-height:34px}
+.fg textarea{font-family:var(--mono);font-size:12px}
+.group{border:1px solid var(--border);padding:10px 12px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
+.radio-row{display:flex;flex-wrap:wrap;gap:6px 16px}
+.check,.radio-row label{display:flex;gap:6px;align-items:center}
+.inline{display:flex;gap:6px;align-items:center}
+.inline select{width:auto}
+.notes{font-size:12px;color:var(--muted);display:grid;gap:4px}
+.notes p{margin:0}
+.notes .warn{color:var(--red)}
+.preview-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#view{width:100%;height:min(52vh,500px);min-height:300px;border:1px solid var(--border);background:#fbfaf6;touch-action:none;display:block;cursor:grab}
+.status{margin:0}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.micro{font-size:12px;color:var(--muted);margin:10px 0 0}
+.pro-controls{display:grid;gap:10px}
+.pro-controls:empty{display:none}
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:min(520px,calc(100vw - 32px));padding:20px;border-radius:var(--radius)}
+dialog::backdrop{background:rgba(42,36,31,.35)}
+dialog h2{margin:0 0 6px;font-size:18px}
+.fg-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 24px 32px;font-size:12px;color:var(--muted);max-width:1400px;margin:0 auto}
+@media(max-width:860px){.fg-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "exports" "yours" "controls";padding:12px}.fg-header{padding:12px}#view{height:46vh}}
+.yours{grid-area:yours;display:grid;gap:10px;align-content:start}
+.yours h2{font-size:15px;margin:0}
+.radio-col{display:grid;gap:6px}
+.radio-col label{display:flex;gap:8px;align-items:center}
+.tight{margin:0}
+.plan-line{margin:0;overflow-wrap:anywhere}
+.pick-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+.pick-row .field{flex:1 1 240px;min-width:0}
+.your-fit{border-left:2px solid var(--accent);padding:2px 0 2px 10px;display:grid;gap:6px}
+.your-fit p{margin:0}
+.your-value strong{font-family:var(--mono);font-size:18px;color:var(--accent);margin:0 4px}
+</style>
+</head>
+<body class="fg">
+  <a class="skip-link" href="#controls">Skip to settings</a>
+  <header class="fg-header">
+    <div class="fg-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>FitGauge</h1></div>
+    <div class="fg-header-right"><span id="edition" class="mono"></span></div>
+  </header>
+  
+  <main class="fg-main">
+    <section id="controls" class="panel controls" aria-label="Settings" tabindex="-1">
+      <fieldset class="group"><legend>Test</legend>
+        <div class="radio-col" role="radiogroup" aria-label="Test type">
+          <label for="mode-round"><input type="radio" name="mode" id="mode-round" value="round" checked> Round peg and holes</label>
+          <label for="mode-square"><input type="radio" name="mode" id="mode-square" value="square"> Square peg and holes</label>
+          <label for="mode-pip"><input type="radio" name="mode" id="mode-pip" value="pip"> Print-in-place pins</label>
+        </div>
+        <p id="mode-help" class="micro tight"></p>
+      </fieldset>
+      <fieldset class="group"><legend>Sizes (mm)</legend><div id="dims" class="dims"></div><p id="plan-line" class="plan-line mono"></p></fieldset>
+      <div id="pro-controls" class="pro-controls"></div>
+      <div id="notes" class="notes" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel preview" aria-label="Preview">
+      <div class="preview-bar">
+        <label class="check" for="show-labels"><input type="checkbox" id="show-labels" checked> Labels dark</label>
+        <button id="reset-view" type="button" class="quiet">Reset view</button>
+      </div>
+      <canvas id="view" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn; mouse wheel or plus and minus to zoom."></canvas>
+      <p id="status" class="status mono" aria-live="polite">Loading the geometry engine…</p>
+    </section>
+    <section class="panel exports" aria-label="Download">
+      <h2>Download</h2>
+      <div class="button-row">
+        <button id="dl-stl" type="button" disabled>Plate + peg STL</button>
+        <button id="dl-strip" type="button" disabled>Quick strip STL</button>
+        <span id="slot-3mf"></span>
+      </div>
+      <p class="micro">Every hole is the nominal size plus twice the clearance on its label: the label is the gap on each side, so the 0.20 hole of a 10 mm peg is 10.40 mm across. The peg is printed at the nominal size. Print the plate flat, top face up, and the peg standing up (print-in-place pins print in their holes), with the settings you use for real parts. The quick strip is three holes around 0.20 mm (or around your clearance) for a five-minute check. Printers, filaments and other makers' parts vary, so treat the result as a starting point for this printer and this filament.</p>
+    </section>
+    <section class="panel yours" aria-labelledby="yours-title">
+      <h2 id="yours-title">Your clearance</h2>
+      <p id="pick-help" class="micro tight"></p>
+      <div class="pick-row">
+        <label class="field" for="pick"><span id="pick-label">Tightest hole the peg goes through</span><select id="pick"></select></label>
+        <button id="save-fit" type="button">Save as your clearance</button>
+      </div>
+      <div id="your-fit" class="your-fit" aria-live="polite"></div>
+    </section>
+  </main>
+  
+  <footer class="fg-footer"><span>FitGauge · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"fitgauge","edition":"free"});
+const G = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+  C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+  G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.####'],
+  H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  I: ['.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  J: ['..###', '...#.', '...#.', '...#.', '...#.', '#..#.', '.##..'],
+  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+  Q: ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
+  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  V: ['#...#', '#...#', '#...#', '#...#', '#...#', '.#.#.', '..#..'],
+  W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '#.#.#', '.#.#.'],
+  X: ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
+  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+  Z: ['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
+  0: ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
+  1: ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  2: ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+  3: ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+  4: ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+  5: ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+  6: ['.###.', '#....', '#....', '####.', '#...#', '#...#', '.###.'],
+  7: ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+  8: ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+  9: ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
+  '.': ['.....', '.....', '.....', '.....', '.....', '.##..', '.##..'],
+  '-': ['.....', '.....', '.....', '#####', '.....', '.....', '.....'],
+  '/': ['....#', '....#', '...#.', '..#..', '.#...', '#....', '#....'],
+  '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
+  ':': ['.....', '.##..', '.##..', '.....', '.##..', '.##..', '.....'],
+  '#': ['.#.#.', '.#.#.', '#####', '.#.#.', '#####', '.#.#.', '.#.#.'],
+  ' ': ['.....', '.....', '.....', '.....', '.....', '.....', '.....']
+};
+
+function labelPixels(text) {
+  const rects = [];
+  [...text].forEach((ch, i) => {
+    const glyph = G[ch] || G[' '];
+    glyph.forEach((row, r) => {
+      let start = -1;
+      for (let c = 0; c <= 5; c++) {
+        const on = c < 5 && row[c] === '#';
+        if (on && start < 0) start = c;
+        if (!on && start >= 0) { rects.push({ x: i * 6 + start, y: 6 - r, w: c - start, h: 1 }); start = -1; }
+      }
+    });
+  });
+  return { rects, width: text.length * 6 - 1, height: 7 };
+}
+const FONT_CHARS = Object.keys(G).join('');
+
+
+const VERSION = '1.0';
+const MODES = Object.freeze(['round', 'square', 'pip']);
+const MODE_INFO = Object.freeze({
+  round: { name: 'Round peg', tag: 'D', size: 'Peg diameter', what: 'hole' },
+  square: { name: 'Square peg', tag: 'S', size: 'Peg width', what: 'hole' },
+  pip: { name: 'Print-in-place pins', tag: 'P', size: 'Pin diameter', what: 'pin' }
+});
+
+const RANGES = Object.freeze({
+  nominal: { min: 3, max: 25, step: 0.1, label: 'Nominal size' },
+  start: { min: -0.2, max: 0.8, step: 0.01, label: 'First clearance' },
+  end: { min: -0.2, max: 1, step: 0.01, label: 'Last clearance' },
+  step: { min: 0.01, max: 0.2, step: 0.01, label: 'Step' },
+  thickness: { min: 2, max: 8, step: 0.1, label: 'Plate thickness' },
+  capGap: { min: 0.2, max: 0.6, step: 0.01, label: 'Gap under the cap' }
+});
+const PIP_LIMITS = Object.freeze({ startMin: 0.05, nominalMax: 12 });
+const MIN_HOLES = 2;
+const MAX_HOLES = 16;
+const MAX_EXTRA_SIZES = 4;
+
+const MODE_DEFAULTS = Object.freeze({
+  round: Object.freeze({ nominal: 10, start: 0, end: 0.5, step: 0.05 }),
+  square: Object.freeze({ nominal: 10, start: 0, end: 0.5, step: 0.05 }),
+  pip: Object.freeze({ nominal: 6, start: 0.1, end: 0.5, step: 0.1 })
+});
+const DEFAULTS = Object.freeze({ mode: 'round', ...MODE_DEFAULTS.round, thickness: 3, capGap: 0.3, extra: [] });
+
+const WEB = 2.5;
+const MARGIN = 4;
+const PIXEL = 0.5;
+const LABEL_GAP = 1.2;
+const LABEL_SPACE = 3;
+const ENGRAVE = 0.6;
+const PEG_EXTRA = 10;
+const PEG_GAP = 6;
+const CHAMFER = 0.4;
+const CAP_H = 1.6;
+const CAP_LIP = 1.2;
+const MAX_ROW = 170;
+const CORNER = 2;
+
+const round2 = v => Math.round(v * 100) / 100;
+const round1 = v => Math.round(v * 10) / 10;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const num = (v, fallback) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Number(v) : fallback);
+
+function formatClearance(c) {
+  const s = round2(c).toFixed(2);
+  return s === '-0.00' ? '0.00' : s;
+}
+const formatSize = v => (Number.isInteger(round1(v)) ? String(round1(v)) : round1(v).toFixed(1));
+
+function normalizeParams(input = {}) {
+  const notes = [];
+  const mode = MODES.includes(input.mode) ? input.mode : DEFAULTS.mode;
+  const d = MODE_DEFAULTS[mode];
+  const pip = mode === 'pip';
+  const p = { mode };
+  const nomMax = pip ? PIP_LIMITS.nominalMax : RANGES.nominal.max;
+  p.nominal = round1(clamp(num(input.nominal, d.nominal), RANGES.nominal.min, nomMax));
+  const startMin = pip ? PIP_LIMITS.startMin : RANGES.start.min;
+  let start = round2(clamp(num(input.start, d.start), startMin, RANGES.start.max));
+  let end = round2(clamp(num(input.end, d.end), pip ? PIP_LIMITS.startMin : RANGES.end.min, RANGES.end.max));
+  if (end < start) { [start, end] = [end, start]; notes.push('The first clearance was larger than the last; they were swapped.'); }
+  p.start = start; p.end = end;
+  p.step = round2(clamp(num(input.step, d.step), RANGES.step.min, RANGES.step.max));
+  p.thickness = round1(clamp(num(input.thickness, DEFAULTS.thickness), RANGES.thickness.min, RANGES.thickness.max));
+  p.capGap = round2(clamp(num(input.capGap, DEFAULTS.capGap), RANGES.capGap.min, RANGES.capGap.max));
+  const extra = Array.isArray(input.extra) ? input.extra : [];
+  p.extra = [...new Set(extra.map(Number).filter(Number.isFinite).map(v => round1(clamp(v, RANGES.nominal.min, nomMax))))]
+    .filter(v => v !== p.nominal).slice(0, MAX_EXTRA_SIZES);
+  return { params: p, notes };
+}
+
+function clearances(p) {
+  const n = Math.floor((p.end - p.start) / p.step + 1e-6) + 1;
+  const count = clamp(n, MIN_HOLES, MAX_HOLES);
+  const list = Array.from({ length: count }, (_, i) => round2(p.start + i * p.step));
+  const notes = [];
+  if (n > MAX_HOLES) notes.push(`Only ${MAX_HOLES} steps fit on one plate: it goes from ${formatClearance(list[0])} to ${formatClearance(list.at(-1))} mm.`);
+  else if (n < MIN_HOLES) notes.push(`A plate needs at least two steps: it goes from ${formatClearance(list[0])} to ${formatClearance(list.at(-1))} mm.`);
+  else if (Math.abs(list.at(-1) - p.end) > 1e-6) notes.push(`${formatClearance(p.end)} is not a whole number of steps from ${formatClearance(p.start)}; the last ${MODE_INFO[p.mode].what} is ${formatClearance(list.at(-1))} mm.`);
+  return { list, notes };
+}
+
+function segments(r) { return clamp(4 * Math.ceil((Math.PI * Math.sqrt(Math.max(r, 0.1) / 0.004)) / 4), 64, 256); }
+
+function holeCircle(cx, cy, r, n = segments(r)) {
+  const R = r / Math.cos(Math.PI / n);
+  return Array.from({ length: n }, (_, k) => { const a = ((k + 0.5) * 2 * Math.PI) / n; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+}
+function pegCircle(cx, cy, r, n = segments(r)) {
+  return Array.from({ length: n }, (_, k) => { const a = (k * 2 * Math.PI) / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+}
+function square(cx, cy, s) {
+  const h = s / 2;
+  return [[cx - h, cy - h], [cx + h, cy - h], [cx + h, cy + h], [cx - h, cy + h]];
+}
+function roundedRect(x0, y0, x1, y1, r = CORNER, n = 8) {
+  const pts = [];
+  const corners = [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]];
+  for (const [cx, cy, a0] of corners) for (let i = 0; i <= n; i++) { const a = ((a0 + (90 * i) / n) * Math.PI) / 180; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return pts;
+}
+
+function placeLabel(text, cx, yTop) {
+  const { rects, width, height } = labelPixels(text);
+  const x0 = cx - (width * PIXEL) / 2, y0 = yTop - height * PIXEL;
+  return {
+    text, x: x0, y: y0, w: width * PIXEL, h: height * PIXEL,
+    rects: rects.map(r => ({ x: x0 + r.x * PIXEL, y: y0 + r.y * PIXEL, w: r.w * PIXEL, h: r.h * PIXEL }))
+  };
+}
+
+const holeSize = (nominal, c) => round2(nominal + 2 * c);
+
+function layoutPlate(input, { sizes = null, list = null } = {}) {
+  const { params: p, notes } = normalizeParams(input);
+  const cl = list ? { list: list.map(round2), notes: [] } : clearances(p);
+  notes.push(...cl.notes);
+  const all = sizes || [p.nominal, ...p.extra];
+  const pip = p.mode === 'pip';
+  const engrave = Math.min(ENGRAVE, p.thickness / 3);
+  const labelH = 7 * PIXEL;
+  const blocks = [];
+  let v = MARGIN, width = 0;
+  for (const nominal of all) {
+    const outer = c => (pip ? holeSize(nominal, c) + 2 * CAP_LIP : holeSize(nominal, c));
+    const featMax = Math.max(...cl.list.map(outer));
+    const labelW = Math.max(...cl.list.map(c => (formatClearance(c).length * 6 - 1) * PIXEL));
+    const pitch = Math.max(featMax + WEB, labelW + LABEL_SPACE);
+    const cols = clamp(Math.floor((MAX_ROW - 2 * MARGIN) / pitch), 1, cl.list.length);
+    const rows = Math.ceil(cl.list.length / cols);
+    const rowH = featMax + LABEL_GAP + labelH + WEB;
+    const header = { text: `${MODE_INFO[p.mode].tag}${formatSize(nominal)}`, v };
+    v += labelH + 2;
+    const items = cl.list.map((c, i) => {
+      const row = Math.floor(i / cols), col = i % cols;
+      const vc = v + row * rowH + featMax / 2;
+      return { nominal, c, col, row, u: MARGIN + pitch / 2 + col * pitch, vc, outer: outer(c) };
+    });
+    v += rows * rowH;
+    width = Math.max(width, 2 * MARGIN + cols * pitch);
+    blocks.push({ nominal, header, items, pitch, cols, rows });
+  }
+  const H = v - WEB + MARGIN, W = width;
+  const y = vv => H - vv;
+  const holes = [], labels = [], pins = [];
+  for (const b of blocks) {
+    labels.push({ ...placeLabel(b.header.text, MARGIN + (labelPixels(b.header.text).width * PIXEL) / 2, y(b.header.v)), kind: 'header', nominal: b.nominal });
+    for (const it of b.items) {
+      const cx = it.u, cy = y(it.vc), size = holeSize(it.nominal, it.c);
+      const shape = p.mode === 'square' ? square(cx, cy, size) : holeCircle(cx, cy, size / 2);
+      const index = holes.length;
+      holes.push({ index, nominal: it.nominal, c: it.c, x: cx, y: cy, size, shape, outer: it.outer });
+      labels.push({ ...placeLabel(formatClearance(it.c), cx, cy - it.outer / 2 - LABEL_GAP), kind: 'clearance', hole: index });
+      if (pip) {
+        const r = it.nominal / 2, top = p.thickness + p.capGap + CAP_H;
+        pins.push({ hole: index, x: cx, y: cy, r, capR: r + it.c + CAP_LIP, z0: 0, z1: top, capZ0: p.thickness + p.capGap, shape: pegCircle(cx, cy, r), cap: pegCircle(cx, cy, r + it.c + CAP_LIP) });
+      }
+    }
+  }
+  const pegs = [];
+  if (!pip) {
+    let x = MARGIN;
+    for (const nominal of all) {
+      const cx = x + nominal / 2, cy = -PEG_GAP - nominal / 2;
+      pegs.push({ nominal, x: cx, y: cy, z0: 0, z1: p.thickness + PEG_EXTRA, shape: p.mode === 'square' ? square(0, 0, nominal) : pegCircle(0, 0, nominal / 2) });
+      x += nominal + PEG_GAP;
+    }
+  }
+  return {
+    params: p, notes, engrave,
+    plate: { x0: 0, y0: 0, x1: W, y1: H, t: p.thickness, outline: roundedRect(0, 0, W, H) },
+    holes, labels, pegs, pins
+  };
+}
+
+function stripList(p, centre = 0.2) {
+  const lo = p.mode === 'pip' ? PIP_LIMITS.startMin : RANGES.start.min;
+  const c = round2(clamp(centre, lo + 0.1, RANGES.end.max - 0.1));
+  return [round2(c - 0.1), c, round2(c + 0.1)];
+}
+
+
+const FIT_PRO_FEATURES = Object.freeze([
+  { key: 'multi', title: 'Several sizes on one plate', text: 'Up to four more nominal sizes on the same plate, each with its own row of holes and its own peg.' },
+  { key: '3mf', title: 'Two-colour labels (3MF)', text: 'A 3MF with the plate, the labels and the pegs as separate objects, so the labels print in a second colour.' }
+]);
+const FIT_FREE_EXPORTS = Object.freeze(['stl', 'strip']);
+const FIT_FREE_DATA = Object.freeze(['projects', 'your-clearance']);
+
+function canUseFit(key, pro) {
+  if (FIT_FREE_EXPORTS.includes(key) || FIT_FREE_DATA.includes(key)) return true;
+  if (!FIT_PRO_FEATURES.some(f => f.key === key)) throw new Error(`Unknown feature: ${key}`);
+  return pro === true;
+}
+
+function effectiveFit(params, pro) {
+  return pro === true ? { ...params } : { ...params, extra: [] };
+}
+
+const FIT_PROJECT_FORMAT = 'hawkridge-fitgauge-project';
+function exportFitProject(params) {
+  const { params: p } = normalizeParams(params);
+  return JSON.stringify({ format: FIT_PROJECT_FORMAT, version: 1, params: p }, null, 2);
+}
+function importFitProject(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('That file is not a FitGauge project (not JSON).'); }
+  if (!data || data.format !== FIT_PROJECT_FORMAT || data.version !== 1 || typeof data.params !== 'object' || data.params === null) throw new Error('That file is not a FitGauge project.');
+  return normalizeParams(data.params).params;
+}
+
+const FIT_STORAGE_KEY = 'hawkridge.fit.v1';
+const FIT_LIMITS = Object.freeze({ min: -0.5, max: 2 });
+const FIT_MODES = ['round', 'square', 'pip'];
+
+function parseFit(raw) {
+  try {
+    const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!d || d.version !== 1 || typeof d.clearance !== 'number' || !Number.isFinite(d.clearance)) return null;
+    if (d.clearance < FIT_LIMITS.min || d.clearance > FIT_LIMITS.max) return null;
+    return {
+      version: 1,
+      clearance: Math.round(d.clearance * 100) / 100,
+      mode: FIT_MODES.includes(d.mode) ? d.mode : 'round',
+      nominal: typeof d.nominal === 'number' && Number.isFinite(d.nominal) ? d.nominal : null,
+      savedAt: typeof d.savedAt === 'string' ? d.savedAt.slice(0, 32) : ''
+    };
+  } catch { return null; }
+}
+
+function readFit(storage) {
+  try { return parseFit(storage?.getItem(FIT_STORAGE_KEY) ?? null); } catch { return null; }
+}
+
+function saveFit(storage, { clearance, mode, nominal }, now = Date.now()) {
+  const record = parseFit({ version: 1, clearance, mode, nominal, savedAt: new Date(now).toISOString() });
+  if (!record) throw new Error('That clearance cannot be saved.');
+  if (!storage) throw new Error('This browser does not allow saving.');
+  storage.setItem(FIT_STORAGE_KEY, JSON.stringify(record));
+  const back = readFit(storage);
+  if (!back || back.clearance !== record.clearance) throw new Error('This browser did not keep the value.');
+  return back;
+}
+
+function clearFit(storage) {
+  try { storage?.removeItem(FIT_STORAGE_KEY); } catch {   }
+  return readFit(storage) === null;
+}
+
+const TEXTS = Object.freeze({ empty: '', malformed: '', storedUnchecked: '', storedInvalid: '', activeStatus: '', freeStatus: '', noticeTail: '', removed: '', activated: '', removeConfirm: '', expired: null });
+
+function createEntitlement({ mode = 'locked' } = {}) {
+  return Object.freeze({
+    mode,
+    adapterName: 'none',
+    texts: TEXTS,
+    acceptsKeys: false,
+    isPro: () => true,
+    feature: () => 'on',
+    async refresh() { return { active: true, stored: false, expired: false, reason: '' }; },
+    storedProblem: () => '',
+    hasStoredKey: () => false,
+    async activate() { return { valid: false, reason: '' }; },
+    deactivate: () => true
+  });
+}
+
+function adapterFor(name) { return { name: String(name), acceptsKeys: false, validate: () => ({ valid: false, reason: '' }) }; }
+
+function renderProPanel() {}
+function showPassMessage() {}
+
+function showEdition(entitlement, version, el) {
+  document.documentElement.dataset.edition = 'free';
+  if (el) el.textContent = `FREE · V${version}`;
+}
+
+function boxMesh(x0, y0, z0, x1, y1, z1) {
+  const p = [x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1];
+  const f = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
+  return { positions: new Float32Array(p), indices: new Uint32Array(f) };
+}
+
+const DEFAULT_VIEW = Object.freeze({ yaw: -0.65, pitch: 0.62, zoom: 1 });
+const BG = [251, 250, 246];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+
+function rasterize(items, view, W, H, ss = 1) {
+  const w = W * ss, h = H * ss;
+  const color = new Uint8ClampedArray(w * h * 3);
+  for (let i = 0; i < w * h; i++) { color[i * 3] = BG[0]; color[i * 3 + 1] = BG[1]; color[i * 3 + 2] = BG[2]; }
+  const depth = new Float32Array(w * h).fill(Infinity);
+  if (items.length) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const it of items) for (let i = 0; i < it.positions.length; i += 3) for (let j = 0; j < 3; j++) {
+      const v = it.positions[i + j] + (it.offset?.[j] || 0);
+      if (v < min[j]) min[j] = v; if (v > max[j]) max[j] = v;
+    }
+    const c = min.map((v, j) => (v + max[j]) / 2);
+    const R = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 || 1;
+    const scale = (Math.min(w, h) * 0.9) / (2 * R) * view.zoom;
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const light = norm([-0.35, -0.55, 0.75]);
+    for (const it of items) {
+      const P = it.positions, I = it.indices, o = it.offset || [0, 0, 0];
+      const n = P.length / 3, sx = new Float32Array(n), syy = new Float32Array(n), dz = new Float32Array(n), wx = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const x = P[i * 3] + o[0] - c[0], y = P[i * 3 + 1] + o[1] - c[1], z = P[i * 3 + 2] + o[2] - c[2];
+        const X = cy * x - sy * y, Y = sy * x + cy * y;
+        wx[i * 3] = X; wx[i * 3 + 1] = Y; wx[i * 3 + 2] = z;
+        sx[i] = w / 2 + X * scale; syy[i] = h / 2 - (Y * sp + z * cp) * scale; dz[i] = Y * cp - z * sp;
+      }
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t], b = I[t + 1], d = I[t + 2];
+        const ux = wx[b * 3] - wx[a * 3], uy = wx[b * 3 + 1] - wx[a * 3 + 1], uz = wx[b * 3 + 2] - wx[a * 3 + 2];
+        const vx = wx[d * 3] - wx[a * 3], vy = wx[d * 3 + 1] - wx[a * 3 + 1], vz = wx[d * 3 + 2] - wx[a * 3 + 2];
+        const nn = norm([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]);
+        if (nn[1] * cp - nn[2] * sp > 1e-6) continue;
+        const k = 0.42 + 0.58 * Math.max(0, nn[0] * light[0] + nn[1] * light[1] + nn[2] * light[2]);
+        const cr = it.color[0] * k, cg = it.color[1] * k, cb = it.color[2] * k;
+        const x0 = sx[a], y0 = syy[a], x1 = sx[b], y1 = syy[b], x2 = sx[d], y2 = syy[d];
+        const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+        if (Math.abs(area) < 1e-9) continue;
+        const bx0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), bx1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const by0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), by1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const inv = 1 / area, z0 = dz[a], z1 = dz[b], z2 = dz[d], eps = -1e-6;
+        for (let py = by0; py <= by1; py++) {
+          const cyp = py + 0.5;
+          for (let px = bx0; px <= bx1; px++) {
+            const cxp = px + 0.5;
+            const w0 = ((x1 - cxp) * (y2 - cyp) - (x2 - cxp) * (y1 - cyp)) * inv;
+            const w1 = ((x2 - cxp) * (y0 - cyp) - (x0 - cxp) * (y2 - cyp)) * inv;
+            const w2 = 1 - w0 - w1;
+            if (w0 < eps || w1 < eps || w2 < eps) continue;
+            const zz = w0 * z0 + w1 * z1 + w2 * z2, idx = py * w + px;
+            if (zz >= depth[idx]) continue;
+            depth[idx] = zz; color[idx * 3] = cr; color[idx * 3 + 1] = cg; color[idx * 3 + 2] = cb;
+          }
+        }
+      }
+    }
+  }
+  const out = new Uint8ClampedArray(W * H * 4), n2 = ss * ss;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, g = 0, b = 0;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) { const q = ((y * ss + j) * w + x * ss + i) * 3; r += color[q]; g += color[q + 1]; b += color[q + 2]; }
+    const o = (y * W + x) * 4; out[o] = r / n2; out[o + 1] = g / n2; out[o + 2] = b / n2; out[o + 3] = 255;
+  }
+  return out;
+}
+
+function createViewer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const view = { ...DEFAULT_VIEW };
+  let items = [];
+
+  function draw() {
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200, dpr = globalThis.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const px = rasterize(items, view, W, H, dpr < 1.5 ? 2 : 1);
+    ctx.putImageData(new ImageData(px, W, H), 0, 0);
+  }
+
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    view.yaw += (e.clientX - drag.x) * 0.01; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY }; draw();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.min(4, Math.max(0.4, view.zoom * (e.deltaY > 0 ? 0.9 : 1.1))); draw(); }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const step = { ArrowLeft: ['yaw', -0.1], ArrowRight: ['yaw', 0.1], ArrowUp: ['pitch', -0.1], ArrowDown: ['pitch', 0.1] }[e.key];
+    if (step) { e.preventDefault(); view[step[0]] += step[1]; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch)); draw(); }
+    if (e.key === '+' || e.key === '=') { view.zoom = Math.min(4, view.zoom * 1.1); draw(); }
+    if (e.key === '-') { view.zoom = Math.max(0.4, view.zoom / 1.1); draw(); }
+  });
+  if (globalThis.ResizeObserver) new ResizeObserver(() => draw()).observe(canvas);
+  return {
+    set(list) { items = list; draw(); },
+    reset() { Object.assign(view, DEFAULT_VIEW); draw(); },
+    draw
+  };
+}
+
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+const feature = () => entitlement.feature();
+
+let params = { ...DEFAULTS, extra: [] };
+let layout = null, last = null, buildCount = 0, pending = 0, timer = 0, reqId = 0;
+const waiting = new Map();
+const viewer = createViewer(ui('view'));
+
+const MODE_HELP = {
+  round: 'A round peg and a row of round holes, each a little larger than the last. Push the peg through from the top; the tightest hole it goes through without forcing is your clearance for round parts such as pins, shafts and screws.',
+  square: 'A square peg and square holes: the same test for flat faces, such as tabs in slots, lids and sliding parts.',
+  pip: 'Pins printed inside their holes, each with a cap so it stays in. After printing, try to turn each cap: the tightest pin that breaks free and turns is the clearance for hinges and other parts printed in place.'
+};
+
+const worker = new Worker('worker.js', { type: 'module' });
+const workerReady = new Promise((resolve, reject) => {
+  worker.addEventListener('message', ({ data }) => {
+    if (data.type === 'ready') return resolve();
+    if (data.type === 'fatal') return reject(new Error(data.error));
+    const done = waiting.get(data.id);
+    if (done) { waiting.delete(data.id); done(data); }
+  });
+  worker.addEventListener('error', e => reject(new Error(e.message || 'The geometry worker failed to start.')));
+});
+function ask(message) {
+  return workerReady.then(() => new Promise(resolve => { const id = ++reqId; waiting.set(id, resolve); worker.postMessage({ ...message, id }); }));
+}
+
+const FIELDS = ['nominal', 'start', 'end', 'step', 'thickness', 'capGap'];
+function renderDims() {
+  const pip = params.mode === 'pip';
+  ui('dims').innerHTML = FIELDS.filter(k => k !== 'capGap' || pip).map(key => {
+    const r = RANGES[key];
+    let min = r.min, max = r.max;
+    if (pip && key === 'nominal') max = PIP_LIMITS.nominalMax;
+    if (pip && (key === 'start' || key === 'end')) min = PIP_LIMITS.startMin;
+    const label = key === 'nominal' ? MODE_INFO[params.mode].size : key === 'start' || key === 'end' ? `${r.label}, each side` : r.label;
+    return `<label class="field" for="p-${key}"><span>${esc(label)}</span><input id="p-${key}" data-param="${key}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${r.step}" value="${esc(params[key])}"></label>`;
+  }).join('');
+}
+function renderModeHelp() {
+  ui(`mode-${params.mode}`).checked = true;
+  ui('mode-help').textContent = MODE_HELP[params.mode];
+  const pip = params.mode === 'pip';
+  ui('dl-stl').textContent = pip ? 'Plate with pins STL' : 'Plate + peg STL';
+  ui('pick-label').textContent = pip ? 'Tightest pin that turns free' : 'Tightest hole the peg goes through';
+  ui('pick-help').textContent = pip
+    ? 'After printing, turn each cap by hand. Pick the smallest clearance whose pin breaks free and turns.'
+    : 'After printing, push the peg through each hole from the top, largest clearance first. Pick the smallest clearance it goes through without forcing.';
+}
+const PROJECT_GROUP = '<fieldset class="group"><legend>Project</legend><div class="button-row"><button type="button" id="save-project" class="quiet">Save project</button><button type="button" id="open-project" class="quiet">Open project</button><input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file"></div></fieldset>';
+function renderProControls() {
+  const state = feature();
+  const box = ui('pro-controls');
+  if (state === 'hidden') { box.innerHTML = PROJECT_GROUP; return; }
+  box.innerHTML = `<fieldset class="group"><legend>More sizes</legend>
+    <label class="field" for="p-extra"><span>More sizes on this plate (mm, up to ${MAX_EXTRA_SIZES})</span><input id="p-extra" data-param="extra" type="text" inputmode="decimal" value="${esc(params.extra.join(', '))}" placeholder="e.g. 3, 5, 8"></label></fieldset>${PROJECT_GROUP}`;
+}
+function render3mfSlot() {
+  const state = feature();
+  ui('slot-3mf').innerHTML = state === 'on' ? '<button id="dl-3mf" type="button">3MF (two colours)</button>' : '';
+  if (ui('dl-3mf')) ui('dl-3mf').disabled = !last;
+}
+function renderPro() {
+  showEdition(entitlement, VERSION, ui('edition'));
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = FIT_PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+function renderPick() {
+  if (!layout) return;
+  const own = layout.holes.filter(h => h.nominal === layout.params.nominal);
+  const keep = ui('pick').value;
+  ui('pick').innerHTML = own.map(h => `<option value="${h.c}">${formatClearance(h.c)} mm each side (hole ${h.size.toFixed(2)} mm)</option>`).join('');
+  if (own.some(h => String(h.c) === keep)) ui('pick').value = keep;
+  else { const saved = readFit(storage); const near = saved && own.find(h => h.c === saved.clearance); ui('pick').value = String(near ? near.c : own[Math.floor(own.length / 2)].c); }
+}
+function renderYourFit(message = '') {
+  const fit = readFit(storage);
+  const box = ui('your-fit');
+  if (!fit) {
+    box.innerHTML = `<p class="micro">${esc(message || 'No clearance saved in this browser yet.')}</p>`;
+    return;
+  }
+  const date = fit.savedAt ? new Date(fit.savedAt) : null;
+  const when = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+  const how = `${MODE_INFO[fit.mode].name.toLowerCase()}${fit.nominal ? ` ${formatSize(fit.nominal)} mm` : ''}`;
+  box.innerHTML = `<p class="your-value"><span class="mono">YOUR CLEARANCE</span> <strong id="your-value">${formatClearance(fit.clearance)} mm</strong> each side</p>
+    <p class="micro">From the ${esc(how)} test${when ? `, saved ${esc(when)}` : ''}. Kept only in this browser (as <span class="mono">${FIT_STORAGE_KEY}</span>), never sent anywhere. Other Hawkridge apps can offer it as their print allowance.${message ? ` ${esc(message)}` : ''}</p>
+    <div class="button-row"><button type="button" id="forget-fit" class="quiet">Forget it</button></div>`;
+}
+function renderPlanLine() {
+  if (!layout) return;
+  const own = layout.holes.filter(h => h.nominal === layout.params.nominal);
+  const what = params.mode === 'pip' ? 'pins' : 'holes';
+  ui('plan-line').textContent = `${own.length} ${what} · ${formatClearance(own[0].c)} to ${formatClearance(own.at(-1).c)} mm each side · ${params.mode === 'pip' ? 'hole' : params.mode === 'square' ? 'hole width' : 'hole Ø'} ${own[0].size.toFixed(2)} to ${own.at(-1).size.toFixed(2)} mm`;
+}
+function renderAll() { renderPro(); renderModeHelp(); renderDims(); renderProControls(); render3mfSlot(); renderYourFit(); }
+
+function showNotes(list, warn = false) {
+  ui('notes').innerHTML = list.map(n => `<p${warn ? ' class="warn"' : ''}>${esc(n)}</p>`).join('');
+}
+
+function updateView() {
+  if (!last) return;
+  const m = last.meshes, dark = ui('show-labels').checked;
+  const list = [{ ...m.plate, color: [222, 216, 204] }];
+  if (m.inlay && dark) list.push({ ...m.inlay, color: [58, 52, 46] });
+  if (m.pegs) list.push({ ...m.pegs, color: [176, 196, 214] });
+  if (m.pins) list.push({ ...m.pins, color: [176, 196, 214] });
+  viewer.set(list);
+}
+
+function currentLayout(extraList = null) {
+  const p = effectiveFit(params, isPro());
+  return extraList ? layoutPlate(p, { list: extraList, sizes: [normalizeParams(p).params.nominal] }) : layoutPlate(p);
+}
+function schedule(delay = 120) { clearTimeout(timer); timer = setTimeout(rebuild, delay); }
+async function rebuild() {
+  const ticket = ++pending;
+  layout = currentLayout();
+  ui('status').textContent = 'Building…';
+  renderPlanLine(); renderPick();
+  const result = await ask({ type: 'build', layout });
+  if (ticket !== pending) return;
+  if (!result.ok) { ui('status').textContent = 'Could not build this plate.'; showNotes([result.error], true); return; }
+  last = result;
+  buildCount++;
+  const sizes = [layout.params.nominal, ...layout.params.extra].map(formatSize).join(' + ');
+  ui('status').textContent = `${MODE_INFO[layout.params.mode].name} ${sizes} mm · plate ${fmt(result.size[0])} × ${fmt(result.size[1])} × ${fmt(result.size[2])} mm · ${layout.holes.length} ${layout.params.mode === 'pip' ? 'pins' : 'holes'} · ${result.tris} triangles · ${result.ms} ms`;
+  const notes = [...layout.notes];
+  showNotes(notes);
+  for (const id of ['dl-stl', 'dl-strip', 'dl-3mf']) if (ui(id)) ui(id).disabled = false;
+  updateView();
+  document.documentElement.dataset.build = String(buildCount);
+  document.documentElement.dataset.ready = 'true';
+}
+const fmt = v => (Math.round(v * 10) / 10).toString();
+
+async function download(kind) {
+  if (!canUseFit(kind, isPro())) return openPro(kind);
+  const button = ui(`dl-${kind}`);
+  if (button) button.disabled = true;
+  try {
+    const saved = readFit(storage);
+    const L = kind === 'strip' ? currentLayout(stripList(normalizeParams(params).params, saved ? saved.clearance : 0.2)) : currentLayout();
+    const tag = `${L.params.mode}-${formatSize(L.params.nominal).replace('.', '_')}`;
+    const result = await ask({ type: 'export', layout: L, kind, title: `FitGauge ${MODE_INFO[L.params.mode].name} ${formatSize(L.params.nominal)} mm` });
+    if (!result.ok) { showNotes([`Export failed: ${result.error}`], true); return; }
+    const name = kind === '3mf' ? `fitgauge-${tag}.3mf` : kind === 'strip' ? `fitgauge-${tag}-quick-strip.stl` : `fitgauge-${tag}.stl`;
+    saveBytes(result.bytes, name, kind === '3mf' ? 'model/3mf' : 'model/stl');
+  } finally { if (button) button.disabled = false; }
+}
+function saveBytes(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.dataset.param) return;
+  const key = el.dataset.param;
+  if (key === 'extra') params.extra = el.value.split(/[,;\s]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+  else if (el.value !== '' && Number.isFinite(Number(el.value))) params[key] = Number(el.value);
+  else return;
+  schedule();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.name === 'mode') {
+    params = { ...params, mode: el.value, ...MODE_DEFAULTS[el.value] };
+    renderModeHelp(); renderDims(); schedule(0);
+  } else if (el.dataset.param && el.dataset.param !== 'extra') {
+    params = { ...normalizeParams(params).params, extra: params.extra };
+    el.value = params[el.dataset.param];
+  } else if (el.id === 'show-labels') updateView();
+  else if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => {
+      params = importFitProject(text);
+      renderAll(); schedule(0);
+      const notes = ['Project opened.'];
+      showNotes(notes);
+    }).catch(error => showNotes([error.message], true)).finally(() => { el.value = ''; });
+  }
+});
+const actions = {
+  'dl-stl': () => download('stl'), 'dl-strip': () => download('strip'), 'dl-3mf': () => download('3mf'),
+  'reset-view': () => viewer.reset(),
+  'open-pro': () => openPro(),
+  'close-pro': () => ui('pro-dialog').close(),
+  'save-fit': () => {
+    const c = Number(ui('pick').value);
+    try {
+      saveFit(storage, { clearance: c, mode: layout.params.mode, nominal: layout.params.nominal });
+      renderYourFit('Saved.');
+    } catch (error) { renderYourFit(`Not saved: ${error.message}`); }
+  },
+  'forget-fit': () => { clearFit(storage); renderYourFit('Removed from this browser.'); },
+  'save-project': () => saveBytes(new TextEncoder().encode(exportFitProject(params)), `fitgauge-project-${params.mode}.json`, 'application/json'),
+  'open-project': () => ui('project-file').click(),
+};
+function afterProChange(message) { renderAll(); schedule(0); showNotes([message]); }
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+
+if (!MODES.includes(params.mode)) params.mode = 'round';
+renderAll();
+entitlement.refresh().then(() => renderAll())
+  .then(() => workerReady).then(() => rebuild()).catch(error => { ui('status').textContent = 'The geometry engine could not start in this browser.'; showNotes([error.message], true); });
+</script>
+</body>
+</html>
