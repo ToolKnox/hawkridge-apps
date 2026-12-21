@@ -369,13 +369,13 @@ function flattenContour(points, { scale = 1, dx = 0, dy = 0, tol = 0.01 } = {}) 
   return clean.length >= 3 ? clean : [];
 }
 
-// ---- core.mjs
-// NameRun core: styles, text layout from a parsed TrueType font, name lists, plates and the
-// style file. Pure functions (no DOM, no manifold): the worker and the tests share them.
-// Units: mm. Text runs left to right along +x with the baseline at y = 0.
-
-const NR_VERSION = '1.0.0';
-const APP_NAME = 'NameRun';
+// ---- text.mjs
+// Shared text code for the apps that cut text into parts (NameRun, TagSlot): the typefaces served
+// with the site, name cleaning, text layout from a parsed TrueType font, the thinnest stroke and gap
+// check, and shelf packing of parts onto plates. Moved here from NameRun unchanged (batch 4), so
+// NameRun's output is the same byte for byte. Units: mm. Text runs left to right along +x with the
+// baseline at y = 0. The stroke check takes an initialised manifold-3d module; everything else is
+// plain functions.
 
 // The typefaces shipped with the site (vendor/fonts/, unmodified, SIL Open Font License 1.1).
 const TYPEFACES = Object.freeze([
@@ -385,6 +385,125 @@ const TYPEFACES = Object.freeze([
   { key: 'script', role: 'Script', name: 'Pacifico', file: 'Pacifico-Regular.ttf', licenceFile: 'OFL-Pacifico.txt', source: 'github.com/googlefonts/Pacifico', copyright: 'Copyright 2018 The Pacifico Project Authors', rfn: '' }
 ]);
 const LICENCE_NAME = 'SIL Open Font License 1.1';
+// The four typeface files and their licence texts, served from each app folder that uses them.
+const TYPEFACE_ASSETS = Object.freeze(TYPEFACES.flatMap(t => [t.file, t.licenceFile]));
+
+// One name as typed: Unicode NFC, no control characters, single spaces, trimmed.
+function cleanName(raw) {
+  return String(raw ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// Characters of `name` the font has no glyph for (spaces need none).
+function missingChars(font, name) {
+  const out = [];
+  for (const ch of name) if (ch !== ' ' && !font.hasChar(ch.codePointAt(0)) && !out.includes(ch)) out.push(ch);
+  return out;
+}
+
+// Lays a name out: glyph positions (kerning from the font plus the extra spacing) and each
+// glyph's outline as closed polylines in mm. Throws if a character is missing.
+// `style`: {size (capital height, mm), spacing (extra mm between letters)}.
+function layoutText(font, name, style, { tol = 0.01 } = {}) {
+  const n = cleanName(name);
+  const scale = style.size / font.capHeight;
+  const glyphs = [];
+  let pen = 0, prev = -1;
+  const ink = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const ch of n) {
+    const cp = ch.codePointAt(0);
+    const gid = font.glyphIndex(cp);
+    if (gid === 0 && ch !== ' ') throw new Error(`The typeface has no "${ch}".`);
+    if (prev >= 0) pen += font.kern(prev, gid) * scale + style.spacing;
+    const contours = ch === ' ' ? [] : font.outline(gid).map(c => flattenContour(c, { scale, dx: pen, dy: 0, tol })).filter(c => c.length >= 3);
+    for (const c of contours) for (const [x, y] of c) { if (x < ink.x0) ink.x0 = x; if (x > ink.x1) ink.x1 = x; if (y < ink.y0) ink.y0 = y; if (y > ink.y1) ink.y1 = y; }
+    glyphs.push({ ch, gid, x: pen, advance: font.advance(gid) * scale, contours });
+    pen += font.advance(gid) * scale;
+    prev = gid;
+  }
+  if (!Number.isFinite(ink.x0)) throw new Error('The name has no visible letters.');
+  return { name: n, scale, glyphs, ink, contours: glyphs.flatMap(g => g.contours), capHeight: style.size, width: pen };
+}
+
+// Shelf packing in list order: parts left to right, rows front to back, a new plate when the bed
+// is full. `items`: [{w, h}] in mm. A part larger than the bed (either way) is not placed.
+function packPlates(items, { bedW, bedD, gap }) {
+  const plates = [];
+  const placed = new Array(items.length).fill(null);
+  let plate = null, x = 0, y = 0, rowH = 0;
+  const newPlate = () => { plate = { index: plates.length, items: [] }; plates.push(plate); x = 0; y = 0; rowH = 0; };
+  items.forEach((it, i) => {
+    if (it.w > bedW + 1e-9 || it.h > bedD + 1e-9) return;
+    if (!plate) newPlate();
+    if (x > 0 && x + it.w > bedW + 1e-9) { x = 0; y += rowH + gap; rowH = 0; }
+    if (y + it.h > bedD + 1e-9) newPlate();
+    const at = { plate: plate.index, x, y };
+    plate.items.push(i);
+    placed[i] = at;
+    x += it.w + gap;
+    rowH = Math.max(rowH, it.h);
+  });
+  return { plates, placed };
+}
+
+// ---- thinnest stroke and gap (manifold-3d CrossSection) ---------------------------------------
+const TEXT_EPS = 1e-3;
+const ringArea = poly => { let a = 0; for (let i = 0; i < poly.length; i++) { const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % poly.length]; a += x0 * y1 - x1 * y0; } return a / 2; };
+function holeCount(section) { return section.toPolygons().filter(p => ringArea(p) < 0).length; }
+function sectionParts(section) { if (section.isEmpty()) return []; return section.decompose(); }
+
+// Which letters a 2D piece belongs to (by the glyph boxes it overlaps), for messages.
+function charsAt(layout, b) {
+  const out = [];
+  for (const g of layout.glyphs) {
+    if (!g.contours.length) continue;
+    let gx0 = Infinity, gx1 = -Infinity;
+    for (const c of g.contours) for (const [x] of c) { gx0 = Math.min(gx0, x); gx1 = Math.max(gx1, x); }
+    if (gx1 >= b.min[0] - TEXT_EPS && gx0 <= b.max[0] + TEXT_EPS && !out.includes(g.ch)) out.push(g.ch);
+  }
+  return out;
+}
+
+// Thinnest stroke and gap check. A stroke thinner than `min` breaks its letter apart (or makes
+// a piece vanish, or opens a closed counter) when the letters shrink by half of `min`; a gap
+// narrower than `min` closes (two pieces merge or a counter fills) when they grow by half of it.
+// A stroke or gap of exactly `min` passes.
+function strokeCheck(M, letters, layout, min) {
+  const r = min / 2 - TEXT_EPS;
+  const thin = [], narrow = [];
+  const comps = sectionParts(letters);
+  for (const c of comps) {
+    const e = c.offset(-r, 'Round', 2, 32);
+    const pieces = sectionParts(e);
+    if (pieces.length !== 1 || holeCount(e) !== holeCount(c)) for (const ch of charsAt(layout, c.bounds())) if (!thin.includes(ch)) thin.push(ch);
+    for (const p of pieces) p.delete();
+    e.delete();
+  }
+  const grown = letters.offset(r, 'Round', 2, 32);
+  const g = sectionParts(grown);
+  if (g.length < comps.length || holeCount(grown) < holeCount(letters)) {
+    for (const gp of g) {
+      const inside = comps.filter(c => { const b = c.bounds(), q = gp.bounds(); return b.min[0] >= q.min[0] - TEXT_EPS && b.max[0] <= q.max[0] + TEXT_EPS && b.min[1] >= q.min[1] - TEXT_EPS && b.max[1] <= q.max[1] + TEXT_EPS; });
+      const holesIn = inside.reduce((s, c) => s + holeCount(c), 0);
+      if (inside.length > 1 || holeCount(gp) < holesIn) {
+        const chars = [...new Set(inside.flatMap(c => charsAt(layout, c.bounds())))];
+        narrow.push(chars.join(''));
+      }
+    }
+  }
+  for (const gp of g) gp.delete();
+  grown.delete();
+  for (const c of comps) c.delete();
+  return { thin, narrow };
+}
+
+// ---- core.mjs
+// NameRun core: styles, text layout from a parsed TrueType font, name lists, plates and the
+// style file. Pure functions (no DOM, no manifold): the worker and the tests share them.
+// Units: mm. Text runs left to right along +x with the baseline at y = 0.
+
+const NR_VERSION = '1.0.0';
+const APP_NAME = 'NameRun';
+
 const OWN_TYPEFACE = 'own';
 
 const RANGES = Object.freeze({
@@ -442,18 +561,6 @@ function normalizeStyle(input = {}) {
   return { style: s, notes };
 }
 
-// One name as typed: Unicode NFC, no control characters, single spaces, trimmed.
-function cleanName(raw) {
-  return String(raw ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim();
-}
-
-// Characters of `name` the font has no glyph for (spaces need none).
-function missingChars(font, name) {
-  const out = [];
-  for (const ch of name) if (ch !== ' ' && !font.hasChar(ch.codePointAt(0)) && !out.includes(ch)) out.push(ch);
-  return out;
-}
-
 // Reasons a name cannot be made before any geometry is built (empty, too long, missing glyphs).
 function nameProblems(font, name) {
   const n = cleanName(name);
@@ -468,29 +575,6 @@ function nameProblems(font, name) {
   if (blank.length) out.push(`The typeface has no outline for ${blank.map(c => `"${c}"`).join(', ')}.`);
   if (![...n].some(ch => ch !== ' ')) out.push('The name has no letters.');
   return out;
-}
-
-// Lays a name out: glyph positions (kerning from the font plus the extra spacing) and each
-// glyph's outline as closed polylines in mm. Throws if a character is missing.
-function layoutText(font, name, style, { tol = 0.01 } = {}) {
-  const n = cleanName(name);
-  const scale = style.size / font.capHeight;
-  const glyphs = [];
-  let pen = 0, prev = -1;
-  const ink = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-  for (const ch of n) {
-    const cp = ch.codePointAt(0);
-    const gid = font.glyphIndex(cp);
-    if (gid === 0 && ch !== ' ') throw new Error(`The typeface has no "${ch}".`);
-    if (prev >= 0) pen += font.kern(prev, gid) * scale + style.spacing;
-    const contours = ch === ' ' ? [] : font.outline(gid).map(c => flattenContour(c, { scale, dx: pen, dy: 0, tol })).filter(c => c.length >= 3);
-    for (const c of contours) for (const [x, y] of c) { if (x < ink.x0) ink.x0 = x; if (x > ink.x1) ink.x1 = x; if (y < ink.y0) ink.y0 = y; if (y > ink.y1) ink.y1 = y; }
-    glyphs.push({ ch, gid, x: pen, advance: font.advance(gid) * scale, contours });
-    pen += font.advance(gid) * scale;
-    prev = gid;
-  }
-  if (!Number.isFinite(ink.x0)) throw new Error('The name has no visible letters.');
-  return { name: n, scale, glyphs, ink, contours: glyphs.flatMap(g => g.contours), capHeight: style.size, width: pen };
 }
 
 // Where the base, its spine and the ring go, from the letters' ink box. Coordinates as layoutText.
@@ -554,27 +638,6 @@ function fileNameFor(index, name, ext) {
   return `${String(index + 1).padStart(3, '0')}-${safe}.${ext}`;
 }
 
-// Shelf packing in list order: tags left to right, rows front to back, a new plate when the bed
-// is full. `items`: [{w, h}] in mm. A tag larger than the bed (either way) is not placed.
-function packPlates(items, { bedW, bedD, gap }) {
-  const plates = [];
-  const placed = new Array(items.length).fill(null);
-  let plate = null, x = 0, y = 0, rowH = 0;
-  const newPlate = () => { plate = { index: plates.length, items: [] }; plates.push(plate); x = 0; y = 0; rowH = 0; };
-  items.forEach((it, i) => {
-    if (it.w > bedW + 1e-9 || it.h > bedD + 1e-9) return;
-    if (!plate) newPlate();
-    if (x > 0 && x + it.w > bedW + 1e-9) { x = 0; y += rowH + gap; rowH = 0; }
-    if (y + it.h > bedD + 1e-9) newPlate();
-    const at = { plate: plate.index, x, y };
-    plate.items.push(i);
-    placed[i] = at;
-    x += it.w + gap;
-    rowH = Math.max(rowH, it.h);
-  });
-  return { plates, placed };
-}
-
 // ---- style file -------------------------------------------------------------------------------
 const STYLE_FILE_KIND = 'hawkridge-namerun-style';
 function exportStyleFile({ style, name = '', saved = [] }) {
@@ -625,54 +688,7 @@ function circle(M, cx, cy, r) {
   c.delete();
   return out;
 }
-const signedArea = poly => { let a = 0; for (let i = 0; i < poly.length; i++) { const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % poly.length]; a += x0 * y1 - x1 * y0; } return a / 2; };
-function holeCount(section) { return section.toPolygons().filter(p => signedArea(p) < 0).length; }
 function parts(section) { if (section.isEmpty()) return []; return section.decompose(); }
-
-// Which letters a 2D piece belongs to (by the glyph boxes it overlaps), for messages.
-function charsAt(layout, b) {
-  const out = [];
-  for (const g of layout.glyphs) {
-    if (!g.contours.length) continue;
-    let gx0 = Infinity, gx1 = -Infinity;
-    for (const c of g.contours) for (const [x] of c) { gx0 = Math.min(gx0, x); gx1 = Math.max(gx1, x); }
-    if (gx1 >= b.min[0] - EPS && gx0 <= b.max[0] + EPS && !out.includes(g.ch)) out.push(g.ch);
-  }
-  return out;
-}
-
-// Thinnest stroke and gap check. A stroke thinner than `min` breaks its letter apart (or makes
-// a piece vanish, or opens a closed counter) when the letters shrink by half of `min`; a gap
-// narrower than `min` closes (two pieces merge or a counter fills) when they grow by half of it.
-// A stroke or gap of exactly `min` passes.
-function strokeCheck(M, letters, layout, min) {
-  const r = min / 2 - EPS;
-  const thin = [], narrow = [];
-  const comps = parts(letters);
-  for (const c of comps) {
-    const e = c.offset(-r, 'Round', 2, 32);
-    const pieces = parts(e);
-    if (pieces.length !== 1 || holeCount(e) !== holeCount(c)) for (const ch of charsAt(layout, c.bounds())) if (!thin.includes(ch)) thin.push(ch);
-    for (const p of pieces) p.delete();
-    e.delete();
-  }
-  const grown = letters.offset(r, 'Round', 2, 32);
-  const g = parts(grown);
-  if (g.length < comps.length || holeCount(grown) < holeCount(letters)) {
-    for (const gp of g) {
-      const inside = comps.filter(c => { const b = c.bounds(), q = gp.bounds(); return b.min[0] >= q.min[0] - EPS && b.max[0] <= q.max[0] + EPS && b.min[1] >= q.min[1] - EPS && b.max[1] <= q.max[1] + EPS; });
-      const holesIn = inside.reduce((s, c) => s + holeCount(c), 0);
-      if (inside.length > 1 || holeCount(gp) < holesIn) {
-        const chars = [...new Set(inside.flatMap(c => charsAt(layout, c.bounds())))];
-        narrow.push(chars.join(''));
-      }
-    }
-  }
-  for (const gp of g) gp.delete();
-  grown.delete();
-  for (const c of comps) c.delete();
-  return { thin, narrow };
-}
 
 // Builds one tag. Returns Manifolds (caller disposes with out.dispose()) and the report.
 // `want`: 'all' builds everything; 'check' stops after the 2D checks (no solids).

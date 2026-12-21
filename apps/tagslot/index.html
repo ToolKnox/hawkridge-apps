@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="TagSlot: click-in labels for Gridfinity bins to the published Cullenect V2 label standard, or plain label plates. One label, a list, or every labelled bin of a DrawerGrid layout, as STL, two-colour 3MF or a ZIP. Runs in your browser.">
+  <title>TagSlot — click-in labels for Gridfinity bins · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+
+/* TagSlot — light engineer style on the shared tokens. */
+.ts{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.ts *{box-sizing:border-box}
+.ts [hidden]{display:none!important}
+.ts .mono{font-family:var(--mono);font-size:11px;letter-spacing:.6px;color:var(--muted)}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--surface);border:1px solid var(--accent);padding:6px 10px;z-index:5}
+.skip-link:focus{left:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ts-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+.ts-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.ts-brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.ts-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ts-intro{max-width:1400px;margin:0 auto;padding:14px 24px 0;color:var(--muted);font-size:13px}
+.ts button,.ts select,.ts input,.ts textarea{font:inherit;color:inherit}
+.ts button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;min-height:34px}
+.ts button:hover:not(:disabled){background:var(--accent);color:#fff}
+.ts button:disabled{opacity:.5;cursor:default}
+.ts button.quiet{border-color:var(--border);color:var(--text)}
+.ts button:focus-visible,.ts select:focus-visible,.ts input:focus-visible,.ts textarea:focus-visible,#view:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ts-main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"controls preview preview" "controls exports files" "runs runs runs" "standard standard standard" "faces faces faces";gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.panel{border:1px solid var(--border);background:var(--surface);padding:16px;min-width:0}
+.panel h2{font-size:15px;margin:0 0 10px}
+.controls{grid-area:controls;display:grid;gap:14px;align-content:start}
+.preview{grid-area:preview;display:grid;gap:8px;align-content:start}
+.exports{grid-area:exports}
+.files{grid-area:files;display:grid;gap:10px;align-content:start}
+.files h2{margin:0}
+.faces{grid-area:faces}
+.field{display:grid;gap:4px;min-width:0}
+.field>span,legend{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.ts select,.ts input[type=number],.ts input[type=text],.ts textarea{border:1px solid var(--border);background:#fff;padding:6px 8px;border-radius:var(--radius);width:100%;max-width:100%;min-height:34px}
+.ts input[type=color]{width:100%;min-height:34px;border:1px solid var(--border);background:#fff;padding:2px;border-radius:var(--radius)}
+.ts textarea{font-family:var(--mono);font-size:12px;resize:vertical}
+.group{border:1px solid var(--border);padding:10px 12px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
+.radio-row{display:flex;flex-wrap:wrap;gap:6px 16px}
+.radio-col{display:grid;gap:6px}
+.radio-col label,.radio-row label,.check{display:flex;gap:8px;align-items:center}
+.face-sample{color:var(--muted);font-size:12px}
+.notes{font-size:12px;color:var(--muted);display:grid;gap:4px}
+.notes p{margin:0}
+.notes .warn{color:var(--red)}
+.notes .note{color:#7a5a1e}
+.preview-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#view{width:100%;height:min(46vh,440px);min-height:260px;border:1px solid var(--border);background:#fbfaf6;touch-action:none;display:block;cursor:grab}
+.status{margin:0;overflow-wrap:anywhere}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.button-row.end{align-self:end}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:end}
+.micro{font-size:12px;color:var(--muted);margin:10px 0 0}
+.tight{margin:0}
+.progress{width:100%;height:8px}
+.table-wrap{overflow-x:auto;position:relative}
+.face-table{border-collapse:collapse;width:100%;font-size:13px}
+.face-table th,.face-table td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+.face-table th{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:500}
+.face-table td{overflow-wrap:anywhere}
+.ts-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 24px 32px;font-size:12px;color:var(--muted);max-width:1400px;margin:0 auto}
+@media(max-width:1100px){.ts-main{grid-template-columns:minmax(0,320px) minmax(0,1fr);grid-template-areas:"controls preview" "controls exports" "controls files" "runs runs" "standard standard" "faces faces"}}
+@media(max-width:860px){.ts-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "exports" "controls" "files" "runs" "standard" "faces";padding:12px}.ts-header{padding:12px}.ts-intro{padding:12px 12px 0}#view{height:40vh}.run-grid{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}}
+.runs{grid-area:runs;display:grid;gap:12px;align-content:start}
+.runs h2,.standard h2{margin:0}
+.run-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr);gap:16px}
+.run{display:grid;gap:8px;align-content:start;min-width:0}
+.sub{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:500;margin:6px 0 0}
+#list-text{min-height:170px}
+.drawer{font-size:12px;display:grid;gap:6px}
+.drawer table{border-collapse:collapse;width:100%}
+.drawer th,.drawer td{border-bottom:1px solid var(--border);padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.drawer th{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:500}
+.drawer .left,.run-result .left{color:var(--red)}
+.run-result{font-size:12px;display:grid;gap:6px}
+.run-result ul{margin:0;padding-left:18px}
+.standard{grid-area:standard}
+.standard-text{font-size:13px;display:grid;gap:8px}
+.standard-text p{margin:0}
+.standard-text ul{margin:0;padding-left:18px}
+.fig-table{border-collapse:collapse;font-size:12px}
+.fig-table td,.fig-table th{border-bottom:1px solid var(--border);padding:3px 10px 3px 0;text-align:left}
+.fig-table th{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:500}
+@media(max-width:1100px){.run-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:860px){.run-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body class="ts">
+  <a class="skip-link" href="#controls">Skip to settings</a>
+  <header class="ts-header">
+    <div class="ts-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>TagSlot</h1></div>
+    <div class="ts-header-right"><span id="edition" class="mono"></span></div>
+  </header>
+  <p class="ts-intro">Labels for Gridfinity bins: click-in labels made to the published dimensions of <span id="standard-name">the Cullenect V2 label standard</span>, or plain plates of your own size for a shelf, a drawer front or tape. Make one label, a whole list, or one label for every bin that has label text in a DrawerGrid layout. One or two lines of text, raised or sunk.</p>
+  <main class="ts-main">
+    <section id="controls" class="panel controls" aria-label="Settings" tabindex="-1">
+      <label class="field" for="text"><span>Label text (a “|” starts a second line)</span><input id="text" type="text" maxlength="81" autocomplete="off" spellcheck="false" value="M3 screws"></label>
+      <fieldset class="group"><legend>Label</legend>
+        <div class="radio-col" role="radiogroup" aria-label="Label type">
+          <label for="type-click"><input type="radio" name="type" id="type-click" value="click" checked> Click-in label (Cullenect V2)</label>
+          <label for="type-plate"><input type="radio" name="type" id="type-plate" value="plate"> Plain plate, your size</label>
+        </div>
+        <div id="size-fields" class="dims"></div>
+      </fieldset>
+      <fieldset class="group"><legend>Typeface</legend>
+        <div id="faces" class="radio-col" role="radiogroup" aria-label="Typeface"></div>
+      </fieldset>
+      <fieldset class="group"><legend>Text</legend>
+        <div class="radio-row" role="radiogroup" aria-label="Text">
+          <label for="mode-raised"><input type="radio" name="mode" id="mode-raised" value="raised" checked> Raised</label>
+          <label for="mode-sunk"><input type="radio" name="mode" id="mode-sunk" value="sunk"> Sunk</label>
+        </div>
+        <div id="text-fields" class="dims"></div>
+        <p class="micro tight">0.45 mm is one line from a 0.4 mm nozzle; thinner lines need the Arachne wall generator or a finer nozzle.</p>
+      </fieldset>
+      <fieldset class="group"><legend>Colours (3MF)</legend>
+        <div class="dims">
+          <label class="field" for="labelColor"><span>Label</span><input id="labelColor" data-colour="labelColor" type="color" value="#e8e4da"></label>
+          <label class="field" for="textColor"><span>Text</span><input id="textColor" data-colour="textColor" type="color" value="#2a241f"></label>
+        </div>
+      </fieldset>
+    </section>
+    <section class="panel preview" aria-label="Preview">
+      <div class="preview-bar"><button id="reset-view" type="button" class="quiet">Reset view</button><span id="size-line" class="mono"></span></div>
+      <canvas id="view" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn; mouse wheel or plus and minus to zoom."></canvas>
+      <p id="status" class="status mono" aria-live="polite">Loading the geometry engine…</p>
+      <div id="notes" class="notes" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel exports" aria-labelledby="h-download">
+      <h2 id="h-download">Download</h2>
+      <div class="button-row">
+        <button id="dl-stl" type="button" disabled>STL (one colour)</button>
+        <button id="dl-3mf" type="button" disabled>3MF (two colours)</button>
+      </div>
+      <p class="micro">Print face up, flat on the bed. The STL is the label in one piece (sunk text is engraved). The 3MF holds the label and the text as two objects in your two colours, for a printer that changes filament or a colour change at the text height.</p>
+      <h3 class="sub">Socket test</h3>
+      <div class="row2">
+        <label class="field" for="p-allowance"><span>Extra allowance on the socket, each side (mm)</span><input id="p-allowance" data-param="allowance" type="number" inputmode="decimal" min="0" max="0.3" step="0.05" value="0"></label>
+        <div class="button-row end"><button id="dl-socket" type="button" class="quiet" disabled>Socket test block (STL)</button></div>
+      </div>
+      <p class="micro tight">A 1-unit socket in a small block, to try the click with your printer before printing bins with sockets. Use the same allowance in DrawerGrid.</p>
+    </section>
+    <section class="panel files" aria-labelledby="h-files">
+      <h2 id="h-files">Project file</h2>
+      <p class="micro tight">Holds the settings, the label text, the list and the labels read from a DrawerGrid layout. It stays on your device; nothing is uploaded.</p>
+      <div class="button-row">
+        <button type="button" id="save-file" class="quiet">Save project file</button>
+        <button type="button" id="open-file" class="quiet">Open project file</button>
+        <input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file">
+      </div>
+      <p id="files-msg" class="micro" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel runs" aria-labelledby="h-runs">
+      <h2 id="h-runs">Many labels at once</h2>
+      <div class="run-grid">
+        <div class="run">
+          <h3 class="sub">From a list</h3>
+          <label class="field" for="list-text"><span id="list-label">Labels, one a line (up to 60)</span><textarea id="list-text" rows="9" spellcheck="false" autocomplete="off">M3 screws
+M3 x 8
+Washers
+M4 | nuts</textarea></label>
+          <p id="list-count" class="mono tight"></p>
+          <p class="micro tight">Every label in the list gets the width set on the left. Separate a second line with “|”.</p>
+          <div class="button-row"><button type="button" id="run-list">Make the list (ZIP)</button></div>
+        </div>
+        <div class="run">
+          <h3 class="sub">From a DrawerGrid layout</h3>
+          <p class="micro tight">Open a layout file saved in <a href="../drawergrid/">DrawerGrid</a>: every bin that has label text gets a click-in label at that bin's width, and the plates use the layout's bed.</p>
+          <div class="button-row"><button type="button" id="open-layout" class="quiet">Open DrawerGrid layout file</button><input type="file" id="layout-file" accept="application/json,.json" hidden aria-label="DrawerGrid layout file"></div>
+          <div id="drawer" class="drawer" aria-live="polite"></div>
+          <div class="button-row"><button type="button" id="run-drawer" disabled>Make the drawer's labels (ZIP)</button></div>
+        </div>
+        <div class="run">
+          <h3 class="sub">Plates</h3>
+          <div id="bed-fields" class="dims"></div>
+          <p id="bed-note" class="micro tight"></p>
+          <p class="micro tight">The ZIP holds every label as an STL, the labels laid out on plates for the bed as two-colour 3MF, and tagslot-labels.txt: what was made and what was left out, with the reason.</p>
+        </div>
+      </div>
+      <progress id="run-progress" class="progress" max="1" value="0" hidden></progress>
+      <div id="run-result" class="run-result" aria-live="polite"></div>
+    </section>
+    <section class="panel standard" aria-labelledby="h-standard">
+      <h2 id="h-standard">The label standard</h2>
+      <div id="standard" class="standard-text"></div>
+    </section>
+    <section class="panel faces" aria-labelledby="h-faces">
+      <h2 id="h-faces">Typefaces included</h2>
+      <p class="micro tight">Four typefaces under the SIL Open Font License 1.1, shipped unmodified and served from this site: nothing is fetched from another site. Each licence text is linked below.</p>
+      <div class="table-wrap"><table class="face-table">
+        <caption class="sr-only">Typefaces and their licences</caption>
+        <thead><tr><th scope="col">Typeface</th><th scope="col">Style</th><th scope="col">Licence</th><th scope="col">From</th></tr></thead>
+        <tbody id="face-rows"></tbody>
+      </table></div>
+    </section>
+  </main>
+  <footer class="ts-footer"><span>TagSlot · Hawkridge apps</span><span>Runs in your browser · labels, lists and layouts are never uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"tagslot","edition":"free"});
+
+class FontError extends Error {}
+
+const tag4 = (v, o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+const f2dot14 = (v, o) => v.getInt16(o) / 16384;
+const MAX_COMPOSITE_DEPTH = 8;
+
+function parseFont(input) {
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+  if (bytes.byteLength < 12) throw new FontError('This file is too short to be a font.');
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const sfnt = v.getUint32(0);
+  if (sfnt === 0x4f54544f) throw new FontError('This font has PostScript (CFF) outlines. NameRun reads TrueType outlines only (.ttf).');
+  if (sfnt === 0x74746366) throw new FontError('This is a font collection (.ttc). Open a single .ttf file.');
+  if (sfnt === 0x774f4646 || sfnt === 0x774f4632) throw new FontError('This is a web font (WOFF). Open the .ttf file.');
+  if (sfnt !== 0x00010000 && sfnt !== 0x74727565) throw new FontError('This is not a TrueType font file.');
+  const numTables = v.getUint16(4);
+  const tables = {};
+  for (let i = 0; i < numTables; i++) {
+    const r = 12 + i * 16;
+    if (r + 16 > bytes.byteLength) throw new FontError('The font table directory is cut short.');
+    const tag = tag4(v, r), offset = v.getUint32(r + 8), length = v.getUint32(r + 12);
+    if (offset + length > bytes.byteLength) throw new FontError(`The font table ${tag} runs past the end of the file.`);
+    tables[tag] = { offset, length };
+  }
+  for (const need of ['head', 'maxp', 'hhea', 'hmtx', 'cmap']) if (!tables[need]) throw new FontError(`The font has no ${need} table.`);
+  if (!tables.glyf || !tables.loca) throw new FontError('This font has no TrueType outlines (glyf table). NameRun reads TrueType outlines only.');
+  if (tables.fvar) throw new FontError('This is a variable font. Open a static .ttf (one weight).');
+
+  const head = tables.head.offset;
+  const unitsPerEm = v.getUint16(head + 18);
+  if (unitsPerEm < 16 || unitsPerEm > 16384) throw new FontError('The font has an invalid units-per-em value.');
+  const indexToLocFormat = v.getInt16(head + 50);
+  const numGlyphs = v.getUint16(tables.maxp.offset + 4);
+  const hhea = tables.hhea.offset;
+  const ascender = v.getInt16(hhea + 4), descender = v.getInt16(hhea + 6);
+  const numberOfHMetrics = v.getUint16(hhea + 34);
+  if (numberOfHMetrics < 1 || numberOfHMetrics > numGlyphs) throw new FontError('The font has an invalid hhea table.');
+
+  const hmtx = tables.hmtx.offset;
+  const advance = gid => {
+    if (gid < 0 || gid >= numGlyphs) return 0;
+    return v.getUint16(hmtx + 4 * Math.min(gid, numberOfHMetrics - 1));
+  };
+
+  const loca = tables.loca.offset, glyf = tables.glyf.offset;
+  const glyphRange = gid => {
+    if (gid < 0 || gid >= numGlyphs) return null;
+    const a = indexToLocFormat === 0 ? v.getUint16(loca + gid * 2) * 2 : v.getUint32(loca + gid * 4);
+    const b = indexToLocFormat === 0 ? v.getUint16(loca + gid * 2 + 2) * 2 : v.getUint32(loca + gid * 4 + 4);
+    if (b < a || glyf + b > bytes.byteLength) throw new FontError(`Glyph ${gid} has an invalid location.`);
+    return [glyf + a, glyf + b];
+  };
+
+  function simpleGlyph(o, nContours) {
+    const ends = [];
+    for (let i = 0; i < nContours; i++) ends.push(v.getUint16(o + 10 + i * 2));
+    const nPoints = nContours ? ends[nContours - 1] + 1 : 0;
+    let p = o + 10 + nContours * 2;
+    p += 2 + v.getUint16(p);
+    const flags = new Uint8Array(nPoints);
+    for (let i = 0; i < nPoints;) {
+      const f = v.getUint8(p++);
+      flags[i++] = f;
+      if (f & 8) { let rep = v.getUint8(p++); while (rep-- > 0 && i < nPoints) flags[i++] = f; }
+    }
+    const xs = new Int32Array(nPoints), ys = new Int32Array(nPoints);
+    let x = 0;
+    for (let i = 0; i < nPoints; i++) {
+      const f = flags[i];
+      if (f & 2) { const d = v.getUint8(p++); x += f & 16 ? d : -d; } else if (!(f & 16)) { x += v.getInt16(p); p += 2; }
+      xs[i] = x;
+    }
+    let y = 0;
+    for (let i = 0; i < nPoints; i++) {
+      const f = flags[i];
+      if (f & 4) { const d = v.getUint8(p++); y += f & 32 ? d : -d; } else if (!(f & 32)) { y += v.getInt16(p); p += 2; }
+      ys[i] = y;
+    }
+    const contours = [];
+    let start = 0;
+    for (const end of ends) {
+      const c = [];
+      for (let i = start; i <= end; i++) c.push({ x: xs[i], y: ys[i], on: (flags[i] & 1) === 1 });
+      contours.push(c);
+      start = end + 1;
+    }
+    return contours;
+  }
+
+  function compositeGlyph(o, depth) {
+    const contours = [];
+    let p = o + 10, more = true;
+    while (more) {
+      const flags = v.getUint16(p), child = v.getUint16(p + 2);
+      p += 4;
+      let a1, a2;
+      if (flags & 0x0001) { a1 = flags & 0x0002 ? v.getInt16(p) : v.getUint16(p); a2 = flags & 0x0002 ? v.getInt16(p + 2) : v.getUint16(p + 2); p += 4; }
+      else { a1 = flags & 0x0002 ? v.getInt8(p) : v.getUint8(p); a2 = flags & 0x0002 ? v.getInt8(p + 1) : v.getUint8(p + 1); p += 2; }
+      let xx = 1, xy = 0, yx = 0, yy = 1;
+      if (flags & 0x0008) { xx = yy = f2dot14(v, p); p += 2; }
+      else if (flags & 0x0040) { xx = f2dot14(v, p); yy = f2dot14(v, p + 2); p += 4; }
+      else if (flags & 0x0080) { xx = f2dot14(v, p); yx = f2dot14(v, p + 2); xy = f2dot14(v, p + 4); yy = f2dot14(v, p + 6); p += 8; }
+      const parts = outline(child, depth + 1);
+      const moved = parts.map(c => c.map(q => ({ x: xx * q.x + xy * q.y, y: yx * q.x + yy * q.y, on: q.on })));
+      let dx, dy;
+      if (flags & 0x0002) {
+        dx = a1; dy = a2;
+        if (flags & 0x0800) { const sx = Math.hypot(xx, yx), sy = Math.hypot(xy, yy); dx *= sx; dy *= sy; }
+      } else {
+        const so = contours.flat(), sc = moved.flat();
+        if (!so[a1] || !sc[a2]) throw new FontError('A composite glyph matches a point that does not exist.');
+        dx = so[a1].x - sc[a2].x; dy = so[a1].y - sc[a2].y;
+      }
+      for (const c of moved) contours.push(c.map(q => ({ x: q.x + dx, y: q.y + dy, on: q.on })));
+      more = (flags & 0x0020) !== 0;
+    }
+    return contours;
+  }
+
+  const outlineCache = new Map();
+  function outline(gid, depth = 0) {
+    if (depth > MAX_COMPOSITE_DEPTH) throw new FontError('A composite glyph nests too deeply.');
+    if (depth === 0 && outlineCache.has(gid)) return outlineCache.get(gid);
+    const range = glyphRange(gid);
+    let contours = [];
+    if (range && range[1] > range[0]) {
+      const n = v.getInt16(range[0]);
+      contours = n >= 0 ? simpleGlyph(range[0], n) : compositeGlyph(range[0], depth);
+    }
+    if (depth === 0) outlineCache.set(gid, contours);
+    return contours;
+  }
+
+  const cmap = tables.cmap.offset;
+  const subtables = [];
+  for (let i = 0, n = v.getUint16(cmap + 2); i < n; i++) {
+    const r = cmap + 4 + i * 8;
+    subtables.push({ platform: v.getUint16(r), encoding: v.getUint16(r + 2), offset: cmap + v.getUint32(r + 4) });
+  }
+  const pick = (pf, en, fmt) => subtables.find(s => s.platform === pf && (en === null || s.encoding === en) && v.getUint16(s.offset) === fmt);
+  const sub = pick(3, 10, 12) || pick(0, null, 12) || pick(3, 1, 4) || pick(0, null, 4) || pick(3, 0, 4);
+  if (!sub) throw new FontError('The font has no Unicode character map.');
+  let glyphIndex;
+  if (v.getUint16(sub.offset) === 4) {
+    const o = sub.offset, segX2 = v.getUint16(o + 6);
+    const ends = o + 14, starts = ends + segX2 + 2, deltas = starts + segX2, ranges = deltas + segX2;
+    glyphIndex = cp => {
+      if (cp > 0xffff) return 0;
+      for (let s = 0; s < segX2; s += 2) {
+        if (cp > v.getUint16(ends + s)) continue;
+        const start = v.getUint16(starts + s);
+        if (cp < start) return 0;
+        const delta = v.getInt16(deltas + s), ro = v.getUint16(ranges + s);
+        if (ro === 0) return (cp + delta) & 0xffff;
+        const g = v.getUint16(ranges + s + ro + (cp - start) * 2);
+        return g === 0 ? 0 : (g + delta) & 0xffff;
+      }
+      return 0;
+    };
+  } else {
+    const o = sub.offset, n = v.getUint32(o + 12);
+    glyphIndex = cp => {
+      let lo = 0, hi = n - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1, r = o + 16 + mid * 12;
+        const a = v.getUint32(r), b = v.getUint32(r + 4);
+        if (cp < a) hi = mid - 1; else if (cp > b) lo = mid + 1; else return v.getUint32(r + 8) + (cp - a);
+      }
+      return 0;
+    };
+  }
+  const cmapCache = new Map();
+  const gidOf = cp => { if (!cmapCache.has(cp)) { const g = glyphIndex(cp); cmapCache.set(cp, g < numGlyphs ? g : 0); } return cmapCache.get(cp); };
+
+  const kernPairs = new Map();
+  if (tables.kern && v.getUint16(tables.kern.offset) === 0) {
+    let o = tables.kern.offset + 4;
+    for (let t = 0, n = v.getUint16(tables.kern.offset + 2); t < n; t++) {
+      const length = v.getUint16(o + 2), coverage = v.getUint16(o + 4);
+      if ((coverage >> 8) === 0 && (coverage & 1) === 1 && (coverage & 4) === 0) {
+        const nPairs = v.getUint16(o + 6);
+        for (let i = 0; i < nPairs; i++) { const r = o + 14 + i * 6; const key = v.getUint16(r) * 65536 + v.getUint16(r + 2); kernPairs.set(key, (kernPairs.get(key) || 0) + v.getInt16(r + 4)); }
+      }
+      o += length;
+    }
+  }
+
+  const pairSubtables = [];
+  if (tables.GPOS) {
+    const g = tables.GPOS.offset;
+    const featureList = g + v.getUint16(g + 6), lookupList = g + v.getUint16(g + 8);
+    const lookups = new Set();
+    for (let i = 0, n = v.getUint16(featureList); i < n; i++) {
+      const r = featureList + 2 + i * 6;
+      if (tag4(v, r) !== 'kern') continue;
+      const f = featureList + v.getUint16(r + 4);
+      for (let j = 0, m = v.getUint16(f + 2); j < m; j++) lookups.add(v.getUint16(f + 4 + j * 2));
+    }
+    for (const li of [...lookups].sort((a, b) => a - b)) {
+      const L = lookupList + v.getUint16(lookupList + 2 + li * 2);
+      const type = v.getUint16(L), count = v.getUint16(L + 4);
+      const list = [];
+      for (let s = 0; s < count; s++) {
+        let st = L + v.getUint16(L + 6 + s * 2), t = type;
+        if (t === 9) { t = v.getUint16(st + 2); st += v.getUint32(st + 4); }
+        if (t === 2) list.push(st);
+      }
+      if (list.length) pairSubtables.push(list);
+    }
+  }
+  const valueSize = fmt => { let n = 0; for (let b = 0; b < 8; b++) if (fmt & (1 << b)) n++; return n * 2; };
+  const xAdvanceIn = (o, fmt) => { if (!(fmt & 4)) return 0; let off = 0; if (fmt & 1) off += 2; if (fmt & 2) off += 2; return v.getInt16(o + off); };
+  function coverageIndex(o, gid) {
+    const fmt = v.getUint16(o);
+    if (fmt === 1) {
+      let lo = 0, hi = v.getUint16(o + 2) - 1;
+      while (lo <= hi) { const mid = (lo + hi) >> 1, g = v.getUint16(o + 4 + mid * 2); if (g < gid) lo = mid + 1; else if (g > gid) hi = mid - 1; else return mid; }
+      return -1;
+    }
+    if (fmt === 2) {
+      let lo = 0, hi = v.getUint16(o + 2) - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1, r = o + 4 + mid * 6;
+        if (gid < v.getUint16(r)) hi = mid - 1; else if (gid > v.getUint16(r + 2)) lo = mid + 1; else return v.getUint16(r + 4) + gid - v.getUint16(r);
+      }
+    }
+    return -1;
+  }
+  function classOf(o, gid) {
+    const fmt = v.getUint16(o);
+    if (fmt === 1) { const start = v.getUint16(o + 2), n = v.getUint16(o + 4); return gid >= start && gid < start + n ? v.getUint16(o + 6 + (gid - start) * 2) : 0; }
+    if (fmt === 2) {
+      let lo = 0, hi = v.getUint16(o + 2) - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1, r = o + 4 + mid * 6;
+        if (gid < v.getUint16(r)) hi = mid - 1; else if (gid > v.getUint16(r + 2)) lo = mid + 1; else return v.getUint16(r + 4);
+      }
+    }
+    return 0;
+  }
+  function pairInSubtable(st, left, right) {
+    const fmt = v.getUint16(st), cov = coverageIndex(st + v.getUint16(st + 2), left);
+    if (cov < 0) return null;
+    const vf1 = v.getUint16(st + 4), vf2 = v.getUint16(st + 6), s1 = valueSize(vf1), s2 = valueSize(vf2);
+    if (fmt === 1) {
+      const ps = st + v.getUint16(st + 10 + cov * 2), n = v.getUint16(ps), rec = 2 + s1 + s2;
+      let lo = 0, hi = n - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1, r = ps + 2 + mid * rec, g = v.getUint16(r);
+        if (g < right) lo = mid + 1; else if (g > right) hi = mid - 1; else return xAdvanceIn(r + 2, vf1);
+      }
+      return null;
+    }
+    if (fmt === 2) {
+      const c1 = classOf(st + v.getUint16(st + 8), left), c2 = classOf(st + v.getUint16(st + 10), right);
+      const n1 = v.getUint16(st + 12), n2 = v.getUint16(st + 14);
+      if (c1 >= n1 || c2 >= n2) return null;
+      return xAdvanceIn(st + 16 + (c1 * n2 + c2) * (s1 + s2), vf1);
+    }
+    return null;
+  }
+  const kernCache = new Map();
+  function kern(left, right) {
+    const key = left * 65536 + right;
+    if (kernCache.has(key)) return kernCache.get(key);
+    let k = kernPairs.get(key) || 0;
+    for (const list of pairSubtables) for (const st of list) { const x = pairInSubtable(st, left, right); if (x !== null) { k += x; break; } }
+    kernCache.set(key, k);
+    return k;
+  }
+
+  function nameString(id) {
+    if (!tables.name) return '';
+    const o = tables.name.offset, n = v.getUint16(o + 2), strings = o + v.getUint16(o + 4);
+    let best = '';
+    for (let i = 0; i < n; i++) {
+      const r = o + 6 + i * 12;
+      const pf = v.getUint16(r), en = v.getUint16(r + 2), lang = v.getUint16(r + 4), nid = v.getUint16(r + 6), len = v.getUint16(r + 8), off = v.getUint16(r + 10);
+      if (nid !== id) continue;
+      const s = strings + off;
+      if (s + len > bytes.byteLength) continue;
+      if (pf === 3 && (en === 1 || en === 10) && (lang === 0x409 || !best)) {
+        let t = ''; for (let j = 0; j + 1 < len; j += 2) t += String.fromCharCode(v.getUint16(s + j));
+        best = t; if (lang === 0x409) return t;
+      } else if (pf === 1 && en === 0 && !best) {
+        let t = ''; for (let j = 0; j < len; j++) t += String.fromCharCode(v.getUint8(s + j));
+        best = t;
+      }
+    }
+    return best;
+  }
+  let capHeight = 0, xHeight = 0;
+  if (tables['OS/2'] && v.getUint16(tables['OS/2'].offset) >= 2 && tables['OS/2'].length >= 90) {
+    xHeight = v.getInt16(tables['OS/2'].offset + 86);
+    capHeight = v.getInt16(tables['OS/2'].offset + 88);
+  }
+  const yMaxOf = cp => { const c = outline(gidOf(cp)); let m = 0; for (const k of c) for (const q of k) m = Math.max(m, q.y); return m; };
+  if (!(capHeight > 0)) capHeight = yMaxOf(0x48) || Math.round(unitsPerEm * 0.7);
+  if (!(xHeight > 0)) xHeight = yMaxOf(0x78) || Math.round(capHeight * 0.7);
+
+  return Object.freeze({
+    unitsPerEm, numGlyphs, ascender, descender, capHeight, xHeight,
+    family: nameString(1) || nameString(16), style: nameString(2) || nameString(17),
+    tables: Object.keys(tables).sort(),
+    glyphIndex: gidOf,
+    hasChar: cp => gidOf(cp) !== 0,
+    advance,
+    outline: gid => outline(gid),
+    kern,
+    hasPairKerning: kernPairs.size > 0 || pairSubtables.length > 0
+  });
+}
+
+function flattenContour(points, { scale = 1, dx = 0, dy = 0, tol = 0.01 } = {}) {
+  const n = points.length;
+  if (n < 2) return [];
+  let startIdx = points.findIndex(p => p.on), start;
+  if (startIdx < 0) { start = { x: (points[0].x + points[1].x) / 2, y: (points[0].y + points[1].y) / 2 }; startIdx = 0; }
+  else { start = points[startIdx]; startIdx += 1; }
+  const out = [[start.x * scale + dx, start.y * scale + dy]];
+  let cur = start, ctrl = null;
+  const emitQuad = (p0, c, p2) => {
+    const ex = (p0.x - 2 * c.x + p2.x) * scale, ey = (p0.y - 2 * c.y + p2.y) * scale;
+    const segs = Math.min(64, Math.max(1, Math.ceil(Math.sqrt(Math.hypot(ex, ey) / (4 * tol)))));
+    for (let s = 1; s <= segs; s++) {
+      const t = s / segs, u = 1 - t;
+      out.push([(u * u * p0.x + 2 * u * t * c.x + t * t * p2.x) * scale + dx, (u * u * p0.y + 2 * u * t * c.y + t * t * p2.y) * scale + dy]);
+    }
+  };
+  for (let k = 0; k < n; k++) {
+    const p = points[(startIdx + k) % n];
+    if (p.on) {
+      if (ctrl) { emitQuad(cur, ctrl, p); ctrl = null; } else out.push([p.x * scale + dx, p.y * scale + dy]);
+      cur = p;
+    } else if (ctrl) {
+      const mid = { x: (ctrl.x + p.x) / 2, y: (ctrl.y + p.y) / 2 };
+      emitQuad(cur, ctrl, mid);
+      cur = mid; ctrl = p;
+    } else ctrl = p;
+  }
+  if (ctrl) emitQuad(cur, ctrl, start);
+  const clean = [];
+  for (const q of out) { const last = clean[clean.length - 1]; if (!last || Math.abs(last[0] - q[0]) > 1e-9 || Math.abs(last[1] - q[1]) > 1e-9) clean.push(q); }
+  const f = clean[0], l = clean[clean.length - 1];
+  if (clean.length > 1 && Math.abs(f[0] - l[0]) < 1e-9 && Math.abs(f[1] - l[1]) < 1e-9) clean.pop();
+  return clean.length >= 3 ? clean : [];
+}
+
+
+const TYPEFACES = Object.freeze([
+  { key: 'sans', role: 'Sans', name: 'Open Sans Bold', file: 'OpenSans-Bold.ttf', licenceFile: 'OFL-OpenSans.txt', source: 'github.com/googlefonts/opensans', copyright: 'Copyright 2020 The Open Sans Project Authors', rfn: '' },
+  { key: 'rounded', role: 'Rounded', name: 'Quicksand Bold', file: 'Quicksand-Bold.ttf', licenceFile: 'OFL-Quicksand.txt', source: 'github.com/andrew-paglinawan/QuicksandFamily', copyright: 'Copyright 2011 The Quicksand Project Authors', rfn: 'Quicksand' },
+  { key: 'serif', role: 'Serif', name: 'Merriweather Bold', file: 'Merriweather-Bold.ttf', licenceFile: 'OFL-Merriweather.txt', source: 'github.com/SorkinType/Merriweather', copyright: 'Copyright 2016 The Merriweather Project Authors', rfn: 'Merriweather' },
+  { key: 'script', role: 'Script', name: 'Pacifico', file: 'Pacifico-Regular.ttf', licenceFile: 'OFL-Pacifico.txt', source: 'github.com/googlefonts/Pacifico', copyright: 'Copyright 2018 The Pacifico Project Authors', rfn: '' }
+]);
+const LICENCE_NAME = 'SIL Open Font License 1.1';
+const TYPEFACE_ASSETS = Object.freeze(TYPEFACES.flatMap(t => [t.file, t.licenceFile]));
+
+function cleanName(raw) {
+  return String(raw ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function missingChars(font, name) {
+  const out = [];
+  for (const ch of name) if (ch !== ' ' && !font.hasChar(ch.codePointAt(0)) && !out.includes(ch)) out.push(ch);
+  return out;
+}
+
+function layoutText(font, name, style, { tol = 0.01 } = {}) {
+  const n = cleanName(name);
+  const scale = style.size / font.capHeight;
+  const glyphs = [];
+  let pen = 0, prev = -1;
+  const ink = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const ch of n) {
+    const cp = ch.codePointAt(0);
+    const gid = font.glyphIndex(cp);
+    if (gid === 0 && ch !== ' ') throw new Error(`The typeface has no "${ch}".`);
+    if (prev >= 0) pen += font.kern(prev, gid) * scale + style.spacing;
+    const contours = ch === ' ' ? [] : font.outline(gid).map(c => flattenContour(c, { scale, dx: pen, dy: 0, tol })).filter(c => c.length >= 3);
+    for (const c of contours) for (const [x, y] of c) { if (x < ink.x0) ink.x0 = x; if (x > ink.x1) ink.x1 = x; if (y < ink.y0) ink.y0 = y; if (y > ink.y1) ink.y1 = y; }
+    glyphs.push({ ch, gid, x: pen, advance: font.advance(gid) * scale, contours });
+    pen += font.advance(gid) * scale;
+    prev = gid;
+  }
+  if (!Number.isFinite(ink.x0)) throw new Error('The name has no visible letters.');
+  return { name: n, scale, glyphs, ink, contours: glyphs.flatMap(g => g.contours), capHeight: style.size, width: pen };
+}
+
+function packPlates(items, { bedW, bedD, gap }) {
+  const plates = [];
+  const placed = new Array(items.length).fill(null);
+  let plate = null, x = 0, y = 0, rowH = 0;
+  const newPlate = () => { plate = { index: plates.length, items: [] }; plates.push(plate); x = 0; y = 0; rowH = 0; };
+  items.forEach((it, i) => {
+    if (it.w > bedW + 1e-9 || it.h > bedD + 1e-9) return;
+    if (!plate) newPlate();
+    if (x > 0 && x + it.w > bedW + 1e-9) { x = 0; y += rowH + gap; rowH = 0; }
+    if (y + it.h > bedD + 1e-9) newPlate();
+    const at = { plate: plate.index, x, y };
+    plate.items.push(i);
+    placed[i] = at;
+    x += it.w + gap;
+    rowH = Math.max(rowH, it.h);
+  });
+  return { plates, placed };
+}
+
+const TEXT_EPS = 1e-3;
+const ringArea = poly => { let a = 0; for (let i = 0; i < poly.length; i++) { const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % poly.length]; a += x0 * y1 - x1 * y0; } return a / 2; };
+function holeCount(section) { return section.toPolygons().filter(p => ringArea(p) < 0).length; }
+function sectionParts(section) { if (section.isEmpty()) return []; return section.decompose(); }
+
+function charsAt(layout, b) {
+  const out = [];
+  for (const g of layout.glyphs) {
+    if (!g.contours.length) continue;
+    let gx0 = Infinity, gx1 = -Infinity;
+    for (const c of g.contours) for (const [x] of c) { gx0 = Math.min(gx0, x); gx1 = Math.max(gx1, x); }
+    if (gx1 >= b.min[0] - TEXT_EPS && gx0 <= b.max[0] + TEXT_EPS && !out.includes(g.ch)) out.push(g.ch);
+  }
+  return out;
+}
+
+function strokeCheck(M, letters, layout, min) {
+  const r = min / 2 - TEXT_EPS;
+  const thin = [], narrow = [];
+  const comps = sectionParts(letters);
+  for (const c of comps) {
+    const e = c.offset(-r, 'Round', 2, 32);
+    const pieces = sectionParts(e);
+    if (pieces.length !== 1 || holeCount(e) !== holeCount(c)) for (const ch of charsAt(layout, c.bounds())) if (!thin.includes(ch)) thin.push(ch);
+    for (const p of pieces) p.delete();
+    e.delete();
+  }
+  const grown = letters.offset(r, 'Round', 2, 32);
+  const g = sectionParts(grown);
+  if (g.length < comps.length || holeCount(grown) < holeCount(letters)) {
+    for (const gp of g) {
+      const inside = comps.filter(c => { const b = c.bounds(), q = gp.bounds(); return b.min[0] >= q.min[0] - TEXT_EPS && b.max[0] <= q.max[0] + TEXT_EPS && b.min[1] >= q.min[1] - TEXT_EPS && b.max[1] <= q.max[1] + TEXT_EPS; });
+      const holesIn = inside.reduce((s, c) => s + holeCount(c), 0);
+      if (inside.length > 1 || holeCount(gp) < holesIn) {
+        const chars = [...new Set(inside.flatMap(c => charsAt(layout, c.bounds())))];
+        narrow.push(chars.join(''));
+      }
+    }
+  }
+  for (const gp of g) gp.delete();
+  grown.delete();
+  for (const c of comps) c.delete();
+  return { thin, narrow };
+}
+
+const CL = Object.freeze({
+  "unitPitch": 42,
+  "labelXOffset": 6,
+  "labelY": 11,
+  "labelZ": 1.2,
+  "textZ": 0.2,
+  "cornerRadius": 0.5,
+  "latchInset": 0.2,
+  "latchZ": 0.6,
+  "latchZPosition": 0.2,
+  "socketOffset": 0.3,
+  "socketZ": 1.2,
+  "ribXY": 0.2,
+  "ribZ": 0.4,
+  "ribZPosition": 0.2,
+  "v1CutUnits": 1,
+  "v1CutCount": 3,
+  "v1CutCentre": 5.87,
+  "v1CutPitch": 12.13,
+  "v1CutLowWidth": 0.95,
+  "v1CutLatchWidth": 1.95
+});
+const CL_KIND = Object.freeze({"unitPitch":"written","labelXOffset":"written, measured","labelY":"dimensioned, measured","labelZ":"dimensioned, measured","textZ":"dimensioned, measured","cornerRadius":"dimensioned","latchInset":"dimensioned, measured","latchZ":"dimensioned, measured","latchZPosition":"written, measured","socketOffset":"dimensioned, measured","socketZ":"dimensioned, measured","ribXY":"dimensioned, measured","ribZ":"dimensioned, measured","ribZPosition":"dimensioned, measured","v1CutUnits":"given","v1CutCount":"given, measured","v1CutCentre":"given, measured","v1CutPitch":"given, measured","v1CutLowWidth":"given, measured","v1CutLatchWidth":"given, measured"});
+const CL_STANDARD = Object.freeze({"name":"Cullenect Labels","author":"Cullen J Webb","version":"V2","repository":"github.com/CullenJWebb/Cullenect-Labels","commit":"d6dc0bb","commitDate":"2026-08-10","licence":"MIT"});
+const CL_UNITS = Object.freeze({"min":1,"max":6});
+
+
+const CL_SEGMENTS = 64;
+const CL_ABOVE = 1;
+
+const labelLength = units => units * CL.unitPitch - CL.labelXOffset;
+function socketSize(units, allowance = 0) {
+  const offset = CL.socketOffset + 2 * allowance;
+  return { x: labelLength(units) + offset, y: CL.labelY + offset, z: CL.socketZ };
+}
+
+function clRoundRect(M, w, h, r = CL.cornerRadius) {
+  const inner = new M.CrossSection([[[r, r], [w - r, r], [w - r, h - r], [r, h - r]]]);
+  const out = inner.offset(r, 'Round', 2, CL_SEGMENTS);
+  inner.delete();
+  return out;
+}
+const slab = (M, section, z0, z1) => { const e = section.extrude(z1 - z0); const t = e.translate([0, 0, z0]); e.delete(); return t; };
+
+const hasV1Cuts = length => Math.abs(length - labelLength(CL.v1CutUnits)) < 1e-9;
+function v1Cuts(M, height = CL.labelY) {
+  const top = CL.latchZPosition + CL.latchZ, boxes = [];
+  for (let i = 0; i < CL.v1CutCount; i++) {
+    const c = CL.v1CutCentre + i * CL.v1CutPitch;
+    const low = CL.v1CutLowWidth, wide = CL.v1CutLatchWidth;
+    boxes.push(M.Manifold.cube([low, height + 2, top + 1]).translate([c - low / 2, -1, -1]));
+    boxes.push(M.Manifold.cube([wide, height + 2, top - CL.latchZPosition]).translate([c - wide / 2, -1, CL.latchZPosition]));
+  }
+  const out = M.Manifold.union(boxes);
+  for (const b of boxes) b.delete();
+  return out;
+}
+
+function labelBlank(M, length, height = CL.labelY, cuts = hasV1Cuts(length) && Math.abs(height - CL.labelY) < 1e-9) {
+  const outline = clRoundRect(M, length, height);
+  const core = outline.offset(-CL.latchInset, 'Round', 2, CL_SEGMENTS);
+  const z1 = CL.latchZPosition, z2 = CL.latchZPosition + CL.latchZ;
+  const parts = [
+    slab(M, outline, 0, z1),
+    slab(M, core, 0, CL.labelZ),
+    slab(M, outline, z2, CL.labelZ)
+  ];
+  const whole = M.Manifold.union(parts);
+  for (const p of parts) p.delete();
+  outline.delete(); core.delete();
+  if (!cuts) return whole;
+  const cut = v1Cuts(M, height), out = whole.subtract(cut);
+  whole.delete(); cut.delete();
+  return out;
+}
+
+function socketCutter(M, units, allowance = 0) {
+  const { x, y } = socketSize(units, allowance);
+  const outline = clRoundRect(M, x, y);
+  const band = new M.CrossSection([[[-1, CL.ribXY], [x + 1, CL.ribXY], [x + 1, y - CL.ribXY], [-1, y - CL.ribXY]]]);
+  const between = outline.intersect(band);
+  const r0 = CL.ribZPosition, r1 = CL.ribZPosition + CL.ribZ;
+  const parts = [slab(M, outline, 0, r0), slab(M, between, r0, r1), slab(M, outline, r1, CL.socketZ + CL_ABOVE)];
+  const out = M.Manifold.union(parts);
+  for (const p of parts) p.delete();
+  outline.delete(); band.delete(); between.delete();
+  return out;
+}
+
+const TEST_BLOCK_WALL = 2, TEST_BLOCK_FLOOR = 1;
+function socketTestBlock(M, allowance = 0) {
+  const { x, y, z } = socketSize(1, allowance), w = TEST_BLOCK_WALL;
+  const outline = clRoundRect(M, x + 2 * w, y + 2 * w, CL.cornerRadius + w);
+  const block = slab(M, outline, -TEST_BLOCK_FLOOR, z);
+  const cut0 = socketCutter(M, 1, allowance), cut = cut0.translate([w, w, 0]);
+  const holed = block.subtract(cut), out = holed.translate([0, 0, TEST_BLOCK_FLOOR]);
+  for (const m of [block, cut0, cut, holed]) m.delete();
+  outline.delete();
+  return out;
+}
+
+
+const TS_VERSION = '1.0.0';
+const TS_APP = 'TagSlot';
+const MAX_LABELS = 60;
+const MAX_LINE_CHARS = 40;
+const LINE_SEPARATOR = '|';
+const LINE_GAP = 0.25;
+const FIT_STEP = 0.01;
+const DEFAULT_BED = 220;
+
+const RANGES = Object.freeze({
+  units: { min: CL_UNITS.min, max: CL_UNITS.max, step: 1, def: 1, label: 'Bin width (units)' },
+  plateW: { min: 10, max: 250, step: 0.5, def: 60, label: 'Plate width (mm)' },
+  plateH: { min: 5, max: 100, step: 0.5, def: 15, label: 'Plate height (mm)' },
+  plateT: { min: 0.8, max: 5, step: 0.1, def: CL.labelZ, label: 'Plate thickness (mm)' },
+  margin: { min: 0.4, max: 5, step: 0.1, def: 1, label: 'Border around the text (mm)' },
+  maxSize: { min: 2, max: 40, step: 0.5, def: 8, label: 'Largest text size (capital height, mm)' },
+  minStroke: { min: 0.2, max: 2, step: 0.05, def: 0.45, label: 'Thinnest line your printer makes (mm)' },
+  bedW: { min: 50, max: 1000, step: 1, def: DEFAULT_BED, down: true, label: 'Bed width (mm)' },
+  bedD: { min: 50, max: 1000, step: 1, def: DEFAULT_BED, down: true, label: 'Bed depth (mm)' },
+  plateGap: { min: 1, max: 20, step: 0.5, def: 3, label: 'Space between labels (mm)' },
+  allowance: { min: 0, max: 0.3, step: 0.05, def: 0, label: 'Extra allowance on the socket, each side (mm)' }
+});
+const CHOICES = Object.freeze({ type: ['click', 'plate'], mode: ['raised', 'sunk'] });
+const DEFAULT_SETTINGS = Object.freeze({
+  type: 'click', mode: 'raised', typeface: 'sans',
+  ...Object.fromEntries(Object.entries(RANGES).map(([k, r]) => [k, r.def])),
+  labelColor: '#E8E4DA', textColor: '#2A241F'
+});
+const STANDARD_TEXT = `${CL_STANDARD.name} ${CL_STANDARD.version} by ${CL_STANDARD.author}`;
+
+const isColor = c => typeof c === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c);
+const onStep = (x, r) => (r.down ? Math.floor(x / r.step + 1e-9) : Math.round(x / r.step)) * r.step;
+
+function normalizeSettings(input = {}) {
+  const s = { ...DEFAULT_SETTINGS }, notes = [];
+  const src = input && typeof input === 'object' ? input : {};
+  for (const [k, r] of Object.entries(RANGES)) {
+    if (src[k] === undefined || src[k] === null || src[k] === '') continue;
+    const x = Number(src[k]);
+    if (!Number.isFinite(x)) { notes.push(`${r.label}: not a number, kept ${s[k]}.`); continue; }
+    const v = Number(onStep(Math.min(r.max, Math.max(r.min, x)), r).toFixed(4));
+    if (Math.abs(v - x) > 1e-9) notes.push(`${r.label}: ${x} is outside ${r.min} to ${r.max} or off its ${r.step} step, used ${v}.`);
+    s[k] = v;
+  }
+  for (const [k, list] of Object.entries(CHOICES)) if (list.includes(src[k])) s[k] = src[k];
+  if (TYPEFACES.some(t => t.key === src.typeface)) s.typeface = src.typeface;
+  if (isColor(src.labelColor)) s.labelColor = src.labelColor.toUpperCase();
+  if (isColor(src.textColor)) s.textColor = src.textColor.toUpperCase();
+  return { settings: s, notes };
+}
+
+function labelSize(settings, units = settings.units) {
+  if (settings.type === 'plate') return { w: settings.plateW, h: settings.plateH, t: settings.plateT };
+  return { w: labelLength(units), h: CL.labelY, t: CL.labelZ };
+}
+function textBox(settings, units = settings.units) {
+  const { w, h } = labelSize(settings, units);
+  return { x0: settings.margin, y0: settings.margin, x1: w - settings.margin, y1: h - settings.margin, w: w - 2 * settings.margin, h: h - 2 * settings.margin };
+}
+
+function splitLines(text) {
+  const parts = String(text ?? '').split(LINE_SEPARATOR).map(cleanName).filter(Boolean);
+  return { lines: parts.slice(0, 2), extra: Math.max(0, parts.length - 2) };
+}
+const joinLines = lines => lines.filter(Boolean).join(` ${LINE_SEPARATOR} `);
+
+function textProblems(font, lines, extra = 0) {
+  const out = [];
+  if (extra) out.push(`A label holds at most two lines; ${extra} more part${extra === 1 ? '' : 's'} after a second “${LINE_SEPARATOR}”.`);
+  lines.forEach((line, i) => {
+    if ([...line].length > MAX_LINE_CHARS) out.push(`Line ${i + 1} is longer than ${MAX_LINE_CHARS} characters.`);
+    const miss = missingChars(font, line);
+    if (miss.length) out.push(`Line ${i + 1}: the typeface has no ${miss.map(c => `“${c}” (U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`).join(', ')}.`);
+    else if (![...line].some(ch => ch !== ' ' && font.outline(font.glyphIndex(ch.codePointAt(0))).some(c => c.length >= 3))) out.push(`Line ${i + 1} has no letters to cut.`);
+  });
+  return out;
+}
+
+function fitText(font, lines, box, settings) {
+  if (!lines.length) return { size: 0, lines: [] };
+  if (box.w <= 0 || box.h <= 0) return { problem: 'The border leaves no room for text.' };
+  const probe = 10;
+  const ref = lines.map(t => layoutText(font, t, { size: probe, spacing: 0 }));
+  const iw = ref.map(l => l.ink.x1 - l.ink.x0), ih = ref.map(l => l.ink.y1 - l.ink.y0);
+  const across = box.w / Math.max(...iw);
+  const tall = box.h / (ih.reduce((a, b) => a + b, 0) + (lines.length - 1) * LINE_GAP * probe);
+  let size = Math.min(settings.maxSize, probe * Math.min(across, tall));
+  size = Math.floor(size / FIT_STEP + 1e-9) * FIT_STEP;
+  for (let tries = 0; tries < 20 && size > 0; tries++) {
+    const lay = lines.map(t => layoutText(font, t, { size, spacing: 0 }));
+    const hs = lay.map(l => l.ink.y1 - l.ink.y0), block = hs.reduce((a, b) => a + b, 0) + (lines.length - 1) * LINE_GAP * size;
+    const wide = Math.max(...lay.map(l => l.ink.x1 - l.ink.x0));
+    if (wide <= box.w + 1e-9 && block <= box.h + 1e-9) {
+      const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
+      let top = cy + block / 2;
+      const placed = lay.map((l, i) => { const dy = top - l.ink.y1; top -= hs[i] + LINE_GAP * size; return { layout: l, dx: cx - (l.ink.x0 + l.ink.x1) / 2, dy }; });
+      return { size: Number(size.toFixed(2)), lines: placed, block: { w: wide, h: block } };
+    }
+    size = Math.floor(size * 0.99 / FIT_STEP) * FIT_STEP;
+  }
+  return { problem: 'The text does not fit on this label.' };
+}
+
+function parseLabelList(text) {
+  const rows = String(text ?? '').replace(/^\ufeff/, '').split(/\r\n|\n|\r/);
+  const labels = [];
+  let empty = 0;
+  rows.forEach((row, i) => {
+    const { lines, extra } = splitLines(row);
+    if (!lines.length) { if (i < rows.length - 1 || row.trim()) empty++; return; }
+    labels.push({ lines, extra });
+  });
+  return { labels: labels.slice(0, MAX_LABELS), total: labels.length, over: Math.max(0, labels.length - MAX_LABELS), empty };
+}
+
+function labelFileName(index, lines, ext) {
+  const safe = cleanName(lines.join(' ')).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '-').replace(/^\.+/, '').slice(0, 60) || 'label';
+  return `${String(index + 1).padStart(3, '0')}-${safe}.${ext}`;
+}
+
+const DRAWERGRID_KIND = 'hawkridge-drawergrid-layout';
+function labelsFromLayoutFile(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('This is not a DrawerGrid layout file (it is not JSON).'); }
+  if (!data || data.kind !== DRAWERGRID_KIND) throw new Error('This is not a DrawerGrid layout file.');
+  if (data.version !== 1) throw new Error(`Layout file version ${data.version} is not known to this version of TagSlot.`);
+  const bins = Array.isArray(data.bins) ? data.bins.filter(b => b && typeof b === 'object') : [];
+  const labels = [], left = [];
+  for (const b of bins) {
+    const { lines, extra } = splitLines(typeof b.label === 'string' ? b.label : '');
+    if (!lines.length) continue;
+    const units = Number(b.w);
+    const id = Number.isInteger(b.id) ? b.id : labels.length + left.length + 1;
+    if (!Number.isInteger(units) || units < 1) { left.push({ bin: id, lines, reason: 'The bin has no valid width.' }); continue; }
+    if (units > CL_UNITS.max) { left.push({ bin: id, units, lines, reason: `The bin is ${units} units wide; the standard's labels are made for 1 to ${CL_UNITS.max} units.` }); continue; }
+    labels.push({ bin: id, units, lines, extra, socket: b.socket === true });
+  }
+  const s = data.settings && typeof data.settings === 'object' ? data.settings : {};
+  const bed = normalizeSettings({ bedW: s.bedW ?? DEFAULT_BED, bedD: s.bedD ?? DEFAULT_BED }).settings;
+  const name = typeof data.name === 'string' ? data.name.slice(0, 60) : '';
+  return { name, labels: labels.slice(0, MAX_LABELS), over: Math.max(0, labels.length - MAX_LABELS), left, bins: bins.length, bed: { w: bed.bedW, d: bed.bedD } };
+}
+
+const PROJECT_KIND = 'hawkridge-tagslot-project';
+function exportProjectFile({ settings, single = '', list = '', drawer = null }) {
+  return JSON.stringify({ kind: PROJECT_KIND, version: 1, app: `${TS_APP} ${TS_VERSION}`, settings: normalizeSettings(settings).settings, single: String(single).slice(0, 200), list: String(list).slice(0, 20000), drawer: drawer ? { name: drawer.name || '', bed: drawer.bed, labels: drawer.labels.map(l => ({ bin: l.bin, units: l.units, lines: l.lines })) } : null }, null, 2) + '\n';
+}
+function importProjectFile(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('This is not a TagSlot project file (it is not JSON).'); }
+  if (!data || data.kind !== PROJECT_KIND) throw new Error('This is not a TagSlot project file.');
+  if (data.version !== 1) throw new Error(`Project file version ${data.version} is newer than this app.`);
+  const { settings, notes } = normalizeSettings(data.settings);
+  let drawer = null;
+  if (data.drawer && Array.isArray(data.drawer.labels)) {
+    const labels = data.drawer.labels.filter(l => l && Number.isInteger(l.units) && l.units >= CL_UNITS.min && l.units <= CL_UNITS.max && Array.isArray(l.lines))
+      .slice(0, MAX_LABELS).map(l => ({ bin: l.bin, units: l.units, lines: l.lines.map(cleanName).filter(Boolean).slice(0, 2) })).filter(l => l.lines.length);
+    const bed = normalizeSettings({ bedW: data.drawer.bed?.w ?? DEFAULT_BED, bedD: data.drawer.bed?.d ?? DEFAULT_BED }).settings;
+    drawer = { name: typeof data.drawer.name === 'string' ? data.drawer.name.slice(0, 60) : '', bed: { w: bed.bedW, d: bed.bedD }, labels, left: [] };
+  }
+  return { settings, notes, single: typeof data.single === 'string' ? data.single : '', list: typeof data.list === 'string' ? data.list : '', drawer };
+}
+
+function fmtMm(x, digits = 1) { return `${Number(x).toFixed(digits).replace(/\.0+$/, '')} mm`; }
+
+const TEXTS = Object.freeze({ empty: '', malformed: '', storedUnchecked: '', storedInvalid: '', activeStatus: '', freeStatus: '', noticeTail: '', removed: '', activated: '', removeConfirm: '', expired: null });
+
+function createEntitlement({ mode = 'locked' } = {}) {
+  return Object.freeze({
+    mode,
+    adapterName: 'none',
+    texts: TEXTS,
+    acceptsKeys: false,
+    isPro: () => true,
+    feature: () => 'on',
+    async refresh() { return { active: true, stored: false, expired: false, reason: '' }; },
+    storedProblem: () => '',
+    hasStoredKey: () => false,
+    async activate() { return { valid: false, reason: '' }; },
+    deactivate: () => true
+  });
+}
+
+function adapterFor(name) { return { name: String(name), acceptsKeys: false, validate: () => ({ valid: false, reason: '' }) }; }
+
+function renderProPanel() {}
+function showPassMessage() {}
+
+function showEdition(entitlement, version, el) {
+  document.documentElement.dataset.edition = 'free';
+  if (el) el.textContent = `FREE · V${version}`;
+}
+
+function boxMesh(x0, y0, z0, x1, y1, z1) {
+  const p = [x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1];
+  const f = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
+  return { positions: new Float32Array(p), indices: new Uint32Array(f) };
+}
+
+const DEFAULT_VIEW = Object.freeze({ yaw: -0.65, pitch: 0.62, zoom: 1 });
+const BG = [251, 250, 246];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+
+function rasterize(items, view, W, H, ss = 1) {
+  const w = W * ss, h = H * ss;
+  const color = new Uint8ClampedArray(w * h * 3);
+  for (let i = 0; i < w * h; i++) { color[i * 3] = BG[0]; color[i * 3 + 1] = BG[1]; color[i * 3 + 2] = BG[2]; }
+  const depth = new Float32Array(w * h).fill(Infinity);
+  if (items.length) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const it of items) for (let i = 0; i < it.positions.length; i += 3) for (let j = 0; j < 3; j++) {
+      const v = it.positions[i + j] + (it.offset?.[j] || 0);
+      if (v < min[j]) min[j] = v; if (v > max[j]) max[j] = v;
+    }
+    const c = min.map((v, j) => (v + max[j]) / 2);
+    const R = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 || 1;
+    const scale = (Math.min(w, h) * 0.9) / (2 * R) * view.zoom;
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const light = norm([-0.35, -0.55, 0.75]);
+    for (const it of items) {
+      const P = it.positions, I = it.indices, o = it.offset || [0, 0, 0];
+      const n = P.length / 3, sx = new Float32Array(n), syy = new Float32Array(n), dz = new Float32Array(n), wx = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const x = P[i * 3] + o[0] - c[0], y = P[i * 3 + 1] + o[1] - c[1], z = P[i * 3 + 2] + o[2] - c[2];
+        const X = cy * x - sy * y, Y = sy * x + cy * y;
+        wx[i * 3] = X; wx[i * 3 + 1] = Y; wx[i * 3 + 2] = z;
+        sx[i] = w / 2 + X * scale; syy[i] = h / 2 - (Y * sp + z * cp) * scale; dz[i] = Y * cp - z * sp;
+      }
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t], b = I[t + 1], d = I[t + 2];
+        const ux = wx[b * 3] - wx[a * 3], uy = wx[b * 3 + 1] - wx[a * 3 + 1], uz = wx[b * 3 + 2] - wx[a * 3 + 2];
+        const vx = wx[d * 3] - wx[a * 3], vy = wx[d * 3 + 1] - wx[a * 3 + 1], vz = wx[d * 3 + 2] - wx[a * 3 + 2];
+        const nn = norm([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]);
+        if (nn[1] * cp - nn[2] * sp > 1e-6) continue;
+        const k = 0.42 + 0.58 * Math.max(0, nn[0] * light[0] + nn[1] * light[1] + nn[2] * light[2]);
+        const cr = it.color[0] * k, cg = it.color[1] * k, cb = it.color[2] * k;
+        const x0 = sx[a], y0 = syy[a], x1 = sx[b], y1 = syy[b], x2 = sx[d], y2 = syy[d];
+        const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+        if (Math.abs(area) < 1e-9) continue;
+        const bx0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), bx1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const by0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), by1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const inv = 1 / area, z0 = dz[a], z1 = dz[b], z2 = dz[d], eps = -1e-6;
+        for (let py = by0; py <= by1; py++) {
+          const cyp = py + 0.5;
+          for (let px = bx0; px <= bx1; px++) {
+            const cxp = px + 0.5;
+            const w0 = ((x1 - cxp) * (y2 - cyp) - (x2 - cxp) * (y1 - cyp)) * inv;
+            const w1 = ((x2 - cxp) * (y0 - cyp) - (x0 - cxp) * (y2 - cyp)) * inv;
+            const w2 = 1 - w0 - w1;
+            if (w0 < eps || w1 < eps || w2 < eps) continue;
+            const zz = w0 * z0 + w1 * z1 + w2 * z2, idx = py * w + px;
+            if (zz >= depth[idx]) continue;
+            depth[idx] = zz; color[idx * 3] = cr; color[idx * 3 + 1] = cg; color[idx * 3 + 2] = cb;
+          }
+        }
+      }
+    }
+  }
+  const out = new Uint8ClampedArray(W * H * 4), n2 = ss * ss;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, g = 0, b = 0;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) { const q = ((y * ss + j) * w + x * ss + i) * 3; r += color[q]; g += color[q + 1]; b += color[q + 2]; }
+    const o = (y * W + x) * 4; out[o] = r / n2; out[o + 1] = g / n2; out[o + 2] = b / n2; out[o + 3] = 255;
+  }
+  return out;
+}
+
+function createViewer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const view = { ...DEFAULT_VIEW };
+  let items = [];
+
+  function draw() {
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200, dpr = globalThis.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const px = rasterize(items, view, W, H, dpr < 1.5 ? 2 : 1);
+    ctx.putImageData(new ImageData(px, W, H), 0, 0);
+  }
+
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    view.yaw += (e.clientX - drag.x) * 0.01; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY }; draw();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.min(4, Math.max(0.4, view.zoom * (e.deltaY > 0 ? 0.9 : 1.1))); draw(); }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const step = { ArrowLeft: ['yaw', -0.1], ArrowRight: ['yaw', 0.1], ArrowUp: ['pitch', -0.1], ArrowDown: ['pitch', 0.1] }[e.key];
+    if (step) { e.preventDefault(); view[step[0]] += step[1]; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch)); draw(); }
+    if (e.key === '+' || e.key === '=') { view.zoom = Math.min(4, view.zoom * 1.1); draw(); }
+    if (e.key === '-') { view.zoom = Math.max(0.4, view.zoom / 1.1); draw(); }
+  });
+  if (globalThis.ResizeObserver) new ResizeObserver(() => draw()).observe(canvas);
+  return {
+    set(list) { items = list; draw(); },
+    reset() { Object.assign(view, DEFAULT_VIEW); draw(); },
+    draw
+  };
+}
+
+
+const TS_PITCH = 1.15;
+const TS_TILT = TS_PITCH - DEFAULT_VIEW.pitch;
+function tsPosed(mesh) {
+  const p = mesh.positions, q = new Float32Array(p.length);
+  const ca = Math.cos(TS_TILT), sa = Math.sin(TS_TILT), cz = Math.cos(-DEFAULT_VIEW.yaw), sz = Math.sin(-DEFAULT_VIEW.yaw);
+  for (let i = 0; i < p.length; i += 3) {
+    const x = p[i], y = p[i + 1] * ca - p[i + 2] * sa, z = p[i + 1] * sa + p[i + 2] * ca;
+    q[i] = cz * x - sz * y; q[i + 1] = sz * x + cz * y; q[i + 2] = z;
+  }
+  return { ...mesh, positions: q };
+}
+
+const tsBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const entitlement = createEntitlement({ adapter: adapterFor(tsBuild.adapter), storage: null, mode: tsBuild.proMode });
+
+let settings = normalizeSettings({}).settings;
+let drawer = null;
+let last = null, buildCount = 0, pending = 0, timer = 0, reqId = 0;
+const waiting = new Map(), progress = new Map();
+const viewer = createViewer(ui('view'));
+
+const worker = new Worker('worker.js', { type: 'module' });
+const workerReady = new Promise((resolve, reject) => {
+  worker.addEventListener('message', ({ data }) => {
+    if (data.type === 'ready') return resolve();
+    if (data.type === 'fatal') return reject(new Error(data.error));
+    if (data.progress !== undefined) { progress.get(data.id)?.(data.progress, data.total); return; }
+    const done = waiting.get(data.id);
+    if (done) { waiting.delete(data.id); progress.delete(data.id); done(data); }
+  });
+  worker.addEventListener('error', e => reject(new Error(e.message || 'The geometry worker failed to start.')));
+});
+function ask(message, onProgress = null) {
+  return workerReady.then(() => new Promise(resolve => { const id = ++reqId; waiting.set(id, resolve); if (onProgress) progress.set(id, onProgress); worker.postMessage({ ...message, id }); }));
+}
+const faceName = () => TYPEFACES.find(t => t.key === settings.typeface).name;
+
+function numberField(key, label = RANGES[key].label) {
+  const r = RANGES[key];
+  return `<label class="field" for="p-${key}"><span>${esc(label)}</span><input id="p-${key}" data-param="${key}" type="number" inputmode="decimal" min="${r.min}" max="${r.max}" step="${r.step}" value="${esc(settings[key])}"></label>`;
+}
+function renderFields() {
+  ui('size-fields').innerHTML = settings.type === 'click'
+    ? `${numberField('units')}<p class="micro tight" id="label-length">Label ${fmtMm(labelLength(settings.units))} × ${fmtMm(CL.labelY)} × ${fmtMm(CL.labelZ)}</p>`
+    : ['plateW', 'plateH', 'plateT'].map(k => numberField(k)).join('');
+  ui('text-fields').innerHTML = ['maxSize', 'margin', 'minStroke'].map(k => numberField(k)).join('');
+  ui('bed-fields').innerHTML = ['bedW', 'bedD', 'plateGap'].map(k => numberField(k)).join('');
+  ui('p-allowance').value = settings.allowance;
+  ui('bed-note').textContent = drawer ? `The bed of the open layout (${drawer.bed.w} × ${drawer.bed.d} mm) is set above.` : `Without a DrawerGrid layout the plates are ${DEFAULT_BED} × ${DEFAULT_BED} mm unless you change them.`;
+}
+function renderChoices() {
+  ui(`type-${settings.type}`).checked = true; ui(`mode-${settings.mode}`).checked = true;
+  ui('labelColor').value = settings.labelColor.toLowerCase(); ui('textColor').value = settings.textColor.toLowerCase();
+  ui('faces').innerHTML = TYPEFACES.map(t => `<label for="face-${t.key}"><input type="radio" name="typeface" id="face-${t.key}" value="${t.key}"${settings.typeface === t.key ? ' checked' : ''}> ${esc(t.name)} <span class="face-sample">${esc(t.role.toLowerCase())}</span></label>`).join('');
+}
+function renderFaceTable() {
+  ui('face-rows').innerHTML = TYPEFACES.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.role)}</td><td><a href="${esc(t.licenceFile)}">${esc(LICENCE_NAME)}</a>${t.rfn ? `, Reserved Font Name “${esc(t.rfn)}”` : ''}<br><span class="mono">${esc(t.copyright)}</span></td><td class="mono">${esc(t.source)}</td></tr>`).join('');
+}
+function renderStandard() {
+  const s = CL_STANDARD, rows = [
+    ['Label length', `42 × units − 6 (1 unit ${fmtMm(labelLength(1))}, 2 units ${fmtMm(labelLength(2))}, 6 units ${fmtMm(labelLength(6))})`],
+    ['Label height × thickness', `${fmtMm(CL.labelY)} × ${fmtMm(CL.labelZ)}, corners R${CL.cornerRadius}`],
+    ['Text', `${fmtMm(CL.textZ)} raised or sunk`],
+    ['Latch', `set in ${fmtMm(CL.latchInset)} all round, from ${fmtMm(CL.latchZPosition)} to ${fmtMm(CL.latchZPosition + CL.latchZ)} above the bottom`],
+    ['Socket', `label + ${fmtMm(CL.socketOffset)} each way, ${fmtMm(CL.socketZ)} deep`],
+    ['Ribs', `${fmtMm(CL.ribXY)} on both long sides, from ${fmtMm(CL.ribZPosition)} to ${fmtMm(CL.ribZPosition + CL.ribZ)} above the floor`]
+  ];
+  ui('standard-name').textContent = `the ${s.name} ${s.version} standard by ${s.author}`;
+  ui('standard').innerHTML = `<p>Click-in labels follow <strong>${esc(s.name)} ${esc(s.version)}</strong> by ${esc(s.author)} (${esc(s.licence)} licence), <span class="mono">${esc(s.repository)}</span> at commit <span class="mono">${esc(s.commit)}</span> (${esc(s.commitDate)}). The figures come from its README and its two dimensioned drawings. TagSlot uses no code and no mesh of the standard: the labels are built here from the figures and checked against the standard's own 1-unit label and socket.</p>
+    <table class="fig-table"><caption class="sr-only">Figures of the standard</caption><tbody>${rows.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+    <p>A 1-unit label has three cuts through its bottom ${fmtMm(CL.latchZPosition + CL.latchZ)} (${fmtMm(CL.v1CutLowWidth, 2)} wide at the bottom, ${fmtMm(CL.v1CutLatchWidth, 2)} in the latch), as the standard's own 1-unit label has: they let it fit the standard's older V1 sockets too. Labels ${CL_UNITS.min + 1} units and wider have none, as in the standard.</p>
+    <p>DrawerGrid bins can carry a socket for these labels on their front wall. <strong>Not verified:</strong> the fit was checked by geometry only, with no slicer and no print. The click itself, text this small in one colour, and DrawerGrid's 45° label shelf need a print: print the socket test block first.</p>`;
+}
+function renderDrawer() {
+  const box = ui('drawer');
+  ui('run-drawer').disabled = !(drawer && drawer.labels.length);
+  if (!drawer) { box.innerHTML = ''; return; }
+  const head = `<p><strong>${esc(drawer.name || 'Layout')}</strong> · ${drawer.labels.length} label${drawer.labels.length === 1 ? '' : 's'}${drawer.bins !== undefined ? ` from ${drawer.bins} bin${drawer.bins === 1 ? '' : 's'}` : ''} · bed ${drawer.bed.w} × ${drawer.bed.d} mm</p>`;
+  const rows = drawer.labels.map(l => `<tr><td>${esc(l.bin)}</td><td>${l.units}</td><td>${esc(fmtMm(labelLength(l.units)))}</td><td>${esc(joinLines(l.lines))}</td><td>${l.socket ? 'yes' : 'no'}</td></tr>`).join('');
+  const table = drawer.labels.length ? `<table id="drawer-table"><thead><tr><th scope="col">Bin</th><th scope="col">Units</th><th scope="col">Label</th><th scope="col">Text</th><th scope="col">Socket</th></tr></thead><tbody>${rows}</tbody></table>` : '<p>No bin in this layout has label text. Add it in DrawerGrid (select a bin, “Label text”).</p>';
+  const left = (drawer.left || []).length ? `<ul class="left">${drawer.left.map(l => `<li>Bin ${esc(l.bin)} “${esc(joinLines(l.lines))}”: ${esc(l.reason)}</li>`).join('')}</ul>` : '';
+  const over = drawer.over ? `<p class="left">${drawer.over} more labelled bins are over the limit of ${MAX_LABELS}.</p>` : '';
+  box.innerHTML = head + table + left + over;
+}
+function updateListCount() {
+  const r = parseLabelList(ui('list-text').value);
+  ui('list-count').textContent = `${r.labels.length} label${r.labels.length === 1 ? '' : 's'}${r.empty ? ` · ${r.empty} empty line${r.empty === 1 ? '' : 's'} skipped` : ''}${r.over ? ` · ${r.over} over the limit of ${MAX_LABELS} left out` : ''}`;
+}
+function renderAll() { showEdition(entitlement, TS_VERSION, ui('edition')); renderChoices(); renderFields(); renderDrawer(); updateListCount(); }
+function showNotes(list, cls = '') { ui('notes').innerHTML = list.map(n => `<p${cls ? ` class="${cls}"` : ''}>${esc(n)}</p>`).join(''); }
+const message = (text, warn = false) => { ui('files-msg').textContent = text; ui('files-msg').style.color = warn ? 'var(--red)' : ''; };
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+
+function schedule(delay = 150) { clearTimeout(timer); timer = setTimeout(rebuild, delay); }
+async function rebuild() {
+  const ticket = ++pending;
+  const text = ui('text').value;
+  ui('status').textContent = 'Building…';
+  const result = await ask({ type: 'build', settings, text });
+  if (ticket !== pending) return;
+  buildCount++;
+  document.documentElement.dataset.build = String(buildCount);
+  document.documentElement.dataset.ready = 'true';
+  ui('dl-socket').disabled = false;
+  const blocked = !result.ok || !result.meshes || result.problems.length > 0;
+  for (const id of ['dl-stl', 'dl-3mf']) ui(id).disabled = blocked;
+  if (!result.ok) { ui('status').textContent = 'Could not build this label.'; showNotes([result.error], 'warn'); return; }
+  const notes = [...result.problems.map(p => ({ t: p, c: 'warn' })), ...(result.warnings || []).map(w => ({ t: w, c: 'note' }))];
+  ui('notes').innerHTML = notes.map(n => `<p class="${n.c}">${esc(n.t)}</p>`).join('');
+  if (!result.meshes) { last = null; viewer.set([]); ui('status').textContent = 'This label cannot be made as set: see the note below.'; ui('size-line').textContent = ''; return; }
+  last = result;
+  const [w, d, h] = result.size;
+  ui('size-line').textContent = `${w.toFixed(1)} × ${d.toFixed(1)} × ${h.toFixed(1)} mm`;
+  ui('status').textContent = `${faceName()} · ${result.textSize ? `text ${fmtMm(result.textSize, 2)} high` : 'no text'} · ${result.tris} triangles · ${result.ms} ms`;
+  viewer.set([{ ...tsPosed(result.meshes.label), color: rgb(settings.labelColor) }, ...(result.meshes.text ? [{ ...tsPosed(result.meshes.text), color: rgb(settings.textColor) }] : [])]);
+}
+
+function safeName(text) { return joinLines(splitLines(text).lines).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '-').slice(0, 60) || 'label'; }
+function saveBytes(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+async function download(kind) {
+  const button = ui(`dl-${kind}`);
+  button.disabled = true;
+  try {
+    const text = ui('text').value;
+    const result = await ask({ type: 'export', settings, text, kind });
+    if (!result.ok) { showNotes([`Download failed: ${result.error}`], 'warn'); return; }
+    saveBytes(result.bytes, `tagslot-${safeName(text)}.${kind}`, kind === '3mf' ? 'model/3mf' : 'model/stl');
+  } finally { button.disabled = !last; }
+}
+async function downloadSocket() {
+  const result = await ask({ type: 'socket-test', settings });
+  if (!result.ok) { showNotes([`Download failed: ${result.error}`], 'warn'); return; }
+  saveBytes(result.bytes, `tagslot-socket-test-1u${settings.allowance ? `-plus${settings.allowance}` : ''}.stl`, 'model/stl');
+}
+
+async function run(kind) {
+  let entries, bed, file;
+  if (kind === 'list') {
+    const parsed = parseLabelList(ui('list-text').value);
+    entries = parsed.labels;
+    bed = { w: settings.bedW, d: settings.bedD };
+    file = 'tagslot-list.zip';
+  } else {
+    entries = drawer.labels.map(l => ({ lines: l.lines, extra: l.extra || 0, units: l.units, bin: l.bin }));
+    bed = { w: settings.bedW, d: settings.bedD };
+    file = `tagslot-${(drawer.name || 'drawer').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '-').slice(0, 40) || 'drawer'}.zip`;
+  }
+  const out = ui('run-result');
+  if (!entries.length) { out.innerHTML = '<p class="left">There is no label to make.</p>'; return; }
+  const runSettings = kind === 'drawer' ? { ...settings, type: 'click' } : settings;
+  const bar = ui('run-progress');
+  bar.hidden = false; bar.max = entries.length; bar.value = 0;
+  for (const id of ['run-list', 'run-drawer']) ui(id).disabled = true;
+  out.textContent = `Making ${entries.length} label${entries.length === 1 ? '' : 's'}…`;
+  try {
+    const r = await ask({ type: 'run', settings: runSettings, entries, bed, faceName: faceName() }, done => { bar.value = done; });
+    if (!r.ok) { out.innerHTML = `<p class="left">${esc(r.error)}</p>`; return; }
+    saveBytes(r.bytes, file, 'application/zip');
+    out.innerHTML = `<p id="run-summary"><strong>${r.made.length} made</strong> on ${r.plates.length} plate${r.plates.length === 1 ? '' : 's'}, <strong>${r.left.length} left out</strong>. ${esc(file)} also holds tagslot-labels.txt.</p>`
+      + (r.made.length ? `<ul>${r.made.map(m => `<li>${esc(String(m.index + 1).padStart(3, '0'))} ${esc(joinLines(m.lines))} · ${esc(m.what)}${m.bin ? ` · bin ${esc(m.bin)}` : ''} · text ${esc(fmtMm(m.textSize ?? 0, 2))}</li>`).join('')}</ul>` : '')
+      + (r.left.length ? `<ul class="left">${r.left.map(l => `<li>${esc(String(l.index + 1).padStart(3, '0'))} ${esc(joinLines(l.lines || []) || '(empty)')}: ${esc(l.reasons.join(' '))}</li>`).join('')}</ul>` : '');
+  } finally { ui('run-list').disabled = false; ui('run-drawer').disabled = !(drawer && drawer.labels.length); bar.hidden = true; }
+}
+
+function openLayout(text) {
+  const r = labelsFromLayoutFile(text);
+  drawer = r;
+  settings = normalizeSettings({ ...settings, bedW: r.bed.w, bedD: r.bed.d }).settings;
+  renderFields(); renderDrawer();
+}
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'text') { schedule(); return; }
+  if (el.id === 'list-text') { updateListCount(); return; }
+  if (el.dataset.colour) { settings = normalizeSettings({ ...settings, [el.dataset.colour]: el.value }).settings; schedule(); return; }
+  if (!el.dataset.param || el.value === '' || !Number.isFinite(Number(el.value))) return;
+  settings = normalizeSettings({ ...settings, [el.dataset.param]: Number(el.value) }).settings;
+  if (el.dataset.param === 'units' && ui('label-length')) ui('label-length').textContent = `Label ${fmtMm(labelLength(settings.units))} × ${fmtMm(CL.labelY)} × ${fmtMm(CL.labelZ)}`;
+  schedule();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.name === 'typeface') { settings = normalizeSettings({ ...settings, typeface: el.value }).settings; schedule(0); }
+  else if (el.name === 'type' || el.name === 'mode') { settings = normalizeSettings({ ...settings, [el.name]: el.value }).settings; renderFields(); schedule(0); }
+  else if (el.dataset.param) { el.value = settings[el.dataset.param]; }
+  else if (el.id === 'layout-file' && el.files[0]) {
+    el.files[0].text().then(text => { openLayout(text); message(`Layout opened: ${drawer.labels.length} label${drawer.labels.length === 1 ? '' : 's'}.`); })
+      .catch(error => { ui('drawer').innerHTML = `<p class="left">${esc(error.message)}</p>`; }).finally(() => { el.value = ''; });
+  } else if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => {
+      const f = importProjectFile(text);
+      settings = f.settings; ui('text').value = f.single; ui('list-text').value = f.list; drawer = f.drawer;
+      renderAll(); schedule(0);
+      message(`Project file opened.${f.notes.length ? ` ${f.notes.join(' ')}` : ''}`);
+    }).catch(error => message(error.message, true)).finally(() => { el.value = ''; });
+  }
+});
+const actions = {
+  'dl-stl': () => download('stl'), 'dl-3mf': () => download('3mf'), 'dl-socket': () => downloadSocket(),
+  'reset-view': () => viewer.reset(),
+  'run-list': () => run('list'), 'run-drawer': () => run('drawer'),
+  'open-layout': () => ui('layout-file').click(),
+  'open-file': () => ui('project-file').click(),
+  'save-file': () => { saveBytes(new TextEncoder().encode(exportProjectFile({ settings, single: ui('text').value, list: ui('list-text').value, drawer })), `tagslot-project-${safeName(ui('text').value)}.json`, 'application/json'); message('Project file saved.'); }
+};
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  const action = actions[button.id];
+  if (action) action();
+});
+
+renderAll(); renderFaceTable(); renderStandard();
+workerReady.then(() => rebuild()).catch(error => { ui('status').textContent = 'The geometry engine could not start in this browser.'; showNotes([error.message], 'warn'); });
+</script>
+</body>
+</html>
