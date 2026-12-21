@@ -16,20 +16,21 @@ Small, free browser tools for 3D printing and electronics projects, by Hawkridge
 - **NameRun** — Name tags and keychains from a typed name: raised or inlaid letters on a bar or a base that follows the name, with a ring.
 - **DrawerGrid** — Plan a drawer in Gridfinity units, place bins on the grid, and download the baseplate pieces and bins it needs.
 - **TagSlot** — Click-in labels for Gridfinity bins, one at a time, from a list, or for every labelled bin of a DrawerGrid layout.
+- **LithoRun** — A photo becomes a lithophane, a flat or curved panel that shows the picture with a light behind it.
 
 Open them at **https://toolknox.github.io/hawkridge-apps/**
 
 Everything runs in your browser. No account, no tracking, nothing is uploaded.
 
 BoardBox, FitGauge, InsertBoss, KnobFit, BearingSeat, RailClip, MotionCalc and TagSlot are free with every feature on and nothing to unlock.
-Quote vs Actual, PanelPlan, TolSheet, NameRun and DrawerGrid are free too, and also show Pro extras, which are not on sale yet.
+Quote vs Actual, PanelPlan, TolSheet, NameRun, DrawerGrid and LithoRun are free too, and also show Pro extras, which are not on sale yet.
 
 This repository holds only the built website that GitHub Pages serves.
 
 ## Third-party code
 
-BoardBox, PanelPlan, FitGauge, InsertBoss, KnobFit, BearingSeat, RailClip, NameRun, DrawerGrid and TagSlot use [manifold-3d](https://github.com/elalish/manifold) 4.0.0
-(`apps/boardbox/manifold.*`, `apps/panelplan/manifold.*`, `apps/fitgauge/manifold.*`, `apps/insertboss/manifold.*`, `apps/knobfit/manifold.*`, `apps/bearingseat/manifold.*`, `apps/railclip/manifold.*`, `apps/namerun/manifold.*`, `apps/drawergrid/manifold.*`, `apps/tagslot/manifold.*`, unmodified), copyright the Manifold
+BoardBox, PanelPlan, FitGauge, InsertBoss, KnobFit, BearingSeat, RailClip, NameRun, DrawerGrid, TagSlot and LithoRun use [manifold-3d](https://github.com/elalish/manifold) 4.0.0
+(`apps/boardbox/manifold.*`, `apps/panelplan/manifold.*`, `apps/fitgauge/manifold.*`, `apps/insertboss/manifold.*`, `apps/knobfit/manifold.*`, `apps/bearingseat/manifold.*`, `apps/railclip/manifold.*`, `apps/namerun/manifold.*`, `apps/drawergrid/manifold.*`, `apps/tagslot/manifold.*`, `apps/lithorun/manifold.*`, unmodified), copyright the Manifold
 authors, under the Apache License 2.0. Its licence text follows.
 
 <details><summary>Apache License 2.0 (manifold-3d)</summary>
@@ -267,3 +268,10 @@ notice, is served next to its font (`apps/tagslot/OFL-OpenSans.txt`, `apps/tagsl
 - Quicksand Bold: Copyright 2011 The Quicksand Project Authors (https://github.com/andrew-paglinawan/QuicksandFamily), with Reserved Font Name “Quicksand”.
 - Merriweather Bold: Copyright 2016 The Merriweather Project Authors (https://github.com/EbenSorkin/Merriweather), with Reserved Font Name "Merriweather".
 - Pacifico Regular: Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
+
+LithoRun ships one typeface, unmodified, under the
+[SIL Open Font License 1.1](https://openfontlicense.org): Open Sans Bold
+(`apps/lithorun/OpenSans-Bold.ttf`). Each licence text, with its copyright
+notice, is served next to its font (`apps/lithorun/OFL-OpenSans.txt`).
+
+- Open Sans Bold: Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)
