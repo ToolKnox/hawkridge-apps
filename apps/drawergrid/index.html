@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="DrawerGrid: plan a drawer in Gridfinity units, place bins on the grid, and download the baseplate pieces and bins it needs as STL or one ZIP with a print list. Runs in your browser.">
+  <title>DrawerGrid — Gridfinity drawer planner · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+.pro-badge{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.8px;border:1px solid var(--accent);color:var(--accent);padding:1px 4px;line-height:1.3;border-radius:var(--radius);vertical-align:1px}
+button.pro-lock{background:transparent;border:1px dashed var(--border);color:var(--muted);font-weight:500;text-align:left;display:inline-flex;gap:8px;align-items:center;min-height:34px}
+button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+.pro-features{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.pro-features li{border:1px solid var(--border);padding:10px 12px;display:grid;gap:2px;background:var(--surface)}
+.pro-features li.focus{border-color:var(--accent);background:var(--accent-soft)}
+.pro-features strong{font-size:13px}
+.pro-features span{font-size:12px;color:var(--muted);line-height:1.6}
+.pro-key-form{display:grid;gap:8px;margin:12px 0}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+.pro-key-form textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;min-height:64px}
+.pass-message{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pass-message:empty{display:none}
+.pass-message[data-state=ok]{color:var(--green);border-left:2px solid var(--green);padding-left:8px}
+.pass-message[data-state=error]{color:var(--red);border-left:2px solid var(--red);padding-left:8px}
+.pro-notice{margin:0;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--accent-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pro-notice[hidden]{display:none}
+
+/* DrawerGrid — light engineer style on the shared tokens. */
+.dg{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.dg *{box-sizing:border-box}
+.dg [hidden]{display:none!important}
+.dg .mono{font-family:var(--mono);font-size:11px;letter-spacing:.6px;color:var(--muted)}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--surface);border:1px solid var(--accent);padding:6px 10px;z-index:5}
+.skip-link:focus{left:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dg-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+.dg-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.dg-brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.dg-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dg-intro{max-width:1400px;margin:0 auto;padding:14px 24px 0;color:var(--muted);font-size:13px}
+.dg button,.dg select,.dg input{font:inherit;color:inherit}
+.dg button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;min-height:34px}
+.dg button:hover:not(:disabled){background:var(--accent);color:#fff}
+.dg button:disabled{opacity:.5;cursor:default}
+.dg button.quiet{border-color:var(--border);color:var(--text)}
+.dg button.small{min-height:28px;padding:3px 8px;font-size:11px}
+.dg button:focus-visible,.dg select:focus-visible,.dg input:focus-visible,#view:focus-visible,#plan:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dg-main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"controls planner preview" "controls planner printlist" "files files printlist" "about about about";gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.panel{border:1px solid var(--border);background:var(--surface);padding:16px;min-width:0}
+.panel h2{font-size:15px;margin:0 0 10px}
+.controls{grid-area:controls;display:grid;gap:14px;align-content:start}
+.planner{grid-area:planner;display:grid;gap:8px;align-content:start}
+.preview{grid-area:preview;display:grid;gap:8px;align-content:start}
+.printlist{grid-area:printlist;display:grid;gap:10px;align-content:start}
+.printlist h2,.files h2,.planner h2{margin:0}
+.files{grid-area:files;display:grid;gap:10px;align-content:start}
+.about{grid-area:about}
+.field{display:grid;gap:4px;min-width:0}
+.field>span,legend{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.dg select,.dg input[type=number],.dg input[type=text]{border:1px solid var(--border);background:#fff;padding:6px 8px;border-radius:var(--radius);width:100%;max-width:100%;min-height:34px}
+.group{border:1px solid var(--border);padding:10px 12px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
+.dims.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.notes{font-size:12px;color:var(--muted);display:grid;gap:4px}
+.notes p{margin:0}
+.notes .warn{color:var(--red)}
+.plan-bar,.preview-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.plan-wrap{border:1px solid var(--border);background:#fbfaf6;padding:8px}
+#plan{width:100%;height:auto;max-height:70vh;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#plan .drawer{fill:#efe9df;stroke:var(--text);stroke-width:.8}
+#plan .leftover{fill:url(#hatch)}
+#plan .cell{fill:#fffef9;stroke:#d4ccc0;stroke-width:.5;cursor:copy}
+#plan .cell:hover{fill:var(--accent-soft)}
+#plan .split{fill:none;stroke:var(--text);stroke-width:1.6}
+#plan .bin rect{fill:#dfe7ee;stroke:var(--accent);stroke-width:1;cursor:grab}
+#plan .bin.sel rect{fill:#c7d6e3;stroke-width:2.2}
+#plan .bin.bad rect{fill:#f2dcd7;stroke:var(--red)}
+#plan .bin text{font-family:var(--mono);font-size:7px;fill:var(--text);pointer-events:none}
+#plan .bin line{stroke:var(--accent);stroke-width:.5;stroke-dasharray:2 1.5;pointer-events:none}
+#plan .ghost{fill:none;stroke:var(--accent);stroke-width:1.4;stroke-dasharray:3 2;pointer-events:none}
+#plan .ghost.no{stroke:var(--red)}
+#plan .dim{font-family:var(--mono);font-size:7px;fill:var(--muted)}
+#view{width:100%;height:min(36vh,320px);min-height:220px;border:1px solid var(--border);background:#fbfaf6;touch-action:none;display:block;cursor:grab}
+.status{margin:0;overflow-wrap:anywhere}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.button-row.end{align-self:end}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:end}
+.micro{font-size:12px;color:var(--muted);margin:10px 0 0}
+.tight{margin:0}
+.pro-controls{display:grid;gap:8px}
+.pro-controls:empty{display:none}
+.progress{width:100%;height:8px}
+.table-wrap{overflow-x:auto;position:relative}
+.list-table{border-collapse:collapse;width:100%;font-size:13px}
+.list-table th,.list-table td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:left;vertical-align:middle}
+.list-table th{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:500}
+.list-table td.n{font-family:var(--mono);text-align:right;width:3.5em}
+.list-table td.f{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.list-table td.s{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.list-table tr.left td{color:var(--red)}
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:min(520px,calc(100vw - 32px));padding:20px;border-radius:var(--radius)}
+dialog::backdrop{background:rgba(42,36,31,.35)}
+dialog h2{margin:0 0 6px;font-size:18px}
+.dg-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 24px 32px;font-size:12px;color:var(--muted);max-width:1400px;margin:0 auto}
+@media(max-width:1180px){.dg-main{grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:"controls planner" "controls preview" "printlist printlist" "files files" "about about"}}
+@media(max-width:860px){.dg-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"planner" "controls" "printlist" "preview" "files" "about";padding:12px}.dg-header{padding:12px}.dg-intro{padding:12px 12px 0}.row2{grid-template-columns:minmax(0,1fr)}.list-table td.s{white-space:normal}}
+</style>
+</head>
+<body class="dg">
+  <a class="skip-link" href="#controls">Skip to settings</a>
+  <header class="dg-header">
+    <div class="dg-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>DrawerGrid</h1></div>
+    <div class="dg-header-right"><span id="edition" class="mono"></span><button id="open-pro" type="button" class="quiet">What Pro adds</button></div>
+  </header>
+  <p id="pro-notice" class="pro-notice" role="status" hidden></p>
+  <p class="dg-intro">Enter the inside of your drawer and the size of your printer's bed. DrawerGrid fits the 42 mm Gridfinity grid, splits the baseplate into pieces that fit the bed, and lets you place bins on the grid. Then download what to print: each baseplate piece and each bin as STL, or everything as one ZIP with a print list.</p>
+  <main class="dg-main">
+    <section id="controls" class="panel controls" aria-label="Drawer and printer" tabindex="-1">
+      <fieldset class="group"><legend>Drawer (inside)</legend><div class="dims" id="drawer-dims"></div></fieldset>
+      <fieldset class="group"><legend>Printer bed</legend><div class="dims" id="bed-dims"></div></fieldset>
+      <fieldset class="group"><legend>Space left over</legend>
+        <div class="dims">
+          <label class="field" for="alignX"><span>Across</span><select id="alignX" data-setting="alignX"><option value="center">Split evenly</option><option value="left">All on the right</option><option value="right">All on the left</option></select></label>
+          <label class="field" for="alignY"><span>Front to back</span><select id="alignY" data-setting="alignY"><option value="center">Split evenly</option><option value="front">All at the back</option><option value="back">All at the front</option></select></label>
+        </div>
+        <p id="leftover" class="micro tight"></p>
+      </fieldset>
+      <fieldset class="group"><legend id="bin-legend">New bin</legend>
+        <div class="dims" id="bin-dims"></div>
+        <p id="bin-info" class="micro tight"></p>
+        <div class="button-row">
+          <button id="add-bin" type="button">Add bin</button>
+          <button id="delete-bin" type="button" class="quiet" disabled>Delete bin</button>
+          <button id="deselect" type="button" class="quiet" disabled>Done</button>
+        </div>
+      </fieldset>
+    </section>
+    <section class="panel planner" aria-labelledby="h-plan">
+      <div class="plan-bar"><h2 id="h-plan">Drawer plan</h2><span id="grid-line" class="mono"></span></div>
+      <div class="plan-wrap"><svg id="plan" role="application" tabindex="0" aria-label="Drawer plan. Click an empty square to place a bin there; click a bin to select it, drag it or use the arrow keys to move it, Delete to remove it, Escape to finish." aria-describedby="plan-help"></svg></div>
+      <p id="plan-help" class="micro tight">Front of the drawer at the bottom. Click an empty square to place a bin of the size set under New bin; click a bin to select it, then drag it or use the arrow keys, and Delete to remove it. Thick lines are where the baseplate is split into pieces.</p>
+      <div id="plan-msg" class="notes" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel preview" aria-label="Preview">
+      <div class="preview-bar"><span id="preview-title" class="mono"></span><button id="reset-view" type="button" class="quiet">Reset view</button></div>
+      <canvas id="view" tabindex="0" aria-label="3D preview of the selected bin or baseplate piece. Drag or use the arrow keys to turn; mouse wheel or plus and minus to zoom."></canvas>
+      <p id="status" class="status mono" aria-live="polite">Loading the geometry engine…</p>
+    </section>
+    <section class="panel printlist" aria-labelledby="h-print">
+      <h2 id="h-print">What to print</h2>
+      <div class="table-wrap"><table class="list-table" id="print-table">
+        <caption class="sr-only">Parts to print and how many of each</caption>
+        <thead><tr><th scope="col">Count</th><th scope="col">Part</th><th scope="col">Size (mm)</th><th scope="col"><span class="sr-only">Download</span></th></tr></thead>
+        <tbody id="print-rows"></tbody>
+      </table></div>
+      <p id="print-sum" class="mono tight"></p>
+      <div class="button-row">
+        <button id="dl-zip" type="button" disabled>Everything (ZIP)</button>
+        <button id="dl-fit" type="button" class="quiet" disabled>Fit test (ZIP)</button>
+      </div>
+      <progress id="zip-progress" class="progress" max="1" value="0" hidden></progress>
+      <p class="micro">The ZIP holds each part once, print-list.txt with how many of each to print, and the layout file. Print the fit test first (a 1 × 1 baseplate and a small bin) to check your printer. Bins lift out by design: they sit in the baseplate pockets and are held sideways, never locked in. The baseplate is an open frame that stands on the drawer floor. Print flat as downloaded; no supports.</p>
+    </section>
+    <section class="panel files" aria-labelledby="h-files">
+      <h2 id="h-files">Layouts and files</h2>
+      <div class="row2">
+        <label class="field" for="save-name"><span>Layout name</span><input id="save-name" type="text" maxlength="60" autocomplete="off" value="Drawer 1"></label>
+        <div class="button-row end"><button type="button" id="save-layout">Save in this browser</button></div>
+      </div>
+      <div class="row2">
+        <label class="field" for="saved-list"><span id="saved-count">Saved in this browser</span><select id="saved-list"></select></label>
+        <div class="button-row end"><button type="button" id="load-layout" class="quiet">Load</button><button type="button" id="delete-layout" class="quiet">Delete</button></div>
+      </div>
+      <div class="button-row">
+        <button type="button" id="save-file" class="quiet">Save layout file</button>
+        <button type="button" id="open-file" class="quiet">Open layout file</button>
+        <input type="file" id="layout-file" accept="application/json,.json" hidden aria-label="Layout file">
+      </div>
+      <p class="micro tight">A layout file holds this layout and every layout saved in this browser. It stays on your device; saving and opening one is never limited.</p>
+      <div id="pro-controls" class="pro-controls"></div>
+      <p id="files-msg" class="micro" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel about" aria-labelledby="h-about">
+      <h2 id="h-about">About Gridfinity</h2>
+      <p class="micro tight">Gridfinity is an open design by Zack Freedman. DrawerGrid is not made by him. It draws its own baseplates and bins from the published Gridfinity dimensions: a 42 mm grid, 7 mm height units, a 0.25 mm clearance on each side and the stacking lip, so its parts work with other Gridfinity parts. No magnets or screw holes in this version.</p>
+    </section>
+  </main>
+  <dialog id="pro-dialog" aria-labelledby="pro-title">
+    <h2 id="pro-title">What Pro adds</h2>
+    <p id="pro-status" class="micro"></p>
+    <ul id="pro-features" class="pro-features"></ul>
+    
+    <div class="button-row"><button id="close-pro" type="button">Close</button></div>
+  </dialog>
+  <footer class="dg-footer"><span>DrawerGrid · Hawkridge apps · Gridfinity by Zack Freedman</span><span>Runs in your browser · layouts are never uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"drawergrid","edition":"freemium"});
+// ---- gridfinity.gen.mjs
+// Generated by scripts/gen-gridfinity-data.mjs from data/gridfinity/dimensions.json. Do not edit.
+// Gridfinity is Zack Freedman's open design. Each figure is written in the drawings of his
+// original models named in that file (sources, figure by figure).
+const GF = Object.freeze({
+  "pitch": 42,
+  "heightUnit": 7,
+  "binSize": 41.5,
+  "clearance": 0.25,
+  "footBottomChamfer": 0.8,
+  "footVertical": 1.8,
+  "footTopChamfer": 2.15,
+  "footHeight": 4.75,
+  "footBottomSize": 35.6,
+  "footVerticalSize": 37.2,
+  "binFloor": 7,
+  "binCornerRadius": 3.75,
+  "footVerticalRadius": 1.6,
+  "footBottomRadius": 0.8,
+  "plateTopChamfer": 2.15,
+  "plateVertical": 1.8,
+  "plateBottomChamfer": 0.7,
+  "plateDepth": 4.65,
+  "plateCrossingHeight": 5,
+  "plateVerticalSize": 37.7,
+  "plateBottomSize": 36.3,
+  "plateCornerRadius": 4,
+  "plateVerticalRadius": 1.85,
+  "plateBottomRadius": 1.15,
+  "lipBottomChamfer": 0.7,
+  "lipVertical": 1.8,
+  "lipTopChamfer": 1.9,
+  "lipHeight": 4.4,
+  "lipWidth": 2.6
+});
+const GF_KIND = Object.freeze({"pitch":"written, measured","heightUnit":"written, measured","binSize":"written, measured","clearance":"written, measured","footBottomChamfer":"written, measured","footVertical":"written, measured","footTopChamfer":"written, measured","footHeight":"written, measured","footBottomSize":"written, measured","footVerticalSize":"written, measured","binFloor":"written","binCornerRadius":"written","footVerticalRadius":"written","footBottomRadius":"written","plateTopChamfer":"written, measured","plateVertical":"written, measured","plateBottomChamfer":"written, measured","plateDepth":"written, measured","plateCrossingHeight":"measured, measured","plateVerticalSize":"written, measured","plateBottomSize":"written, measured","plateCornerRadius":"written","plateVerticalRadius":"written","plateBottomRadius":"written","lipBottomChamfer":"written, measured","lipVertical":"written, measured","lipTopChamfer":"written, measured","lipHeight":"written, measured","lipWidth":"written, measured"});
+
+// ---- core.mjs
+// DrawerGrid core: drawer and bed settings, the 42 mm grid, the baseplate split, bins on the grid,
+// the print list and the layout file. No geometry here (geometry.mjs), no DOM (app.mjs).
+// Gridfinity is Zack Freedman's open design; every Gridfinity figure comes from gridfinity.gen.mjs.
+
+const DG_VERSION = '1.0.0';
+const APP_NAME = 'DrawerGrid';
+const MIN_BIN_UNITS_H = 2; // a 1-unit bin would have no room above its 7 mm base
+
+const RANGES = Object.freeze({
+  // Drawer sizes are rounded down, never up: 419.96 is 419.9, so no unit is planned the drawer cannot take.
+  drawerW: { label: 'Drawer inside width (mm)', min: 10, max: 2000, step: 0.1, down: true },
+  drawerD: { label: 'Drawer inside depth (mm)', min: 10, max: 2000, step: 0.1, down: true },
+  drawerH: { label: 'Usable height (mm)', min: 3, max: 500, step: 0.1 },
+  bedW: { label: 'Bed width (mm)', min: 10, max: 1000, step: 1 },
+  bedD: { label: 'Bed depth (mm)', min: 10, max: 1000, step: 1 },
+  wall: { label: 'Bin wall (mm)', min: 0.8, max: 2.4, step: 0.1 },
+  binW: { label: 'Width (units)', min: 1, max: 20, step: 1 },
+  binD: { label: 'Depth (units)', min: 1, max: 20, step: 1 },
+  binH: { label: 'Height (7 mm units)', min: MIN_BIN_UNITS_H, max: 40, step: 1 },
+  compX: { label: 'Compartments across', min: 1, max: 8, step: 1 },
+  compY: { label: 'Compartments front to back', min: 1, max: 8, step: 1 }
+});
+const ALIGN_X = Object.freeze(['center', 'left', 'right']);
+const ALIGN_Y = Object.freeze(['center', 'front', 'back']);
+const DEFAULT_SETTINGS = Object.freeze({ drawerW: 300, drawerD: 400, drawerH: 60, bedW: 220, bedD: 220, wall: 1.2, alignX: 'center', alignY: 'center' });
+const DEFAULT_BIN = Object.freeze({ w: 1, d: 1, h: 3, cx: 1, cy: 1 });
+const MAX_BINS = 400;
+
+const clamp = (v, r) => Math.min(r.max, Math.max(r.min, (r.down ? Math.floor(v / r.step + 1e-9) : Math.round(v / r.step)) * r.step));
+// Under this much left over the baseplate has no play in the drawer (printed parts come out slightly large).
+const TIGHT_FIT = 0.5;
+const num = v => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+function clampNumber(value, key, fallback, notes) {
+  const r = RANGES[key], n = num(value);
+  if (!Number.isFinite(n)) return fallback;
+  const c = Math.round(clamp(n, r) * 1000) / 1000;
+  if (Math.abs(c - n) > 1e-9) notes.push(`${r.label.replace(/ \(.*\)$/, '')} set to ${c} (range ${r.min} to ${r.max}).`);
+  return c;
+}
+
+function normalizeSettings(input = {}) {
+  const notes = [], s = { ...DEFAULT_SETTINGS };
+  for (const key of ['drawerW', 'drawerD', 'drawerH', 'bedW', 'bedD', 'wall']) if (input[key] !== undefined) s[key] = clampNumber(input[key], key, DEFAULT_SETTINGS[key], notes);
+  if (ALIGN_X.includes(input.alignX)) s.alignX = input.alignX;
+  if (ALIGN_Y.includes(input.alignY)) s.alignY = input.alignY;
+  return { settings: s, notes };
+}
+
+function normalizeBin(input = {}, id = 1) {
+  const notes = [];
+  const b = {
+    id: Number.isInteger(input.id) && input.id > 0 ? input.id : id,
+    x: Number.isInteger(input.x) ? input.x : 0,
+    y: Number.isInteger(input.y) ? input.y : 0,
+    w: clampNumber(input.w ?? DEFAULT_BIN.w, 'binW', DEFAULT_BIN.w, notes),
+    d: clampNumber(input.d ?? DEFAULT_BIN.d, 'binD', DEFAULT_BIN.d, notes),
+    h: clampNumber(input.h ?? DEFAULT_BIN.h, 'binH', DEFAULT_BIN.h, notes),
+    cx: clampNumber(input.cx ?? 1, 'compX', 1, notes),
+    cy: clampNumber(input.cy ?? 1, 'compY', 1, notes)
+  };
+  return { bin: b, notes };
+}
+
+// Bin sizes in mm (Zack Freedman's figures): outside width 42n - 0.5, height 7h, lip on top.
+const binOuter = units => units * GF.pitch - 2 * GF.clearance;
+const binHeight = h => h * GF.heightUnit;
+const binTotalHeight = h => binHeight(h) + GF.lipHeight;
+// Something w x d mm fits a bed W x D mm either way round.
+const fitsBed = (w, d, bed) => (w <= bed.w + 1e-9 && d <= bed.d + 1e-9) || (w <= bed.d + 1e-9 && d <= bed.w + 1e-9);
+
+// Splits n units into the fewest pieces of at most `max` units, as even as possible (larger first).
+function splitAxis(n, max) {
+  if (n <= 0 || max <= 0) return [];
+  const k = Math.ceil(n / max), base = Math.floor(n / k), rem = n % k;
+  return Array.from({ length: k }, (_, i) => base + (i < rem ? 1 : 0));
+}
+
+// The grid in a drawer, the leftover at each side and the baseplate pieces for the bed.
+function gridPlan(settingsIn) {
+  const s = normalizeSettings(settingsIn).settings;
+  const P = GF.pitch, problems = [];
+  const nx = Math.floor((s.drawerW + 1e-9) / P), ny = Math.floor((s.drawerD + 1e-9) / P);
+  if (nx < 1 || ny < 1) problems.push(`The drawer (${s.drawerW} × ${s.drawerD} mm) is smaller than one ${P} mm Gridfinity unit; nothing is made.`);
+  const bx = Math.floor((s.bedW + 1e-9) / P), by = Math.floor((s.bedD + 1e-9) / P);
+  if (bx < 1 || by < 1) problems.push(`The bed (${s.bedW} × ${s.bedD} mm) is smaller than one ${P} mm unit; no baseplate piece fits on it.`);
+  if (s.drawerH < GF.plateDepth) problems.push(`The usable height (${s.drawerH} mm) is lower than a baseplate (${GF.plateDepth} mm).`);
+  const leftW = Math.max(0, s.drawerW - Math.max(nx, 0) * P), leftD = Math.max(0, s.drawerD - Math.max(ny, 0) * P);
+  const side = (total, how, a, b) => (how === a ? [0, total] : how === b ? [total, 0] : [total / 2, total / 2]);
+  const [left, right] = side(leftW, s.alignX, 'left', 'right');
+  const [front, back] = side(leftD, s.alignY, 'front', 'back');
+  const tight = { across: nx >= 1 && leftW < TIGHT_FIT, depth: ny >= 1 && leftD < TIGHT_FIT };
+  const maxBinH = Math.floor((s.drawerH - GF.lipHeight + 1e-9) / GF.heightUnit);
+  const maxBinUnits = Math.floor((Math.max(s.bedW, s.bedD) + 2 * GF.clearance + 1e-9) / P);
+  let pieces = [], rotated = false, xs = [], ys = [];
+  if (!problems.some(p => /smaller than one/.test(p))) {
+    const a = { xs: splitAxis(nx, bx), ys: splitAxis(ny, by) }, b = { xs: splitAxis(nx, by), ys: splitAxis(ny, bx) };
+    const count = o => o.xs.length * o.ys.length;
+    rotated = count(b) < count(a);
+    ({ xs, ys } = rotated ? b : a);
+    let y = 0, n = 0;
+    for (const d of ys) {
+      let x = 0;
+      for (const w of xs) { pieces.push({ id: ++n, x, y, w, d }); x += w; }
+      y += d;
+    }
+  }
+  return { settings: s, tight, nx: Math.max(nx, 0), ny: Math.max(ny, 0), usedW: Math.max(nx, 0) * P, usedD: Math.max(ny, 0) * P, left, right, front, back, leftW, leftD, pieces, splitX: xs, splitY: ys, rotated, maxBinH, maxBinUnits, problems };
+}
+
+const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d && b.y < a.y + a.d;
+
+// Why a bin cannot stand where it is (empty when it can).
+function binProblems(plan, bin, others = []) {
+  const out = [];
+  if (!plan.nx || !plan.ny) { out.push('There is no grid in this drawer.'); return out; }
+  if (bin.x < 0 || bin.y < 0 || bin.x + bin.w > plan.nx || bin.y + bin.d > plan.ny) out.push(`A ${bin.w} × ${bin.d} bin at column ${bin.x + 1}, row ${bin.y + 1} reaches outside the ${plan.nx} × ${plan.ny} grid.`);
+  if (bin.h > plan.maxBinH) out.push(`${bin.h} units (${binTotalHeight(bin.h).toFixed(1)} mm with the lip) is taller than the drawer allows (${plan.maxBinH < MIN_BIN_UNITS_H ? 'no bin fits' : `${plan.maxBinH} units`}).`);
+  const bed = { w: plan.settings.bedW, d: plan.settings.bedD };
+  if (!fitsBed(binOuter(bin.w), binOuter(bin.d), bed)) out.push(`A ${bin.w} × ${bin.d} bin (${binOuter(bin.w)} × ${binOuter(bin.d)} mm) does not fit the ${bed.w} × ${bed.d} mm bed.`);
+  const hit = others.find(o => o.id !== bin.id && overlaps(o, bin));
+  if (hit) out.push(`It would overlap bin ${hit.id}.`);
+  return out;
+}
+
+function normalizeLayout(input = {}) {
+  const { settings, notes } = normalizeSettings(input.settings || {});
+  const bins = [], seen = new Set();
+  for (const raw of (Array.isArray(input.bins) ? input.bins : []).slice(0, MAX_BINS)) {
+    if (!raw || typeof raw !== 'object') continue;
+    let { bin, notes: n } = normalizeBin(raw, bins.length + 1);
+    if (seen.has(bin.id)) bin = { ...bin, id: Math.max(0, ...seen) + 1 };
+    seen.add(bin.id); bins.push(bin); notes.push(...n);
+  }
+  return { layout: { settings, bins }, notes };
+}
+
+// Bins that stand where they are, and the ones that do not (with the reasons). A bin that no longer
+// fits after the drawer changed is kept in the layout, shown, and left out of the print list.
+function checkLayout(layout, plan = gridPlan(layout.settings)) {
+  const ok = [], bad = [];
+  for (const bin of layout.bins) {
+    const placedBefore = ok.filter(o => o.id !== bin.id);
+    const reasons = binProblems(plan, bin, placedBefore);
+    (reasons.length ? bad : ok).push(reasons.length ? { bin, reasons } : bin);
+  }
+  return { ok, bad, plan };
+}
+
+const nextIdOf = layout => Math.max(0, ...layout.bins.map(b => b.id)) + 1;
+// Places a new bin. Returns {ok, layout, bin} or {ok: false, reasons}.
+function placeBin(layout, spec, plan = gridPlan(layout.settings)) {
+  if (layout.bins.length >= MAX_BINS) return { ok: false, reasons: [`At most ${MAX_BINS} bins in one layout.`] };
+  const { bin } = normalizeBin({ ...spec, id: nextIdOf(layout) });
+  const reasons = binProblems(plan, bin, layout.bins);
+  if (reasons.length) return { ok: false, reasons };
+  return { ok: true, bin, layout: { ...layout, bins: [...layout.bins, bin] } };
+}
+function moveBin(layout, id, x, y, plan = gridPlan(layout.settings)) {
+  const bin = layout.bins.find(b => b.id === id);
+  if (!bin) return { ok: false, reasons: [`No bin ${id}.`] };
+  const moved = { ...bin, x, y };
+  const reasons = binProblems(plan, moved, layout.bins);
+  if (reasons.length) return { ok: false, reasons };
+  return { ok: true, bin: moved, layout: { ...layout, bins: layout.bins.map(b => (b.id === id ? moved : b)) } };
+}
+function changeBin(layout, id, changes, plan = gridPlan(layout.settings)) {
+  const bin = layout.bins.find(b => b.id === id);
+  if (!bin) return { ok: false, reasons: [`No bin ${id}.`] };
+  const { bin: next } = normalizeBin({ ...bin, ...changes, id, x: bin.x, y: bin.y });
+  const reasons = binProblems(plan, next, layout.bins);
+  if (reasons.length) return { ok: false, reasons };
+  return { ok: true, bin: next, layout: { ...layout, bins: layout.bins.map(b => (b.id === id ? next : b)) } };
+}
+function deleteBin(layout, id) { return { ...layout, bins: layout.bins.filter(b => b.id !== id) }; }
+// First free spot for a w x d bin, row by row from the front left; null when none.
+function findSpot(layout, w, d, plan = gridPlan(layout.settings)) {
+  for (let y = 0; y + d <= plan.ny; y++) for (let x = 0; x + w <= plan.nx; x++) {
+    const c = { id: -1, x, y, w, d };
+    if (!layout.bins.some(o => overlaps(o, c))) return { x, y };
+  }
+  return null;
+}
+
+// Parts, named the same way however they were turned: the longer side first.
+function partKey(kind, p) {
+  if (kind === 'baseplate') { const [a, b] = p.w >= p.d ? [p.w, p.d] : [p.d, p.w]; return `baseplate-${a}x${b}`; }
+  const turn = p.w < p.d;
+  const [a, b] = turn ? [p.d, p.w] : [p.w, p.d], [ca, cb] = turn ? [p.cy, p.cx] : [p.cx, p.cy];
+  return `bin-${a}x${b}x${p.h}${ca > 1 || cb > 1 ? `-c${ca}x${cb}` : ''}`;
+}
+function partSpec(kind, p) {
+  if (kind === 'baseplate') { const [w, d] = p.w >= p.d ? [p.w, p.d] : [p.d, p.w]; return { kind, w, d }; }
+  const turn = p.w < p.d;
+  return { kind, w: turn ? p.d : p.w, d: turn ? p.w : p.d, h: p.h, cx: turn ? p.cy : p.cx, cy: turn ? p.cx : p.cy };
+}
+
+// What to print: each baseplate piece size and each bin size with its count.
+function printList(layout, plan = gridPlan(layout.settings)) {
+  const { ok } = checkLayout(layout, plan);
+  const map = new Map();
+  const add = (kind, p) => {
+    const key = partKey(kind, p);
+    const row = map.get(key) || { key, file: `${key}.stl`, kind, spec: partSpec(kind, p), count: 0 };
+    row.count++; map.set(key, row);
+  };
+  for (const p of plan.pieces) add('baseplate', p);
+  for (const b of ok) add('bin', b);
+  const rows = [...map.values()].sort((a, b) => (a.kind === b.kind ? a.key.localeCompare(b.key, 'en', { numeric: true }) : a.kind === 'baseplate' ? -1 : 1));
+  return { rows, pieces: plan.pieces.length, bins: ok.length, left: layout.bins.length - ok.length };
+}
+function printListText(layout, plan = gridPlan(layout.settings)) {
+  const list = printList(layout, plan), s = plan.settings;
+  const lines = [`DrawerGrid ${DG_VERSION} print list`, `Drawer ${s.drawerW} x ${s.drawerD} x ${s.drawerH} mm, grid ${plan.nx} x ${plan.ny} units of ${GF.pitch} mm, bed ${s.bedW} x ${s.bedD} mm, bin wall ${s.wall} mm`, ''];
+  for (const r of list.rows) lines.push(`${String(r.count).padStart(3)} x ${r.file}`);
+  lines.push('', 'Gridfinity is an open design by Zack Freedman. Bins lift out by design: they sit in the baseplate pockets and are not locked in.');
+  return lines.join('\n') + '\n';
+}
+
+// Layout file: the user's own data. Saving and opening it never consult the plan.
+const LAYOUT_FILE_KIND = 'hawkridge-drawergrid-layout';
+function exportLayoutFile({ layout, name = '', saved = [] }) {
+  const clean = normalizeLayout(layout).layout;
+  return JSON.stringify({ kind: LAYOUT_FILE_KIND, version: 1, app: `${APP_NAME} ${DG_VERSION}`, name: String(name).slice(0, 60), settings: clean.settings, bins: clean.bins, saved: saved.map(s => ({ name: s.name, savedAt: s.savedAt || '', layout: normalizeLayout(s.layout).layout })) }, null, 2) + '\n';
+}
+function importLayoutFile(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('This is not a DrawerGrid layout file (it is not JSON).'); }
+  if (!data || data.kind !== LAYOUT_FILE_KIND) throw new Error('This is not a DrawerGrid layout file.');
+  if (data.version !== 1) throw new Error(`Layout file version ${data.version} is not known to this version of DrawerGrid.`);
+  const { layout, notes } = normalizeLayout(data);
+  const saved = (Array.isArray(data.saved) ? data.saved : []).filter(s => s && typeof s.name === 'string' && s.name.trim() && s.layout)
+    .map(s => ({ name: s.name.trim().slice(0, 60), savedAt: typeof s.savedAt === 'string' ? s.savedAt : '', layout: normalizeLayout(s.layout).layout }));
+  return { layout, name: typeof data.name === 'string' ? data.name.slice(0, 60) : '', saved, notes };
+}
+function fmtMm(x, digits = 1) { return `${Number(x).toFixed(digits).replace(/\.0+$/, '')} mm`; }
+
+// ---- plan.mjs
+// DrawerGrid free / Pro split.
+//
+// Free: the planner, every download (each baseplate piece and bin as STL, everything as one ZIP,
+//       the fit test), the layout file, and up to 3 layouts saved in this browser.
+// Pro:  unlimited saved layouts, and sync of saved layouts between devices through Hawkridge's
+//       own sync service once it is switched on. This build has no sync host: the sync control
+//       is shown with the lock and nothing is sent anywhere.
+//
+// The limit only stops NEW saved layouts. It never blocks loading, overwriting or deleting a
+// saved layout, saving or opening a layout file, restoring the layouts in a file, or any download.
+const FREE_LAYOUT_LIMIT = 3;
+
+const DG_PRO_FEATURES = Object.freeze([
+  { key: 'layouts', title: 'More saved layouts', text: `Free keeps up to ${FREE_LAYOUT_LIMIT} layouts in this browser. Pro removes the limit.` },
+  { key: 'sync', title: 'Sync between devices', text: 'Saved layouts kept on Hawkridge’s own server and shared between your devices with a sync code made in your browser: no e-mail address, no password, and the server only ever holds encrypted data. Not switched on yet.' }
+]);
+// Always free in every mode; these never consult the plan.
+const DG_ALWAYS_FREE = Object.freeze(['planner', 'stl', 'zip', 'fitTest', 'saveLayoutFile', 'openLayoutFile', 'loadSaved', 'deleteSaved', 'overwriteSaved', 'restoreSaved']);
+
+function canUseDg(key, pro) {
+  if (DG_ALWAYS_FREE.includes(key)) return true;
+  if (!DG_PRO_FEATURES.some(f => f.key === key)) throw new Error(`Unknown feature: ${key}`);
+  return pro === true;
+}
+
+// May a layout be saved under this name? `list` is store.list().
+function canSaveLayout(list, name, pro, max = 200) {
+  const clean = String(name ?? '').trim();
+  if (!clean) return { ok: false, reason: 'Give the layout a name.' };
+  if (list.some(s => s.name === clean)) return { ok: true, reason: '', overwrite: true };
+  if (list.length >= max) return { ok: false, reason: `At most ${max} saved layouts; delete one first.` };
+  if (pro === true || list.length < FREE_LAYOUT_LIMIT) return { ok: true, reason: '', overwrite: false };
+  return { ok: false, limit: true, reason: `The free edition keeps ${FREE_LAYOUT_LIMIT} layouts in this browser. Save a layout file, or delete a layout you no longer need, to keep another. Opening a layout file is never limited.` };
+}
+async function saveLayout(store, name, layout, pro) {
+  const allowed = canSaveLayout(await store.list(), name, pro);
+  if (!allowed.ok) { const e = new Error(allowed.reason); e.limit = allowed.limit === true; throw e; }
+  return { list: await store.put(name, layout), overwrite: allowed.overwrite };
+}
+function layoutCountLabel(count, pro) {
+  return pro ? `${count} saved` : `${count} of ${FREE_LAYOUT_LIMIT} free saved layouts`;
+}
+
+// ---- store.mjs
+// Saved layouts: the one storage seam (LayoutStore).
+//
+// DrawerGrid reaches saved layouts only through a LayoutStore:
+//   kind                  'browser' here; the sync card adds a store backed by Hawkridge's server
+//   list()                -> [{name, savedAt}] sorted by name
+//   get(name)             -> {name, savedAt, layout} or null
+//   put(name, layout)     -> the new list (adds or overwrites)
+//   remove(name)          -> the new list
+//   putMany(entries)      -> the new list (restore from a layout file; same name: the file wins)
+// Every method returns a promise, so a store that talks to a server can replace the browser
+// store without a change to the app. The free limit is not in the store; it is in plan.mjs.
+
+const LAYOUTS_KEY = 'hawkridge.drawergrid.layouts.v1';
+const MAX_SAVED_LAYOUTS = 200;
+
+function readAll(storage, key) {
+  try {
+    const raw = storage?.getItem(key);
+    const list = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(list)) return [];
+    return list.filter(s => s && typeof s.name === 'string' && s.name.trim() && s.layout && typeof s.layout === 'object')
+      .slice(0, MAX_SAVED_LAYOUTS).map(s => ({ name: s.name.trim().slice(0, 60), savedAt: typeof s.savedAt === 'string' ? s.savedAt : '', layout: normalizeLayout(s.layout).layout }));
+  } catch { return []; }
+}
+
+function createBrowserLayoutStore(storage, { key = LAYOUTS_KEY, now = () => new Date().toISOString() } = {}) {
+  const write = list => {
+    list.sort((a, b) => a.name.localeCompare(b.name));
+    if (!storage) throw new Error('This browser does not allow saving here. Save a layout file instead.');
+    storage.setItem(key, JSON.stringify(list));
+    return list.map(({ name, savedAt }) => ({ name, savedAt }));
+  };
+  const all = () => readAll(storage, key);
+  return Object.freeze({
+    kind: 'browser',
+    async list() { return all().map(({ name, savedAt }) => ({ name, savedAt })).sort((a, b) => a.name.localeCompare(b.name)); },
+    async get(name) { return all().find(s => s.name === name) || null; },
+    async put(name, layout) {
+      const clean = String(name).trim().slice(0, 60);
+      if (!clean) throw new Error('Give the layout a name.');
+      return write([...all().filter(s => s.name !== clean), { name: clean, savedAt: now(), layout: normalizeLayout(layout).layout }]);
+    },
+    async remove(name) { return write(all().filter(s => s.name !== name)); },
+    async putMany(entries) {
+      const names = new Set(entries.map(e => e.name));
+      return write([...all().filter(s => !names.has(s.name)), ...entries.map(e => ({ name: e.name, savedAt: e.savedAt || now(), layout: normalizeLayout(e.layout).layout }))].slice(0, MAX_SAVED_LAYOUTS));
+    },
+    // Every saved layout with its content, for the layout file backup.
+    async exportAll() { return all(); }
+  });
+}
+
+// ---- pro.js
+// Hawkridge Pro entitlement, shared by every Hawkridge app.
+//
+// Client-side gating only: anyone who reads this code can bypass it, which is
+// accepted at this price level. No secret is ever placed in the client.
+// One key unlocks Pro in every Hawkridge app (one shared storage key).
+//
+// Adapter interface: { name, acceptsKeys, verifyOnLoad?, normalize?(key), texts?,
+//                      validate(key) -> {valid, reason, ...} | Promise<same> }
+//   none: Pro cannot be obtained yet; every key is refused (the public default).
+//   dev:  test-only. The build strips the dev-only block from every dist/ build
+//         and fails if any trace of it remains.
+// Marked blocks below stay in the source but are stripped from builds
+// that use the none adapter (see scripts/build.mjs).
+const PRO_STORAGE_KEY = 'hawkridge.pro.v1';
+const PRO_MODES = Object.freeze(['hidden', 'locked']);
+
+// Messages an adapter may override with its own `texts`.
+const GENERIC_TEXTS = Object.freeze({
+  empty: 'Enter a licence key.',
+  malformed: 'Enter a licence key.',
+  storedUnchecked: 'The stored key could not be checked.',
+  storedInvalid: 'The stored key is not valid.',
+  activeStatus: 'Pro is active in this browser.',
+  freeStatus: '',
+  noticeTail: 'Open Pro to enter a current key or remove the old one.',
+  removed: 'Key removed. Pro is off in this browser.',
+  activated: 'Pro is on.',
+  removeConfirm: 'Remove the key from this browser? Pro turns off; your work and backups are kept.',
+  expired: null
+});
+
+
+const noneAdapter = Object.freeze({
+  name: 'none',
+  acceptsKeys: false,
+  validate() { return { valid: false, reason: 'Pro licences are not on sale yet.' }; }
+});
+
+
+const proAdapters = {
+  none: () => noneAdapter,
+};
+
+function adapterFor(name) {
+  if (!Object.hasOwn(proAdapters, name)) throw new Error(`Unknown Pro adapter: ${name}`);
+  return proAdapters[name]();
+}
+
+function proRead(storage) {
+  try {
+    const raw = storage?.getItem(PRO_STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data.adapter !== 'string' || typeof data.key !== 'string') return null;
+    return data;
+  } catch { return null; }
+}
+
+function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = () => Date.now() } = {}) {
+  if (!PRO_MODES.includes(mode)) throw new Error(`PRO_MODE must be one of: ${PRO_MODES.join(', ')}.`);
+  if (!adapter || typeof adapter.name !== 'string' || typeof adapter.validate !== 'function') throw new Error('Invalid Pro adapter.');
+  const verifyOnLoad = adapter.verifyOnLoad === true;
+  const T = Object.freeze({ ...GENERIC_TEXTS, ...(adapter.texts || {}) });
+  // Result of the last check of the stored key (verifyOnLoad adapters only).
+  let checked = null;
+  const stored = () => { const s = proRead(storage); return s && s.adapter === adapter.name ? s : null; };
+  const isPro = () => {
+    if (adapter.name === 'none') return false;
+    const state = stored();
+    if (!state) return false;
+    if (!verifyOnLoad) return true;
+    return checked !== null && checked.key === state.key && checked.valid && (checked.expiresAt === undefined || now() < checked.expiresAt);
+  };
+  const remember = (key, result) => { checked = { key, valid: result.valid === true, expired: result.expired === true, month: result.month, expiresAt: result.expiresAt, reason: typeof result.reason === 'string' ? result.reason : '' }; };
+  return Object.freeze({
+    mode,
+    adapterName: adapter.name,
+    texts: T,
+    acceptsKeys: adapter.acceptsKeys === true,
+    isPro,
+    // 'on' when Pro is active; otherwise 'locked' (shown with a lock) or 'hidden'.
+    feature() { return isPro() ? 'on' : mode; },
+    // Re-checks the stored key (signature and expiry). Call on every page load.
+    // Never throws. Returns { active, stored, expired, reason }; reason says why a stored key is off.
+    async refresh() {
+      const state = stored();
+      if (!state) { checked = null; return { active: false, stored: false, expired: false, reason: '' }; }
+      if (!verifyOnLoad) return { active: isPro(), stored: true, expired: false, reason: '' };
+      let result;
+      try { result = await adapter.validate(state.key); } catch { result = null; }
+      remember(state.key, result || { valid: false, reason: T.storedUnchecked });
+      const active = isPro();
+      return { active, stored: true, expired: result?.expired === true, reason: active ? '' : `Pro is off. ${checked.reason || T.storedInvalid}` };
+    },
+    // Why a stored key is not active (empty when Pro is on or nothing is stored).
+    storedProblem() {
+      const state = stored();
+      if (!state || !verifyOnLoad || isPro() || !checked || checked.key !== state.key) return '';
+      if ((checked.valid || checked.expired) && checked.expiresAt !== undefined && T.expired) return T.expired(checked);
+      return checked.reason;
+    },
+    hasStoredKey() { return stored() !== null; },
+    async activate(key) {
+      const empty = T.empty;
+      if (typeof key !== 'string') return { valid: false, reason: empty };
+      const trimmed = typeof adapter.normalize === 'function' ? adapter.normalize(key) : key.trim();
+      if (!trimmed) return { valid: false, reason: empty };
+      if (trimmed.length > 600 || /[^\x21-\x7e]/.test(trimmed)) return { valid: false, reason: T.malformed };
+      let result;
+      try { result = await adapter.validate(trimmed); } catch { result = null; }
+      const valid = result?.valid === true;
+      const reason = typeof result?.reason === 'string' ? result.reason : '';
+      if (!valid) return { valid: false, reason: reason || 'That licence key is not valid.' };
+      try {
+        storage.setItem(PRO_STORAGE_KEY, JSON.stringify({ adapter: adapter.name, key: trimmed }));
+        if (verifyOnLoad) remember(trimmed, result);
+        if (!isPro()) throw new Error('readback');
+      } catch { checked = null; return { valid: false, reason: 'The key is valid, but this browser blocked storing it.' }; }
+      return { valid: true, reason };
+    },
+    deactivate() {
+      try { storage?.removeItem(PRO_STORAGE_KEY); } catch { /* storage blocked: nothing stored */ }
+      checked = null;
+      return !isPro();
+    }
+  });
+}
+
+// Fills the shared parts of the Pro panel (status line, key form, remove
+// button). `ui` looks an element up by id; missing elements are skipped.
+function renderProPanel(entitlement, ui) {
+  const pro = entitlement.isPro();
+  const set = (id, fn) => { const el = ui(id); if (el) fn(el); };
+  set('pro-status', el => { el.textContent = proStatusText(entitlement); });
+  set('pro-key-form', el => { el.hidden = pro || !entitlement.acceptsKeys; });
+  set('pro-deactivate', el => { el.hidden = !entitlement.hasStoredKey(); });
+  // Plain, persistent line while a stored key is expired or invalid; never blocks anything.
+  set('pro-notice', el => {
+    const problem = pro ? '' : entitlement.storedProblem();
+    el.hidden = !problem;
+    el.textContent = problem ? `Pro is off. ${problem} Everything you made stays available: viewing, editing, downloads, backup and restore all still work. ${entitlement.texts.noticeTail}` : '';
+  });
+}
+// Shows a key check result under the field.
+function showPassMessage(el, result) {
+  if (!el) return;
+  el.textContent = result.reason;
+  el.dataset.state = result.valid ? 'ok' : 'error';
+}
+
+// Edition line in the app header and data-edition on <html>, shared by every app.
+// (Free apps are built with site/free.js, which has its own showEdition.)
+function showEdition(entitlement, version, el) {
+  const pro = entitlement.isPro();
+  document.documentElement.dataset.edition = pro ? 'pro' : 'free';
+  if (el) el.textContent = `${pro ? 'PRO' : 'FREE'} EDITION · V${version}`;
+}
+
+// Text for the Pro panel status line, shared by every app.
+function proStatusText(entitlement) {
+  if (entitlement.isPro()) return entitlement.texts.activeStatus;
+  const problem = entitlement.storedProblem();
+  if (problem) return `Free edition. ${problem} Everything you made stays available.`;
+  if (entitlement.texts.freeStatus) return entitlement.texts.freeStatus;
+  return entitlement.acceptsKeys ? 'Free edition. Enter a licence key to turn on Pro.' : 'Free edition. Pro is not available to buy yet; everything in the free edition works without it.';
+}
+
+// ---- viewer.mjs
+// BoardBox preview: a small software renderer with a depth buffer (flat
+// shading, 2x supersampling on 1x screens, orbit by drag/keys, wheel zoom).
+// No WebGL, no dependencies, no network.
+function boxMesh(x0, y0, z0, x1, y1, z1) {
+  const p = [x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1];
+  const f = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
+  return { positions: new Float32Array(p), indices: new Uint32Array(f) };
+}
+
+const DEFAULT_VIEW = Object.freeze({ yaw: -0.65, pitch: 0.62, zoom: 1 });
+const BG = [251, 250, 246];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+
+// Renders items ({positions, indices, color:[r,g,b], offset?}) into RGBA pixels
+// of size W x H. Orthographic view; every pixel keeps the nearest surface
+// (z-buffer), so nothing shows through a closed wall.
+function rasterize(items, view, W, H, ss = 1) {
+  const w = W * ss, h = H * ss;
+  const color = new Uint8ClampedArray(w * h * 3);
+  for (let i = 0; i < w * h; i++) { color[i * 3] = BG[0]; color[i * 3 + 1] = BG[1]; color[i * 3 + 2] = BG[2]; }
+  const depth = new Float32Array(w * h).fill(Infinity);
+  if (items.length) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const it of items) for (let i = 0; i < it.positions.length; i += 3) for (let j = 0; j < 3; j++) {
+      const v = it.positions[i + j] + (it.offset?.[j] || 0);
+      if (v < min[j]) min[j] = v; if (v > max[j]) max[j] = v;
+    }
+    const c = min.map((v, j) => (v + max[j]) / 2);
+    const R = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 || 1;
+    const scale = (Math.min(w, h) * 0.9) / (2 * R) * view.zoom;
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const light = norm([-0.35, -0.55, 0.75]);
+    for (const it of items) {
+      const P = it.positions, I = it.indices, o = it.offset || [0, 0, 0];
+      const n = P.length / 3, sx = new Float32Array(n), syy = new Float32Array(n), dz = new Float32Array(n), wx = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const x = P[i * 3] + o[0] - c[0], y = P[i * 3 + 1] + o[1] - c[1], z = P[i * 3 + 2] + o[2] - c[2];
+        const X = cy * x - sy * y, Y = sy * x + cy * y;
+        wx[i * 3] = X; wx[i * 3 + 1] = Y; wx[i * 3 + 2] = z;
+        sx[i] = w / 2 + X * scale; syy[i] = h / 2 - (Y * sp + z * cp) * scale; dz[i] = Y * cp - z * sp;
+      }
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t], b = I[t + 1], d = I[t + 2];
+        const ux = wx[b * 3] - wx[a * 3], uy = wx[b * 3 + 1] - wx[a * 3 + 1], uz = wx[b * 3 + 2] - wx[a * 3 + 2];
+        const vx = wx[d * 3] - wx[a * 3], vy = wx[d * 3 + 1] - wx[a * 3 + 1], vz = wx[d * 3 + 2] - wx[a * 3 + 2];
+        const nn = norm([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]);
+        if (nn[1] * cp - nn[2] * sp > 1e-6) continue; // facing away
+        const k = 0.42 + 0.58 * Math.max(0, nn[0] * light[0] + nn[1] * light[1] + nn[2] * light[2]);
+        const cr = it.color[0] * k, cg = it.color[1] * k, cb = it.color[2] * k;
+        const x0 = sx[a], y0 = syy[a], x1 = sx[b], y1 = syy[b], x2 = sx[d], y2 = syy[d];
+        const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+        if (Math.abs(area) < 1e-9) continue;
+        const bx0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), bx1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const by0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), by1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const inv = 1 / area, z0 = dz[a], z1 = dz[b], z2 = dz[d], eps = -1e-6;
+        for (let py = by0; py <= by1; py++) {
+          const cyp = py + 0.5;
+          for (let px = bx0; px <= bx1; px++) {
+            const cxp = px + 0.5;
+            const w0 = ((x1 - cxp) * (y2 - cyp) - (x2 - cxp) * (y1 - cyp)) * inv;
+            const w1 = ((x2 - cxp) * (y0 - cyp) - (x0 - cxp) * (y2 - cyp)) * inv;
+            const w2 = 1 - w0 - w1;
+            if (w0 < eps || w1 < eps || w2 < eps) continue;
+            const zz = w0 * z0 + w1 * z1 + w2 * z2, idx = py * w + px;
+            if (zz >= depth[idx]) continue;
+            depth[idx] = zz; color[idx * 3] = cr; color[idx * 3 + 1] = cg; color[idx * 3 + 2] = cb;
+          }
+        }
+      }
+    }
+  }
+  // Downsample (box filter) to W x H RGBA.
+  const out = new Uint8ClampedArray(W * H * 4), n2 = ss * ss;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, g = 0, b = 0;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) { const q = ((y * ss + j) * w + x * ss + i) * 3; r += color[q]; g += color[q + 1]; b += color[q + 2]; }
+    const o = (y * W + x) * 4; out[o] = r / n2; out[o + 1] = g / n2; out[o + 2] = b / n2; out[o + 3] = 255;
+  }
+  return out;
+}
+
+function createViewer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const view = { ...DEFAULT_VIEW };
+  let items = [];
+
+  function draw() {
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200, dpr = globalThis.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const px = rasterize(items, view, W, H, dpr < 1.5 ? 2 : 1);
+    ctx.putImageData(new ImageData(px, W, H), 0, 0);
+  }
+
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    view.yaw += (e.clientX - drag.x) * 0.01; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY }; draw();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.min(4, Math.max(0.4, view.zoom * (e.deltaY > 0 ? 0.9 : 1.1))); draw(); }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const step = { ArrowLeft: ['yaw', -0.1], ArrowRight: ['yaw', 0.1], ArrowUp: ['pitch', -0.1], ArrowDown: ['pitch', 0.1] }[e.key];
+    if (step) { e.preventDefault(); view[step[0]] += step[1]; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch)); draw(); }
+    if (e.key === '+' || e.key === '=') { view.zoom = Math.min(4, view.zoom * 1.1); draw(); }
+    if (e.key === '-') { view.zoom = Math.max(0.4, view.zoom / 1.1); draw(); }
+  });
+  if (globalThis.ResizeObserver) new ResizeObserver(() => draw()).observe(canvas);
+  return {
+    set(list) { items = list; draw(); },
+    reset() { Object.assign(view, DEFAULT_VIEW); draw(); },
+    draw
+  };
+}
+
+// ---- app.mjs
+// DrawerGrid UI. Geometry runs in worker.js (manifold-3d); this file holds the drawer settings,
+// the plan (place, move and delete bins on the grid), the print list and downloads, the saved
+// layouts (through the LayoutStore seam in store.mjs) and the free / Pro gating.
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const mm = x => Number(x).toFixed(2).replace(/\.?0+$/, '');
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+// The one seam for saved layouts. With Pro and a sync host in the build (never the public build),
+// the sync control swaps in a store backed by Hawkridge's sync service; otherwise it is this browser.
+const browserStore = createBrowserLayoutStore(storage);
+let layoutStore = browserStore;
+const sync = appBuild.syncHost && typeof createDrawerGridSync === 'function'
+  ? createDrawerGridSync({ host: appBuild.syncHost, storage, browserStore, esc, onChange: () => { pickStore(); renderSaved(); renderProControls(); }, message: (t, warn) => filesMessage(t, warn) })
+  : null;
+const synced = () => layoutStore !== browserStore;
+function pickStore() { layoutStore = sync && isPro() && sync.store() ? sync.store() : browserStore; }
+const where = () => (synced() ? 'with sync' : 'in this browser');
+const lockTag = key => `<button type="button" class="pro-lock" data-pro="${key}"><span class="pro-badge">PRO</span> ${esc(DG_PRO_FEATURES.find(f => f.key === key).title)}</button>`;
+
+let layout = normalizeLayout({}).layout;
+let newBin = { ...DEFAULT_BIN };
+let selected = 0; // bin id, 0 = none
+let reqId = 0, previewTicket = 0, previewTimer = 0, previewKey = '';
+const waiting = new Map(), progress = new Map();
+const viewer = createViewer(ui('view'));
+const currentPlan = () => gridPlan(layout.settings);
+
+// ---- worker ----------------------------------------------------------------------------------
+const worker = new Worker('worker.js', { type: 'module' });
+const workerReady = new Promise((resolve, reject) => {
+  worker.addEventListener('message', ({ data }) => {
+    if (data.type === 'ready') return resolve();
+    if (data.type === 'fatal') return reject(new Error(data.error));
+    if (data.progress !== undefined) { progress.get(data.id)?.(data.progress, data.total); return; }
+    const done = waiting.get(data.id);
+    if (done) { waiting.delete(data.id); progress.delete(data.id); done(data); }
+  });
+  worker.addEventListener('error', e => reject(new Error(e.message || 'The geometry worker failed to start.')));
+});
+function ask(message, onProgress = null) {
+  return workerReady.then(() => new Promise(resolve => { const id = ++reqId; waiting.set(id, resolve); if (onProgress) progress.set(id, onProgress); worker.postMessage({ ...message, id }); }));
+}
+
+// ---- settings and bin fields -----------------------------------------------------------------
+const SHORT = { drawerW: 'Width (mm)', drawerD: 'Depth (mm)', drawerH: 'Usable height (mm)', bedW: 'Bed width (mm)', bedD: 'Bed depth (mm)', wall: 'Bin wall (mm)', binW: 'Width (units)', binD: 'Depth (units)', binH: 'Height (× 7 mm)', compX: 'Split across', compY: 'Split front–back' };
+const numField = (key, value, attr) => {
+  const r = RANGES[key];
+  return `<label class="field" for="p-${key}"><span>${esc(SHORT[key])}</span><input id="p-${key}" ${attr} type="number" inputmode="decimal" min="${r.min}" max="${r.max}" step="${r.step}" value="${esc(value)}"></label>`;
+};
+const BIN_KEYS = [['binW', 'w'], ['binD', 'd'], ['binH', 'h'], ['compX', 'cx'], ['compY', 'cy']];
+function renderSettings() {
+  const s = layout.settings;
+  ui('drawer-dims').innerHTML = ['drawerW', 'drawerD', 'drawerH'].map(k => numField(k, s[k], `data-setting="${k}"`)).join('');
+  ui('bed-dims').innerHTML = ['bedW', 'bedD', 'wall'].map(k => numField(k, s[k], `data-setting="${k}"`)).join('');
+  ui('alignX').value = s.alignX; ui('alignY').value = s.alignY;
+}
+const selectedBin = () => layout.bins.find(b => b.id === selected) || null;
+function renderBinFields() {
+  const b = selectedBin() || newBin;
+  ui('bin-dims').innerHTML = BIN_KEYS.map(([k, f]) => numField(k, b[f], `data-bin="${f}"`)).join('');
+  ui('bin-legend').textContent = selectedBin() ? `Bin ${selected} (selected)` : 'New bin';
+  ui('delete-bin').disabled = !selectedBin();
+  ui('deselect').disabled = !selectedBin();
+  renderBinInfo();
+}
+function renderBinInfo() {
+  const b = selectedBin() || newBin, s = layout.settings, plan = currentPlan();
+  const iw = binOuter(b.w) - 2 * s.wall, id = binOuter(b.d) - 2 * s.wall;
+  const cw = (iw - (b.cx - 1) * s.wall) / b.cx, cd = (id - (b.cy - 1) * s.wall) / b.cy;
+  const parts = [`Outside ${mm(binOuter(b.w))} × ${mm(binOuter(b.d))} × ${mm(binTotalHeight(b.h))} mm (${b.h * GF.heightUnit} mm and the ${GF.lipHeight} mm stacking lip).`];
+  if (b.cx > 1 || b.cy > 1) parts.push(`${b.cx * b.cy} compartments of about ${mm(cw)} × ${mm(cd)} mm.`);
+  parts.push(plan.maxBinH >= MIN_BIN_UNITS_H ? `This drawer takes bins up to ${plan.maxBinH} units high.` : 'This drawer is too low for a bin.');
+  ui('bin-info').textContent = parts.join(' ');
+}
+
+// ---- plan (SVG) ------------------------------------------------------------------------------
+const PAD = 16;
+let geo = null; // {plan, H} for pointer mapping
+function renderPlan() {
+  const plan = currentPlan(), s = plan.settings, P = GF.pitch;
+  const { ok, bad } = checkLayout(layout, plan);
+  const H = s.drawerD, X = x => x, Y = y => H - y;
+  const gx = plan.left, gy = plan.front;
+  geo = { plan, H, gx, gy };
+  const svg = ui('plan');
+  svg.setAttribute('viewBox', `${-PAD} ${-PAD} ${s.drawerW + 2 * PAD} ${s.drawerD + 2 * PAD}`);
+  const out = ['<defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#efe9df"/><line x1="0" y1="0" x2="0" y2="4" stroke="#c9bfb1" stroke-width="1.2"/></pattern></defs>'];
+  out.push(`<rect class="drawer leftover" x="0" y="0" width="${s.drawerW}" height="${s.drawerD}"/>`);
+  for (let j = 0; j < plan.ny; j++) for (let i = 0; i < plan.nx; i++) out.push(`<rect class="cell" data-cx="${i}" data-cy="${j}" x="${X(gx + i * P)}" y="${Y(gy + (j + 1) * P)}" width="${P}" height="${P}"/>`);
+  for (const p of plan.pieces) out.push(`<rect class="split" x="${X(gx + p.x * P)}" y="${Y(gy + (p.y + p.d) * P)}" width="${p.w * P}" height="${p.d * P}"/>`);
+  const badIds = new Set(bad.map(b => b.bin.id));
+  for (const b of layout.bins) {
+    const inset = GF.clearance, x = X(gx + b.x * P + inset), y = Y(gy + (b.y + b.d) * P - inset), w = b.w * P - 2 * inset, d = b.d * P - 2 * inset;
+    const lines = [];
+    for (let i = 1; i < b.cx; i++) lines.push(`<line x1="${x + w * i / b.cx}" y1="${y + 3}" x2="${x + w * i / b.cx}" y2="${y + d - 3}"/>`);
+    for (let j = 1; j < b.cy; j++) lines.push(`<line x1="${x + 3}" y1="${y + d * j / b.cy}" x2="${x + w - 3}" y2="${y + d * j / b.cy}"/>`);
+    out.push(`<g class="bin${b.id === selected ? ' sel' : ''}${badIds.has(b.id) ? ' bad' : ''}" data-bin="${b.id}"><rect x="${x}" y="${y}" width="${w}" height="${d}" rx="3.75"/>${lines.join('')}<text x="${x + 4}" y="${y + 9}">${b.w}×${b.d}×${b.h}</text></g>`);
+  }
+  out.push('<rect id="ghost" class="ghost" x="0" y="0" width="0" height="0" visibility="hidden"/>');
+  // Dimensions: drawer, and the leftover at each side.
+  out.push(`<text class="dim" x="0" y="${-5}">${mm(s.drawerW)} × ${mm(s.drawerD)} mm · front ↓</text>`);
+  if (plan.nx && plan.ny) {
+    out.push(`<text class="dim" x="${gx}" y="${s.drawerD + 11}">left ${mm(plan.left)} · right ${mm(plan.right)} · front ${mm(plan.front)} · back ${mm(plan.back)} mm</text>`);
+  }
+  svg.innerHTML = out.join('');
+  ui('grid-line').textContent = plan.nx && plan.ny ? `${plan.nx} × ${plan.ny} units · ${plan.pieces.length} baseplate piece${plan.pieces.length === 1 ? '' : 's'} · ${ok.length} bin${ok.length === 1 ? '' : 's'}` : 'no grid';
+  ui('leftover').textContent = plan.nx && plan.ny
+    ? `Grid ${mm(plan.usedW)} × ${mm(plan.usedD)} mm. Left over across ${mm(plan.leftW)} mm (left ${mm(plan.left)}, right ${mm(plan.right)}), front to back ${mm(plan.leftD)} mm (front ${mm(plan.front)}, back ${mm(plan.back)}).${plan.tight.across || plan.tight.depth ? ` Under 0.5 mm is left ${plan.tight.across && plan.tight.depth ? 'across and front to back' : plan.tight.across ? 'across' : 'front to back'}: the baseplate has no play in the drawer, and printed parts come out slightly large, so it may not go in.` : ''}`
+    : '';
+  const msgs = [...plan.problems.map(p => ['warn', p]), ...bad.map(b => ['warn', `Bin ${b.bin.id} (${b.bin.w} × ${b.bin.d} × ${b.bin.h}) is left out of the print list: ${b.reasons.join(' ')}`])];
+  if (plan.pieces.length > 1) msgs.push(['', `The baseplate is split into ${plan.pieces.length} pieces of ${[...new Set(plan.pieces.map(p => `${p.w} × ${p.d}`))].join(', ')} units so each fits the ${mm(s.bedW)} × ${mm(s.bedD)} mm bed${plan.rotated ? ' (turned on the bed)' : ''}. The pieces lie side by side in the drawer.`]);
+  ui('plan-msg').innerHTML = msgs.map(([c, t]) => `<p${c ? ` class="${c}"` : ''}>${esc(t)}</p>`).join('');
+}
+const planMessage = (text, warn = true) => { ui('plan-msg').insertAdjacentHTML('afterbegin', `<p class="${warn ? 'warn' : ''}" data-transient="1">${esc(text)}</p>`); };
+
+function cellAt(evt) {
+  const svg = ui('plan'), pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const x = p.x - geo.gx, y = geo.H - p.y - geo.gy;
+  return { x: Math.floor(x / GF.pitch), y: Math.floor(y / GF.pitch) };
+}
+function showGhost(bin, okSpot) {
+  const g = ui('ghost'), P = GF.pitch;
+  if (!bin) { g.setAttribute('visibility', 'hidden'); return; }
+  g.setAttribute('x', geo.gx + bin.x * P); g.setAttribute('y', geo.H - (geo.gy + (bin.y + bin.d) * P));
+  g.setAttribute('width', bin.w * P); g.setAttribute('height', bin.d * P);
+  g.setAttribute('class', okSpot ? 'ghost' : 'ghost no'); g.setAttribute('visibility', 'visible');
+}
+
+let drag = null;
+ui('plan').addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !geo) return;
+  const binEl = e.target.closest('[data-bin]'), cellEl = e.target.closest('[data-cx]');
+  if (binEl) {
+    const id = Number(binEl.dataset.bin), bin = layout.bins.find(b => b.id === id), c = cellAt(e);
+    select(id);
+    drag = { id, ox: c.x - bin.x, oy: c.y - bin.y, pointerId: e.pointerId, to: null };
+    ui('plan').setPointerCapture(e.pointerId);
+    e.preventDefault();
+  } else if (cellEl) {
+    addBinAt(Number(cellEl.dataset.cx), Number(cellEl.dataset.cy));
+    e.preventDefault();
+  }
+});
+ui('plan').addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  const bin = layout.bins.find(b => b.id === drag.id), c = cellAt(e);
+  const to = { ...bin, x: c.x - drag.ox, y: c.y - drag.oy };
+  if (to.x === bin.x && to.y === bin.y) { drag.to = null; showGhost(null); return; }
+  drag.to = to;
+  showGhost(to, binProblems(geo.plan, to, layout.bins).length === 0);
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  const d = drag; drag = null; showGhost(null);
+  if (d.to) tryMove(d.id, d.to.x, d.to.y);
+}
+ui('plan').addEventListener('pointerup', endDrag);
+ui('plan').addEventListener('pointercancel', endDrag);
+ui('plan').addEventListener('keydown', e => {
+  const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  if (moves[e.key]) {
+    e.preventDefault();
+    const b = selectedBin();
+    if (!b) { if (layout.bins.length) select(layout.bins[0].id); return; }
+    tryMove(b.id, b.x + moves[e.key][0], b.y + moves[e.key][1]);
+  } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedBin()) { e.preventDefault(); removeSelected(); }
+  else if (e.key === 'Escape') { select(0); }
+});
+
+// ---- bin actions -----------------------------------------------------------------------------
+function changed({ preview = true } = {}) { renderPlan(); renderBinFields(); renderPrintList(); if (preview) schedulePreview(); }
+function select(id) { selected = id; changed(); }
+function addBinAt(x, y) {
+  const r = placeBin(layout, { ...newBinFromFields(), x, y });
+  if (!r.ok) { renderPlan(); planMessage(`No bin placed: ${r.reasons.join(' ')}`); return; }
+  layout = r.layout; selected = r.bin.id; changed();
+}
+function newBinFromFields() { const b = selectedBin(); return b ? { w: b.w, d: b.d, h: b.h, cx: b.cx, cy: b.cy } : { ...newBin }; }
+function addBin() {
+  const spec = newBinFromFields(), spot = findSpot(layout, spec.w, spec.d);
+  if (!spot) { renderPlan(); planMessage(`There is no free spot for a ${spec.w} × ${spec.d} bin.`); return; }
+  addBinAt(spot.x, spot.y);
+}
+function tryMove(id, x, y) {
+  const r = moveBin(layout, id, x, y);
+  if (!r.ok) { renderPlan(); planMessage(`Not moved: ${r.reasons.join(' ')}`); return; }
+  layout = r.layout; changed();
+}
+function removeSelected() {
+  if (!selectedBin()) return;
+  layout = deleteBin(layout, selected); selected = 0; changed(); ui('plan').focus();
+}
+
+// ---- print list and downloads ----------------------------------------------------------------
+function partSize(row) {
+  const s = row.spec;
+  return s.kind === 'baseplate' ? `${mm(s.w * GF.pitch)} × ${mm(s.d * GF.pitch)} × ${mm(GF.plateDepth)}` : `${mm(binOuter(s.w))} × ${mm(binOuter(s.d))} × ${mm(binTotalHeight(s.h))}`;
+}
+let lastList = null;
+function renderPrintList() {
+  const plan = currentPlan(), list = printList(layout, plan);
+  lastList = list;
+  ui('print-rows').innerHTML = list.rows.length ? list.rows.map(r => `<tr data-file="${esc(r.file)}" data-count="${r.count}"><td class="n">${r.count} ×</td><td class="f">${esc(r.file)}</td><td class="s">${partSize(r)}</td><td><button type="button" class="quiet small" data-stl="${esc(r.key)}">STL</button></td></tr>`).join('') : '<tr><td colspan="4">Nothing to print yet.</td></tr>';
+  const binCount = list.rows.filter(r => r.kind === 'bin').reduce((a, r) => a + r.count, 0);
+  ui('print-sum').textContent = `${list.pieces} baseplate piece${list.pieces === 1 ? '' : 's'}, ${binCount} bin${binCount === 1 ? '' : 's'}${list.left ? ` · ${list.left} bin${list.left === 1 ? '' : 's'} left out (see the plan)` : ''}`;
+  ui('dl-zip').disabled = !list.rows.length || !ready;
+}
+function saveBytes(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const fileBase = () => (ui('save-name').value.trim().replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '-').slice(0, 60) || 'layout');
+async function downloadPart(key, button) {
+  const row = lastList?.rows.find(r => r.key === key);
+  if (!row) return;
+  button.disabled = true;
+  try {
+    const r = await ask({ type: 'stl', spec: row.spec, wall: layout.settings.wall, name: row.key });
+    if (!r.ok) { planMessage(`Download failed: ${r.error}`); return; }
+    saveBytes(r.bytes, row.file, 'model/stl');
+  } finally { button.disabled = false; }
+}
+async function downloadZip() {
+  const bar = ui('zip-progress'), button = ui('dl-zip');
+  button.disabled = true; bar.hidden = false; bar.value = 0;
+  ui('status').textContent = 'Making the ZIP…';
+  try {
+    const r = await ask({ type: 'zip', layout, name: ui('save-name').value.trim() }, (done, total) => { bar.max = total; bar.value = done; });
+    if (!r.ok) { ui('status').textContent = `ZIP failed: ${r.error}`; return; }
+    saveBytes(r.bytes, `drawergrid-${fileBase()}.zip`, 'application/zip');
+    ui('status').textContent = `ZIP ready: ${r.rows.length} part file${r.rows.length === 1 ? '' : 's'} · ${r.ms} ms`;
+  } finally { bar.hidden = true; renderPrintList(); }
+}
+async function downloadFit() {
+  const button = ui('dl-fit');
+  button.disabled = true;
+  try {
+    const r = await ask({ type: 'fit', wall: layout.settings.wall });
+    if (!r.ok) { planMessage(`Download failed: ${r.error}`); return; }
+    saveBytes(r.bytes, 'drawergrid-fit-test.zip', 'application/zip');
+  } finally { button.disabled = false; }
+}
+
+// ---- preview ---------------------------------------------------------------------------------
+let ready = false;
+function previewSpec() {
+  const b = selectedBin(), plan = currentPlan();
+  if (b) return { spec: partSpec('bin', b), title: `Bin ${b.id}: ${b.w} × ${b.d} × ${b.h}` };
+  if (plan.pieces.length) { const p = plan.pieces[0]; return { spec: partSpec('baseplate', p), title: `Baseplate piece ${p.w} × ${p.d}` }; }
+  return null;
+}
+function schedulePreview(delay = 120) { clearTimeout(previewTimer); previewTimer = setTimeout(preview, delay); }
+async function preview() {
+  const want = previewSpec();
+  const key = want ? JSON.stringify([want.spec, layout.settings.wall]) : '';
+  ui('preview-title').textContent = want ? want.title : '';
+  if (key === previewKey && ready) return;
+  const ticket = ++previewTicket;
+  if (!want) { previewKey = key; viewer.set([]); ui('status').textContent = 'Nothing to show.'; markReady(); return; }
+  ui('status').textContent = 'Building the preview…';
+  const r = await ask({ type: 'part', spec: want.spec, wall: layout.settings.wall });
+  if (ticket !== previewTicket) return;
+  if (!r.ok) { ui('status').textContent = `Preview failed: ${r.error}`; markReady(); return; }
+  previewKey = key;
+  viewer.set([{ ...r.mesh, color: want.spec.kind === 'bin' ? [168, 190, 210] : [214, 206, 192] }]);
+  ui('status').textContent = `${r.size.map(v => v.toFixed(1)).join(' × ')} mm · ${r.tris} triangles · ${r.ms} ms`;
+  markReady();
+}
+function markReady() {
+  if (!ready) { ready = true; ui('dl-fit').disabled = false; renderPrintList(); }
+  document.documentElement.dataset.ready = 'true';
+}
+
+// ---- saved layouts and files -----------------------------------------------------------------
+const filesMessage = (text, warn = false) => { ui('files-msg').textContent = text; ui('files-msg').style.color = warn ? 'var(--red)' : ''; };
+async function renderSaved(choose = '') {
+  let list;
+  try { list = await layoutStore.list(); } catch (error) { ui('saved-list').innerHTML = '<option value="">(sync unreachable)</option>'; filesMessage(error.message, true); return; }
+  ui('saved-list').innerHTML = list.length ? list.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('') : '<option value="">(none yet)</option>';
+  if (choose) ui('saved-list').value = choose;
+  ui('saved-count').textContent = `Saved ${where()} · ${layoutCountLabel(list.length, isPro())}`;
+  ui('save-layout').textContent = `Save ${where()}`;
+}
+function renderProControls() {
+  const state = entitlement.feature(), box = ui('pro-controls');
+  if (state === 'hidden') { box.innerHTML = ''; return; }
+  if (state === 'on' && sync) { sync.mount(box); return; }
+  if (state === 'on') { box.innerHTML = '<div class="button-row"><button type="button" id="sync" class="quiet" disabled>Sync between devices</button></div><p class="micro tight">Sync is not switched on in this build: there is no sync service yet, and nothing is sent anywhere.</p>'; return; }
+  box.innerHTML = `<div class="button-row">${lockTag('layouts')}${lockTag('sync')}</div><p class="micro tight">Free keeps ${FREE_LAYOUT_LIMIT} layouts in this browser. More saved layouts and sync between devices are Pro, and Pro cannot be bought yet.</p>`;
+}
+function renderPro() {
+  showEdition(entitlement, DG_VERSION, ui('edition'));
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = DG_PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('') + '<li><span>Pro cannot be bought yet.</span></li>';
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+async function saveInBrowser() {
+  const name = ui('save-name').value.trim();
+  try {
+    const r = await saveLayout(layoutStore, name, layout, isPro());
+    await renderSaved(name);
+    const replaced = synced() && layoutStore.lastWrite().replaced;
+    filesMessage(replaced
+      ? `"${name}" saved with sync. It had been changed on another device since this one last loaded it; this save is the later one, so it replaced that version.`
+      : `"${name}" ${r.overwrite ? 'updated' : 'saved'} ${where()}.`);
+  } catch (error) {
+    filesMessage(error.message, true);
+    if (error.limit) openPro('layouts');
+  }
+}
+function useLayout(next) { layout = normalizeLayout(next).layout; selected = 0; renderSettings(); changed(); }
+async function loadSaved() {
+  let s;
+  try { s = await layoutStore.get(ui('saved-list').value); } catch (error) { filesMessage(error.message, true); return; }
+  if (!s) return;
+  ui('save-name').value = s.name; useLayout(s.layout); filesMessage(`"${s.name}" loaded.`);
+}
+async function deleteSaved() {
+  const n = ui('saved-list').value;
+  if (!n) return;
+  try { await layoutStore.remove(n); } catch (error) { filesMessage(error.message, true); return; }
+  await renderSaved(); filesMessage(`"${n}" deleted ${synced() ? 'from sync' : 'from this browser'}.`);
+}
+// Layout files are the user's own data: saving and opening never consult the plan.
+async function saveFile() {
+  let saved;
+  try { saved = await layoutStore.exportAll(); } catch { saved = await browserStore.exportAll(); }
+  const text = exportLayoutFile({ layout, name: ui('save-name').value.trim(), saved });
+  saveBytes(new TextEncoder().encode(text), `drawergrid-layout-${fileBase()}.json`, 'application/json');
+  filesMessage('Layout file saved.');
+}
+async function openFile(file) {
+  try {
+    const f = importLayoutFile(await file.text());
+    if (f.name) ui('save-name').value = f.name;
+    useLayout(f.layout);
+    if (f.saved.length) await layoutStore.putMany(f.saved);
+    await renderSaved();
+    filesMessage(`Layout file opened${f.saved.length ? ` (${f.saved.length} saved layout${f.saved.length === 1 ? '' : 's'} restored)` : ''}.${f.notes.length ? ` ${f.notes.join(' ')}` : ''}`);
+  } catch (error) { filesMessage(error.message, true); }
+}
+
+// ---- events ----------------------------------------------------------------------------------
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.value === '' || !Number.isFinite(Number(el.value))) return;
+  if (el.dataset.setting && el.type === 'number') {
+    layout = { ...layout, settings: normalizeSettings({ ...layout.settings, [el.dataset.setting]: Number(el.value) }).settings };
+    changed();
+  } else if (el.dataset.bin) {
+    const field = el.dataset.bin, value = Number(el.value), b = selectedBin();
+    if (!b) { newBin = normalizeBin({ ...newBin, [field]: value }).bin; renderBinInfo(); return; }
+    const r = changeBin(layout, b.id, { [field]: value });
+    if (!r.ok) { renderPlan(); planMessage(`Bin ${b.id} not changed: ${r.reasons.join(' ')}`); return; }
+    layout = r.layout; renderPlan(); renderBinInfo(); renderPrintList(); schedulePreview();
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'alignX' || el.id === 'alignY') { layout = { ...layout, settings: normalizeSettings({ ...layout.settings, [el.id]: el.value }).settings }; changed({ preview: false }); }
+  else if (el.dataset.setting) el.value = layout.settings[el.dataset.setting];
+  else if (el.dataset.bin) el.value = (selectedBin() || newBin)[el.dataset.bin];
+  else if (el.id === 'layout-file' && el.files[0]) openFile(el.files[0]).finally(() => { el.value = ''; });
+});
+const actions = {
+  'add-bin': addBin, 'delete-bin': removeSelected, deselect: () => select(0),
+  'dl-zip': downloadZip, 'dl-fit': downloadFit, 'reset-view': () => viewer.reset(),
+  'save-layout': saveInBrowser, 'load-layout': loadSaved, 'delete-layout': deleteSaved,
+  'save-file': saveFile, 'open-file': () => ui('layout-file').click(),
+  'open-pro': () => openPro(), 'close-pro': () => ui('pro-dialog').close(),
+  'pro-deactivate': () => { entitlement.deactivate(); ui('pro-key-message').textContent = ''; renderAll(); },
+  'pro-activate': async () => { const r = await entitlement.activate(ui('pro-key').value); showPassMessage(ui('pro-key-message'), r); if (r.valid) { ui('pro-key').value = ''; renderAll(); } }
+};
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  if (button.dataset.stl) { downloadPart(button.dataset.stl, button); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+
+function renderAll() { pickStore(); renderPro(); renderSettings(); renderBinFields(); renderPlan(); renderPrintList(); renderProControls(); renderSaved(); }
+renderAll();
+// A stored Pro key is re-checked on every load, before the first preview.
+entitlement.refresh().then(() => (sync && isPro() ? sync.resume().catch(error => filesMessage(error.message, true)) : null)).then(() => renderAll())
+  .then(() => workerReady).then(() => preview()).catch(error => { ui('status').textContent = `The geometry engine could not start in this browser: ${error.message}`; });
+</script>
+</body>
+</html>

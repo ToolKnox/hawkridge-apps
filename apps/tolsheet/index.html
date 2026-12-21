@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src about:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="TolSheet: tolerance stack-up (worst case and root sum square) and ISO 286 fits, with a print view and a project file. ISO fit tables taken from three manufacturers' published tables, shipped only where at least two agree and none disagrees. Runs in your browser.">
+  <title>TolSheet — tolerance stack-up and ISO fits · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+.pro-badge{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.8px;border:1px solid var(--accent);color:var(--accent);padding:1px 4px;line-height:1.3;border-radius:var(--radius);vertical-align:1px}
+button.pro-lock{background:transparent;border:1px dashed var(--border);color:var(--muted);font-weight:500;text-align:left;display:inline-flex;gap:8px;align-items:center;min-height:34px}
+button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+.pro-features{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.pro-features li{border:1px solid var(--border);padding:10px 12px;display:grid;gap:2px;background:var(--surface)}
+.pro-features li.focus{border-color:var(--accent);background:var(--accent-soft)}
+.pro-features strong{font-size:13px}
+.pro-features span{font-size:12px;color:var(--muted);line-height:1.6}
+.pro-key-form{display:grid;gap:8px;margin:12px 0}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+.pro-key-form textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;min-height:64px}
+.pass-message{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pass-message:empty{display:none}
+.pass-message[data-state=ok]{color:var(--green);border-left:2px solid var(--green);padding-left:8px}
+.pass-message[data-state=error]{color:var(--red);border-left:2px solid var(--red);padding-left:8px}
+.pro-notice{margin:0;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--accent-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pro-notice[hidden]{display:none}
+
+/* TolSheet — light engineer style on the shared tokens. */
+.ts{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.ts *{box-sizing:border-box}
+.ts [hidden]{display:none!important}
+.ts .mono{font-family:var(--mono);font-size:11px;letter-spacing:.6px;color:var(--muted)}
+.mono-inline{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--surface);border:1px solid var(--accent);padding:6px 10px;z-index:5}
+.skip-link:focus{left:8px}
+.ts-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+.ts-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.ts-brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.ts-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ts-intro{max-width:1400px;margin:16px auto 0;padding:0 24px;color:var(--muted);font-size:13px}
+.ts button,.ts select,.ts input{font:inherit;color:inherit}
+.ts button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;min-height:34px}
+.ts button:hover:not(:disabled){background:var(--accent);color:#fff}
+.ts button:disabled{opacity:.5;cursor:default}
+.ts button.quiet{border-color:var(--border);color:var(--text)}
+.ts button:focus-visible,.ts select:focus-visible,.ts input:focus-visible,.ts a:focus-visible,.panel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ts-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.panel{border:1px solid var(--border);background:var(--surface);padding:16px;min-width:0}
+.panel h2{font-size:15px;margin:0 0 12px}
+.inputs{display:grid;gap:10px;min-width:0}
+.field{display:grid;gap:4px;min-width:0}
+.field>span,legend{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.ts select,.ts input[type=text],.ts textarea{border:1px solid var(--border);background:#fff;padding:6px 8px;border-radius:var(--radius);width:100%;max-width:100%;min-height:34px}
+.ts textarea{font-family:var(--mono);font-size:12px}
+.group{border:1px solid var(--border);padding:8px 12px 10px;margin:0;display:grid;gap:8px;min-width:0}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
+.drive-fields{display:grid;gap:10px}
+.radio-wrap{display:grid;gap:4px}
+.radio-wrap label{display:flex;gap:8px;align-items:center;min-width:0}
+.results{min-width:0;border-left:2px solid var(--accent);padding:2px 0 2px 12px;display:grid;gap:10px}
+.figs{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.fig{min-width:0}
+.fig dt{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.fig dd{margin:0;overflow-wrap:anywhere}
+.fig strong{font-family:var(--mono);font-size:18px;color:var(--accent);font-weight:600}
+.fig .unit{font-size:12px;color:var(--muted)}
+.how{margin:0;color:var(--muted)}
+.code{border:1px solid var(--border);background:#fbfaf6;min-width:0}
+.code-title{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--border)}
+.code pre{margin:0;padding:8px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.notes,.errors{display:grid;gap:4px;font-size:12px}
+.notes p,.errors p{margin:0}
+.notes{color:var(--muted)}
+.errors{color:var(--red);border-left:2px solid var(--red);padding-left:8px;margin-left:-14px}
+.table-wrap{overflow-x:auto;max-width:100%;position:relative}
+.ts table{border-collapse:collapse;font-size:12px;width:100%}
+.ts caption{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding-bottom:4px}
+.ts th,.ts td{border-bottom:1px solid var(--border);padding:4px 6px;text-align:left;white-space:nowrap}
+.ts td{font-family:var(--mono)}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.button-row.end{align-self:end}
+.micro{font-size:12px;color:var(--muted);margin:10px 0 0}
+.micro.warn{color:var(--red)}
+.tight{margin:0}
+.project{display:grid;gap:10px;align-content:start}
+.project h2{margin:0}
+.pro-controls{display:grid;gap:10px}
+.pro-controls:empty{display:none}
+.source-list{margin:0;padding-left:18px;font-size:13px;display:grid;gap:6px}
+.source-list ul{padding-left:16px;margin:2px 0 0;color:var(--muted);font-size:12px}
+.source-list a{color:var(--accent);overflow-wrap:anywhere}
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:min(520px,calc(100vw - 32px));padding:20px;border-radius:var(--radius)}
+dialog::backdrop{background:rgba(42,36,31,.35)}
+dialog h2{margin:0 0 6px;font-size:18px}
+.ts-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 24px 32px;font-size:12px;color:var(--muted);max-width:1400px;margin:0 auto}
+@media(max-width:860px){.ts-main{grid-template-columns:minmax(0,1fr);padding:12px}.ts-header{padding:12px}.ts-intro{padding:0 12px}}
+@media(max-width:420px){.figs{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}}
+.ts-main{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.ts-intro{max-width:1400px;margin:16px auto 0;padding:0 24px;color:var(--muted);font-size:13px;display:grid;gap:8px}
+.ts-intro p{margin:0}
+.caution{border-left:2px solid var(--accent);padding-left:10px;color:var(--text)}
+.sheet-fields,.stack,.sources{grid-column:1/-1}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;align-items:end}
+.row3.fit-into{grid-template-columns:minmax(0,1fr)}
+.row5{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:8px 10px}
+.stack,.fits,.mc,.files,.results-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+.results{grid-template-columns:minmax(0,1fr)}
+.stack h2,.fits h2,.mc h2,.files h2,.results-panel h2{margin:0}
+.dims{min-width:760px}
+.dims td{padding:3px 4px;white-space:normal}
+.dims input,.dims select{min-height:30px;padding:4px 6px}
+.dims td:nth-child(2){min-width:180px}
+.dims td:nth-child(3){min-width:100px}
+.dims td.out{color:var(--muted);text-align:right}
+.dims td.num,.shares td.num{text-align:right}
+.ts button.small{min-height:30px;padding:2px 8px;margin-right:4px}
+.req{max-width:620px}
+.verdicts{margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.verdict{font-family:var(--mono);font-size:12px;border:1px solid var(--border);padding:2px 8px;border-radius:var(--radius)}
+.verdict.pass{border-color:var(--green);color:var(--green)}
+.verdict.fail{border-color:var(--red);color:var(--red)}
+.verdict.none{color:var(--muted)}
+.shares td.name{white-space:normal;font-family:var(--sans)}
+.shares td.bar{width:30%;min-width:60px}
+.shares td.bar span{display:block;height:8px;background:var(--accent);opacity:.55}
+.kv th{font-weight:500;color:var(--muted);font-family:var(--sans);white-space:normal}
+.kv td{white-space:normal}
+.fit-kind{margin:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.print-sheet h2{font-size:18px;margin:0 0 8px}
+.print-sheet table{border-collapse:collapse;width:100%;font-size:11px;margin:8px 0}
+.print-sheet th,.print-sheet td{border-bottom:1px solid #ccc;padding:3px 5px;text-align:left}
+@media(max-width:1100px){.ts-main{grid-template-columns:minmax(0,1fr)}.row5{grid-template-columns:repeat(2,minmax(0,1fr))}.row5 .wide{grid-column:1/-1}}
+@media(max-width:860px){.ts-intro{padding:0 12px}}
+@media(max-width:520px){.row3,.row5{grid-template-columns:minmax(0,1fr)}}
+@media print{
+  .ts{background:#fff}
+  .ts>*:not(#print-sheet){display:none!important}
+  #print-sheet{display:block!important;padding:8px;max-width:none}
+}
+.results:empty{display:none}
+</style>
+</head>
+<body class="ts">
+  <a class="skip-link" href="#stack-panel">Skip to the stack</a>
+  <header class="ts-header">
+    <div class="ts-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>TolSheet</h1></div>
+    <div class="ts-header-right"><span id="edition" class="mono"></span><button id="open-pro" type="button" class="quiet">What Pro adds</button></div>
+  </header>
+  <p id="pro-notice" class="pro-notice" role="status" hidden></p>
+  <div class="ts-intro">
+    <p>Tolerance stack-up for a closing gap, worst case and statistical, and ISO fits for a hole and a shaft. List the dimensions, say whether each adds to the gap or takes from it, and read the gap's limits and each dimension's share of the variation. Figures update as you type; a blank field is never read as zero. Lengths in mm.</p>
+    <p class="caution" id="caution"><strong>An aid for a design review, not a substitute for it.</strong> The statistical result holds only under its stated assumption: each tolerance is ±3 standard deviations of a normal distribution, the dimensions are independent, and an asymmetric tolerance is first re-centred on its mean.</p>
+  </div>
+  <main class="ts-main">
+    <section id="sheet-panel" class="panel sheet-fields" aria-labelledby="h-sheet">
+      <h2 id="h-sheet">Sheet</h2>
+      <div class="row5">
+        <label class="field wide" for="f-title"><span>Title</span><input id="f-title" data-meta="title" type="text" maxlength="120" autocomplete="off"></label>
+        <label class="field" for="f-partNumber"><span>Part number</span><input id="f-partNumber" data-meta="partNumber" type="text" maxlength="60" autocomplete="off"></label>
+        <label class="field" for="f-revision"><span>Revision</span><input id="f-revision" data-meta="revision" type="text" maxlength="60" autocomplete="off"></label>
+        <label class="field" for="f-author"><span>Author</span><input id="f-author" data-meta="author" type="text" maxlength="60" autocomplete="off"></label>
+        <label class="field" for="f-date"><span>Date</span><input id="f-date" data-meta="date" type="text" maxlength="60" autocomplete="off" placeholder="YYYY-MM-DD"></label>
+      </div>
+    </section>
+
+    <section id="stack-panel" class="panel stack" aria-labelledby="h-stack" tabindex="-1">
+      <h2 id="h-stack">Stack</h2>
+      <p class="micro tight">Each dimension has a nominal, a plus and a minus tolerance (they may differ) and a direction: <strong>+</strong> makes the gap larger, <strong>−</strong> makes it smaller. Largest = nominal + plus, smallest = nominal − minus.</p>
+      <div class="table-wrap">
+        <table id="dims" class="dims">
+          <caption class="sr-only">Dimensions in the stack</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Dimension</th><th scope="col">Direction</th><th scope="col">Nominal</th><th scope="col">+ tol</th><th scope="col">− tol</th><th scope="col">Smallest</th><th scope="col">Largest</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="dims-body"></tbody>
+        </table>
+      </div>
+      <div class="button-row">
+        <button type="button" id="add-dim">Add dimension</button>
+        <button type="button" id="clear-stack" class="quiet">Empty the stack</button>
+      </div>
+      <div class="row2 req">
+        <label class="field" for="f-reqMin"><span>Required minimum gap (blank = none)</span><input id="f-reqMin" data-meta="reqMin" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="field" for="f-reqMax"><span>Required maximum gap (blank = none)</span><input id="f-reqMax" data-meta="reqMax" type="text" inputmode="decimal" autocomplete="off"></label>
+      </div>
+    </section>
+
+    <section id="results-panel" class="panel results-panel" aria-labelledby="h-results">
+      <h2 id="h-results">Closing gap</h2>
+      <div id="results" class="results" aria-live="polite"></div>
+    </section>
+
+    <section id="fits-panel" class="panel fits" aria-labelledby="h-fits">
+      <h2 id="h-fits">ISO fits</h2>
+      <div class="row3">
+        <label class="field" for="fit-size"><span>Nominal size (mm)</span><input id="fit-size" data-fit="size" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="field" for="fit-hole"><span>Hole class</span><select id="fit-hole" data-fit="hole"></select></label>
+        <label class="field" for="fit-shaft"><span>Shaft class</span><select id="fit-shaft" data-fit="shaft"></select></label>
+      </div>
+      <div id="fit-out" class="results" aria-live="polite"></div>
+      <fieldset class="group"><legend>Put the fit into the stack</legend>
+        <p class="micro tight" id="fit-radial-note">Radial play goes in as one-sided: it is counted to one side, the side the load pushes the shaft to. If the shaft is free to sit either way, enter the play by hand as a plus and a minus tolerance instead.</p>
+        <div class="row3 fit-into">
+          <label class="field" for="fit-take"><span>As</span><select id="fit-take">
+            <option value="radial">Radial play (half the clearance)</option>
+            <option value="clearance">Diametral clearance</option>
+            <option value="hole">Hole diameter</option>
+            <option value="shaft">Shaft diameter</option>
+          </select></label>
+          <label class="field" for="fit-dir"><span>Direction</span><select id="fit-dir"><option value="+">+ adds to the gap</option><option value="-">− takes from the gap</option></select></label>
+          <div class="button-row end"><button type="button" id="fit-add">Add to stack</button></div>
+        </div>
+      </fieldset>
+    </section>
+
+    <section id="mc-panel" class="panel mc" aria-labelledby="h-mc">
+      <h2 id="h-mc">Monte Carlo</h2>
+      <p class="micro tight">Draws the stack many times, each dimension normal about its mean with σ = half its tolerance range ÷ 3, from a fixed seed shown here so a run can be repeated exactly.</p>
+      <div id="mc-controls"></div>
+      <div id="mc-out" class="results" aria-live="polite"></div>
+    </section>
+
+    <section id="files-panel" class="panel files" aria-labelledby="h-files">
+      <h2 id="h-files">Saved stacks and files</h2>
+      <div class="row2">
+        <label class="field" for="save-name"><span>Name</span><input id="save-name" type="text" maxlength="60" autocomplete="off"></label>
+        <div class="button-row end"><button type="button" id="save-stack">Save in this browser</button></div>
+      </div>
+      <div class="row2">
+        <label class="field" for="saved-list"><span id="saved-count">Saved in this browser</span><select id="saved-list"></select></label>
+        <div class="button-row end"><button type="button" id="load-stack" class="quiet">Load</button><button type="button" id="delete-stack" class="quiet">Delete</button></div>
+      </div>
+      <p id="limit-line" class="micro tight" hidden></p>
+      <div class="button-row">
+        <button type="button" id="save-project" class="quiet">Save project file</button>
+        <button type="button" id="open-project" class="quiet">Open project file</button>
+        <button type="button" id="print-view" class="quiet">Print view</button>
+        <input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file">
+      </div>
+      <p class="micro tight">The project file holds this sheet, the fit and every stack saved in this browser. It stays on your device; opening one is never limited.</p>
+      <div id="pro-controls" class="pro-controls"></div>
+      <p id="files-msg" class="micro" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel sources" aria-labelledby="h-sources">
+      <h2 id="h-sources">Where the tables come from</h2>
+      <p class="micro tight">The ISO 286 text is sold by ISO. The deviations here are read from three manufacturers' published tables (MISUMI, NSK and Schaeffler). A class and size is shipped only where MISUMI and at least one of the others give it and every table that gives it has the same value; anything else is refused rather than guessed.</p>
+      <ul id="sources" class="source-list"></ul>
+      <p id="class-list" class="micro"></p>
+    </section>
+  </main>
+  <section id="print-sheet" class="print-sheet" aria-label="Print view" hidden></section>
+  <dialog id="pro-dialog" aria-labelledby="pro-title">
+    <h2 id="pro-title">What Pro adds</h2>
+    <p id="pro-status" class="micro"></p>
+    <p class="micro">Pro cannot be bought yet. Everything in the free edition works without it.</p>
+    <ul id="pro-features" class="pro-features"></ul>
+    
+    <div class="button-row"><button id="close-pro" type="button">Close</button></div>
+  </dialog>
+  <footer class="ts-footer"><span>TolSheet · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"tolsheet","edition":"freemium"});
+// ---- fits.gen.mjs
+// Generated by scripts/gen-fit-data.mjs from data/fits. Do not edit.
+// ISO 286 deviations in µm as [over, upTo, upper, lower]; a size d belongs to the row over < d <= upTo.
+const FIT_SOURCES = Object.freeze([{"id":"misumi","maker":"MISUMI","title":"MISUMI Technical Data: Basis of Fitting Selection / Dimensional Tolerances and Fitting (Drawing Manual in JIS series; excerpted and edited from JIS B 0401-2 (1998), the Japanese adoption of ISO 286-2)","url":"https://uk.misumi-ec.com/files/images/techblog/1_general-tolerances/tolerance-tables-according-to-ji.pdf","sha256":"0a207b330c4dc69f5b3723b5d0906b36782e51fca607366a32f0f19a1ac24c08","tables":[{"side":"shaft","page":2,"printedPages":"2","table":"Dimension Tolerance for Generally Used Hole Fits (Class of Tolerance Range for Shafts)"},{"side":"hole","page":2,"printedPages":"2","table":"Dimension Tolerance for Generally Used Shaft Fits (Class of Tolerance Range for Holes)"}]},{"id":"nsk","maker":"NSK","title":"NSK Fits and Clearances Pocket Guide (© NSK 2006; distributor-hosted copy of the NSK document)","url":"https://www.bearing.co.il/FITS06.pdf","sha256":"5f9106aaf61de0c27a113c69b5dbec8bc2f08c448f8c7225988f87fdc9d1435d","tables":[{"side":"shaft","page":6,"printedPages":"6-7","table":"Tolerances for Shaft Diameters"},{"side":"hole","page":7,"printedPages":"8-9","table":"Tolerances for Housing Bore Diameters"}]},{"id":"schaeffler","maker":"Schaeffler","title":"Schaeffler Technical Pocket Guide STT, 4th edition (STT 2025-03), chapter Tolerances and fits: ISO tolerances for shafts and ISO tolerances for holes (selection from ISO 286-2)","url":"https://www.schaeffler.com/remotemedien/media/_shared_media/08_media_library/01_publications/schaeffler_2/catalogue_1/downloads_6/stt_de_en.pdf","sha256":"ccf045993bce92f95a72ec7e8001d1e23663ed5dd48280d918dd2fbcaa01243f","tables":[{"side":"shaft","page":456,"printedPages":"438-441","table":"ISO tolerances for shafts"},{"side":"hole","page":460,"printedPages":"442-445","table":"ISO tolerances for holes"}]}]);
+const HOLE_DEVIATIONS = Object.freeze({"F6":[[3,6,18,10],[6,10,22,13],[10,14,27,16],[14,18,27,16],[18,24,33,20],[24,30,33,20],[30,40,41,25],[40,50,41,25],[50,65,49,30],[65,80,49,30],[80,100,58,36],[100,120,58,36],[120,140,68,43],[140,160,68,43],[160,180,68,43],[180,200,79,50],[200,225,79,50],[225,250,79,50],[250,280,88,56],[280,315,88,56],[315,355,98,62],[355,400,98,62],[400,450,108,68],[450,500,108,68]],"F7":[[3,6,22,10],[6,10,28,13],[10,14,34,16],[14,18,34,16],[18,24,41,20],[24,30,41,20],[30,40,50,25],[40,50,50,25],[50,65,60,30],[65,80,60,30],[80,100,71,36],[100,120,71,36],[120,140,83,43],[140,160,83,43],[160,180,83,43],[180,200,96,50],[200,225,96,50],[225,250,96,50],[250,280,108,56],[280,315,108,56],[315,355,119,62],[355,400,119,62],[400,450,131,68],[450,500,131,68]],"G6":[[3,6,12,4],[6,10,14,5],[10,14,17,6],[14,18,17,6],[18,24,20,7],[24,30,20,7],[30,40,25,9],[40,50,25,9],[50,65,29,10],[65,80,29,10],[80,100,34,12],[100,120,34,12],[120,140,39,14],[140,160,39,14],[160,180,39,14],[180,200,44,15],[200,225,44,15],[225,250,44,15],[250,280,49,17],[280,315,49,17],[315,355,54,18],[355,400,54,18],[400,450,60,20],[450,500,60,20]],"G7":[[3,6,16,4],[6,10,20,5],[10,14,24,6],[14,18,24,6],[18,24,28,7],[24,30,28,7],[30,40,34,9],[40,50,34,9],[50,65,40,10],[65,80,40,10],[80,100,47,12],[100,120,47,12],[120,140,54,14],[140,160,54,14],[160,180,54,14],[180,200,61,15],[200,225,61,15],[225,250,61,15],[250,280,69,17],[280,315,69,17],[315,355,75,18],[355,400,75,18],[400,450,83,20],[450,500,83,20]],"H6":[[3,6,8,0],[6,10,9,0],[10,14,11,0],[14,18,11,0],[18,24,13,0],[24,30,13,0],[30,40,16,0],[40,50,16,0],[50,65,19,0],[65,80,19,0],[80,100,22,0],[100,120,22,0],[120,140,25,0],[140,160,25,0],[160,180,25,0],[180,200,29,0],[200,225,29,0],[225,250,29,0],[250,280,32,0],[280,315,32,0],[315,355,36,0],[355,400,36,0],[400,450,40,0],[450,500,40,0]],"H7":[[3,6,12,0],[6,10,15,0],[10,14,18,0],[14,18,18,0],[18,24,21,0],[24,30,21,0],[30,40,25,0],[40,50,25,0],[50,65,30,0],[65,80,30,0],[80,100,35,0],[100,120,35,0],[120,140,40,0],[140,160,40,0],[160,180,40,0],[180,200,46,0],[200,225,46,0],[225,250,46,0],[250,280,52,0],[280,315,52,0],[315,355,57,0],[355,400,57,0],[400,450,63,0],[450,500,63,0]],"H8":[[3,6,18,0],[6,10,22,0],[10,14,27,0],[14,18,27,0],[18,24,33,0],[24,30,33,0],[30,40,39,0],[40,50,39,0],[50,65,46,0],[65,80,46,0],[80,100,54,0],[100,120,54,0],[120,140,63,0],[140,160,63,0],[160,180,63,0],[180,200,72,0],[200,225,72,0],[225,250,72,0],[250,280,81,0],[280,315,81,0],[315,355,89,0],[355,400,89,0],[400,450,97,0],[450,500,97,0]],"JS6":[[3,6,4,-4],[6,10,4.5,-4.5],[10,14,5.5,-5.5],[14,18,5.5,-5.5],[18,24,6.5,-6.5],[24,30,6.5,-6.5],[30,40,8,-8],[40,50,8,-8],[50,65,9.5,-9.5],[65,80,9.5,-9.5],[80,100,11,-11],[100,120,11,-11],[120,140,12.5,-12.5],[140,160,12.5,-12.5],[160,180,12.5,-12.5],[180,200,14.5,-14.5],[200,225,14.5,-14.5],[225,250,14.5,-14.5],[250,280,16,-16],[280,315,16,-16],[315,355,18,-18],[355,400,18,-18],[400,450,20,-20],[450,500,20,-20]],"JS7":[[3,6,6,-6],[6,10,7.5,-7.5],[10,14,9,-9],[14,18,9,-9],[18,24,10.5,-10.5],[24,30,10.5,-10.5],[30,40,12.5,-12.5],[40,50,12.5,-12.5],[50,65,15,-15],[65,80,15,-15],[80,100,17.5,-17.5],[100,120,17.5,-17.5],[120,140,20,-20],[140,160,20,-20],[160,180,20,-20],[180,200,23,-23],[200,225,23,-23],[225,250,23,-23],[250,280,26,-26],[280,315,26,-26],[315,355,28.5,-28.5],[355,400,28.5,-28.5],[400,450,31.5,-31.5],[450,500,31.5,-31.5]],"K6":[[3,6,2,-6],[6,10,2,-7],[10,14,2,-9],[14,18,2,-9],[18,24,2,-11],[24,30,2,-11],[30,40,3,-13],[40,50,3,-13],[50,65,4,-15],[65,80,4,-15],[80,100,4,-18],[100,120,4,-18],[120,140,4,-21],[140,160,4,-21],[160,180,4,-21],[180,200,5,-24],[200,225,5,-24],[225,250,5,-24],[250,280,5,-27],[280,315,5,-27],[315,355,7,-29],[355,400,7,-29],[400,450,8,-32],[450,500,8,-32]],"K7":[[3,6,3,-9],[6,10,5,-10],[10,14,6,-12],[14,18,6,-12],[18,24,6,-15],[24,30,6,-15],[30,40,7,-18],[40,50,7,-18],[50,65,9,-21],[65,80,9,-21],[80,100,10,-25],[100,120,10,-25],[120,140,12,-28],[140,160,12,-28],[160,180,12,-28],[180,200,13,-33],[200,225,13,-33],[225,250,13,-33],[250,280,16,-36],[280,315,16,-36],[315,355,17,-40],[355,400,17,-40],[400,450,18,-45],[450,500,18,-45]],"M6":[[3,6,-1,-9],[6,10,-3,-12],[10,14,-4,-15],[14,18,-4,-15],[18,24,-4,-17],[24,30,-4,-17],[30,40,-4,-20],[40,50,-4,-20],[50,65,-5,-24],[65,80,-5,-24],[80,100,-6,-28],[100,120,-6,-28],[120,140,-8,-33],[140,160,-8,-33],[160,180,-8,-33],[180,200,-8,-37],[200,225,-8,-37],[225,250,-8,-37],[250,280,-9,-41],[280,315,-9,-41],[315,355,-10,-46],[355,400,-10,-46],[400,450,-10,-50],[450,500,-10,-50]],"M7":[[3,6,0,-12],[6,10,0,-15],[10,14,0,-18],[14,18,0,-18],[18,24,0,-21],[24,30,0,-21],[30,40,0,-25],[40,50,0,-25],[50,65,0,-30],[65,80,0,-30],[80,100,0,-35],[100,120,0,-35],[120,140,0,-40],[140,160,0,-40],[160,180,0,-40],[180,200,0,-46],[200,225,0,-46],[225,250,0,-46],[250,280,0,-52],[280,315,0,-52],[315,355,0,-57],[355,400,0,-57],[400,450,0,-63],[450,500,0,-63]],"N6":[[3,6,-5,-13],[6,10,-7,-16],[10,14,-9,-20],[14,18,-9,-20],[18,24,-11,-24],[24,30,-11,-24],[30,40,-12,-28],[40,50,-12,-28],[50,65,-14,-33],[65,80,-14,-33],[80,100,-16,-38],[100,120,-16,-38],[120,140,-20,-45],[140,160,-20,-45],[160,180,-20,-45],[180,200,-22,-51],[200,225,-22,-51],[225,250,-22,-51],[250,280,-25,-57],[280,315,-25,-57],[315,355,-26,-62],[355,400,-26,-62],[400,450,-27,-67],[450,500,-27,-67]],"N7":[[3,6,-4,-16],[6,10,-4,-19],[10,14,-5,-23],[14,18,-5,-23],[18,24,-7,-28],[24,30,-7,-28],[30,40,-8,-33],[40,50,-8,-33],[50,65,-9,-39],[65,80,-9,-39],[80,100,-10,-45],[100,120,-10,-45],[120,140,-12,-52],[140,160,-12,-52],[160,180,-12,-52],[180,200,-14,-60],[200,225,-14,-60],[225,250,-14,-60],[250,280,-14,-66],[280,315,-14,-66],[315,355,-16,-73],[355,400,-16,-73],[400,450,-17,-80],[450,500,-17,-80]],"P6":[[3,6,-9,-17],[6,10,-12,-21],[10,14,-15,-26],[14,18,-15,-26],[18,24,-18,-31],[24,30,-18,-31],[30,40,-21,-37],[40,50,-21,-37],[50,65,-26,-45],[65,80,-26,-45],[80,100,-30,-52],[100,120,-30,-52],[120,140,-36,-61],[140,160,-36,-61],[160,180,-36,-61],[180,200,-41,-70],[200,225,-41,-70],[225,250,-41,-70],[250,280,-47,-79],[280,315,-47,-79],[315,355,-51,-87],[355,400,-51,-87],[400,450,-55,-95],[450,500,-55,-95]],"P7":[[3,6,-8,-20],[6,10,-9,-24],[10,14,-11,-29],[14,18,-11,-29],[18,24,-14,-35],[24,30,-14,-35],[30,40,-17,-42],[40,50,-17,-42],[50,65,-21,-51],[65,80,-21,-51],[80,100,-24,-59],[100,120,-24,-59],[120,140,-28,-68],[140,160,-28,-68],[160,180,-28,-68],[180,200,-33,-79],[200,225,-33,-79],[225,250,-33,-79],[250,280,-36,-88],[280,315,-36,-88],[315,355,-41,-98],[355,400,-41,-98],[400,450,-45,-108],[450,500,-45,-108]]});
+const SHAFT_DEVIATIONS = Object.freeze({"f6":[[1,3,-6,-12],[3,6,-10,-18],[6,10,-13,-22],[10,14,-16,-27],[14,18,-16,-27],[18,24,-20,-33],[24,30,-20,-33],[30,40,-25,-41],[40,50,-25,-41],[50,65,-30,-49],[65,80,-30,-49],[80,100,-36,-58],[100,120,-36,-58],[120,140,-43,-68],[140,160,-43,-68],[160,180,-43,-68],[180,200,-50,-79],[200,225,-50,-79],[225,250,-50,-79],[250,280,-56,-88],[280,315,-56,-88],[315,355,-62,-98],[355,400,-62,-98],[400,450,-68,-108],[450,500,-68,-108]],"g5":[[1,3,-2,-6],[3,6,-4,-9],[6,10,-5,-11],[10,14,-6,-14],[14,18,-6,-14],[18,24,-7,-16],[24,30,-7,-16],[30,40,-9,-20],[40,50,-9,-20],[50,65,-10,-23],[65,80,-10,-23],[80,100,-12,-27],[100,120,-12,-27],[120,140,-14,-32],[140,160,-14,-32],[160,180,-14,-32],[180,200,-15,-35],[200,225,-15,-35],[225,250,-15,-35],[250,280,-17,-40],[280,315,-17,-40],[315,355,-18,-43],[355,400,-18,-43],[400,450,-20,-47],[450,500,-20,-47]],"g6":[[1,3,-2,-8],[3,6,-4,-12],[6,10,-5,-14],[10,14,-6,-17],[14,18,-6,-17],[18,24,-7,-20],[24,30,-7,-20],[30,40,-9,-25],[40,50,-9,-25],[50,65,-10,-29],[65,80,-10,-29],[80,100,-12,-34],[100,120,-12,-34],[120,140,-14,-39],[140,160,-14,-39],[160,180,-14,-39],[180,200,-15,-44],[200,225,-15,-44],[225,250,-15,-44],[250,280,-17,-49],[280,315,-17,-49],[315,355,-18,-54],[355,400,-18,-54],[400,450,-20,-60],[450,500,-20,-60]],"h5":[[1,3,0,-4],[3,6,0,-5],[6,10,0,-6],[10,14,0,-8],[14,18,0,-8],[18,24,0,-9],[24,30,0,-9],[30,40,0,-11],[40,50,0,-11],[50,65,0,-13],[65,80,0,-13],[80,100,0,-15],[100,120,0,-15],[120,140,0,-18],[140,160,0,-18],[160,180,0,-18],[180,200,0,-20],[200,225,0,-20],[225,250,0,-20],[250,280,0,-23],[280,315,0,-23],[315,355,0,-25],[355,400,0,-25],[400,450,0,-27],[450,500,0,-27]],"h6":[[1,3,0,-6],[3,6,0,-8],[6,10,0,-9],[10,14,0,-11],[14,18,0,-11],[18,24,0,-13],[24,30,0,-13],[30,40,0,-16],[40,50,0,-16],[50,65,0,-19],[65,80,0,-19],[80,100,0,-22],[100,120,0,-22],[120,140,0,-25],[140,160,0,-25],[160,180,0,-25],[180,200,0,-29],[200,225,0,-29],[225,250,0,-29],[250,280,0,-32],[280,315,0,-32],[315,355,0,-36],[355,400,0,-36],[400,450,0,-40],[450,500,0,-40]],"h7":[[1,3,0,-10],[3,6,0,-12],[6,10,0,-15],[10,14,0,-18],[14,18,0,-18],[18,24,0,-21],[24,30,0,-21],[30,40,0,-25],[40,50,0,-25],[50,65,0,-30],[65,80,0,-30],[80,100,0,-35],[100,120,0,-35],[120,140,0,-40],[140,160,0,-40],[160,180,0,-40],[180,200,0,-46],[200,225,0,-46],[225,250,0,-46],[250,280,0,-52],[280,315,0,-52],[315,355,0,-57],[355,400,0,-57],[400,450,0,-63],[450,500,0,-63]],"h8":[[1,3,0,-14],[3,6,0,-18],[6,10,0,-22],[10,14,0,-27],[14,18,0,-27],[18,24,0,-33],[24,30,0,-33],[30,40,0,-39],[40,50,0,-39],[50,65,0,-46],[65,80,0,-46],[80,100,0,-54],[100,120,0,-54],[120,140,0,-63],[140,160,0,-63],[160,180,0,-63],[180,200,0,-72],[200,225,0,-72],[225,250,0,-72],[250,280,0,-81],[280,315,0,-81],[315,355,0,-89],[355,400,0,-89],[400,450,0,-97],[450,500,0,-97]],"h9":[[1,3,0,-25],[3,6,0,-30],[6,10,0,-36],[10,14,0,-43],[14,18,0,-43],[18,24,0,-52],[24,30,0,-52],[30,40,0,-62],[40,50,0,-62],[50,65,0,-74],[65,80,0,-74],[80,100,0,-87],[100,120,0,-87],[120,140,0,-100],[140,160,0,-100],[160,180,0,-100],[180,200,0,-115],[200,225,0,-115],[225,250,0,-115],[250,280,0,-130],[280,315,0,-130],[315,355,0,-140],[355,400,0,-140],[400,450,0,-155],[450,500,0,-155]],"js5":[[1,3,2,-2],[3,6,2.5,-2.5],[6,10,3,-3],[10,14,4,-4],[14,18,4,-4],[18,24,4.5,-4.5],[24,30,4.5,-4.5],[30,40,5.5,-5.5],[40,50,5.5,-5.5],[50,65,6.5,-6.5],[65,80,6.5,-6.5],[80,100,7.5,-7.5],[100,120,7.5,-7.5],[120,140,9,-9],[140,160,9,-9],[160,180,9,-9],[180,200,10,-10],[200,225,10,-10],[225,250,10,-10],[250,280,11.5,-11.5],[280,315,11.5,-11.5],[315,355,12.5,-12.5],[355,400,12.5,-12.5],[400,450,13.5,-13.5],[450,500,13.5,-13.5]],"js6":[[1,3,3,-3],[3,6,4,-4],[6,10,4.5,-4.5],[10,14,5.5,-5.5],[14,18,5.5,-5.5],[18,24,6.5,-6.5],[24,30,6.5,-6.5],[30,40,8,-8],[40,50,8,-8],[50,65,9.5,-9.5],[65,80,9.5,-9.5],[80,100,11,-11],[100,120,11,-11],[120,140,12.5,-12.5],[140,160,12.5,-12.5],[160,180,12.5,-12.5],[180,200,14.5,-14.5],[200,225,14.5,-14.5],[225,250,14.5,-14.5],[250,280,16,-16],[280,315,16,-16],[315,355,18,-18],[355,400,18,-18],[400,450,20,-20],[450,500,20,-20]],"k5":[[1,3,4,0],[3,6,6,1],[6,10,7,1],[10,14,9,1],[14,18,9,1],[18,24,11,2],[24,30,11,2],[30,40,13,2],[40,50,13,2],[50,65,15,2],[65,80,15,2],[80,100,18,3],[100,120,18,3],[120,140,21,3],[140,160,21,3],[160,180,21,3],[180,200,24,4],[200,225,24,4],[225,250,24,4],[250,280,27,4],[280,315,27,4],[315,355,29,4],[355,400,29,4],[400,450,32,5],[450,500,32,5]],"k6":[[1,3,6,0],[3,6,9,1],[6,10,10,1],[10,14,12,1],[14,18,12,1],[18,24,15,2],[24,30,15,2],[30,40,18,2],[40,50,18,2],[50,65,21,2],[65,80,21,2],[80,100,25,3],[100,120,25,3],[120,140,28,3],[140,160,28,3],[160,180,28,3],[180,200,33,4],[200,225,33,4],[225,250,33,4],[250,280,36,4],[280,315,36,4],[315,355,40,4],[355,400,40,4],[400,450,45,5],[450,500,45,5]],"m5":[[1,3,6,2],[3,6,9,4],[6,10,12,6],[10,14,15,7],[14,18,15,7],[18,24,17,8],[24,30,17,8],[30,40,20,9],[40,50,20,9],[50,65,24,11],[65,80,24,11],[80,100,28,13],[100,120,28,13],[120,140,33,15],[140,160,33,15],[160,180,33,15],[180,200,37,17],[200,225,37,17],[225,250,37,17],[250,280,43,20],[280,315,43,20],[315,355,46,21],[355,400,46,21],[400,450,50,23],[450,500,50,23]],"m6":[[1,3,8,2],[3,6,12,4],[6,10,15,6],[10,14,18,7],[14,18,18,7],[18,24,21,8],[24,30,21,8],[30,40,25,9],[40,50,25,9],[50,65,30,11],[65,80,30,11],[80,100,35,13],[100,120,35,13],[120,140,40,15],[140,160,40,15],[160,180,40,15],[180,200,46,17],[200,225,46,17],[225,250,46,17],[250,280,52,20],[280,315,52,20],[315,355,57,21],[355,400,57,21],[400,450,63,23],[450,500,63,23]],"n6":[[1,3,10,4],[3,6,16,8],[6,10,19,10],[10,14,23,12],[14,18,23,12],[18,24,28,15],[24,30,28,15],[30,40,33,17],[40,50,33,17],[50,65,39,20],[65,80,39,20],[80,100,45,23],[100,120,45,23],[120,140,52,27],[140,160,52,27],[160,180,52,27],[180,200,60,31],[200,225,60,31],[225,250,60,31],[250,280,66,34],[280,315,66,34],[315,355,73,37],[355,400,73,37],[400,450,80,40],[450,500,80,40]],"p6":[[1,3,12,6],[3,6,20,12],[6,10,24,15],[10,14,29,18],[14,18,29,18],[18,24,35,22],[24,30,35,22],[30,40,42,26],[40,50,42,26],[50,65,51,32],[65,80,51,32],[80,100,59,37],[100,120,59,37],[120,140,68,43],[140,160,68,43],[160,180,68,43],[180,200,79,50],[200,225,79,50],[225,250,79,50],[250,280,88,56],[280,315,88,56],[315,355,98,62],[355,400,98,62],[400,450,108,68],[450,500,108,68]],"r6":[[3,6,23,15],[6,10,28,19],[10,14,34,23],[14,18,34,23],[18,24,41,28],[24,30,41,28],[30,40,50,34],[40,50,50,34],[50,65,60,41],[65,80,62,43],[80,100,73,51],[100,120,76,54],[120,140,88,63],[140,160,90,65],[160,180,93,68],[180,200,106,77],[200,225,109,80],[225,250,113,84],[250,280,126,94],[280,315,130,98],[315,355,144,108],[355,400,150,114],[400,450,166,126],[450,500,172,132]]});
+const FIT_MISMATCHES = 0;
+
+// ---- core.mjs
+// TolSheet core: pure calculation module, no DOM.
+//   Stack-up: worst case and statistical (root sum square) for a closing gap.
+//   ISO fits: hole and shaft limits from the shipped ISO 286 tables (fits.gen.mjs).
+//   Monte Carlo with a fixed, shown seed.
+// Inputs are the fields as typed (strings). A blank field is never read as zero, and no
+// result is ever NaN or Infinity: an impossible input returns a plain message instead.
+// All lengths are millimetres; table deviations are micrometres.
+
+const TOL_VERSION = '1.0.0';
+const TOL_DP = 3; // decimals shown for lengths
+const MAX_DIMS = 60;
+const MC_DEFAULT_SAMPLES = 100000;
+const MC_MAX_SAMPLES = 1000000;
+const MC_DEFAULT_SEED = 20261220;
+
+// ---- numbers in and out -----------------------------------------------------------------
+// Reads one number. Blank is "missing", never zero. A comma is read as a decimal point,
+// and a typographic minus as a minus.
+function readNumber(raw, label, { min = -1e6, max = 1e6, integer = false, blank = 'missing' } = {}) {
+  const text = raw === null || raw === undefined ? '' : String(raw).trim().replace(/^[\u2212\u2013]/, '-');
+  if (text === '') return blank === 'missing' ? { ok: false, error: `Enter the ${label}.` } : { ok: true, value: null };
+  const normal = /^[+-]?\d*,\d+$/.test(text) ? text.replace(',', '.') : text;
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(normal)) return { ok: false, error: `The ${label} must be a number.` };
+  const value = Number(normal);
+  if (!Number.isFinite(value)) return { ok: false, error: `The ${label} must be a number.` };
+  if (integer && !Number.isInteger(value)) return { ok: false, error: `The ${label} must be a whole number.` };
+  if (value < min || value > max) return { ok: false, error: `The ${label} must be between ${min} and ${max}.` };
+  return { ok: true, value: Object.is(value, -0) ? 0 : value };
+}
+// Fixed decimals, never "-0.000", never NaN.
+function fmtMm(value, dp = TOL_DP) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '';
+  const s = value.toFixed(dp);
+  return /^-0\.?0*$/.test(s) ? s.slice(1) : s;
+}
+const fmtSigned = (value, dp = TOL_DP) => { const s = fmtMm(value, dp); return s && !s.startsWith('-') ? `+${s}` : s; };
+const fmtPct = (value, dp = 1) => fmtMm(value * 100, dp);
+const fmtUm = value => (value > 0 ? `+${value}` : String(value));
+
+// ---- the stack ------------------------------------------------------------------------------
+// A dimension: { name, nominal, plus, minus, dir }. Its largest size is nominal + plus and its
+// smallest nominal - minus (either tolerance may be negative, but the largest may not be below
+// the smallest). dir '+' adds to the gap, '-' takes it away.
+const DIRECTIONS = Object.freeze(['+', '-']);
+function blankDimension(n = 1) { return { name: `Dimension ${n}`, nominal: '', plus: '', minus: '', dir: '+' }; }
+function defaultStack() {
+  return {
+    title: 'Shaft end play',
+    partNumber: '',
+    revision: '',
+    author: '',
+    date: '',
+    reqMin: '0.05',
+    reqMax: '0.5',
+    dims: [
+      { name: 'Housing bore depth', nominal: '40', plus: '0.1', minus: '0', dir: '+' },
+      { name: 'Bearing width', nominal: '12', plus: '0', minus: '0.12', dir: '-' },
+      { name: 'Spacer', nominal: '15.8', plus: '0.05', minus: '0.05', dir: '-' },
+      { name: 'Bearing width', nominal: '12', plus: '0', minus: '0.12', dir: '-' }
+    ]
+  };
+}
+
+function readDim(d, i) {
+  const label = d.name && String(d.name).trim() ? `"${String(d.name).trim()}"` : `dimension ${i + 1}`;
+  const errors = [];
+  const nominal = readNumber(d.nominal, `nominal of ${label}`, { min: -100000, max: 100000 });
+  const plus = readNumber(d.plus, `plus tolerance of ${label}`, { min: -10000, max: 10000 });
+  const minus = readNumber(d.minus, `minus tolerance of ${label}`, { min: -10000, max: 10000 });
+  for (const r of [nominal, plus, minus]) if (!r.ok) errors.push(r.error);
+  if (!DIRECTIONS.includes(d.dir)) errors.push(`Choose whether ${label} adds to or takes from the gap.`);
+  if (errors.length) return { errors };
+  if (plus.value + minus.value < 0) return { errors: [`The plus and minus tolerances of ${label} leave its largest size below its smallest.`] };
+  const name = String(d.name ?? '').trim() || `Dimension ${i + 1}`;
+  const s = d.dir === '+' ? 1 : -1;
+  const max = nominal.value + plus.value;
+  const min = nominal.value - minus.value;
+  const mean = (max + min) / 2; // the asymmetric tolerance re-centred on its mean
+  const half = (max - min) / 2;
+  return { name, dir: d.dir, sign: s, nominal: nominal.value, plus: plus.value, minus: minus.value, max, min, mean, half };
+}
+
+// The closing gap. Returns { ok, nominal, worst: {min, max}, stat: {mean, sigma, half, min, max},
+// shares: [...], check: {...} } or { ok: false, errors }.
+function calcStack(stack) {
+  const dims = Array.isArray(stack?.dims) ? stack.dims : [];
+  if (!dims.length) return { ok: false, errors: ['Add at least one dimension.'] };
+  if (dims.length > MAX_DIMS) return { ok: false, errors: [`At most ${MAX_DIMS} dimensions in one stack.`] };
+  const errors = [];
+  const read = dims.map((d, i) => { const r = readDim(d, i); if (r.errors) errors.push(...r.errors); return r; });
+  const reqMin = readNumber(stack.reqMin, 'required minimum gap', { min: -100000, max: 100000, blank: 'none' });
+  const reqMax = readNumber(stack.reqMax, 'required maximum gap', { min: -100000, max: 100000, blank: 'none' });
+  for (const r of [reqMin, reqMax]) if (!r.ok) errors.push(r.error);
+  if (!errors.length && reqMin.value !== null && reqMax.value !== null && reqMin.value > reqMax.value) errors.push('The required minimum gap is larger than the required maximum.');
+  if (errors.length) return { ok: false, errors };
+  let nominal = 0, worstMin = 0, worstMax = 0, mean = 0, sumHalf = 0, sumSq = 0;
+  for (const d of read) {
+    nominal += d.sign * d.nominal;
+    worstMax += d.sign > 0 ? d.max : -d.min;
+    worstMin += d.sign > 0 ? d.min : -d.max;
+    mean += d.sign * d.mean;
+    sumHalf += d.half;
+    sumSq += d.half * d.half;
+  }
+  const rss = Math.sqrt(sumSq);
+  const shares = read.map(d => ({
+    name: d.name, dir: d.dir, nominal: d.nominal, plus: d.plus, minus: d.minus, min: d.min, max: d.max, mean: d.mean, half: d.half,
+    contribution: d.sign * d.nominal,
+    worstShare: sumHalf > 0 ? d.half / sumHalf : 0,
+    statShare: sumSq > 0 ? d.half * d.half / sumSq : 0
+  }));
+  const stat = { mean, half: rss, sigma: rss / 3, min: mean - rss, max: mean + rss };
+  const limits = { min: reqMin.value, max: reqMax.value };
+  const judge = (lo, hi) => {
+    if (limits.min === null && limits.max === null) return null;
+    const okMin = limits.min === null || lo >= limits.min - 1e-9;
+    const okMax = limits.max === null || hi <= limits.max + 1e-9;
+    return { pass: okMin && okMax, okMin, okMax };
+  };
+  const outside = stat.sigma > 0 ? normalOutside(stat.mean, stat.sigma, limits.min, limits.max) : (judge(stat.mean, stat.mean)?.pass === false ? 1 : 0);
+  return {
+    ok: true,
+    count: read.length,
+    nominal,
+    worst: { min: worstMin, max: worstMax, half: sumHalf },
+    stat,
+    shares,
+    limits,
+    check: { worst: judge(worstMin, worstMax), stat: judge(stat.min, stat.max), statOutside: limits.min === null && limits.max === null ? null : outside }
+  };
+}
+
+// ---- normal distribution ------------------------------------------------------------------------
+// erf by the Abramowitz and Stegun 7.1.26 rational approximation (|error| < 1.5e-7).
+function erf(x) {
+  const s = x < 0 ? -1 : 1;
+  const a = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * a);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
+  return s * y;
+}
+const normalCdf = (x, mean, sigma) => 0.5 * (1 + erf((x - mean) / (sigma * Math.SQRT2)));
+// Fraction of a normal distribution outside [lo, hi] (either may be null).
+function normalOutside(mean, sigma, lo, hi) {
+  let p = 0;
+  if (lo !== null) p += normalCdf(lo, mean, sigma);
+  if (hi !== null) p += 1 - normalCdf(hi, mean, sigma);
+  return Math.min(1, Math.max(0, p));
+}
+
+// ---- Monte Carlo ------------------------------------------------------------------------------------
+// xorshift32 (Marsaglia, 2003) on a 32-bit state; the seed is shown and can be typed in.
+function tolRandom(seed) {
+  let x = (Number(seed) >>> 0) || 0x9e3779b9;
+  return () => {
+    x ^= x << 13; x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5; x >>>= 0;
+    return x / 4294967296;
+  };
+}
+// Normal samples by the Box-Muller transform.
+function normalSampler(rand) {
+  let spare = null;
+  return () => {
+    if (spare !== null) { const v = spare; spare = null; return v; }
+    let u = 0;
+    while (u === 0) u = rand();
+    const v = rand();
+    const r = Math.sqrt(-2 * Math.log(u));
+    spare = r * Math.sin(2 * Math.PI * v);
+    return r * Math.cos(2 * Math.PI * v);
+  };
+}
+// Each dimension is drawn normal about its mean with sigma = half range / 3 (the stated
+// assumption of the statistical result); the gap of each draw is added up.
+function monteCarlo(stack, { samples = MC_DEFAULT_SAMPLES, seed = MC_DEFAULT_SEED } = {}) {
+  const base = calcStack(stack);
+  if (!base.ok) return base;
+  const n = readNumber(samples, 'number of samples', { min: 1000, max: MC_MAX_SAMPLES, integer: true });
+  const s = readNumber(seed, 'seed', { min: 0, max: 4294967295, integer: true });
+  const errors = [n, s].filter(r => !r.ok).map(r => r.error);
+  if (errors.length) return { ok: false, errors };
+  const normal = normalSampler(tolRandom(s.value));
+  const dims = base.shares.map(d => ({ sign: d.dir === '+' ? 1 : -1, mean: d.mean, sigma: d.half / 3 }));
+  const values = new Float64Array(n.value);
+  let sum = 0;
+  for (let i = 0; i < n.value; i++) {
+    let g = 0;
+    for (const d of dims) g += d.sign * (d.mean + d.sigma * normal());
+    values[i] = g;
+    sum += g;
+  }
+  const mean = sum / n.value;
+  let sq = 0, below = 0, above = 0;
+  for (const g of values) {
+    sq += (g - mean) * (g - mean);
+    if (base.limits.min !== null && g < base.limits.min) below++;
+    if (base.limits.max !== null && g > base.limits.max) above++;
+  }
+  const sd = n.value > 1 ? Math.sqrt(sq / (n.value - 1)) : 0;
+  values.sort();
+  const pick = q => values[Math.min(n.value - 1, Math.max(0, Math.round(q * (n.value - 1))))];
+  // Sampling error (one standard error) of the mean and of mean ± 3 sd, for normal draws.
+  const seMean = sd / Math.sqrt(n.value);
+  const seSd = sd / Math.sqrt(2 * (n.value - 1));
+  const seLimit = Math.sqrt(seMean * seMean + 9 * seSd * seSd);
+  return {
+    ok: true,
+    samples: n.value,
+    seed: s.value,
+    mean, sd,
+    min3: mean - 3 * sd, max3: mean + 3 * sd,
+    low: values[0], high: values[n.value - 1],
+    p00135: pick(0.00135), p99865: pick(0.99865),
+    outside: base.limits.min === null && base.limits.max === null ? null : (below + above) / n.value,
+    below, above,
+    se: { mean: seMean, sd: seSd, limit: seLimit },
+    // The stated sampling error: three standard errors.
+    error3: { mean: 3 * seMean, limit: 3 * seLimit }
+  };
+}
+
+// ---- ISO fits ----------------------------------------------------------------------------------------
+const HOLE_CLASSES = Object.freeze(Object.keys(HOLE_DEVIATIONS));
+const SHAFT_CLASSES = Object.freeze(Object.keys(SHAFT_DEVIATIONS));
+const classSort = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+const HOLE_CLASS_LIST = Object.freeze([...HOLE_CLASSES].sort(classSort));
+const SHAFT_CLASS_LIST = Object.freeze([...SHAFT_CLASSES].sort(classSort));
+// Which sizes each class is shipped for, grouped: "Holes over 3 up to 500 mm: F6, F7, ...".
+function coverageText() {
+  const part = (label, table, list) => {
+    const groups = new Map();
+    for (const cls of list) { const r = table[cls], key = `over ${r[0][0]} up to ${r[r.length - 1][1]} mm`; groups.set(key, [...(groups.get(key) || []), cls]); }
+    return [...groups].map(([k, cs]) => `${label} ${k}: ${cs.join(', ')}.`).join(' ');
+  };
+  const holeFrom = Math.min(...HOLE_CLASS_LIST.map(c => HOLE_DEVIATIONS[c][0][0])), shaftFrom = Math.min(...SHAFT_CLASS_LIST.map(c => SHAFT_DEVIATIONS[c][0][0]));
+  return `${part('Holes', HOLE_DEVIATIONS, HOLE_CLASS_LIST)} ${part('Shafts', SHAFT_DEVIATIONS, SHAFT_CLASS_LIST)} Holes up to ${holeFrom} mm, shafts up to ${shaftFrom} mm and other classes are refused rather than guessed.`;
+}
+// Size range rule of the tables: a size d belongs to the row "over a, up to and including b".
+function deviation(side, cls, size) {
+  const table = side === 'hole' ? HOLE_DEVIATIONS : SHAFT_DEVIATIONS;
+  const rows = table[cls];
+  if (!rows) return { ok: false, error: `${cls} is not in the shipped ${side} tables.` };
+  const row = rows.find(([over, upTo]) => size > over && size <= upTo);
+  if (!row) {
+    const from = rows[0][0], to = rows[rows.length - 1][1];
+    return { ok: false, error: `${cls} is shipped for sizes over ${from} mm up to ${to} mm; ${fmtMm(size)} mm is outside (see "Where the tables come from").` };
+  }
+  const [over, upTo, upper, lower] = row;
+  return { ok: true, cls, over, upTo, upper, lower };
+}
+function fitName(hole, shaft) { return `${hole}/${shaft}`; }
+// A fit of a hole class and a shaft class at one nominal size.
+function calcFit({ size, hole, shaft } = {}) {
+  const d = readNumber(size, 'nominal size', { min: 0.001, max: 500 });
+  if (!d.ok) return { ok: false, errors: [d.error] };
+  const h = deviation('hole', hole, d.value);
+  const s = deviation('shaft', shaft, d.value);
+  const errors = [h, s].filter(r => !r.ok).map(r => r.error);
+  if (errors.length) return { ok: false, errors };
+  const um = v => v / 1000;
+  const holeMax = d.value + um(h.upper), holeMin = d.value + um(h.lower);
+  const shaftMax = d.value + um(s.upper), shaftMin = d.value + um(s.lower);
+  // Clearance in micrometres first, so that the kind is decided exactly.
+  const maxClearUm = h.upper - s.lower;
+  const minClearUm = h.lower - s.upper;
+  const kind = minClearUm >= 0 ? 'clearance' : maxClearUm <= 0 ? 'interference' : 'transition';
+  return {
+    ok: true,
+    size: d.value, name: fitName(hole, shaft), kind,
+    hole: { cls: hole, upper: h.upper, lower: h.lower, max: holeMax, min: holeMin, over: h.over, upTo: h.upTo },
+    shaft: { cls: shaft, upper: s.upper, lower: s.lower, max: shaftMax, min: shaftMin, over: s.over, upTo: s.upTo },
+    maxClearance: um(maxClearUm), minClearance: um(minClearUm),
+    maxInterference: um(-minClearUm), minInterference: um(-maxClearUm)
+  };
+}
+// A fit as a stack dimension. what: 'hole' | 'shaft' | 'clearance' (diametral) | 'radial' (half).
+const FIT_TAKES = Object.freeze(['hole', 'shaft', 'clearance', 'radial']);
+function fitDimension(fit, what, dir = '+') {
+  if (!fit?.ok) throw new Error('No valid fit.');
+  const n = trim(fit.size);
+  const mk = (name, max, min, nominal) => ({ name, nominal: trim(nominal), plus: trim(max - nominal), minus: trim(nominal - min), dir });
+  if (what === 'hole') return mk(`Ø${n} ${fit.hole.cls} hole`, fit.hole.max, fit.hole.min, fit.size);
+  if (what === 'shaft') return mk(`Ø${n} ${fit.shaft.cls} shaft`, fit.shaft.max, fit.shaft.min, fit.size);
+  // Clearance and play: the nominal is the smallest value, so the minus tolerance is 0.
+  if (what === 'clearance') return mk(`Ø${n} ${fit.name} clearance`, fit.maxClearance, fit.minClearance, fit.minClearance);
+  if (what === 'radial') return mk(`Ø${n} ${fit.name} radial play`, fit.maxClearance / 2, fit.minClearance / 2, fit.minClearance / 2);
+  throw new Error(`Unknown fit dimension: ${what}`);
+}
+// Shortest decimal text for a length (micrometre tables give at most 4 decimals in mm).
+function trim(v) { const s = String(Number(v.toFixed(6))); return s === '-0' ? '0' : s; }
+
+// ---- project file -------------------------------------------------------------------------------------
+const PROJECT_FORMAT = 'hawkridge-tolsheet-project';
+const TEXT_KEYS = ['title', 'partNumber', 'revision', 'author', 'date', 'reqMin', 'reqMax'];
+const cleanText = (v, max = 200) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').slice(0, max);
+// Keeps the fields as typed (text), drops unknown keys and anything that is not text.
+function normalizeStack(stack) {
+  const s = stack && typeof stack === 'object' ? stack : {};
+  const out = {};
+  for (const k of TEXT_KEYS) out[k] = cleanText(s[k], k === 'title' ? 120 : 60);
+  out.dims = (Array.isArray(s.dims) ? s.dims : []).slice(0, MAX_DIMS).map((d, i) => ({
+    name: cleanText(d?.name, 80) || `Dimension ${i + 1}`,
+    nominal: cleanText(d?.nominal, 30), plus: cleanText(d?.plus, 30), minus: cleanText(d?.minus, 30),
+    dir: DIRECTIONS.includes(d?.dir) ? d.dir : '+'
+  }));
+  return out;
+}
+function normalizeFitInputs(f) {
+  const v = f && typeof f === 'object' ? f : {};
+  return { size: cleanText(v.size, 30) || '20', hole: HOLE_CLASSES.includes(v.hole) ? v.hole : 'H7', shaft: SHAFT_CLASSES.includes(v.shaft) ? v.shaft : 'g6' };
+}
+// One file holds the sheet on screen, the fit panel and every stack saved in this browser.
+function exportProject({ current, fit, saved = [], mc = null }, now = new Date()) {
+  return JSON.stringify({
+    format: PROJECT_FORMAT, version: 1, app: 'TolSheet', appVersion: TOL_VERSION, savedAt: now.toISOString(),
+    current: normalizeStack(current), fit: normalizeFitInputs(fit),
+    monteCarlo: mc ? { samples: cleanText(mc.samples, 12), seed: cleanText(mc.seed, 12) } : undefined,
+    saved: saved.map(s => ({ name: cleanText(s.name, 60), savedAt: cleanText(s.savedAt, 40), stack: normalizeStack(s.stack) }))
+  }, null, 2);
+}
+function importProject(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('This is not a TolSheet project file (it is not JSON).'); }
+  if (!data || data.format !== PROJECT_FORMAT) throw new Error('This is not a TolSheet project file.');
+  if (data.version !== 1) throw new Error(`This project file is version ${data.version}; this TolSheet reads version 1.`);
+  return {
+    current: normalizeStack(data.current),
+    fit: normalizeFitInputs(data.fit),
+    monteCarlo: data.monteCarlo && typeof data.monteCarlo === 'object' ? { samples: cleanText(data.monteCarlo.samples, 12) || String(MC_DEFAULT_SAMPLES), seed: cleanText(data.monteCarlo.seed, 12) || String(MC_DEFAULT_SEED) } : null,
+    saved: (Array.isArray(data.saved) ? data.saved : []).filter(s => s && typeof s.name === 'string' && s.name.trim()).map(s => ({ name: s.name.trim().slice(0, 60), savedAt: cleanText(s.savedAt, 40), stack: normalizeStack(s.stack) }))
+  };
+}
+
+// ---- CSV ----------------------------------------------------------------------------------------------------
+const csvCell = v => { const s = String(v ?? ''); return /[",\n;]/.test(s) || /^[=+\-@]/.test(s) && !/^[+-]?\d/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function stackCsv(stack, result = calcStack(stack)) {
+  const rows = [['#', 'Dimension', 'Direction', 'Nominal (mm)', 'Plus (mm)', 'Minus (mm)', 'Smallest (mm)', 'Largest (mm)', 'Mean (mm)', 'Share worst case (%)', 'Share statistical (%)']];
+  if (result.ok) {
+    result.shares.forEach((d, i) => rows.push([i + 1, d.name, d.dir === '+' ? 'adds' : 'subtracts', fmtMm(d.nominal), fmtMm(d.plus), fmtMm(d.minus), fmtMm(d.min), fmtMm(d.max), fmtMm(d.mean, 4), fmtPct(d.worstShare), fmtPct(d.statShare)]));
+    rows.push([]);
+    for (const [k, v] of summaryRows(stack, result)) rows.push([k, v]);
+  } else for (const e of result.errors) rows.push(['', e]);
+  return rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+
+// ---- the figures shown for a stack (page, print view, PDF and CSV use the same text) ------------------------
+function verdict(check) { return check === null ? 'no limit set' : check.pass ? 'PASS' : 'FAIL'; }
+function summaryRows(stack, r) {
+  const rows = [
+    ['Nominal gap', `${fmtMm(r.nominal)} mm`],
+    ['Worst case minimum', `${fmtMm(r.worst.min)} mm`],
+    ['Worst case maximum', `${fmtMm(r.worst.max)} mm`],
+    ['Statistical mean', `${fmtMm(r.stat.mean)} mm`],
+    ['Statistical minimum (RSS)', `${fmtMm(r.stat.min)} mm`],
+    ['Statistical maximum (RSS)', `${fmtMm(r.stat.max)} mm`],
+    ['Gap standard deviation', `${fmtMm(r.stat.sigma, 4)} mm`],
+    ['Required minimum', r.limits.min === null ? 'none' : `${fmtMm(r.limits.min)} mm`],
+    ['Required maximum', r.limits.max === null ? 'none' : `${fmtMm(r.limits.max)} mm`],
+    ['Worst case', verdict(r.check.worst)],
+    ['Statistical', verdict(r.check.stat)]
+  ];
+  if (r.check.statOutside !== null) rows.push(['Expected outside the limits (statistical)', `${fmtPpm(r.check.statOutside)}`]);
+  return rows;
+}
+function fmtPpm(p) { return p >= 0.001 ? `${fmtPct(p, 2)} %` : `${fmtMm(p * 1e6, 1)} ppm`; }
+function mcRows(mc) {
+  const rows = [
+    ['Samples', String(mc.samples)],
+    ['Seed', String(mc.seed)],
+    ['Mean', `${fmtMm(mc.mean)} mm`],
+    ['Standard deviation', `${fmtMm(mc.sd, 4)} mm`],
+    ['Mean - 3 sd', `${fmtMm(mc.min3)} mm`],
+    ['Mean + 3 sd', `${fmtMm(mc.max3)} mm`],
+    ['Smallest drawn', `${fmtMm(mc.low)} mm`],
+    ['Largest drawn', `${fmtMm(mc.high)} mm`],
+    ['Sampling error (3 standard errors) of mean ± 3 sd', `${fmtMm(mc.error3.limit, 4)} mm`]
+  ];
+  if (mc.outside !== null) rows.push(['Drawn outside the limits', `${mc.below + mc.above} of ${mc.samples} (${fmtPpm(mc.outside)})`]);
+  return rows;
+}
+const ASSUMPTIONS = Object.freeze([
+  'Worst case: every dimension at the limit that makes the gap smallest, then largest.',
+  'Statistical (root sum square): each tolerance is plus or minus 3 standard deviations of a normal distribution, the dimensions are independent, and an asymmetric tolerance is first re-centred on its mean. The statistical result holds only under this assumption.',
+  'Monte Carlo: each dimension is drawn from the same normal distribution as the statistical result, with the seed shown, so the run can be repeated exactly.',
+  'This sheet is an aid for a design review, not a substitute for it.'
+]);
+const TABLE_SOURCES_TEXT = FIT_SOURCES.map(s => `${s.maker}: ${s.title}, ${s.tables.map(t => `${t.side} table "${t.table}" (PDF page ${t.page})`).join('; ')}`);
+
+// ---- pdf.mjs
+// TolSheet PDF report, written by our own code (no library).
+// A small PDF 1.4 writer: A4 pages, the standard Courier and Courier-Bold fonts (PDF base
+// fonts, nothing embedded; every glyph is 600/1000 em wide, so text can be measured without
+// font tables), WinAnsiEncoding, plain-text content streams and a byte-exact xref table.
+
+const A4 = Object.freeze({ width: 595.28, height: 841.89 });
+const MARGIN = 48;
+const CHAR_EM = 0.6; // Courier advance width
+
+// Unicode to WinAnsiEncoding (PDF 32000-1, Annex D.2). Latin-1 above 0xA0 keeps its code.
+const WIN_ANSI_EXTRA = { 0x20ac: 0x80, 0x201a: 0x82, 0x0192: 0x83, 0x201e: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02c6: 0x88, 0x2030: 0x89, 0x0160: 0x8a, 0x2039: 0x8b, 0x0152: 0x8c, 0x017d: 0x8e, 0x2018: 0x91, 0x2019: 0x92, 0x201c: 0x93, 0x201d: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02dc: 0x98, 0x2122: 0x99, 0x0161: 0x9a, 0x203a: 0x9b, 0x0153: 0x9c, 0x017e: 0x9e, 0x0178: 0x9f };
+function winAnsiBytes(text) {
+  const out = [];
+  for (const ch of String(text)) {
+    const c = ch.codePointAt(0);
+    if (c === 0x2212) out.push(0x2d); // minus sign: hyphen-minus
+    else if (c >= 0x20 && c < 0x7f) out.push(c);
+    else if (c >= 0xa0 && c <= 0xff) out.push(c);
+    else if (WIN_ANSI_EXTRA[c]) out.push(WIN_ANSI_EXTRA[c]);
+    else if (c === 0x09) out.push(0x20);
+    else out.push(0x3f); // "?" for anything the font cannot show
+  }
+  return out;
+}
+// A PDF literal string: ( ) and \ escaped, bytes above 126 as octal escapes, so the file stays ASCII.
+function pdfString(text) {
+  let s = '(';
+  for (const b of winAnsiBytes(text)) {
+    if (b === 0x28 || b === 0x29 || b === 0x5c) s += `\\${String.fromCharCode(b)}`;
+    else if (b < 0x20 || b > 0x7e) s += `\\${b.toString(8).padStart(3, '0')}`;
+    else s += String.fromCharCode(b);
+  }
+  return `${s})`;
+}
+const num = v => { const s = (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, ''); return s === '-0' ? '0' : s; };
+const textWidth = (text, size) => [...String(text)].length * CHAR_EM * size;
+
+// Pages are lists of drawing operations: { t: 'text', x, y, size, bold, text } | { t: 'line', x1, y1, x2, y2, w } | { t: 'rect', x, y, w, h, gray }.
+function pageStream(ops) {
+  const out = [];
+  for (const op of ops) {
+    if (op.t === 'text') out.push(`BT /${op.bold ? 'F2' : 'F1'} ${num(op.size)} Tf ${num(op.x)} ${num(op.y)} Td ${pdfString(op.text)} Tj ET`);
+    else if (op.t === 'line') out.push(`${num(op.w ?? 0.5)} w ${num(op.x1)} ${num(op.y1)} m ${num(op.x2)} ${num(op.y2)} l S`);
+    else if (op.t === 'rect') out.push(`${num(op.gray)} g ${num(op.x)} ${num(op.y)} ${num(op.w)} ${num(op.h)} re f 0 g`);
+  }
+  return out.join('\n');
+}
+const pdfDate = d => {
+  const p = n => String(n).padStart(2, '0');
+  return `D:${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+};
+// Assembles the file. Returns a Uint8Array (ASCII only).
+function writePdf(pages, { title = '', author = '', subject = '', created = new Date() } = {}) {
+  const objects = []; // index i holds object i + 1
+  const add = body => { objects.push(body); return objects.length; };
+  const catalog = add(null);
+  const pagesObj = add(null);
+  const f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');
+  const f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>');
+  const kids = [];
+  for (const ops of pages) {
+    const stream = pageStream(ops);
+    const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    kids.push(add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${num(A4.width)} ${num(A4.height)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${content} 0 R >>`));
+  }
+  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
+  objects[pagesObj - 1] = `<< /Type /Pages /Kids [${kids.map(k => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`;
+  const info = add(`<< /Title ${pdfString(title)} /Author ${pdfString(author)} /Subject ${pdfString(subject)} /Creator ${pdfString(`TolSheet ${TOL_VERSION} (Hawkridge apps)`)} /Producer ${pdfString('TolSheet PDF writer')} /CreationDate ${pdfString(pdfDate(created))} >>`);
+  let body = '%PDF-1.4\n';
+  const offsets = [];
+  objects.forEach((obj, i) => { offsets.push(body.length); body += `${i + 1} 0 obj\n${obj}\nendobj\n`; });
+  const xref = body.length;
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
+  body += `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const bytes = new Uint8Array(body.length);
+  for (let i = 0; i < body.length; i++) {
+    const c = body.charCodeAt(i);
+    if (c > 0x7e && c !== 0x0a) throw new Error('PDF body must be ASCII.');
+    bytes[i] = c;
+  }
+  return bytes;
+}
+
+// ---- simple flowing layout ------------------------------------------------------------------------
+// Wraps text to at most `cols` characters per line, at spaces where it can.
+function wrapText(text, cols) {
+  const out = [];
+  for (const para of String(text).split('\n')) {
+    let line = '';
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      let w = word;
+      while (w.length > cols) { if (line) { out.push(line); line = ''; } out.push(w.slice(0, cols)); w = w.slice(cols); }
+      if (!w) continue;
+      if (!line) line = w;
+      else if (line.length + 1 + w.length <= cols) line += ` ${w}`;
+      else { out.push(line); line = w; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+function layout(footer) {
+  const pages = [];
+  let ops = null, y = 0;
+  const top = A4.height - MARGIN, bottom = MARGIN + 24;
+  const newPage = () => { ops = []; pages.push(ops); y = top; };
+  newPage();
+  const need = h => { if (y - h < bottom) newPage(); };
+  const api = {
+    get y() { return y; },
+    gap(h) { y -= h; },
+    text(str, { size = 9, bold = false, x = MARGIN } = {}) { need(size * 1.4); y -= size * 1.35; ops.push({ t: 'text', x, y, size, bold, text: str }); },
+    para(str, { size = 9, bold = false, indent = 0 } = {}) {
+      const cols = Math.floor((A4.width - 2 * MARGIN - indent) / (CHAR_EM * size));
+      for (const line of wrapText(str, cols)) api.text(line, { size, bold, x: MARGIN + indent });
+    },
+    rule(w = 0.6) { need(8); y -= 4; ops.push({ t: 'line', x1: MARGIN, y1: y, x2: A4.width - MARGIN, y2: y, w }); y -= 4; },
+    // Table rows: cells already padded to their column widths; a row may hold several lines.
+    row(lines, { size = 8, bold = false, shade = false } = {}) {
+      const h = lines.length * size * 1.3 + 2;
+      need(h);
+      if (shade) ops.push({ t: 'rect', x: MARGIN - 2, y: y - h + 1, w: A4.width - 2 * MARGIN + 4, h, gray: 0.92 });
+      for (const l of lines) { y -= size * 1.3; ops.push({ t: 'text', x: MARGIN, y, size, bold, text: l }); }
+      y -= 2;
+    }
+  };
+  const finish = () => {
+    pages.forEach((p, i) => {
+      p.push({ t: 'line', x1: MARGIN, y1: MARGIN + 12, x2: A4.width - MARGIN, y2: MARGIN + 12, w: 0.4 });
+      p.push({ t: 'text', x: MARGIN, y: MARGIN, size: 7, bold: false, text: `${footer} | page ${i + 1} of ${pages.length}` });
+    });
+    return pages;
+  };
+  return { api, finish };
+}
+const label = (k, w) => (k.length >= w ? `${k}  ` : k.padEnd(w));
+// A label and its value as rows that keep their spaces, so every value starts in the same column
+// (para() wraps by words and would drop the padding). A long value wraps under itself.
+// One value column for a block: wide enough for its longest label plus two spaces.
+const colWidth = rows => Math.max(44, ...rows.map(([k]) => k.length + 2));
+function kv(api, k, v, { w = 44, size = 9, bold = false } = {}) {
+  const cols = Math.floor((A4.width - 2 * MARGIN) / (CHAR_EM * size)) - w;
+  const head = label(k, w), indent = ' '.repeat(head.length);
+  const lines = wrapText(String(v), Math.max(10, cols)).map((l, i) => (i ? indent : head) + l);
+  api.row(lines, { size, bold });
+}
+const pad = (s, w, right = false) => { s = String(s); return s.length >= w ? s.slice(0, w) : right ? s.padStart(w) : s.padEnd(w); };
+
+// The stack table: columns sized for Courier 7.5 pt across the page.
+const REPORT_COLUMNS = Object.freeze([
+  { key: 'no', title: '#', w: 3, right: true },
+  { key: 'name', title: 'Dimension', w: 24 },
+  { key: 'dir', title: 'Dir', w: 4 },
+  { key: 'nominal', title: 'Nominal', w: 10, right: true },
+  { key: 'plus', title: '+Tol', w: 8, right: true },
+  { key: 'minus', title: '-Tol', w: 8, right: true },
+  { key: 'min', title: 'Smallest', w: 10, right: true },
+  { key: 'max', title: 'Largest', w: 10, right: true },
+  { key: 'wc', title: 'WC %', w: 6, right: true },
+  { key: 'st', title: 'RSS %', w: 6, right: true }
+]);
+function stackTableRows(result) {
+  return result.shares.map((d, i) => ({ no: String(i + 1), name: d.name, dir: d.dir === '+' ? '+' : '-', nominal: fmtMm(d.nominal), plus: fmtMm(d.plus), minus: fmtMm(d.minus), min: fmtMm(d.min), max: fmtMm(d.max), wc: fmtPct(d.worstShare), st: fmtPct(d.statShare) }));
+}
+function tableLines(row) {
+  const nameLines = wrapText(row.name, REPORT_COLUMNS[1].w);
+  return nameLines.map((nl, li) => REPORT_COLUMNS.map(c => pad(c.key === 'name' ? nl : li === 0 ? row[c.key] : '', c.w, c.right)).join(' '));
+}
+
+// The report. meta: { title, partNumber, revision, author, date }; mc: a Monte Carlo result or null.
+function buildReport({ stack, result, mc = null, created = new Date() }) {
+  if (!result?.ok) throw new Error('The stack has errors; fix them before making the report.');
+  const { api, finish } = layout(`TolSheet ${TOL_VERSION} report | Hawkridge apps`);
+  const meta = k => String(stack[k] ?? '').trim() || '-';
+  api.text('TolSheet tolerance stack-up report', { size: 15, bold: true });
+  api.gap(4);
+  api.text(meta('title'), { size: 11, bold: true });
+  api.gap(2);
+  for (const [k, name] of [['partNumber', 'Part number'], ['revision', 'Revision'], ['author', 'Author'], ['date', 'Date']]) kv(api, name, meta(k), { w: 13 });
+  api.rule();
+  api.text('Stack: closing gap = sum of the dimensions (+ adds to the gap, - takes from it). Lengths in mm.', { size: 8.5, bold: true });
+  api.gap(2);
+  api.row([REPORT_COLUMNS.map(c => pad(c.title, c.w, c.right)).join(' ')], { size: 7.5, bold: true, shade: true });
+  for (const row of stackTableRows(result)) api.row(tableLines(row), { size: 7.5 });
+  api.rule(0.4);
+  api.text('Results', { size: 10, bold: true });
+  { const rows = summaryRows(stack, result), w = colWidth(rows); for (const [k, v] of rows) kv(api, k, v, { w, bold: /^(Worst case|Statistical)$/.test(k) }); }
+  if (mc?.ok) {
+    api.rule(0.4);
+    api.text('Monte Carlo', { size: 10, bold: true });
+    { const rows = mcRows(mc), w = colWidth(rows); for (const [k, v] of rows) kv(api, k, v, { w }); }
+  }
+  api.rule(0.4);
+  api.text('Assumptions', { size: 10, bold: true });
+  for (const a of ASSUMPTIONS) api.para(`- ${a}`, { size: 8.5 });
+  api.rule(0.4);
+  api.text('Sources', { size: 10, bold: true });
+  api.para('Stack-up method: worst case and root sum square of the closing gap, as written out under Assumptions. ISO fits (where a dimension comes from a fit): ISO 286 deviations shipped only where MISUMI and at least one of these other manufacturer tables give the same value and none differs:', { size: 8.5 });
+  for (const s of TABLE_SOURCES_TEXT) api.para(`- ${s}`, { size: 8, indent: 8 });
+  api.gap(6);
+  api.para(`Made with TolSheet ${TOL_VERSION} on ${created.toISOString().slice(0, 10)}. An aid for a design review, not a substitute for it.`, { size: 8 });
+  return writePdf(finish(), { title: `${meta('title')} - TolSheet report`, author: String(stack.author ?? ''), subject: 'Tolerance stack-up', created });
+}
+// File name from the title and part number, safe on every system.
+function reportFileName(stack, ext = 'pdf') {
+  const base = [stack.partNumber, stack.title].map(s => String(s ?? '').trim()).filter(Boolean).join('-') || 'tolsheet-stack';
+  return `${base.normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'tolsheet-stack'}.${ext}`;
+}
+
+// ---- plan.mjs
+// TolSheet free / Pro split and the saved stacks in this browser.
+//
+// Free: the whole stack-up (worst case and statistical) and the ISO fits, up to 3 saved
+//       stacks in this browser, save and open a project file, the print view.
+// Pro:  the PDF report, unlimited saved stacks, a Monte Carlo run with a fixed, shown seed,
+//       and a CSV of the stack.
+//
+// The limit only stops NEW saved stacks. It never blocks opening, overwriting, loading,
+// deleting, exporting or restoring stacks a user already has: a project file with more
+// than 3 saved stacks always opens in full, and opening a file never consults the plan.
+
+const FREE_STACK_LIMIT = 3;
+const MAX_SAVED_STACKS = 500;
+
+const TOL_PRO_FEATURES = Object.freeze([
+  { key: 'pdf', title: 'PDF report', text: 'A review-ready A4 PDF: title, part number, revision, author and date, the stack table, the results, the assumptions and the table sources.' },
+  { key: 'unlimited', title: 'Unlimited saved stacks', text: `Free keeps up to ${FREE_STACK_LIMIT} stacks in this browser. Pro removes the limit.` },
+  { key: 'montecarlo', title: 'Monte Carlo run', text: 'Draw the stack many times (100,000 by default) with a fixed, shown seed, and compare the spread with the statistical result.' },
+  { key: 'csv', title: 'CSV of the stack', text: 'Every dimension, its limits and its share of the variation, plus the results, ready for a spreadsheet.' }
+]);
+// Always free in every mode; never consult the plan.
+const TOL_ALWAYS_FREE = Object.freeze(['stack', 'fits', 'saveFile', 'openFile', 'print', 'loadSaved', 'deleteSaved', 'overwriteSaved']);
+
+function canUseTol(key, pro) {
+  if (TOL_ALWAYS_FREE.includes(key)) return true;
+  if (!TOL_PRO_FEATURES.some(f => f.key === key)) throw new Error(`Unknown feature: ${key}`);
+  return pro === true;
+}
+
+// May this browser keep one more stack under `name`? Overwriting a stack that already has
+// that name is not a new stack and is always allowed.
+function canSaveStack(saved, name, pro) {
+  const clean = String(name ?? '').trim();
+  if (!clean) return { ok: false, reason: 'Give the stack a name.' };
+  if (saved.some(s => s.name === clean)) return { ok: true, reason: '', overwrite: true };
+  if (saved.length >= MAX_SAVED_STACKS) return { ok: false, reason: `At most ${MAX_SAVED_STACKS} saved stacks; delete one first.` };
+  if (pro === true || saved.length < FREE_STACK_LIMIT) return { ok: true, reason: '', overwrite: false };
+  return { ok: false, limit: true, reason: `The free edition keeps ${FREE_STACK_LIMIT} stacks in this browser. Save the project as a file, or delete a stack you no longer need, to keep another. Opening a project file is never limited.` };
+}
+
+const STACKS_KEY = 'hawkridge.tolsheet.stacks.v1';
+function readSaved(storage) {
+  try {
+    const raw = storage?.getItem(STACKS_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(list)) return [];
+    return list.filter(s => s && typeof s.name === 'string' && s.name.trim() && s.stack && typeof s.stack === 'object')
+      .slice(0, MAX_SAVED_STACKS).map(s => ({ name: s.name.trim().slice(0, 60), savedAt: typeof s.savedAt === 'string' ? s.savedAt : '', stack: normalizeStack(s.stack) }));
+  } catch { return []; }
+}
+function writeSaved(storage, list) {
+  list.sort((a, b) => a.name.localeCompare(b.name));
+  storage.setItem(STACKS_KEY, JSON.stringify(list));
+  return list;
+}
+// Saves a stack (Pro decides only whether a NEW name may be added).
+function saveStack(storage, name, stack, pro, now = () => new Date().toISOString()) {
+  const list = readSaved(storage);
+  const allowed = canSaveStack(list, name, pro);
+  if (!allowed.ok) { const e = new Error(allowed.reason); e.limit = allowed.limit === true; throw e; }
+  const clean = String(name).trim().slice(0, 60);
+  return writeSaved(storage, [...list.filter(s => s.name !== clean), { name: clean, savedAt: now(), stack: normalizeStack(stack) }]);
+}
+function deleteStack(storage, name) {
+  return writeSaved(storage, readSaved(storage).filter(s => s.name !== name));
+}
+// Restoring from a project file: every stack in the file is kept (a stack with the same name
+// is replaced by the file's copy). The plan is not consulted.
+function restoreStacks(storage, fromFile) {
+  const list = readSaved(storage);
+  const names = new Set(fromFile.map(s => s.name));
+  return writeSaved(storage, [...list.filter(s => !names.has(s.name)), ...fromFile.map(s => ({ name: s.name, savedAt: s.savedAt, stack: normalizeStack(s.stack) }))].slice(0, MAX_SAVED_STACKS));
+}
+function stackCountLabel(count, pro) {
+  return pro ? `${count} saved` : `${count} of ${FREE_STACK_LIMIT} free saved stacks`;
+}
+
+// ---- pro.js
+// Hawkridge Pro entitlement, shared by every Hawkridge app.
+//
+// Client-side gating only: anyone who reads this code can bypass it, which is
+// accepted at this price level. No secret is ever placed in the client.
+// One key unlocks Pro in every Hawkridge app (one shared storage key).
+//
+// Adapter interface: { name, acceptsKeys, verifyOnLoad?, normalize?(key), texts?,
+//                      validate(key) -> {valid, reason, ...} | Promise<same> }
+//   none: Pro cannot be obtained yet; every key is refused (the public default).
+//   dev:  test-only. The build strips the dev-only block from every dist/ build
+//         and fails if any trace of it remains.
+// Marked blocks below stay in the source but are stripped from builds
+// that use the none adapter (see scripts/build.mjs).
+const PRO_STORAGE_KEY = 'hawkridge.pro.v1';
+const PRO_MODES = Object.freeze(['hidden', 'locked']);
+
+// Messages an adapter may override with its own `texts`.
+const GENERIC_TEXTS = Object.freeze({
+  empty: 'Enter a licence key.',
+  malformed: 'Enter a licence key.',
+  storedUnchecked: 'The stored key could not be checked.',
+  storedInvalid: 'The stored key is not valid.',
+  activeStatus: 'Pro is active in this browser.',
+  freeStatus: '',
+  noticeTail: 'Open Pro to enter a current key or remove the old one.',
+  removed: 'Key removed. Pro is off in this browser.',
+  activated: 'Pro is on.',
+  removeConfirm: 'Remove the key from this browser? Pro turns off; your work and backups are kept.',
+  expired: null
+});
+
+
+const noneAdapter = Object.freeze({
+  name: 'none',
+  acceptsKeys: false,
+  validate() { return { valid: false, reason: 'Pro licences are not on sale yet.' }; }
+});
+
+
+const proAdapters = {
+  none: () => noneAdapter,
+};
+
+function adapterFor(name) {
+  if (!Object.hasOwn(proAdapters, name)) throw new Error(`Unknown Pro adapter: ${name}`);
+  return proAdapters[name]();
+}
+
+function proRead(storage) {
+  try {
+    const raw = storage?.getItem(PRO_STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data.adapter !== 'string' || typeof data.key !== 'string') return null;
+    return data;
+  } catch { return null; }
+}
+
+function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = () => Date.now() } = {}) {
+  if (!PRO_MODES.includes(mode)) throw new Error(`PRO_MODE must be one of: ${PRO_MODES.join(', ')}.`);
+  if (!adapter || typeof adapter.name !== 'string' || typeof adapter.validate !== 'function') throw new Error('Invalid Pro adapter.');
+  const verifyOnLoad = adapter.verifyOnLoad === true;
+  const T = Object.freeze({ ...GENERIC_TEXTS, ...(adapter.texts || {}) });
+  // Result of the last check of the stored key (verifyOnLoad adapters only).
+  let checked = null;
+  const stored = () => { const s = proRead(storage); return s && s.adapter === adapter.name ? s : null; };
+  const isPro = () => {
+    if (adapter.name === 'none') return false;
+    const state = stored();
+    if (!state) return false;
+    if (!verifyOnLoad) return true;
+    return checked !== null && checked.key === state.key && checked.valid && (checked.expiresAt === undefined || now() < checked.expiresAt);
+  };
+  const remember = (key, result) => { checked = { key, valid: result.valid === true, expired: result.expired === true, month: result.month, expiresAt: result.expiresAt, reason: typeof result.reason === 'string' ? result.reason : '' }; };
+  return Object.freeze({
+    mode,
+    adapterName: adapter.name,
+    texts: T,
+    acceptsKeys: adapter.acceptsKeys === true,
+    isPro,
+    // 'on' when Pro is active; otherwise 'locked' (shown with a lock) or 'hidden'.
+    feature() { return isPro() ? 'on' : mode; },
+    // Re-checks the stored key (signature and expiry). Call on every page load.
+    // Never throws. Returns { active, stored, expired, reason }; reason says why a stored key is off.
+    async refresh() {
+      const state = stored();
+      if (!state) { checked = null; return { active: false, stored: false, expired: false, reason: '' }; }
+      if (!verifyOnLoad) return { active: isPro(), stored: true, expired: false, reason: '' };
+      let result;
+      try { result = await adapter.validate(state.key); } catch { result = null; }
+      remember(state.key, result || { valid: false, reason: T.storedUnchecked });
+      const active = isPro();
+      return { active, stored: true, expired: result?.expired === true, reason: active ? '' : `Pro is off. ${checked.reason || T.storedInvalid}` };
+    },
+    // Why a stored key is not active (empty when Pro is on or nothing is stored).
+    storedProblem() {
+      const state = stored();
+      if (!state || !verifyOnLoad || isPro() || !checked || checked.key !== state.key) return '';
+      if ((checked.valid || checked.expired) && checked.expiresAt !== undefined && T.expired) return T.expired(checked);
+      return checked.reason;
+    },
+    hasStoredKey() { return stored() !== null; },
+    async activate(key) {
+      const empty = T.empty;
+      if (typeof key !== 'string') return { valid: false, reason: empty };
+      const trimmed = typeof adapter.normalize === 'function' ? adapter.normalize(key) : key.trim();
+      if (!trimmed) return { valid: false, reason: empty };
+      if (trimmed.length > 600 || /[^\x21-\x7e]/.test(trimmed)) return { valid: false, reason: T.malformed };
+      let result;
+      try { result = await adapter.validate(trimmed); } catch { result = null; }
+      const valid = result?.valid === true;
+      const reason = typeof result?.reason === 'string' ? result.reason : '';
+      if (!valid) return { valid: false, reason: reason || 'That licence key is not valid.' };
+      try {
+        storage.setItem(PRO_STORAGE_KEY, JSON.stringify({ adapter: adapter.name, key: trimmed }));
+        if (verifyOnLoad) remember(trimmed, result);
+        if (!isPro()) throw new Error('readback');
+      } catch { checked = null; return { valid: false, reason: 'The key is valid, but this browser blocked storing it.' }; }
+      return { valid: true, reason };
+    },
+    deactivate() {
+      try { storage?.removeItem(PRO_STORAGE_KEY); } catch { /* storage blocked: nothing stored */ }
+      checked = null;
+      return !isPro();
+    }
+  });
+}
+
+// Fills the shared parts of the Pro panel (status line, key form, remove
+// button). `ui` looks an element up by id; missing elements are skipped.
+function renderProPanel(entitlement, ui) {
+  const pro = entitlement.isPro();
+  const set = (id, fn) => { const el = ui(id); if (el) fn(el); };
+  set('pro-status', el => { el.textContent = proStatusText(entitlement); });
+  set('pro-key-form', el => { el.hidden = pro || !entitlement.acceptsKeys; });
+  set('pro-deactivate', el => { el.hidden = !entitlement.hasStoredKey(); });
+  // Plain, persistent line while a stored key is expired or invalid; never blocks anything.
+  set('pro-notice', el => {
+    const problem = pro ? '' : entitlement.storedProblem();
+    el.hidden = !problem;
+    el.textContent = problem ? `Pro is off. ${problem} Everything you made stays available: viewing, editing, downloads, backup and restore all still work. ${entitlement.texts.noticeTail}` : '';
+  });
+}
+// Shows a key check result under the field.
+function showPassMessage(el, result) {
+  if (!el) return;
+  el.textContent = result.reason;
+  el.dataset.state = result.valid ? 'ok' : 'error';
+}
+
+// Edition line in the app header and data-edition on <html>, shared by every app.
+// (Free apps are built with site/free.js, which has its own showEdition.)
+function showEdition(entitlement, version, el) {
+  const pro = entitlement.isPro();
+  document.documentElement.dataset.edition = pro ? 'pro' : 'free';
+  if (el) el.textContent = `${pro ? 'PRO' : 'FREE'} EDITION · V${version}`;
+}
+
+// Text for the Pro panel status line, shared by every app.
+function proStatusText(entitlement) {
+  if (entitlement.isPro()) return entitlement.texts.activeStatus;
+  const problem = entitlement.storedProblem();
+  if (problem) return `Free edition. ${problem} Everything you made stays available.`;
+  if (entitlement.texts.freeStatus) return entitlement.texts.freeStatus;
+  return entitlement.acceptsKeys ? 'Free edition. Enter a licence key to turn on Pro.' : 'Free edition. Pro is not available to buy yet; everything in the free edition works without it.';
+}
+
+// ---- app.mjs
+// TolSheet UI. All arithmetic is in core.mjs, the PDF in pdf.mjs, the free / Pro split in
+// plan.mjs; this file binds the fields, shows results and handles files and gating.
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+const lockTag = key => `<button type="button" class="pro-lock" data-pro="${key}"><span class="pro-badge">PRO</span> ${esc(TOL_PRO_FEATURES.find(f => f.key === key).title)}</button>`;
+
+let sheet = defaultStack();
+let fitIn = normalizeFitInputs({});
+let mcIn = { samples: String(MC_DEFAULT_SAMPLES), seed: String(MC_DEFAULT_SEED) };
+let lastMc = null;
+let renders = 0;
+
+// ---- the stack table -----------------------------------------------------------------------------
+function dimRow(d, i) {
+  const n = i + 1;
+  return `<tr data-i="${i}">
+    <td class="num">${n}</td>
+    <td><input type="text" data-dim="name" aria-label="Dimension ${n} name" maxlength="80" value="${esc(d.name)}"></td>
+    <td><select data-dim="dir" aria-label="Dimension ${n} direction"><option value="+"${d.dir === '+' ? ' selected' : ''}>+ adds</option><option value="-"${d.dir === '-' ? ' selected' : ''}>− takes</option></select></td>
+    <td><input type="text" inputmode="decimal" data-dim="nominal" aria-label="Dimension ${n} nominal" value="${esc(d.nominal)}"></td>
+    <td><input type="text" inputmode="decimal" data-dim="plus" aria-label="Dimension ${n} plus tolerance" value="${esc(d.plus)}"></td>
+    <td><input type="text" inputmode="decimal" data-dim="minus" aria-label="Dimension ${n} minus tolerance" value="${esc(d.minus)}"></td>
+    <td class="out" data-out="min"></td><td class="out" data-out="max"></td>
+    <td class="acts"><button type="button" class="quiet small" data-act="up" aria-label="Move dimension ${n} up"${i ? '' : ' disabled'}>↑</button><button type="button" class="quiet small" data-act="remove" aria-label="Remove dimension ${n}">✕</button></td>
+  </tr>`;
+}
+function renderDims() {
+  ui('dims-body').innerHTML = sheet.dims.map(dimRow).join('');
+  ui('add-dim').disabled = sheet.dims.length >= MAX_DIMS;
+}
+function writeMeta() { for (const el of document.querySelectorAll('[data-meta]')) el.value = sheet[el.dataset.meta] ?? ''; }
+
+// ---- results ---------------------------------------------------------------------------------------
+const figure = (label, value, unit, id, cls = '') => `<div class="fig ${cls}" id="${id}"><dt>${esc(label)}</dt><dd><strong>${esc(value)}</strong>${unit ? ` <span class="unit">${esc(unit)}</span>` : ''}</dd></div>`;
+const badge = (check, id) => `<span id="${id}" class="verdict ${check === null ? 'none' : check.pass ? 'pass' : 'fail'}">${esc(verdict(check))}</span>`;
+function renderResults() {
+  const r = calcStack(sheet);
+  renders++;
+  document.documentElement.dataset.calc = String(renders);
+  for (const tr of ui('dims-body').querySelectorAll('tr')) {
+    const d = r.ok ? r.shares[Number(tr.dataset.i)] : null;
+    tr.querySelector('[data-out="min"]').textContent = d ? fmtMm(d.min) : '';
+    tr.querySelector('[data-out="max"]').textContent = d ? fmtMm(d.max) : '';
+  }
+  const box = ui('results');
+  if (!r.ok) { box.innerHTML = `<div class="errors" role="alert">${r.errors.map(e => `<p>${esc(e)}</p>`).join('')}</div>`; return r; }
+  const shares = r.shares.map((d, i) => `<tr><td class="num">${i + 1}</td><td class="name">${esc(d.name)}</td><td>${d.dir === '+' ? '+' : '−'}</td><td class="num">${fmtPct(d.worstShare)}</td><td class="bar"><span style="width:${(d.statShare * 100).toFixed(1)}%"></span></td><td class="num">${fmtPct(d.statShare)}</td></tr>`).join('');
+  box.innerHTML = `<dl class="figs">
+      ${figure('Nominal gap', fmtMm(r.nominal), 'mm', 'res-nominal')}
+      ${figure('Worst case min', fmtMm(r.worst.min), 'mm', 'res-wc-min')}
+      ${figure('Worst case max', fmtMm(r.worst.max), 'mm', 'res-wc-max')}
+      ${figure('Statistical mean', fmtMm(r.stat.mean), 'mm', 'res-mean')}
+      ${figure('Statistical min (RSS)', fmtMm(r.stat.min), 'mm', 'res-rss-min')}
+      ${figure('Statistical max (RSS)', fmtMm(r.stat.max), 'mm', 'res-rss-max')}
+      ${figure('Gap σ', fmtMm(r.stat.sigma, 4), 'mm', 'res-sigma')}
+    </dl>
+    <p class="verdicts">Worst case ${badge(r.check.worst, 'verdict-wc')} Statistical ${badge(r.check.stat, 'verdict-stat')}${r.check.statOutside !== null ? ` <span class="micro">Expected outside the limits (statistical): <span id="res-outside">${esc(summaryRows(sheet, r).at(-1)[1])}</span></span>` : ''}</p>
+    <div class="table-wrap"><table id="shares" class="shares"><caption>Share of the variation</caption><thead><tr><th scope="col">#</th><th scope="col">Dimension</th><th scope="col">Dir</th><th scope="col">Worst case %</th><th scope="col"><span class="sr-only">Bar</span></th><th scope="col">Statistical %</th></tr></thead><tbody>${shares}</tbody></table></div>
+    <p class="micro tight">Worst case share: the dimension's half range over the sum of all half ranges. Statistical share: its variance over the total variance.</p>`;
+  return r;
+}
+
+// ---- fits ----------------------------------------------------------------------------------------------
+function renderFit() {
+  const f = calcFit(fitIn);
+  const box = ui('fit-out');
+  ui('fit-add').disabled = !f.ok;
+  if (!f.ok) { box.innerHTML = `<div class="errors" role="alert">${f.errors.map(e => `<p>${esc(e)}</p>`).join('')}</div>`; return; }
+  const play = f.kind === 'clearance'
+    ? `${figure('Largest clearance', fmtMm(f.maxClearance), 'mm', 'fit-max')}${figure('Smallest clearance', fmtMm(f.minClearance), 'mm', 'fit-min')}`
+    : f.kind === 'interference'
+      ? `${figure('Largest interference', fmtMm(f.maxInterference), 'mm', 'fit-max')}${figure('Smallest interference', fmtMm(f.minInterference), 'mm', 'fit-min')}`
+      : `${figure('Largest clearance', fmtMm(f.maxClearance), 'mm', 'fit-max')}${figure('Largest interference', fmtMm(f.maxInterference), 'mm', 'fit-min')}`;
+  box.innerHTML = `<p class="fit-kind">Ø${esc(fmtMm(f.size))} ${esc(f.name)}: <strong id="fit-kind">${esc(f.kind)} fit</strong></p>
+    <dl class="figs">
+      ${figure(`Hole ${f.hole.cls} (${fmtUm(f.hole.upper)} / ${fmtUm(f.hole.lower)} µm)`, `${fmtMm(f.hole.min)} – ${fmtMm(f.hole.max)}`, 'mm', 'fit-hole-limits')}
+      ${figure(`Shaft ${f.shaft.cls} (${fmtUm(f.shaft.upper)} / ${fmtUm(f.shaft.lower)} µm)`, `${fmtMm(f.shaft.min)} – ${fmtMm(f.shaft.max)}`, 'mm', 'fit-shaft-limits')}
+      ${play}
+    </dl>
+    <p class="micro tight">Size row: over ${f.hole.over} up to ${f.hole.upTo} mm (hole), over ${f.shaft.over} up to ${f.shaft.upTo} mm (shaft).</p>`;
+}
+
+// ---- Monte Carlo (Pro) ----------------------------------------------------------------------------------
+function renderMcControls() {
+  const box = ui('mc-controls');
+  if (!box) return;
+  if (!isPro()) { box.innerHTML = `<div class="button-row">${lockTag('montecarlo')}</div><p class="micro tight">Pro cannot be bought yet.</p>`; ui('mc-out').innerHTML = ''; return; }
+  box.innerHTML = `<div class="row3">
+      <label class="field" for="mc-samples"><span>Samples</span><input id="mc-samples" data-mc="samples" type="text" inputmode="numeric" autocomplete="off" value="${esc(mcIn.samples)}"></label>
+      <label class="field" for="mc-seed"><span>Seed</span><input id="mc-seed" data-mc="seed" type="text" inputmode="numeric" autocomplete="off" value="${esc(mcIn.seed)}"></label>
+      <div class="button-row end"><button type="button" id="mc-run">Run</button></div>
+    </div>`;
+}
+function runMc() {
+  if (!canUseTol('montecarlo', isPro())) return openPro('montecarlo');
+  const r = calcStack(sheet);
+  const mc = monteCarlo(sheet, mcIn);
+  lastMc = mc.ok ? mc : null;
+  const box = ui('mc-out');
+  if (!mc.ok) { box.innerHTML = `<div class="errors" role="alert">${mc.errors.map(e => `<p>${esc(e)}</p>`).join('')}</div>`; return; }
+  box.innerHTML = `<div class="table-wrap"><table id="mc-table" class="kv"><tbody>${mcRows(mc).map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="micro tight" id="mc-compare">Statistical result for comparison: ${esc(fmtMm(r.stat.min))} to ${esc(fmtMm(r.stat.max))} mm (mean ± 3σ).</p>`;
+}
+
+// ---- saved stacks and files ------------------------------------------------------------------------------
+function renderSaved(selected = '') {
+  const list = readSaved(storage);
+  ui('saved-list').innerHTML = list.length ? list.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('') : '<option value="">none yet</option>';
+  if (selected) ui('saved-list').value = selected;
+  ui('load-stack').disabled = ui('delete-stack').disabled = !list.length;
+  ui('saved-count').textContent = `Saved in this browser · ${stackCountLabel(list.length, isPro())}`;
+}
+function renderProControls() {
+  const box = ui('pro-controls');
+  const state = entitlement.feature();
+  if (state === 'hidden') { box.innerHTML = ''; return; }
+  if (state === 'locked') { box.innerHTML = `<fieldset class="group"><legend>Pro</legend><div class="button-row">${lockTag('pdf')}${lockTag('csv')}${lockTag('unlimited')}</div><p class="micro tight">Pro cannot be bought yet.</p></fieldset>`; return; }
+  box.innerHTML = `<fieldset class="group"><legend>Pro</legend><div class="button-row"><button type="button" id="pdf-report">PDF report</button><button type="button" id="csv-export" class="quiet">CSV of the stack</button></div></fieldset>`;
+}
+function renderPro() {
+  showEdition(entitlement, TOL_VERSION, ui('edition'));
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = TOL_PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+  renderProControls();
+  renderMcControls();
+  renderSaved(ui('saved-list').value);
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+function message(text, warn = false) { const el = ui('files-msg'); el.textContent = text; el.classList.toggle('warn', warn); }
+function saveBytes(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function buildPrintSheet() {
+  const r = calcStack(sheet);
+  const meta = [['Title', sheet.title], ['Part number', sheet.partNumber], ['Revision', sheet.revision], ['Author', sheet.author], ['Date', sheet.date]];
+  ui('print-sheet').innerHTML = `<h2>TolSheet tolerance stack-up</h2>
+    <table class="kv"><tbody>${meta.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v || '-')}</td></tr>`).join('')}</tbody></table>
+    ${r.ok ? `<table class="print-dims"><thead><tr><th>#</th><th>Dimension</th><th>Dir</th><th>Nominal</th><th>+Tol</th><th>-Tol</th><th>Smallest</th><th>Largest</th><th>WC %</th><th>RSS %</th></tr></thead><tbody>${stackTableRows(r).map(row => `<tr><td>${row.no}</td><td>${esc(row.name)}</td><td>${row.dir}</td><td>${row.nominal}</td><td>${row.plus}</td><td>${row.minus}</td><td>${row.min}</td><td>${row.max}</td><td>${row.wc}</td><td>${row.st}</td></tr>`).join('')}</tbody></table>
+    <table class="kv"><tbody>${summaryRows(sheet, r).map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : `<p>${r.errors.map(esc).join(' ')}</p>`}
+    <ul class="micro">${ASSUMPTIONS.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
+    <p class="micro">ISO fit tables: ${FIT_SOURCES.map(s => esc(s.maker)).join(', ')} (a value is shipped where MISUMI and at least one other table agree). TolSheet ${TOL_VERSION}, Hawkridge apps.</p>`;
+}
+function applyProject(p) {
+  sheet = p.current.dims.length ? p.current : { ...p.current, dims: [blankDimension(1)] };
+  fitIn = p.fit;
+  if (p.monteCarlo) mcIn = p.monteCarlo;
+  // Restoring never consults the plan: every stack in the file is kept in this browser.
+  if (p.saved.length && storage) restoreStacks(storage, p.saved);
+  lastMc = null;
+  refreshAll();
+}
+function refreshAll() {
+  writeMeta(); renderDims(); renderResults();
+  ui('fit-size').value = fitIn.size; ui('fit-hole').value = fitIn.hole; ui('fit-shaft').value = fitIn.shaft;
+  renderFit(); renderPro();
+  if (ui('mc-out')) ui('mc-out').innerHTML = '';
+}
+
+const actions = {
+  'add-dim': () => { if (sheet.dims.length < MAX_DIMS) { sheet.dims.push(blankDimension(sheet.dims.length + 1)); renderDims(); renderResults(); ui('dims-body').lastElementChild.querySelector('input').focus(); } },
+  'clear-stack': () => { sheet.dims = [blankDimension(1)]; renderDims(); renderResults(); message('The stack is empty. Opening a file or loading a saved stack brings dimensions back.'); },
+  'fit-add': () => {
+    const f = calcFit(fitIn);
+    if (!f.ok || sheet.dims.length >= MAX_DIMS) return;
+    sheet.dims.push(fitDimension(f, ui('fit-take').value, ui('fit-dir').value));
+    renderDims(); renderResults(); message(`"${sheet.dims.at(-1).name}" added to the stack.`);
+  },
+  'save-stack': () => {
+    const name = ui('save-name').value.trim() || sheet.title.trim();
+    const allowed = canSaveStack(readSaved(storage), name, isPro());
+    if (!allowed.ok) { message(allowed.reason, true); if (allowed.limit) openPro('unlimited'); return; }
+    try { saveStack(storage, name, sheet, isPro()); renderSaved(name); message(`"${name}" ${allowed.overwrite ? 'updated' : 'saved'} in this browser.`); }
+    catch (error) { message(`Not saved: ${error.message}`, true); }
+  },
+  'load-stack': () => { const s = readSaved(storage).find(x => x.name === ui('saved-list').value); if (!s) return; sheet = normalizeStack(s.stack); if (!sheet.dims.length) sheet.dims = [blankDimension(1)]; ui('save-name').value = s.name; lastMc = null; refreshAll(); message(`"${s.name}" loaded.`); },
+  'delete-stack': () => { const name = ui('saved-list').value; if (!name) return; deleteStack(storage, name); renderSaved(); message(`"${name}" deleted from this browser.`); },
+  'save-project': () => { saveBytes(new TextEncoder().encode(exportProject({ current: sheet, fit: fitIn, saved: readSaved(storage), mc: mcIn })), reportFileName(sheet, 'tolsheet.json'), 'application/json'); message('Project saved as a file.'); },
+  'open-project': () => ui('project-file').click(),
+  'print-view': () => { buildPrintSheet(); window.print(); },
+  'mc-run': () => runMc(),
+  'pdf-report': () => {
+    if (!canUseTol('pdf', isPro())) return openPro('pdf');
+    const r = calcStack(sheet);
+    if (!r.ok) { message('Fix the stack first: ' + r.errors[0], true); return; }
+    saveBytes(buildReport({ stack: sheet, result: r, mc: lastMc }), reportFileName(sheet), 'application/pdf');
+    message('PDF report downloaded.');
+  },
+  'csv-export': () => { if (!canUseTol('csv', isPro())) return openPro('csv'); saveBytes(new TextEncoder().encode(stackCsv(sheet)), reportFileName(sheet, 'csv'), 'text/csv'); message('CSV downloaded.'); },
+  'open-pro': () => openPro(),
+  'close-pro': () => ui('pro-dialog').close(),
+  'pro-deactivate': () => { entitlement.deactivate(); ui('pro-key-message').textContent = ''; renderPro(); message(entitlement.texts.removed); },
+  'pro-activate': async () => { const r = await entitlement.activate(ui('pro-key').value); showPassMessage(ui('pro-key-message'), r); if (r.valid) { ui('pro-key').value = ''; renderPro(); message(entitlement.texts.activated); } }
+};
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.meta) { sheet[el.dataset.meta] = el.value; if (el.dataset.meta.startsWith('req')) renderResults(); return; }
+  if (el.dataset.dim && el.tagName === 'INPUT') { sheet.dims[Number(el.closest('tr').dataset.i)][el.dataset.dim] = el.value; renderResults(); return; }
+  if (el.dataset.fit && el.tagName === 'INPUT') { fitIn[el.dataset.fit] = el.value; renderFit(); return; }
+  if (el.dataset.mc) mcIn[el.dataset.mc] = el.value;
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.dim === 'dir') { sheet.dims[Number(el.closest('tr').dataset.i)].dir = el.value; renderResults(); return; }
+  if (el.dataset.fit && el.tagName === 'SELECT') { fitIn[el.dataset.fit] = el.value; renderFit(); return; }
+  if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => { applyProject(importProject(text)); message('Project file opened.'); })
+      .catch(error => message(error.message, true)).finally(() => { el.value = ''; });
+  }
+});
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  if (button.dataset.act) {
+    const i = Number(button.closest('tr').dataset.i);
+    if (button.dataset.act === 'remove') { sheet.dims.splice(i, 1); if (!sheet.dims.length) sheet.dims.push(blankDimension(1)); }
+    else if (button.dataset.act === 'up' && i > 0) [sheet.dims[i - 1], sheet.dims[i]] = [sheet.dims[i], sheet.dims[i - 1]];
+    renderDims(); renderResults(); return;
+  }
+  const action = actions[button.id];
+  if (action) action();
+});
+window.addEventListener('beforeprint', buildPrintSheet);
+
+ui('fit-hole').innerHTML = HOLE_CLASS_LIST.map(c => `<option value="${c}">${c}</option>`).join('');
+ui('fit-shaft').innerHTML = SHAFT_CLASS_LIST.map(c => `<option value="${c}">${c}</option>`).join('');
+ui('sources').innerHTML = FIT_SOURCES.map(s => `<li><a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.maker)}</a>: ${esc(s.title)}<ul>${s.tables.map(t => `<li>${esc(t.side)} table "${esc(t.table)}", PDF page ${t.page}</li>`).join('')}</ul></li>`).join('');
+ui('class-list').textContent = coverageText();
+refreshAll();
+document.documentElement.dataset.ready = 'true';
+// A stored Pro key is re-checked on every load.
+entitlement.refresh().then(() => renderPro()).catch(() => {});
+</script>
+</body>
+</html>

@@ -12,20 +12,23 @@ Small, free browser tools for 3D printing and electronics projects, by Hawkridge
 - **BearingSeat** — Pocket rings, flanged housings and bolt-down blocks for ball bearings and linear bushings, with the pocket and shoulder sized from the bearing makers' catalogues.
 - **RailClip** — DIN rail mounts for Raspberry Pi, Pico and Arduino boards: standoffs on the board makers' hole patterns, a fixed hook and a flexing latch that clip onto a TS35 rail.
 - **MotionCalc** — Steps per mm and Klipper rotation_distance for belt and lead screw axes, extruder calibration, timing belt length and centre distance, and the top speed a flow limit allows.
+- **TolSheet** — Tolerance stack-up for a closing gap, worst case and statistical, and ISO fits for a hole and a shaft, with a print view.
+- **NameRun** — Name tags and keychains from a typed name: raised or inlaid letters on a bar or a base that follows the name, with a ring.
+- **DrawerGrid** — Plan a drawer in Gridfinity units, place bins on the grid, and download the baseplate pieces and bins it needs.
 
 Open them at **https://toolknox.github.io/hawkridge-apps/**
 
 Everything runs in your browser. No account, no tracking, nothing is uploaded.
 
 BoardBox, FitGauge, InsertBoss, KnobFit, BearingSeat, RailClip and MotionCalc are free with every feature on and nothing to unlock.
-Quote vs Actual and PanelPlan are free too, and also show Pro extras, which are not on sale yet.
+Quote vs Actual, PanelPlan, TolSheet, NameRun and DrawerGrid are free too, and also show Pro extras, which are not on sale yet.
 
 This repository holds only the built website that GitHub Pages serves.
 
 ## Third-party code
 
-BoardBox, PanelPlan, FitGauge, InsertBoss, KnobFit, BearingSeat and RailClip use [manifold-3d](https://github.com/elalish/manifold) 4.0.0
-(`apps/boardbox/manifold.*`, `apps/panelplan/manifold.*`, `apps/fitgauge/manifold.*`, `apps/insertboss/manifold.*`, `apps/knobfit/manifold.*`, `apps/bearingseat/manifold.*`, `apps/railclip/manifold.*`, unmodified), copyright the Manifold
+BoardBox, PanelPlan, FitGauge, InsertBoss, KnobFit, BearingSeat, RailClip, NameRun and DrawerGrid use [manifold-3d](https://github.com/elalish/manifold) 4.0.0
+(`apps/boardbox/manifold.*`, `apps/panelplan/manifold.*`, `apps/fitgauge/manifold.*`, `apps/insertboss/manifold.*`, `apps/knobfit/manifold.*`, `apps/bearingseat/manifold.*`, `apps/railclip/manifold.*`, `apps/namerun/manifold.*`, `apps/drawergrid/manifold.*`, unmodified), copyright the Manifold
 authors, under the Apache License 2.0. Its licence text follows.
 
 <details><summary>Apache License 2.0 (manifold-3d)</summary>
@@ -235,3 +238,15 @@ authors, under the Apache License 2.0. Its licence text follows.
 ```
 
 </details>
+
+## Typefaces
+
+NameRun ships four typefaces, unmodified, under the
+[SIL Open Font License 1.1](https://openfontlicense.org): Open Sans Bold, Quicksand Bold, Merriweather Bold and Pacifico Regular
+(`apps/namerun/OpenSans-Bold.ttf`, `apps/namerun/Quicksand-Bold.ttf`, `apps/namerun/Merriweather-Bold.ttf`, `apps/namerun/Pacifico-Regular.ttf`). Each licence text, with its copyright
+notice, is served next to its font (`apps/namerun/OFL-OpenSans.txt`, `apps/namerun/OFL-Quicksand.txt`, `apps/namerun/OFL-Merriweather.txt`, `apps/namerun/OFL-Pacifico.txt`).
+
+- Open Sans Bold: Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)
+- Quicksand Bold: Copyright 2011 The Quicksand Project Authors (https://github.com/andrew-paglinawan/QuicksandFamily), with Reserved Font Name “Quicksand”.
+- Merriweather Bold: Copyright 2016 The Merriweather Project Authors (https://github.com/EbenSorkin/Merriweather), with Reserved Font Name "Merriweather".
+- Pacifico Regular: Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
