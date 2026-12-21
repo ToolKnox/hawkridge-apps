@@ -754,7 +754,8 @@ function v1Cuts(M, height = CL.labelY) {
 
 function labelBlank(M, length, height = CL.labelY, cuts = hasV1Cuts(length) && Math.abs(height - CL.labelY) < 1e-9) {
   const outline = clRoundRect(M, length, height);
-  const core = outline.offset(-CL.latchInset, 'Round', 2, CL_SEGMENTS);
+  const i = CL.latchInset, core0 = clRoundRect(M, length - 2 * i, height - 2 * i), core = core0.translate([i, i]);
+  core0.delete();
   const z1 = CL.latchZPosition, z2 = CL.latchZPosition + CL.latchZ;
   const parts = [
     slab(M, outline, 0, z1),
@@ -1166,7 +1167,7 @@ function renderStandard() {
     ['Label height × thickness', `${fmtMm(CL.labelY)} × ${fmtMm(CL.labelZ)}, corners R${CL.cornerRadius}`],
     ['Text', `${fmtMm(CL.textZ)} raised or sunk`],
     ['Latch', `set in ${fmtMm(CL.latchInset)} all round, from ${fmtMm(CL.latchZPosition)} to ${fmtMm(CL.latchZPosition + CL.latchZ)} above the bottom`],
-    ['Socket', `label + ${fmtMm(CL.socketOffset)} each way, ${fmtMm(CL.socketZ)} deep`],
+    ['Socket', `${fmtMm(CL.socketOffset)} longer and ${fmtMm(CL.socketOffset)} wider than the label (${fmtMm(CL.socketOffset / 2, 2)} a side), ${fmtMm(CL.socketZ)} deep`],
     ['Ribs', `${fmtMm(CL.ribXY)} on both long sides, from ${fmtMm(CL.ribZPosition)} to ${fmtMm(CL.ribZPosition + CL.ribZ)} above the floor`]
   ];
   ui('standard-name').textContent = `the ${s.name} ${s.version} standard by ${s.author}`;

@@ -124,7 +124,10 @@ function v1Cuts(M, height = CL.labelY) {
 // 1-unit cuts when the label is 1 unit long (cuts = false leaves them out).
 function labelBlank(M, length, height = CL.labelY, cuts = hasV1Cuts(length) && Math.abs(height - CL.labelY) < 1e-9) {
   const outline = clRoundRect(M, length, height);
-  const core = outline.offset(-CL.latchInset, 'Round', 2, CL_SEGMENTS);
+  // The groove under the face: set in by latchInset, corners R0.5 like the standard's own label
+  // (an inward offset would give R0.3; batch 5).
+  const i = CL.latchInset, core0 = clRoundRect(M, length - 2 * i, height - 2 * i), core = core0.translate([i, i]);
+  core0.delete();
   const z1 = CL.latchZPosition, z2 = CL.latchZPosition + CL.latchZ;
   const parts = [
     slab(M, outline, 0, z1), // the lip under the latch
@@ -572,13 +575,16 @@ function bin(M, { w, d, h, cx = 1, cy = 1, wall = 1.2, x = 0, y = 0, socket = fa
 // centred across the bin and as wide as the bin's label (42w - 6 + 0.3 mm):
 //   top     SHELF_DROP below the wall top, like the compartment walls, so a bin stacked on top
 //           (its feet reach 0.35 mm below the wall top) clears the shelf and a raised label face;
-//   socket  front edge SOCKET_FROM_FRONT from the outside of the front wall (past the stacking lip,
-//           which reaches 2.6 mm in), 1.2 mm deep, SHELF_FLOOR of shelf under it, SHELF_BEHIND behind;
+//   socket  front edge SOCKET_FROM_FRONT from the outside of the front wall (0.7 mm behind the
+//           stacking lip, which reaches 2.6 mm in: a label lowered at any corner of its play clears
+//           the lip's rounded inner corners; 0.4 grazed them by about 0.05 mm, batch 5),
+//           1.2 mm deep, SHELF_FLOOR of shelf under it, SHELF_BEHIND behind;
 //   under   a 45 degree slope from the back of the shelf down to the front wall, so it prints
 //           without support; on a low bin the slope ends on the bin floor.
 // The lowest bin that carries it is SOCKET_MIN_H (core.mjs) = 3 units: the shelf is 3.2 mm deep.
 const SHELF_DROP = DIVIDER_DROP, SHELF_FLOOR = 1.0, SHELF_BEHIND = 1.2;
-const SOCKET_FROM_FRONT = GF.lipWidth + 0.4;
+const SOCKET_BEHIND_LIP = 0.7;
+const SOCKET_FROM_FRONT = GF.lipWidth + SOCKET_BEHIND_LIP;
 // Where the socket's floor corner (front left) is, in the same coordinates as bin().
 function labelSocketAt({ w, d, h, x = 0, y = 0, allowance = 0 }) {
   const P = GF.pitch, s = socketSize(w, allowance);

@@ -584,7 +584,10 @@ function v1Cuts(M, height = CL.labelY) {
 // 1-unit cuts when the label is 1 unit long (cuts = false leaves them out).
 function labelBlank(M, length, height = CL.labelY, cuts = hasV1Cuts(length) && Math.abs(height - CL.labelY) < 1e-9) {
   const outline = clRoundRect(M, length, height);
-  const core = outline.offset(-CL.latchInset, 'Round', 2, CL_SEGMENTS);
+  // The groove under the face: set in by latchInset, corners R0.5 like the standard's own label
+  // (an inward offset would give R0.3; batch 5).
+  const i = CL.latchInset, core0 = clRoundRect(M, length - 2 * i, height - 2 * i), core = core0.translate([i, i]);
+  core0.delete();
   const z1 = CL.latchZPosition, z2 = CL.latchZPosition + CL.latchZ;
   const parts = [
     slab(M, outline, 0, z1), // the lip under the latch

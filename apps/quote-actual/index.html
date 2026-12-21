@@ -102,6 +102,21 @@ button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:
 .branding-panel input[type=file]{font-size:11px;max-width:100%}
 .logo-preview{max-width:160px;max-height:64px;object-fit:contain;border:1px solid var(--border);background:#fff;padding:4px}
 @media(max-width:760px){.helper-grid{grid-template-columns:1fr 1fr}.helper-body{padding:12px}.branding-panel{grid-row:6;margin:0}}
+/* Sliced file import (batch 5). */
+.slicer-import{border:1px dashed var(--border);background:var(--surface,#fffef9);padding:12px;display:grid;gap:10px;min-width:0}
+.slicer-import.drag-over{border-style:solid;border-color:var(--accent);background:#f1f4f7}
+.slicer-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.slicer-head p{margin:0;flex:1 1 220px}
+.slicer-result{min-width:0;overflow-x:auto;display:grid;gap:8px}
+.slicer-result:empty{display:none}
+.slicer-file-name{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
+.slicer-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}
+.slicer-controls .field{flex:0 1 160px}
+.slicer-controls input{font-family:var(--mono);text-align:right}
+.slicer-controls button{min-height:38px}
+.slicer-table td{overflow-wrap:anywhere}
+.slicer-table small{color:var(--muted);font-size:10px}
+.slicer-note{margin:0}
 </style>
 </head>
 <body>
@@ -133,7 +148,7 @@ button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:
   <noscript><p class="note-box">JavaScript is required to calculate and manage jobs. Nothing is sent to a server.</p></noscript>
   <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"quote-actual","edition":"freemium"});
 // ---- core.mjs
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const STORAGE_KEY = 'workshop.quote-actual.v1';
 const COSTS = Object.freeze([
   { key: 'material', label: 'Material', help: 'Total material, including supports, purge and actual reprints.' },
@@ -438,6 +453,356 @@ function applyToEstimate(estimate, result, description, lineId) {
     next.items.push(line);
   }
   return next;
+}
+
+// ---- slicerfile.mjs
+// Reads the print time and filament weight from a sliced file (SPEC "Batch 5"). No DOM here.
+//
+// Written here from the file-format lines recorded in data/slicer-files/formats.json; no slicer
+// code is used. Rules this module keeps:
+//  - Unknown is not zero: a figure the file does not hold stays null. A weight of 0 is unknown
+//    unless the filament's length is known to be 0. Time is never worked out from the moves and
+//    weight never from a length.
+//  - A plate's weight is known only when every filament with a length above zero has a weight
+//    (weight-partial in formats.json): slicers write no weight, or 0.00, for a filament without
+//    density, and their total is then only the sum of the weights they have.
+//  - Read little: a G-code file gives at most its first and last READ_LIMIT bytes (Blob.slice);
+//    from a ZIP only Metadata/slice_info.config is inflated, refused above INFLATE_LIMIT.
+//  - File content is hostile text: everything shown goes through escapeHtml.
+
+const READ_LIMIT = 512 * 1024;
+const INFLATE_LIMIT = 1024 * 1024;
+const ACCEPT = '.gcode,.gco,.g,.3mf,.bgcode';
+const ZIP_TAIL = 22 + 65535;
+const CD_LIMIT = 4 * 1024 * 1024;
+const SLICE_INFO = 'Metadata/slice_info.config';
+
+class SlicerFileError extends Error {
+  constructor(code, message) { super(message); this.code = code; }
+}
+const refuse = (code, message) => { throw new SlicerFileError(code, message); };
+
+const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---- numbers ---------------------------------------------------------------------------------
+const NUM = '(\\d{1,9}(?:\\.\\d{1,9})?)';
+// Decimal text to whole hundredths, half up. Exact (no float).
+function scaled(text, decimals) {
+  const m = /^(\d{1,9})(?:\.(\d{1,9}))?$/.exec(String(text).trim());
+  if (!m) return null;
+  const frac = (m[2] || '').padEnd(decimals + 1, '0');
+  const value = Number(m[1]) * 10 ** decimals + Number(frac.slice(0, decimals) || 0);
+  return value + (Number(frac[decimals]) >= 5 ? 1 : 0);
+}
+const hundredths = text => scaled(text, 2);
+const metresToMm = text => scaled(text, 3);
+const wholeSeconds = text => { const h = hundredths(text); return h === null ? null : Math.floor((h + 50) / 100); };
+const divHalfUp = (a, b) => Math.floor((2 * a + b) / (2 * b));
+const formatHundredths = h => `${Math.floor(h / 100)}.${String(h % 100).padStart(2, '0')}`;
+
+// "Nd Nh Nm Ns", larger parts left out when zero (prusa-dhms in formats.json).
+const DHMS = /^(?:(\d{1,6})d\s*)?(?:(\d{1,6})h\s*)?(?:(\d{1,6})m\s*)?(?:(\d{1,6})s)?$/;
+function parseDhms(text) {
+  const t = String(text).trim();
+  const m = DHMS.exec(t);
+  if (!t || !m) return null;
+  const [, d = 0, h = 0, min = 0, s = 0] = m;
+  return Number(d) * 86400 + Number(h) * 3600 + Number(min) * 60 + Number(s);
+}
+function formatDuration(seconds) {
+  const m = Math.floor(seconds / 60), s = seconds % 60;
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min${s ? ` ${String(s).padStart(2, '0')} s` : ''}`;
+}
+
+// A weight of 0 is unknown unless the length is known to be 0 (prusa-weight-zero).
+function knownWeight(weight, lengthMm = null) {
+  if (weight === null || weight === undefined) return null;
+  if (weight === 0) return lengthMm === 0 ? 0 : null;
+  return weight;
+}
+
+// Rule weight-partial. filaments: [{ id, lengthMm, weight }] with weight already through
+// knownWeight; rawWeights: the weight texts in the same order (undefined when not written). A
+// filament with a length above zero and no weight is listed with why: 'zero' when the file says
+// 0.00, 'absent' when it writes no figure, 'unreadable' otherwise.
+function filamentsWithoutWeight(filaments, rawWeights) {
+  return filaments.flatMap((f, i) => f.lengthMm !== null && f.lengthMm > 0 && f.weight === null
+    ? [{ id: f.id, lengthMm: f.lengthMm, why: rawWeights[i] === undefined || rawWeights[i] === '' ? 'absent' : hundredths(rawWeights[i]) === 0 ? 'zero' : 'unreadable' }] : []);
+}
+
+// ---- reading bytes ---------------------------------------------------------------------------
+const bytesOf = async (blob, start, end) => new Uint8Array(await blob.slice(start, end).arrayBuffer());
+const ascii = bytes => String.fromCharCode(...bytes);
+
+async function readSlicerFile(file, { inflateRaw = defaultInflateRaw } = {}) {
+  if (!file || typeof file.size !== 'number' || typeof file.slice !== 'function') refuse('no-file', 'No file was given.');
+  const name = String(file.name ?? '');
+  if (file.size === 0) refuse('empty', 'The file is empty. Choose the sliced file again.');
+  const magic = ascii(await bytesOf(file, 0, Math.min(4, file.size)));
+  if (magic === 'GCDE') refuse('bgcode', 'This is binary G-code (.bgcode), which is not read here. Export plain G-code instead: in PrusaSlicer, turn off binary G-code in the printer settings and export again.');
+  if (magic === 'PK\x03\x04' || magic === 'PK\x05\x06') return { name, ...(await read3mf(file, inflateRaw)) };
+  return { name, ...(await readGcode(file)) };
+}
+
+async function readGcode(file) {
+  const size = file.size;
+  const decoder = () => new TextDecoder('utf-8', { fatal: false });
+  let headText, tailText = '';
+  if (size <= 2 * READ_LIMIT) headText = decoder().decode(await bytesOf(file, 0, size));
+  else {
+    const head = await bytesOf(file, 0, READ_LIMIT), tail = await bytesOf(file, size - READ_LIMIT, size);
+    headText = decoder().decode(head).replace(/[^\n]*$/, ''); // last line may be cut
+    tailText = decoder().decode(tail).replace(/^[^\n]*\n/, ''); // first line may be cut
+  }
+  const sample = headText.slice(0, 4096);
+  const control = (sample.match(/[\x00-\x08\x0e-\x1a\x1c-\x1f\ufffd]/g) || []).length;
+  if (!sample.trim() || control > sample.length / 100) refuse('not-gcode-or-zip', 'This file is neither G-code nor a 3MF (ZIP) file. Choose the .gcode or .3mf file your slicer exported.');
+  return parseGcodeText(headText + '\n' + tailText);
+}
+
+// ---- G-code ----------------------------------------------------------------------------------
+const list = text => text.split(',').map(s => s.trim());
+function parseGcodeText(text) {
+  const lines = String(text).split(/\r?\n|\r/);
+  const found = {};
+  const take = (key, value) => { if (found[key] === undefined) found[key] = value; };
+  const tailFirst = key => value => { found[key] = value; }; // summary lines: the last one wins
+  let header = false; // between ; HEADER_BLOCK_START and ; HEADER_BLOCK_END (Bambu Studio, OrcaSlicer)
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line.startsWith(';')) continue;
+    let m;
+    if (line === '; HEADER_BLOCK_START') { header = true; continue; }
+    if (line === '; HEADER_BLOCK_END') { header = false; continue; }
+    if (header && (m = /^; BambuStudio (\S+)$/.exec(line))) take('slicer', { name: 'Bambu Studio', version: m[1] });
+    else if (header && (m = /^; total filament weight \[g\] : (.+)$/.exec(line))) take('bbsG', list(m[1]));
+    else if (header && (m = /^; total filament length \[mm\] : (.+)$/.exec(line))) take('bbsMm', list(m[1]));
+    else if ((m = /^; generated by (PrusaSlicer|OrcaSlicer|BambuStudio|SuperSlicer|Slic3r)[ -]?([^ ]*)/.exec(line))) take('slicer', { name: m[1], version: m[2] });
+    else if ((m = /^;Generated with Cura_SteamEngine (\S+)/.exec(line))) take('slicer', { name: 'Cura', version: m[1] });
+    else if ((m = /^; estimated printing time \((normal|silent) mode\) = (.+)$/.exec(line))) tailFirst(`time-${m[1]}`)(m[2].trim());
+    else if ((m = /^; model printing time: ([^;]+); total estimated time: (.+)$/.exec(line))) { take('time-model', m[1].trim()); take('time-total', m[2].trim()); }
+    else if ((m = new RegExp(`^;(?:PRINT\\.)?TIME:${NUM}$`).exec(line))) take('time-cura', m[1]);
+    else if ((m = /^; total filament used \[g\] = (.+)$/.exec(line))) tailFirst('totalG')(m[1].trim());
+    else if ((m = /^; filament used \[g\] = (.+)$/.exec(line))) tailFirst('filG')(list(m[1]));
+    else if ((m = /^; filament used \[mm\] = (.+)$/.exec(line))) tailFirst('filMm')(list(m[1]));
+    else if ((m = /^;Filament used: (.+)$/.exec(line))) take('curaFil', list(m[1]));
+    else if ((m = /^; filament_type = (.+)$/.exec(line))) tailFirst('types')(m[1].split(';').map(s => s.trim()));
+  }
+  const timeKeys = ['time-normal', 'time-silent', 'time-total', 'time-model', 'time-cura'];
+  const weightKeys = ['totalG', 'filG', 'filMm', 'curaFil', 'bbsG', 'bbsMm'];
+  if (![...timeKeys, ...weightKeys].some(k => found[k] !== undefined)) {
+    refuse('no-known-lines', 'No print time or filament figures were found. Looked for the lines PrusaSlicer, OrcaSlicer, Bambu Studio and Cura write ("; estimated printing time", "; total filament used [g]", "; total filament weight [g]", ";TIME:", ";Filament used:"). CNC or hand-written G-code has none; enter the figures by hand.');
+  }
+  const plate = { index: null, time: null, timeText: null, otherTimes: [], weight: null, weightLine: false, noWeight: [], filaments: [], lengthMm: null, notes: [] };
+  // Time: normal before silent, total before model.
+  const dhms = (label, key) => ({ label, text: found[key], seconds: parseDhms(found[key]) });
+  const candidates = [];
+  if (found['time-normal'] !== undefined) candidates.push(dhms('normal mode', 'time-normal'));
+  if (found['time-silent'] !== undefined) candidates.push(dhms('silent mode', 'time-silent'));
+  if (found['time-total'] !== undefined) candidates.push(dhms('total estimated time', 'time-total'));
+  if (found['time-model'] !== undefined) candidates.push(dhms('model printing time', 'time-model'));
+  if (found['time-cura'] !== undefined) candidates.push({ label: 'time', text: `${found['time-cura']} s`, seconds: wholeSeconds(found['time-cura']) });
+  const primary = candidates.find(c => c.label !== 'silent mode' && c.label !== 'model printing time') ?? null;
+  if (primary && primary.seconds !== null) { plate.time = primary.seconds; plate.timeText = primary.text; }
+  else if (primary) plate.notes.push(`Print time "${primary.text}" could not be read.`);
+  plate.otherTimes = candidates.filter(c => c !== primary).map(c => ({ label: c.label, text: c.text }));
+  // Filaments: the PrusaSlicer/OrcaSlicer lists, else the Bambu Studio header lists (same order).
+  const types = found.types ?? [];
+  const prusaLists = found.filMm !== undefined || found.filG !== undefined;
+  const mmList = (prusaLists ? found.filMm : found.bbsMm) ?? [];
+  const gList = (prusaLists ? found.filG : found.bbsG) ?? [];
+  const perFilamentWeights = (prusaLists ? found.filG : found.bbsG) !== undefined;
+  const mm = mmList.map(t => { const h = hundredths(t); return h === null ? null : h / 100; });
+  const g = gList.map(hundredths);
+  if (found.curaFil) {
+    for (const t of found.curaFil) {
+      const m = /^(\d{1,9}(?:\.\d{1,9})?)\s*(mm3|m)$/.exec(t);
+      if (m && m[2] === 'm') mm.push(metresToMm(m[1]));
+      else { mm.push(null); plate.notes.push(`Filament used is given as "${t}", a volume, not a length or a weight. Nothing is converted.`); }
+    }
+  }
+  const count = Math.max(mm.length, g.length);
+  for (let i = 0; i < count; i++) {
+    const lengthMm = mm[i] ?? null;
+    // A filament the weight list leaves out has no weight; with a length of 0 it weighs 0.
+    const weight = perFilamentWeights && g[i] === undefined && lengthMm === 0 ? 0 : knownWeight(g[i] ?? null, lengthMm);
+    plate.filaments.push({ id: i + 1, type: types[i] ?? null, lengthMm, weight });
+  }
+  const known = mm.filter(x => x !== null);
+  plate.lengthMm = known.length && known.length === mm.length ? known.reduce((s, x) => s + x, 0) : null;
+  plate.weightLine = found.totalG !== undefined || perFilamentWeights;
+  if (perFilamentWeights) plate.noWeight = filamentsWithoutWeight(plate.filaments, gList);
+  if (plate.noWeight.length) plate.weight = null; // weight-partial: a total misses these filaments
+  else if (found.totalG !== undefined) plate.weight = knownWeight(hundredths(found.totalG), plate.lengthMm === 0 ? 0 : null);
+  else if (plate.filaments.length && plate.filaments.every(f => f.weight !== null) && perFilamentWeights) plate.weight = knownWeight(plate.filaments.reduce((s, f) => s + f.weight, 0));
+  plate.notes.push(...noWeightNotes(plate.noWeight));
+  const slicer = found.slicer ?? { name: found['time-cura'] !== undefined || found.curaFil ? 'Cura' : 'Unknown slicer', version: '' };
+  return { kind: 'gcode', slicer, plates: [plate] };
+}
+
+// ---- 3MF (ZIP) -------------------------------------------------------------------------------
+const u16 = (b, o) => b[o] | (b[o + 1] << 8);
+const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+
+async function read3mf(file, inflateRaw) {
+  const size = file.size;
+  const tailStart = Math.max(0, size - ZIP_TAIL);
+  const tail = await bytesOf(file, tailStart, size);
+  let eocd = -1;
+  for (let i = tail.length - 22; i >= 0; i--) if (u32(tail, i) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) refuse('bad-zip', 'This ZIP file is damaged or incomplete. Export the sliced file again.');
+  const cdSize = u32(tail, eocd + 12), cdOffset = u32(tail, eocd + 16);
+  if (cdSize === 0xffffffff || cdOffset === 0xffffffff || cdOffset + cdSize > size) refuse('bad-zip', 'This ZIP file is damaged or too large to read here. Export the sliced file again.');
+  if (cdSize > CD_LIMIT) refuse('bad-zip', 'This ZIP file lists too many entries to be a sliced plate. Choose the sliced 3MF your slicer exported.');
+  const cd = cdOffset >= tailStart ? tail.subarray(cdOffset - tailStart, cdOffset - tailStart + cdSize) : await bytesOf(file, cdOffset, cdOffset + cdSize);
+  let entry = null;
+  for (let o = 0; o + 46 <= cd.length && u32(cd, o) === 0x02014b50;) {
+    const nameLen = u16(cd, o + 28), extraLen = u16(cd, o + 30), commentLen = u16(cd, o + 32);
+    const name = new TextDecoder().decode(cd.subarray(o + 46, o + 46 + nameLen));
+    if (name === SLICE_INFO) entry = { method: u16(cd, o + 10), compressed: u32(cd, o + 20), size: u32(cd, o + 24), offset: u32(cd, o + 42) };
+    o += 46 + nameLen + extraLen + commentLen;
+  }
+  if (!entry) refuse('project-3mf', 'This 3MF holds no slice information: it is a project or model file, not a sliced plate. In Bambu Studio or OrcaSlicer, slice the plate and use "Export plate sliced file", then read that file.');
+  if (entry.size > INFLATE_LIMIT || entry.compressed > INFLATE_LIMIT) refuse('entry-too-large', 'The slice information in this file claims to be larger than 1 MB, which a sliced plate never needs. The file is not read.');
+  const local = await bytesOf(file, entry.offset, Math.min(size, entry.offset + 30));
+  if (local.length < 30 || u32(local, 0) !== 0x04034b50) refuse('bad-zip', 'This ZIP file is damaged or incomplete. Export the sliced file again.');
+  const dataStart = entry.offset + 30 + u16(local, 26) + u16(local, 28);
+  const data = await bytesOf(file, dataStart, Math.min(size, dataStart + entry.compressed));
+  let xmlBytes;
+  if (entry.method === 0) xmlBytes = data;
+  else if (entry.method === 8) xmlBytes = await inflateRaw(data, INFLATE_LIMIT);
+  else refuse('bad-zip', 'The slice information in this file is packed in a way that is not read here. Export the sliced file again.');
+  if (xmlBytes.length > INFLATE_LIMIT) refuse('entry-too-large', 'The slice information in this file is larger than 1 MB, which a sliced plate never needs. The file is not read.');
+  return parseSliceInfo(new TextDecoder().decode(xmlBytes));
+}
+
+async function defaultInflateRaw(bytes, limit) {
+  if (typeof DecompressionStream === 'undefined') refuse('no-inflate', 'This browser cannot unpack 3MF files. Use a current Chrome, Edge, Firefox or Safari, or read the G-code file instead.');
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > limit) { await reader.cancel(); refuse('entry-too-large', 'The slice information in this file unpacks to more than 1 MB, which a sliced plate never needs. The file is not read.'); }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (error instanceof SlicerFileError) throw error;
+    refuse('bad-zip', 'The slice information in this file could not be unpacked. Export the sliced file again.');
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.length; }
+  return out;
+}
+
+const xmlText = s => s.replace(/&(lt|gt|quot|apos|amp|#\d{1,7}|#x[0-9a-fA-F]{1,6});/g, (all, e) => ({ lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' }[e]
+  ?? (() => { const n = e[1] === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ''; })()));
+const attrs = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g)].map(m => [m[1], xmlText(m[2])]));
+
+function parseSliceInfo(xml) {
+  const version = /<header_item\s+key="X-BBL-Client-Version"\s+value="([^"]*)"/.exec(xml);
+  const plates = [];
+  for (const [, body] of xml.matchAll(/<plate>([\s\S]*?)<\/plate>/g)) {
+    const meta = {};
+    for (const [tag] of body.matchAll(/<metadata\s[^>]*\/?>/g)) { const a = attrs(tag); if (a.key && meta[a.key] === undefined) meta[a.key] = a.value ?? ''; }
+    const plate = { index: /^\d{1,4}$/.test(meta.index ?? '') ? Number(meta.index) : plates.length + 1, time: null, timeText: null, otherTimes: [], weight: null, weightLine: false, noWeight: [], filaments: [], lengthMm: null, notes: [] };
+    if (meta.prediction !== undefined) {
+      plate.time = wholeSeconds(meta.prediction);
+      plate.timeText = `${meta.prediction} s`;
+      if (plate.time === null) plate.notes.push(`Print time "${meta.prediction}" could not be read.`);
+    }
+    const usedG = [];
+    for (const [tag] of body.matchAll(/<filament\s[^>]*\/?>/g)) {
+      const a = attrs(tag);
+      usedG.push(a.used_g);
+      const lengthMm = metresToMm(a.used_m ?? '');
+      plate.filaments.push({ id: /^\d{1,4}$/.test(a.id ?? '') ? Number(a.id) : plate.filaments.length + 1, type: a.type || null, lengthMm, weight: knownWeight(hundredths(a.used_g ?? ''), lengthMm) });
+    }
+    const lengths = plate.filaments.map(f => f.lengthMm);
+    plate.lengthMm = lengths.length && lengths.every(x => x !== null) ? lengths.reduce((s, x) => s + x, 0) : null;
+    plate.weightLine = meta.weight !== undefined || usedG.some(x => x !== undefined);
+    plate.noWeight = filamentsWithoutWeight(plate.filaments, usedG);
+    plate.weight = plate.noWeight.length ? null : knownWeight(meta.weight === undefined ? null : hundredths(meta.weight), plate.lengthMm === 0 ? 0 : null);
+    plate.notes.push(...noWeightNotes(plate.noWeight));
+    if (plate.time !== null || plate.weight !== null || plate.filaments.length) plates.push(plate);
+  }
+  if (!plates.length) refuse('project-3mf', 'This 3MF holds no sliced plate: it is a project file, not a sliced plate. In Bambu Studio or OrcaSlicer, slice the plate and use "Export plate sliced file", then read that file.');
+  return { kind: '3mf', slicer: { name: 'Bambu Studio or OrcaSlicer (sliced 3MF)', version: version ? xmlText(version[1]) : '' }, plates };
+}
+
+// ---- figures per copy ------------------------------------------------------------------------
+// Weight in hundredths of a gram and time in seconds, divided by the copies on the plate: weight
+// to two decimals half up; time in seconds divided, then to whole minutes half up. The figures
+// must pass the helper's own limits (print3d.mjs parseDecimal) or the reason is thrown.
+function perCopy(plate, copiesText) {
+  const copies = Number(parseDecimal(String(copiesText ?? ''), 0, 9999, 'Copies on this plate') ?? 0n);
+  if (copies < 1) refuse('limit', 'Copies on this plate: enter a whole number from 1 to 9999.');
+  const out = { copies, grams: null, hours: null, minutes: null, weight: null, timeMinutes: null, unknown: [] };
+  if (plate.weight !== null) {
+    out.weight = divHalfUp(plate.weight, copies);
+    out.grams = formatHundredths(out.weight);
+    try { parseDecimal(out.grams, 2, 100000, 'Filament per copy'); } catch (e) { refuse('limit', `${e.message} The file gives ${formatHundredths(plate.weight)} g. Check the file, or enter the figure by hand.`); }
+  } else out.unknown.push('Filament per copy');
+  if (plate.time !== null) {
+    out.timeMinutes = divHalfUp(plate.time, 60 * copies);
+    out.hours = String(Math.floor(out.timeMinutes / 60));
+    out.minutes = String(out.timeMinutes % 60);
+    try { parseDecimal(out.hours, 0, 9999, 'Print time per copy'); } catch (e) { refuse('limit', `${e.message} hours. The file gives ${formatDuration(plate.time)}. Check the file, or enter the time by hand.`); }
+  } else out.unknown.push('Print time per copy', 'and minutes');
+  return out;
+}
+
+// ---- the result box (HTML string; every text from the file is escaped) --------------------------
+const mmText = mm => mm === null ? 'not in the file' : `${(mm / 1000).toFixed(2)} m`;
+const metres = mm => `${(mm / 1000).toFixed(2)} m`;
+const whyText = n => n.why === 'zero' ? `0.00 g for ${metres(n.lengthMm)}` : n.why === 'absent' ? `no figure for ${metres(n.lengthMm)}` : `a figure that could not be read, for ${metres(n.lengthMm)}`;
+const filamentNames = list => list.map(n => `Filament ${n.id}`).join(', ');
+// The note for filaments that have a length and no weight (rule weight-partial).
+function noWeightNotes(noWeight) {
+  if (!noWeight.length) return [];
+  const one = noWeight.length === 1;
+  return [`${filamentNames(noWeight)} ${one ? 'has' : 'have'} no weight in the file (${noWeight.map(whyText).join('; ')}): no density was set for ${one ? 'it' : 'them'} in the slicer. So the plate's weight is unknown; enter the filament per copy by hand.`];
+}
+// "not in the file" only when the file has no weight line; otherwise the line is there and gives no weight.
+function weightText(plate) {
+  if (plate.weight !== null) return `${formatHundredths(plate.weight)} g`;
+  if (!plate.weightLine) return 'not in the file';
+  if (plate.noWeight?.length) return `unknown: the file gives no weight for ${filamentNames(plate.noWeight)} (no density set in the slicer)`;
+  return 'unknown: the file gives 0.00 g';
+}
+function filamentWeightText(plate, f) {
+  if (f.weight !== null) return `${formatHundredths(f.weight)} g`;
+  const n = plate.noWeight?.find(x => x.id === f.id);
+  if (n) return `no weight: ${whyText(n)} (no density set in the slicer)`;
+  return plate.weightLine ? 'no weight in the file' : 'not in the file';
+}
+// The sentences naming the fields left as they were, for the result box (is) and the page's notice (were).
+function leftAsTheyWere(plate, figures, past = false) {
+  if (!figures?.unknown.length) return [];
+  const noWeight = plate.weightLine && figures.unknown.includes('Filament per copy');
+  const absent = figures.unknown.filter(u => !(noWeight && u === 'Filament per copy'));
+  return [
+    ...(noWeight ? [`No weight in the file, left as ${past ? 'they were' : 'it is'}: Filament per copy.`] : []),
+    ...(absent.length ? [`Not in the file, left as ${past ? 'they were' : 'it is'}: ${absent.join(', ')}.`] : [])
+  ];
+}
+function renderResult(result, plate, figures) {
+  const e = escapeHtml;
+  const row = (label, value, css = '') => `<tr${css ? ` class="${css}"` : ''}><th scope="row">${e(label)}</th><td>${value}</td></tr>`;
+  const slicer = `${e(result.slicer.name)}${result.slicer.version ? ` <span class="mono">${e(result.slicer.version)}</span>` : ''}`;
+  const time = plate.time === null ? 'not in the file' : `${e(formatDuration(plate.time))} <small>(file: ${e(plate.timeText)})</small>`;
+  const others = plate.otherTimes.map(t => row(`Also in the file: ${t.label}`, e(t.text)));
+  const fil = plate.filaments.map(f => row(`Filament ${f.id}${f.type ? ` · ${f.type}` : ''}`, `${e(filamentWeightText(plate, f))} · ${e(mmText(f.lengthMm))}`));
+  const per = figures ? [
+    row(`Filament per copy (÷ ${figures.copies})`, figures.grams === null ? 'unknown' : `<strong>${e(figures.grams)} g</strong>`, 'sum'),
+    row(`Print time per copy (÷ ${figures.copies})`, figures.timeMinutes === null ? 'unknown' : `<strong>${e(figures.hours)} h ${e(figures.minutes)} min</strong>`, 'sum')
+  ] : [];
+  const notes = [...plate.notes, ...leftAsTheyWere(plate, figures)];
+  return `<table class="helper-table slicer-table"><tbody>${row('Slicer', slicer)}${plate.index !== null ? row('Plate', e(plate.index)) : ''}${row('Print time', time)}${others.join('')}${row('Filament weight', e(weightText(plate)))}${fil.join('')}${row('Filament length', e(mmText(plate.lengthMm)))}${per.join('')}</tbody></table>${notes.map(n => `<p class="micro slicer-note">${e(n)}</p>`).join('')}`;
 }
 
 // ---- plan.mjs
@@ -860,7 +1225,56 @@ function renderProfiles() {
 }
 function renderHelper() {
   if (feature() === 'on' && helperValues.labourRate === undefined && settings.labourRate) helperValues.labourRate = settings.labourRate;
-  return `<details id="print-helper" class="print-helper"${helperOpen ? ' open' : ''}><summary><span class="eyebrow">3D print helper</span><span class="summary-title">Price a print from slicer figures</span></summary><div class="helper-body">${renderProfiles()}<label class="field wide" for="h-description"><span>Quote line description</span><input id="h-description" data-helper="description" type="text" maxlength="300" placeholder="3D printed part" value="${esc(helperValues.description)}"></label><div class="helper-grid">${PRINT_FIELDS.map(helperField).join('')}</div><div id="helper-result" class="helper-result" aria-live="polite"></div><div class="action-bar"><p class="micro">Adds the known amounts to the planned costs below and adds one customer line. Blank fields stay unknown. Everything stays editable.</p><button id="helper-apply" class="primary" type="button">Add to quote</button></div></div></details>`;
+  return `<details id="print-helper" class="print-helper"${helperOpen ? ' open' : ''}><summary><span class="eyebrow">3D print helper</span><span class="summary-title">Price a print from slicer figures</span></summary><div class="helper-body">${renderProfiles()}${renderSlicerImport()}<label class="field wide" for="h-description"><span>Quote line description</span><input id="h-description" data-helper="description" type="text" maxlength="300" placeholder="3D printed part" value="${esc(helperValues.description)}"></label><div class="helper-grid">${PRINT_FIELDS.map(helperField).join('')}</div><div id="helper-result" class="helper-result" aria-live="polite"></div><div class="action-bar"><p class="micro">Adds the known amounts to the planned costs below and adds one customer line. Blank fields stay unknown. Everything stays editable.</p><button id="helper-apply" class="primary" type="button">Add to quote</button></div></div></details>`;
+}
+// ---- Sliced file reading, free in both editions (SPEC "Batch 5"). Reads the file in this browser; fills only
+// "Filament per copy", "Print time per copy" and "and minutes", and only when asked.
+let slicer = null; // { result, plate, copies } or { error }
+function renderSlicerImport() {
+  return `<div id="slicer-drop" class="slicer-import"><div class="slicer-head"><button type="button" id="slicer-read">Read a sliced file <span aria-hidden="true">↑</span></button><p class="micro">or drop a .gcode or .3mf file here. It is read in this browser and not uploaded.</p><input id="slicer-file" data-slicer="file" type="file" accept="${ACCEPT}" hidden aria-label="Sliced file"></div><div id="slicer-result" class="slicer-result" aria-live="polite">${slicerResultHtml()}</div></div>`;
+}
+function slicerFigures() {
+  const plate = slicer.result.plates[slicer.plate];
+  try { return { plate, figures: perCopy(plate, slicer.copies), error: null }; }
+  catch (error) { return { plate, figures: null, error: error.message }; }
+}
+function slicerFiguresHtml() {
+  const { plate, figures, error } = slicerFigures();
+  return `${renderResult(slicer.result, plate, figures)}${error ? `<p class="helper-error" role="alert">${esc(error)}</p>` : ''}`;
+}
+function slicerResultHtml() {
+  if (!slicer) return '';
+  if (slicer.error) return `<p class="helper-error" role="alert">${esc(slicer.error)}</p>`;
+  const plates = slicer.result.plates;
+  const choose = plates.length > 1 ? `<label class="field" for="slicer-plate"><span>Plate</span><select id="slicer-plate" data-slicer="plate">${plates.map((p, i) => `<option value="${i}"${i === slicer.plate ? ' selected' : ''}>Plate ${esc(p.index ?? i + 1)}</option>`).join('')}</select></label>` : '';
+  const { figures } = slicerFigures();
+  return `<p class="micro slicer-file-name">${esc(slicer.result.name)}</p><div class="slicer-controls">${choose}<label class="field" for="slicer-copies"><span>Copies on this plate</span><input id="slicer-copies" data-slicer="copies" type="text" inputmode="numeric" autocomplete="off" maxlength="4" value="${esc(slicer.copies)}"></label><button type="button" id="slicer-use" class="primary"${figures ? '' : ' disabled'}>Use these figures</button></div><div id="slicer-figures">${slicerFiguresHtml()}</div>`;
+}
+function showSlicer() { const box = ui('slicer-result'); if (box) box.innerHTML = slicerResultHtml(); }
+async function readSlicer(file) {
+  if (!file) return;
+  try { slicer = { result: await readSlicerFile(file), plate: 0, copies: '1' }; }
+  catch (error) { slicer = { error: error instanceof SlicerFileError ? error.message : `The file could not be read. ${error.message}` }; }
+  showSlicer();
+}
+function slicerInput(event) {
+  const input = event.target;
+  if (input.dataset.slicer === 'file') { if (event.type === 'change') { const file = input.files[0]; input.value = ''; readSlicer(file); } return; }
+  if (!slicer?.result) return;
+  if (input.dataset.slicer === 'plate') { slicer.plate = Number(input.value) || 0; showSlicer(); ui('slicer-plate')?.focus(); return; }
+  if (input.dataset.slicer === 'copies') {
+    slicer.copies = input.value;
+    ui('slicer-figures').innerHTML = slicerFiguresHtml();
+    ui('slicer-use').disabled = !slicerFigures().figures;
+  }
+}
+function useSlicer() {
+  const { plate, figures } = slicerFigures();
+  if (!figures) return;
+  if (figures.grams !== null) setHelperValue('grams', figures.grams);
+  if (figures.timeMinutes !== null) { setHelperValue('hours', figures.hours); setHelperValue('minutes', figures.minutes); }
+  refreshHelper();
+  notice(figures.unknown.length ? `Filled from the file. ${leftAsTheyWere(plate, figures, true).join(' ')}` : 'Filament per copy and print time per copy filled from the file.');
 }
 function refreshHelper() {
   const box = ui('helper-result');
@@ -1023,6 +1437,7 @@ function readVisibleJob() {
 function commitVisible(event) {
   const input = event.target;
   if (!input.matches('input,textarea,select') || input.disabled) return;
+  if (input.dataset.slicer !== undefined) { slicerInput(event); return; }
   if (input.dataset.helper !== undefined) { if (event.type === 'input') { helperValues[input.dataset.helper] = input.value; refreshHelper(); } return; }
   if (input.dataset.profile !== undefined) { if (event.type === 'change') useProfile(input); return; }
   try {
@@ -1099,6 +1514,8 @@ const actions = {
   'export-backup': () => { if (!guardExport()) return; downloadText(exportWorkspace(jobs, settings), 'quote-actual-backup.json', 'application/json;charset=utf-8'); notice('Backup download started. Keep the downloaded file somewhere safe. The browser cannot verify that you saved it.'); },
   'export-csv': () => { if (feature() !== 'on') return openPro('csv'); if (guardExport()) downloadText(exportCsv(jobs), 'quote-actual-summary.csv', 'text/csv;charset=utf-8'); },
   'helper-apply': applyHelper,
+  'slicer-read': () => ui('slicer-file')?.click(),
+  'slicer-use': useSlicer,
   'save-printer': () => saveProfile('printer'),
   'save-filament': () => saveProfile('filament'),
   'save-labour': () => { if (feature() !== 'on') return openPro('profiles'); acceptSettings({ ...structuredClone(settings), labourRate: helperValues.labourRate ?? '' }); notice('Labour rate saved.'); },
@@ -1141,6 +1558,20 @@ document.addEventListener('click', event => {
   });
 });
 ui('editor').addEventListener('input', commitVisible);
+for (const type of ['dragenter', 'dragover']) ui('editor').addEventListener(type, event => {
+  const drop = event.target.closest?.('#slicer-drop');
+  if (!drop) return;
+  event.preventDefault();
+  drop.classList.add('drag-over');
+});
+ui('editor').addEventListener('dragleave', event => { const drop = event.target.closest?.('#slicer-drop'); if (drop && !drop.contains(event.relatedTarget)) drop.classList.remove('drag-over'); });
+ui('editor').addEventListener('drop', event => {
+  const drop = event.target.closest?.('#slicer-drop');
+  if (!drop) return;
+  event.preventDefault();
+  drop.classList.remove('drag-over');
+  readSlicer(event.dataTransfer?.files?.[0]);
+});
 ui('editor').addEventListener('toggle', event => { if (event.target.id === 'print-helper') helperOpen = event.target.open; }, true);
 ui('branding-panel')?.addEventListener('change', event => attempt(async () => {
   if (feature() !== 'on') return;
