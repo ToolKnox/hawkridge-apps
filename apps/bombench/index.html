@@ -1,0 +1,2494 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src about:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="BomBench: a parts list and cost planner for a build. Bought parts in whole packs with what you already have, printed parts costed per copy from grams and print time (read from your sliced G-code or 3MF), filament and print time for several builds, and a shopping list as PDF, CSV or Markdown. Runs in your browser.">
+  <title>BomBench — parts list and cost planner for a build · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+
+/* BomBench: light engineer look (paper background, sans text, mono labels, thin rectangular controls). */
+.bb { margin: 0; background: var(--bg, #f7f5f0); color: var(--text, #2a241f); font: 15px/1.55 var(--sans, system-ui, sans-serif); }
+.bb * { box-sizing: border-box; }
+.bb-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--border, #d4ccc0); background: var(--surface, #fffef9); }
+.bb-brand { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.bb-brand h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.3px; }
+.bb-header-right { display: flex; align-items: center; gap: 10px; }
+.bb-intro { max-width: 82ch; margin: 12px 20px; }
+.bb-main { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 16px 20px; padding: 0 20px 20px; align-items: start; }
+.bb-side { grid-row: span 5; display: grid; gap: 16px; min-width: 0; }
+.bb-main > section { grid-column: 2; min-width: 0; }
+.bb h2 { font-size: 1.15rem; margin: 0 0 8px; letter-spacing: -0.2px; }
+.bb .panel { border-top: 1px solid var(--border, #d4ccc0); padding-top: 10px; min-width: 0; }
+.bb .mono, .bb #edition { font-family: var(--mono, monospace); font-size: 0.78rem; letter-spacing: 0.06em; }
+.bb .micro { font-size: 0.82rem; color: var(--muted, #746b61); }
+.bb .tight { margin: 4px 0; }
+.bb fieldset { border: 1px solid var(--border, #d4ccc0); border-radius: var(--radius, 2px); background: var(--surface, #fffef9); margin: 0 0 10px; min-width: 0; padding: 8px 10px; }
+.bb legend { font-family: var(--mono, monospace); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted, #746b61); padding: 0 4px; max-width: 100%; overflow-wrap: anywhere; }
+.bb .field { display: grid; gap: 2px; margin: 0 0 8px; min-width: 0; }
+.bb .field > span { font-size: 0.82rem; color: var(--muted, #746b61); }
+.bb .field select, .bb .field input { min-width: 0; width: 100%; }
+.bb .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; }
+.bb .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+.bb .check { display: flex; gap: 6px; align-items: baseline; margin: 0 0 6px; }
+.bb input[type=text], .bb select { font: 14px var(--sans, system-ui, sans-serif); color: var(--text, #2a241f); background: #fff; border: 1px solid var(--border, #d4ccc0); border-radius: var(--radius, 2px); padding: 4px 6px; min-height: 32px; }
+.bb input[type=file] { font: 13px var(--sans, system-ui, sans-serif); max-width: 100%; min-width: 0; }
+.bb button { font: 12px var(--mono, monospace); border: 1px solid var(--accent, #3a5a7a); background: var(--surface, #fffef9); color: var(--accent, #3a5a7a); border-radius: var(--radius, 2px); padding: 6px 10px; min-height: 32px; cursor: pointer; }
+.bb button:hover:not(:disabled) { background: var(--accent-soft, #edf2f5); }
+.bb button:disabled { opacity: 0.4; cursor: default; }
+.bb button.quiet { border-color: var(--border, #d4ccc0); color: var(--text, #2a241f); }
+.bb button.small { min-height: 28px; padding: 3px 8px; }
+.bb .button-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
+.bb :focus-visible { outline: 2px solid var(--accent, #3a5a7a); outline-offset: 1px; }
+.bb .skip-link { position: absolute; left: -999px; }
+.bb .skip-link:focus { left: 8px; top: 8px; background: var(--surface, #fffef9); padding: 4px 8px; z-index: 5; }
+.bb a { color: var(--accent, #3a5a7a); }
+.bb [hidden] { display: none !important; }
+.bb .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.bb .warn { color: var(--red, #9b4034); }
+.bb .c-link a { font: 12px var(--mono, monospace); }
+
+/* filaments */
+.filaments { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.filaments li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr) auto; gap: 0 8px; align-items: end; border-bottom: 1px dashed var(--border, #d4ccc0); padding-bottom: 4px; }
+.filaments li .field { margin: 0; }
+.filaments li button { margin-bottom: 2px; }
+
+/* totals */
+.totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.total-card { border: 1px solid var(--border, #d4ccc0); background: var(--surface, #fffef9); padding: 8px 10px; display: grid; gap: 2px; min-width: 0; }
+.total-card .t-label { font: 11px var(--mono, monospace); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted, #746b61); }
+.total-card .t-value { font: 600 1.2rem var(--mono, monospace); overflow-wrap: anywhere; }
+.total-card .t-sub { font-size: 0.78rem; color: var(--muted, #746b61); }
+.totals-notes { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: #8a5d0f; }
+
+/* tables */
+.bb .table-wrap { overflow-x: auto; position: relative; }
+.bb-table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.bb-table th, .bb-table td { border-bottom: 1px solid var(--border, #d4ccc0); padding: 4px 6px; text-align: left; vertical-align: top; }
+.bb-table th { font: 11px var(--mono, monospace); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted, #746b61); white-space: nowrap; }
+.bb-table td { overflow-wrap: anywhere; }
+.bb-table td.num { font-family: var(--mono, monospace); font-size: 0.82rem; white-space: nowrap; text-align: right; }
+.bb-table td.act { white-space: nowrap; text-align: right; }
+.bb-table td.act button { margin-left: 3px; }
+.bb-table td.none { color: var(--muted, #746b61); }
+.bb-table .part-name { font-weight: 600; }
+.bb-table td:first-child { min-width: 150px; overflow-wrap: break-word; }
+.bb-table .sub { display: block; color: var(--muted, #746b61); font-size: 0.78rem; font-family: var(--sans, system-ui, sans-serif); white-space: normal; }
+.bb-table .link-slot a { display: inline-block; font: 11px var(--mono, monospace); margin-top: 2px; }
+.bb-table .unknown { color: #8a5d0f; }
+.bought .bb-table { min-width: 720px; }
+.printed .bb-table { min-width: 620px; }
+.filament-totals { font-size: 0.88rem; }
+
+.how-list { padding-left: 18px; font-size: 0.88rem; display: grid; gap: 6px; max-width: 90ch; }
+.keep-status { font-size: 0.85rem; margin: 4px 0; }
+.keep-status[data-state=saved] { color: var(--green, #35624f); }
+.keep-status[data-state=error] { color: var(--red, #9b4034); }
+.bb-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid var(--border, #d4ccc0); font-size: 0.85rem; }
+@media (max-width: 1100px) { .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .bb-main { grid-template-columns: minmax(0, 1fr); padding: 0 12px 16px; }
+  .bb-side { display: contents; }
+  .project { order: 1; } .summary { order: 2; } .add-bought { order: 3; } .bought { order: 4; } .add-printed { order: 5; } .printed { order: 6; } .costs { order: 7; } .files { order: 8; } .how { order: 9; }
+  .bb-main > section { grid-column: auto; }
+  .bb-intro { margin: 12px; }
+  .bb-header { padding: 10px 12px; }
+}
+@media (max-width: 480px) {
+  .bb .row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .filaments li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .totals { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body class="bb">
+  <a class="skip-link" href="#summary">Skip to the totals</a>
+  <header class="bb-header">
+    <div class="bb-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>BomBench</h1></div>
+    <div class="bb-header-right"><span id="edition" class="mono"></span></div>
+  </header>
+  <p class="bb-intro">The parts list for a build, with what it costs: bought parts counted in the packs they come in, minus what you already have, and printed parts costed per copy from their grams and print time. Read those from a sliced G-code or 3MF file instead of typing them. Plan one build or twenty. Everything stays in this browser.</p>
+  <main class="bb-main">
+    <div class="bb-side">
+      <section class="panel project" aria-labelledby="h-project">
+        <h2 id="h-project">Project</h2>
+        <label class="field" for="p-name"><span>Name</span><input id="p-name" type="text" maxlength="120" autocomplete="off" placeholder="e.g. Desk robot arm"></label>
+        <div class="row2">
+          <label class="field" for="p-builds"><span>Builds</span><input id="p-builds" type="text" inputmode="numeric" autocomplete="off" value="1"></label>
+          <label class="field" for="p-currency"><span>Currency</span><select id="p-currency"></select></label>
+        </div>
+        <p id="project-msg" class="micro tight" role="status" aria-live="polite"></p>
+        <div class="button-row"><button type="button" id="load-example" class="quiet">Load the example project</button><button type="button" id="new-project" class="quiet">Start a new project</button></div>
+      </section>
+
+      <section class="panel add-bought" aria-labelledby="h-bought-form">
+        <h2 id="h-bought-form">Add a bought part</h2>
+        <fieldset class="group catalogue"><legend>From the parts list</legend>
+          <div class="row2">
+            <label class="field" for="c-category"><span>Kind</span><select id="c-category"></select></label>
+            <label class="field" for="c-qty"><span>Quantity per build</span><input id="c-qty" type="text" inputmode="numeric" autocomplete="off" value="1"></label>
+          </div>
+          <label class="field" for="c-part"><span>Part</span><select id="c-part"></select></label>
+          <p id="c-info" class="micro tight"></p>
+          <div class="button-row"><button type="button" id="add-catalogue">Add to the list</button><span id="c-link" class="c-link"></span></div>
+          <p class="micro tight">Parts we use in our own builds, with a link to the listing we checked. You enter the price you pay. <span id="affiliate-note"></span></p>
+        </fieldset>
+        <fieldset class="group" id="bought-form"><legend id="bought-legend">Your own part</legend>
+          <label class="field" for="b-name"><span>Part</span><input id="b-name" type="text" maxlength="120" autocomplete="off" placeholder="e.g. 608ZZ bearing"></label>
+          <div class="row3">
+            <label class="field" for="b-qty"><span>Per build</span><input id="b-qty" type="text" inputmode="numeric" autocomplete="off" value="1"></label>
+            <label class="field" for="b-pack"><span>Pieces per pack</span><input id="b-pack" type="text" inputmode="numeric" autocomplete="off" placeholder="1"></label>
+            <label class="field" for="b-price"><span>Pack price</span><input id="b-price" type="text" inputmode="decimal" autocomplete="off" placeholder="unknown"></label>
+          </div>
+          <div class="row2">
+            <label class="field" for="b-have"><span>Already have</span><input id="b-have" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+            <label class="field" for="b-source"><span>Where from (optional)</span><input id="b-source" type="text" maxlength="120" autocomplete="off" placeholder="shop, drawer, order no."></label>
+          </div>
+          <div class="button-row"><button type="button" id="add-bought">Add part</button><button type="button" id="cancel-bought" class="quiet" hidden>Cancel</button></div>
+          <p id="bought-msg" class="micro" role="status" aria-live="polite"></p>
+        </fieldset>
+      </section>
+
+      <section class="panel add-printed" aria-labelledby="h-printed-form">
+        <h2 id="h-printed-form">Add a printed part</h2>
+        <fieldset class="group" id="printed-form"><legend id="printed-legend">Printed part</legend>
+          <label class="field" for="r-file"><span>Read a sliced file (G-code or 3MF)</span><input id="r-file" type="file" accept=".gcode,.gco,.g,.3mf,.bgcode"></label>
+          <div class="plate-row" id="r-plate-row" hidden>
+            <label class="field" for="r-plate"><span>Plate</span><select id="r-plate"></select></label>
+            <label class="field" for="r-copies"><span>Copies on that plate</span><input id="r-copies" type="text" inputmode="numeric" autocomplete="off" value="1"></label>
+          </div>
+          <p id="file-msg" class="micro tight" role="status" aria-live="polite"></p>
+          <div class="row2">
+            <label class="field" for="r-name"><span>Part</span><input id="r-name" type="text" maxlength="120" autocomplete="off" placeholder="e.g. Base plate"></label>
+            <label class="field" for="r-qty"><span>Copies per build</span><input id="r-qty" type="text" inputmode="numeric" autocomplete="off" value="1"></label>
+          </div>
+          <div class="row3">
+            <label class="field" for="r-grams"><span>Grams per copy</span><input id="r-grams" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label class="field" for="r-hours"><span>Hours per copy</span><input id="r-hours" type="text" inputmode="numeric" autocomplete="off"></label>
+            <label class="field" for="r-minutes"><span>and minutes</span><input id="r-minutes" type="text" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <div class="row2">
+            <label class="field" for="r-filament"><span>Filament</span><select id="r-filament"></select></label>
+            <label class="field" for="r-post"><span>Finishing min per copy</span><input id="r-post" type="text" inputmode="numeric" autocomplete="off" placeholder="optional"></label>
+          </div>
+          <label class="field" for="r-note"><span>Note (optional)</span><input id="r-note" type="text" maxlength="200" autocomplete="off" placeholder="e.g. 0.2 mm layers, print on its side"></label>
+          <div class="button-row"><button type="button" id="add-printed">Add printed part</button><button type="button" id="cancel-printed" class="quiet" hidden>Cancel</button></div>
+          <p id="printed-msg" class="micro" role="status" aria-live="polite"></p>
+        </fieldset>
+      </section>
+
+      <section class="panel costs" aria-labelledby="h-costs">
+        <h2 id="h-costs">Filament and print rates</h2>
+        <fieldset class="group"><legend>Filaments</legend>
+          <ul id="filaments" class="filaments"></ul>
+          <div class="button-row"><button type="button" id="add-filament" class="quiet">Add a filament</button></div>
+          <p id="filament-msg" class="micro tight" role="status" aria-live="polite"></p>
+        </fieldset>
+        <fieldset class="group"><legend>Rates (leave blank to leave out)</legend>
+          <div class="row2">
+            <label class="field" for="rate-machine"><span>Machine rate per hour</span><input id="rate-machine" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label class="field" for="rate-watts"><span>Average power draw (W)</span><input id="rate-watts" type="text" inputmode="numeric" autocomplete="off"></label>
+            <label class="field" for="rate-kwh"><span>Electricity per kWh</span><input id="rate-kwh" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label class="field" for="rate-reserve"><span>Failure reserve (%)</span><input id="rate-reserve" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label class="field" for="rate-labour"><span>Labour per hour</span><input id="rate-labour" type="text" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <p class="micro tight">Machine rate: wear and upkeep per printing hour, without power or labour. Power draw: the average while printing, not the power supply's rating. A blank figure is left out of the cost and named under the totals; it is never taken as zero.</p>
+          <p id="rates-msg" class="micro tight" role="status" aria-live="polite"></p>
+        </fieldset>
+      </section>
+    </div>
+
+    <section id="summary" class="panel summary" aria-labelledby="h-summary" tabindex="-1">
+      <h2 id="h-summary">Totals</h2>
+      <div id="totals" class="totals"></div>
+      <ul id="totals-notes" class="totals-notes"></ul>
+    </section>
+
+    <section class="panel bought" aria-labelledby="h-bought">
+      <h2 id="h-bought">Bought parts</h2>
+      <div class="table-wrap"><table id="bought-table" class="bb-table"><caption class="sr-only">Bought parts with packs to buy and cost</caption><thead><tr><th scope="col">Part</th><th scope="col">Qty</th><th scope="col">Need</th><th scope="col">Have</th><th scope="col">Packs</th><th scope="col">Pack price</th><th scope="col">Cost/build</th><th scope="col">Spend</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody></tbody></table></div>
+      <p id="bought-affiliate" class="micro tight" hidden></p>
+    </section>
+
+    <section class="panel printed" aria-labelledby="h-printed">
+      <h2 id="h-printed">Printed parts</h2>
+      <div class="table-wrap"><table id="printed-table" class="bb-table"><caption class="sr-only">Printed parts with filament, print time and cost</caption><thead><tr><th scope="col">Part</th><th scope="col">Copies</th><th scope="col">Filament</th><th scope="col">Each</th><th scope="col">Cost each</th><th scope="col">Cost/build</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody></tbody></table></div>
+      <div id="filament-totals" class="filament-totals"></div>
+    </section>
+
+    <section class="panel files" aria-labelledby="h-files">
+      <h2 id="h-files">Your data</h2>
+      <label class="check" for="keep"><input id="keep" type="checkbox"> Keep the project in this browser</label>
+      <p id="keep-status" class="keep-status" role="status" aria-live="polite" data-state="memory"></p>
+      <div class="button-row"><button type="button" id="dl-damaged" class="quiet" hidden>Download the damaged copy</button><button type="button" id="forget" class="quiet" hidden>Forget the copy in this browser</button></div>
+      <p class="micro tight">The copy in this browser is not a backup: clearing browser data removes it. Save the project file now and then; you can open it again here.</p>
+      <div class="button-row">
+        <button type="button" id="dl-project">Save project (JSON)</button>
+        <button type="button" id="open-project" class="quiet">Open a project file</button>
+        <input type="file" id="open-file" accept="application/json,.json" hidden aria-label="Project file">
+      </div>
+      <div class="button-row">
+        <button type="button" id="dl-pdf">Shopping list (PDF)</button>
+        <button type="button" id="dl-csv">Parts list (CSV)</button>
+        <button type="button" id="dl-md">Parts list (Markdown)</button>
+      </div>
+      <p class="micro tight">The Markdown list has quantities, parts and print figures, without prices or links: ready for a model page or a README.</p>
+      <p id="files-msg" class="micro" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel how" aria-labelledby="h-how">
+      <h2 id="h-how">How it counts</h2>
+      <ul class="how-list">
+        <li><strong>Packs.</strong> For every bought part: pieces per build × builds, minus what you already have, rounded up to whole packs. The spend is those packs at the pack price; a part's cost per build is its share of the pack price (quantity × pack price ÷ pieces per pack).</li>
+        <li><strong>Printed parts.</strong> Each copy is costed the way Quote vs Actual does it: filament (grams × price per kg), machine (print time × rate), power (power draw × print time × price per kWh), finishing (minutes × labour rate) and the failure reserve (a share of filament, machine and power). Each part of the cost is rounded to the cent once per copy.</li>
+        <li><strong>Unknown is not zero.</strong> A price or rate left blank is not counted, and the totals say what is missing. Enter 0 where something really costs nothing.</li>
+        <li><strong>Sliced files.</strong> Grams and print time come from the comments your slicer writes (PrusaSlicer, OrcaSlicer, Bambu Studio, Cura; G-code or sliced 3MF). With several copies on a plate, the plate's figures are divided by the copies.</li>
+        <li><strong>The parts list.</strong> Links go to listings already checked for our own Maker builds. Listings change: check the pack size and the price before you order. Clones of a board can differ from the original.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="bb-footer"><span>BomBench · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"bombench","edition":"free"});
+const VERSION = '0.3.0';
+const STORAGE_KEY = 'workshop.quote-actual.v1';
+const COSTS = Object.freeze([
+  { key: 'material', label: 'Material', help: 'Total material, including supports, purge and actual reprints.' },
+  { key: 'machine', label: 'Machine wear', help: 'Allocated machine wear and maintenance. Exclude electricity and labour.' },
+  { key: 'electricity', label: 'Electricity', help: 'Power cost for all production attempts.' },
+  { key: 'labour', label: 'Hands-on labour', help: 'Your allocated time cost: setup, finishing, packing and rework.' },
+  { key: 'delivery', label: 'Packing & shipping', help: 'Packaging and delivery costs you cover.' },
+  { key: 'fees', label: 'Selling fees', help: 'Actual channel and payment fees. No tax or fee schedule is assumed.' }
+]);
+const wKeys = COSTS.map(c => c.key);
+const wPlanKeys = [...wKeys, 'reserve'];
+const wMaxBytes = 1024 * 1024;
+const wMaxTotal = 1_000_000_000;
+const wFail = message => { throw new Error(message); };
+const wClone = value => structuredClone(value);
+const wBytes = value => new TextEncoder().encode(value).length;
+function wExact(obj, keys, label) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) wFail(`${label}: expected an object.`);
+  if (Object.keys(obj).some(k => !keys.includes(k)) || keys.some(k => !Object.hasOwn(obj, k))) wFail(`${label}: missing or unexpected field.`);
+}
+function wText(value, max, label) {
+  if (typeof value !== 'string' || value.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value)) wFail(`${label}: invalid text or length limit exceeded.`);
+}
+function wId(value) { if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(value)) wFail('Invalid identifier.'); }
+function wTime(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString() !== value) wFail('Expected a valid ISO timestamp.');
+}
+function wCanonical(value) {
+  if (Array.isArray(value)) return value.map(wCanonical);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(k => [k, wCanonical(value[k])]));
+  return value;
+}
+function parseMoney(value, allowBlank = false) {
+  if (typeof value !== 'string' || value.length > 32) wFail('Money amount must be decimal text.');
+  const trimmed = value.trim();
+  if (trimmed === '' && allowBlank) return null;
+  if (!/^\d{1,8}(?:[.,]\d{1,2})?$/.test(trimmed)) wFail('Enter a non-negative amount with at most two decimal places.');
+  const [whole, fraction = ''] = trimmed.replace(',', '.').split('.');
+  const result = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  if (!Number.isSafeInteger(result) || result > 1_000_000_000) wFail('Money amount exceeds the 10,000,000.00 limit.');
+  return result;
+}
+function amount(cents) {
+  if (cents === null) return '';
+  if (!Number.isSafeInteger(cents)) wFail('Invalid amount in cents.');
+  const magnitude = Math.abs(cents);
+  return `${cents < 0 ? '-' : ''}${Math.floor(magnitude / 100)}.${String(magnitude % 100).padStart(2, '0')}`;
+}
+const wSum = values => values.some(v => v === null) ? null : values.reduce((s,v) => s + v, 0);
+const wDifference = (a,b) => a === null || b === null ? null : a - b;
+function wEstimate(estimate, complete) {
+  wExact(estimate, ['business','reference','customer','title','currency','items','costs','publicNote'], 'Quote');
+  for (const key of ['business','reference','customer','title']) wText(estimate[key], key === 'reference' ? 120 : 200, key);
+  wText(estimate.publicNote, 4000, 'Public quote note');
+  if (!['SEK','EUR','USD','GBP'].includes(estimate.currency)) wFail('Choose SEK, EUR, USD or GBP.');
+  if (complete && !estimate.reference.trim()) wFail('A quote reference is required.');
+  if (!Array.isArray(estimate.items) || estimate.items.length < 1 || estimate.items.length > 100) wFail('A quote needs 1–100 line items.');
+  const seen = new Set();
+  const lineTotals = Array.from(estimate.items, item => {
+    wExact(item, ['id','description','quantity','unitPrice'], 'Quote item'); wId(item.id);
+    if (seen.has(item.id)) wFail('Line item identifiers must be unique.'); seen.add(item.id);
+    wText(item.description, 300, 'Item description');
+    if (complete && !item.description.trim()) wFail('Every quoted item needs a description.');
+    if (typeof item.quantity !== 'string' || !/^\d{1,4}$/.test(item.quantity) || Number(item.quantity) < 1) wFail('Item quantity must be a whole number from 1 to 9999.');
+    const price = parseMoney(item.unitPrice, !complete);
+    return price === null ? null : price * Number(item.quantity);
+  });
+  if (lineTotals.filter(x => x !== null).reduce((s,v) => s + v, 0) > wMaxTotal) wFail('Quote total exceeds the supported limit.');
+  wExact(estimate.costs, wPlanKeys, 'Planned costs');
+  for (const key of wPlanKeys) {
+    if (complete && estimate.costs[key] === '') wFail(`Complete planned ${key}, using 0 only when known.`);
+    parseMoney(estimate.costs[key], !complete);
+  }
+}
+function wActual(actual) {
+  wExact(actual, ['revenue','costs','notes'], 'Actuals');
+  parseMoney(actual.revenue, true); wText(actual.notes,4000,'Internal notes');
+  wExact(actual.costs,wKeys,'Actual costs');
+  for (const key of wKeys) parseMoney(actual.costs[key],true);
+}
+function wMissing(actual) { return ['revenue',...wKeys].filter(k => parseMoney(k === 'revenue' ? actual.revenue : actual.costs[k],true) === null); }
+function createJob(id) {
+  wId(id);
+  return { id, status:'draft', estimate:{business:'',reference:'',customer:'',title:'',currency:'SEK',items:[{id:'line-1',description:'',quantity:'1',unitPrice:''}],costs:Object.fromEntries(wPlanKeys.map(k=>[k,''])),publicNote:''},snapshot:null,actual:{revenue:'',costs:Object.fromEntries(wKeys.map(k=>[k,''])),notes:''},closedAt:null };
+}
+function validateJob(job) {
+  wExact(job,['id','status','estimate','snapshot','actual','closedAt'],'Job'); wId(job.id);
+  if (!['draft','quoted','closed'].includes(job.status)) wFail('Invalid job status.');
+  wEstimate(job.estimate, job.status !== 'draft'); wActual(job.actual);
+  if (job.status === 'draft') {
+    if (job.snapshot !== null || job.closedAt !== null) wFail('Draft cannot have a locked snapshot or closure.');
+    if (job.actual.revenue !== '' || job.actual.notes !== '' || Object.values(job.actual.costs).some(v => v !== '')) wFail('Lock the quote before recording actuals.');
+  } else {
+    wExact(job.snapshot,['at','estimate'],'Snapshot'); wTime(job.snapshot.at); wEstimate(job.snapshot.estimate,true);
+    if (JSON.stringify(wCanonical(job.snapshot.estimate)) !== JSON.stringify(wCanonical(job.estimate))) wFail('Locked quote must match its original snapshot.');
+    if (job.status === 'closed') {
+      wTime(job.closedAt); if (job.closedAt < job.snapshot.at) wFail('Closure cannot predate the quote.');
+      if (wMissing(job.actual).length) wFail('Complete every actual amount before closing.');
+    } else if (job.closedAt !== null) wFail('Open quoted job cannot have a closure timestamp.');
+  }
+  return wClone(job);
+}
+function updateEstimate(job, estimate) {
+  const copy=validateJob(job); if (copy.status !== 'draft') wFail('The quote is locked. Duplicate it to make a new draft.');
+  copy.estimate=wClone(estimate); return validateJob(copy);
+}
+function lockQuote(job, at) {
+  const copy=validateJob(job); if(copy.status !== 'draft') wFail('Only a draft can be locked.');
+  wTime(at); wEstimate(copy.estimate,true);copy.status='quoted';copy.snapshot={at,estimate:wClone(copy.estimate)};return validateJob(copy);
+}
+function updateActual(job, actual) {
+  const copy=validateJob(job);if(copy.status !== 'quoted') wFail('Lock the quote first, or reopen this closed job to change actuals.');
+  copy.actual=wClone(actual);return validateJob(copy);
+}
+function closeJob(job, at) {
+  const copy=validateJob(job);if(copy.status !== 'quoted') wFail('Only an open quoted job can be closed.');
+  if(wMissing(copy.actual).length) wFail(`Complete actual amounts: ${wMissing(copy.actual).join(', ')}. Unknown is not zero.`);
+  wTime(at);copy.status='closed';copy.closedAt=at;return validateJob(copy);
+}
+function reopenJob(job) {
+  const copy=validateJob(job);if(copy.status !== 'closed') wFail('Only a closed job can be reopened.');
+  copy.status='quoted';copy.closedAt=null;return validateJob(copy);
+}
+function duplicateJob(job,id) {
+  const source=validateJob(job), result=createJob(id);result.estimate=wClone(source.estimate);result.estimate.reference='';return validateJob(result);
+}
+function calculate(input) {
+  const job=validateJob(input), estimate=job.estimate, actual=job.actual;
+  const quotedRevenue=wSum(estimate.items.map(item=>{const price=parseMoney(item.unitPrice,true);return price===null?null:price*Number(item.quantity);}));
+  const plannedCost=wSum(wPlanKeys.map(k=>parseMoney(estimate.costs[k],true)));
+  const actualRevenue=parseMoney(actual.revenue,true),actualCost=wSum(wKeys.map(k=>parseMoney(actual.costs[k],true)));
+  const plannedContribution=wDifference(quotedRevenue,plannedCost),actualContribution=wDifference(actualRevenue,actualCost);
+  let actualMarginBps=null;
+  if(actualRevenue !== null && actualRevenue > 0 && actualContribution !== null) {
+    const magnitude=BigInt(Math.abs(actualContribution))*10000n, denominator=BigInt(actualRevenue);
+    const rounded=(magnitude*2n+denominator)/(denominator*2n);
+    actualMarginBps=Number(rounded)*(actualContribution<0?-1:1);
+  }
+  return {quotedRevenue,plannedCost,plannedContribution,actualRevenue,actualCost,actualContribution,costVariance:wDifference(actualCost,plannedCost),revenueVariance:wDifference(actualRevenue,quotedRevenue),contributionVariance:wDifference(actualContribution,plannedContribution),actualMarginBps,missingActuals:wMissing(actual),categoryVariances:Object.fromEntries(wPlanKeys.map(k=>[k,wDifference(k==='reserve'?0:parseMoney(actual.costs[k],true),parseMoney(estimate.costs[k],true))]))};
+}
+function wJobs(jobs) {
+  if(!Array.isArray(jobs)||jobs.length>100)wFail('A workspace may contain at most 100 jobs.');
+  const seen=new Set();return Array.from(jobs,job=>{const copy=validateJob(job);if(seen.has(copy.id))wFail('Duplicate job identifier.');seen.add(copy.id);return copy;});
+}
+function exportBackup(jobs) {
+  const result=JSON.stringify({format:'workshop-quote-actual',version:1,jobs:wJobs(jobs)});
+  if(wBytes(result)>wMaxBytes)wFail('Backup exceeds the 1 MiB limit.');return result;
+}
+function importBackup(value) {
+  if(typeof value!=='string'||wBytes(value)>wMaxBytes)wFail('Backup exceeds the 1 MiB limit.');
+  let data;try{data=JSON.parse(value);}catch{wFail('Invalid JSON backup.');}
+  wExact(data,['format','version','jobs'],'Backup');
+  if(data.format!=='workshop-quote-actual'||data.version!==1)wFail('Unsupported backup format or version.');return wJobs(data.jobs);
+}
+const wEscape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wDisplay = value => value === null ? 'Not entered' : amount(value);
+function exportCsv(jobs) {
+  const csvCell=value=>`"${String(value).replace(/"/g,'""')}"`;
+  const safeText=value=>/^[\s]*[=+@-]/.test(value)||/^[\t\r\n]/.test(value)?`'${value}`:value;
+  const rows=[['Reference','Title','Currency','Status','Quoted revenue','Planned cost','Planned contribution','Actual revenue','Actual cost','Actual contribution','Contribution change','Actual margin percent']];
+  for(const j of wJobs(jobs)) {const r=calculate(j);rows.push([safeText(j.estimate.reference),safeText(j.estimate.title),j.estimate.currency,j.status,...['quotedRevenue','plannedCost','plannedContribution','actualRevenue','actualCost','actualContribution','contributionVariance'].map(k=>amount(r[k])),r.actualMarginBps===null?'':amount(r.actualMarginBps)]);}
+  return rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+function renderReport(input,kind) {
+  const job=validateJob(input);if(!job.snapshot)wFail('Lock a complete quote before exporting a report.');
+  if(!['quote','internal'].includes(kind))wFail('Unknown report type.');
+  const q=job.snapshot.estimate,r=calculate(job),e=wEscape;
+  const head=`<p class="eyebrow">${kind==='quote'?'Customer quote':'Internal job comparison'} · ${e(q.currency)}</p><h1>${e(q.title||'Job quote')}</h1><p>${e(q.business)}</p><dl><dt>Reference</dt><dd>${e(q.reference)}</dd><dt>Customer</dt><dd>${e(q.customer||'Not specified')}</dd><dt>Quote locked (UTC)</dt><dd>${e(job.snapshot.at)}</dd></dl>`;
+  let body;
+  if(kind==='quote') {
+    body=`<table><thead><tr><th>Description</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${q.items.map(item=>`<tr><td>${e(item.description)}</td><td>${e(item.quantity)}</td><td>${amount(parseMoney(item.unitPrice))}</td><td>${amount(parseMoney(item.unitPrice)*Number(item.quantity))}</td></tr>`).join('')}</tbody></table><h2>Quote total: ${amount(r.quotedRevenue)} ${e(q.currency)}</h2><p class="pre">${e(q.publicNote)}</p><footer>Amounts exclude tax; no tax calculation is included. This is a quote, not a tax invoice.</footer>`;
+  } else {
+    const moneyRows=[['Revenue',r.quotedRevenue,r.actualRevenue,r.revenueVariance],...wPlanKeys.map(key=>[COSTS.find(c=>c.key===key)?.label||'Failure reserve (planned only)',parseMoney(q.costs[key]),key==='reserve'?0:parseMoney(job.actual.costs[key],true),r.categoryVariances[key]]),['Entered costs',r.plannedCost,r.actualCost,r.costVariance],['Contribution after entered costs',r.plannedContribution,r.actualContribution,r.contributionVariance]];
+    body=`<p>Status: ${e(job.status)}${job.closedAt?` · Closed (UTC): ${e(job.closedAt)}`:''}</p><table><thead><tr><th>Category</th><th>Quote</th><th>Actual</th><th>Actual − quote</th></tr></thead><tbody>${moneyRows.map(row=>`<tr><th>${e(row[0])}</th>${row.slice(1).map(v=>`<td>${wDisplay(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><p>Actual contribution margin: ${r.actualMarginBps===null?(r.actualRevenue===0?'Undefined (zero revenue)':'Not entered'):amount(r.actualMarginBps)+'%'}</p><h2>Internal notes</h2><p class="pre">${e(job.actual.notes||'No internal notes.')}</p><footer>Not business net profit or take-home pay. Calculations cover entered costs, including allocated labour and wear. Unknown values remain unknown. Actual reprints belong in actual categories, not in an extra failure reserve. No tax calculation or currency conversion. Keep original source records separately.</footer>`;
+  }
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>${e(q.reference)} — ${kind==='quote'?'quote':'internal comparison'}</title><style>*{box-sizing:border-box}body{font:15px/1.55 system-ui,sans-serif;color:#2a241f;background:#fff;margin:0}main{max-width:900px;padding:36px;margin:auto}h1{font-size:30px;line-height:1.2;overflow-wrap:anywhere}h2{font-size:19px}p,dd,td,th{overflow-wrap:anywhere}.eyebrow{font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:#3a5a7a}dl{display:grid;grid-template-columns:150px 1fr;gap:6px}dd{margin:0}table{width:100%;border-collapse:collapse;table-layout:fixed;margin:24px 0}th,td{border-bottom:1px solid #d4ccc0;padding:10px 8px;text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left;width:40%}thead{display:table-header-group}tr{break-inside:avoid}.pre{white-space:pre-wrap}footer{border-top:2px solid #3a5a7a;margin-top:28px;padding-top:16px;font-size:12px;color:#5b554e}@media(max-width:500px){main{padding:18px}th,td{padding:8px 4px;font-size:12px}dl{grid-template-columns:110px 1fr}}@media print{main{padding:0;max-width:none}@page{size:A4;margin:16mm}}</style></head><body><main>${head}${body}</main></body></html>`;
+}
+function saveDevice(storage,jobs,optedIn=false) {
+  if(optedIn!==true)return {ok:false,message:'Memory only — download a backup before closing.'};
+  let data;
+  try{data=exportBackup(jobs);}catch(error){return {ok:false,message:`Workspace cannot be saved: ${error.message} Correct the data or reduce its size before saving.`};}
+  try{storage.setItem(STORAGE_KEY,data);if(storage.getItem(STORAGE_KEY)!==data)wFail('Storage readback failed.');return {ok:true,message:'Saved on this device. Keep a downloaded backup too.'};}
+  catch{return {ok:false,message:'Device save failed or storage is blocked/full. Jobs remain in memory; download a backup now.'};}
+}
+function loadDevice(storage) {
+  try{const raw=storage.getItem(STORAGE_KEY);if(raw===null)return {ok:true,jobs:[],message:'No device copy. Memory only until you enable saving.'};return {ok:true,jobs:importBackup(raw),message:'Device copy restored. Keep a downloaded backup too.'};}
+  catch{return {ok:false,jobs:[],message:'Device copy is corrupt or storage is blocked. It has not been overwritten. Restore a trusted backup or explicitly forget the device copy.'};}
+}
+function clearDevice(storage,confirmed=false) {
+  if(confirmed!==true)return {ok:false,message:'Device copy kept.'};
+  try{storage.removeItem(STORAGE_KEY);if(storage.getItem(STORAGE_KEY)!==null)wFail('Removal not confirmed.');return {ok:true,message:'Device copy removed. Current jobs remain in memory; download a backup before closing.'};}
+  catch{return {ok:false,message:'Could not remove the device copy. Check browser storage permissions.'};}
+}
+
+
+const PRINT_FIELDS = Object.freeze([
+  { key: 'copies', label: 'Copies', unit: 'pcs', decimals: 0, min: 1, max: 9999, required: true, help: 'How many identical parts the customer gets.' },
+  { key: 'grams', label: 'Filament per copy', unit: 'g', decimals: 2, max: 100000, help: 'From the slicer, including supports and purge.' },
+  { key: 'pricePerKg', label: 'Filament price', unit: 'per kg', decimals: 2, max: 100000, money: true, help: 'What a 1 kg spool costs you.' },
+  { key: 'hours', label: 'Print time per copy', unit: 'h', decimals: 0, max: 9999, help: 'Hours part of the slicer estimate.' },
+  { key: 'minutes', label: 'and minutes', unit: 'min', decimals: 0, max: 59, help: '0–59.' },
+  { key: 'machineRate', label: 'Machine rate', unit: 'per hour', decimals: 2, max: 100000, money: true, help: 'Wear and maintenance per printing hour. Exclude power and labour.' },
+  { key: 'watts', label: 'Average power draw', unit: 'W', decimals: 0, max: 10000, help: 'Average while printing, not the PSU rating.' },
+  { key: 'kwhPrice', label: 'Electricity price', unit: 'per kWh', decimals: 4, max: 100, help: 'Up to four decimals.' },
+  { key: 'postMinutes', label: 'Post-processing per copy', unit: 'min', decimals: 0, max: 100000, help: 'Support removal, sanding, packing.' },
+  { key: 'labourRate', label: 'Labour rate', unit: 'per hour', decimals: 2, max: 100000, money: true, help: 'Your own time.' },
+  { key: 'reservePercent', label: 'Failure reserve', unit: '%', decimals: 2, max: 100, help: 'Share of material, machine and power held back for failed prints.' },
+  { key: 'markupPercent', label: 'Markup (optional)', unit: '%', decimals: 2, max: 1000, help: 'Leave blank to set the unit price yourself.' }
+]);
+const PRINT_COMPONENTS = Object.freeze(['material', 'machine', 'electricity', 'labour', 'reserve']);
+
+const p3Fail = message => { throw new Error(message); };
+const p3Pow = decimals => 10n ** BigInt(decimals);
+
+function parseDecimal(text, decimals, max, label = 'Value') {
+  if (typeof text !== 'string' || text.length > 32) p3Fail(`${label}: enter a number.`);
+  const trimmed = text.trim();
+  if (trimmed === '') return null;
+  const pattern = decimals === 0 ? /^\d{1,9}$/ : new RegExp(`^\\d{1,9}(?:[.,]\\d{1,${decimals}})?$`);
+  if (!pattern.test(trimmed)) p3Fail(decimals === 0 ? `${label}: enter a whole number.` : `${label}: enter a non-negative number with at most ${decimals} decimals.`);
+  const [whole, fraction = ''] = trimmed.replace(',', '.').split('.');
+  const scaled = BigInt(whole) * p3Pow(decimals) + BigInt(fraction.padEnd(decimals, '0') || '0');
+  if (scaled > BigInt(max) * p3Pow(decimals)) p3Fail(`${label}: maximum is ${max}.`);
+  return scaled;
+}
+
+const p3Round = (num, den) => Number((num * 2n + den) / (den * 2n));
+
+function p3Read(input) {
+  if (!input || typeof input !== 'object') p3Fail('Missing helper input.');
+  const values = {};
+  for (const f of PRINT_FIELDS) {
+    const raw = input[f.key] ?? '';
+    values[f.key] = parseDecimal(raw, f.decimals, f.max, f.label);
+    if (f.required && values[f.key] === null) p3Fail(`${f.label} is required.`);
+    if (f.min !== undefined && values[f.key] !== null && values[f.key] < BigInt(f.min)) p3Fail(`${f.label}: minimum is ${f.min}.`);
+  }
+  if (values.minutes !== null && values.hours === null) values.hours = 0n;
+  if (values.hours !== null && values.minutes === null) values.minutes = 0n;
+  return values;
+}
+
+function computePrintCost(input) {
+  const v = p3Read(input);
+  const known = (...keys) => keys.every(k => v[k] !== null);
+  const printMinutes = known('hours') ? v.hours * 60n + v.minutes : null;
+  const per = {};
+  per.material = known('grams', 'pricePerKg') ? p3Round(v.grams * v.pricePerKg, 100n * 1000n) : null;
+  per.machine = printMinutes !== null && known('machineRate') ? p3Round(printMinutes * v.machineRate, 60n) : null;
+  per.electricity = printMinutes !== null && known('watts', 'kwhPrice') ? p3Round(v.watts * printMinutes * v.kwhPrice, 60n * 1000n * 100n) : null;
+  per.labour = known('postMinutes', 'labourRate') ? p3Round(v.postMinutes * v.labourRate, 60n) : null;
+  const reserveBase = [per.material, per.machine, per.electricity];
+  per.reserve = known('reservePercent') && reserveBase.every(x => x !== null)
+    ? p3Round(BigInt(reserveBase.reduce((s, x) => s + x, 0)) * v.reservePercent, 100n * 100n) : null;
+  per.cost = PRINT_COMPONENTS.every(k => per[k] !== null) ? PRINT_COMPONENTS.reduce((s, k) => s + per[k], 0) : null;
+  per.price = per.cost !== null && known('markupPercent') ? p3Round(BigInt(per.cost) * (10000n + v.markupPercent), 10000n) : null;
+  const copies = Number(v.copies);
+  const total = Object.fromEntries(Object.entries(per).map(([k, x]) => [k, x === null ? null : x * copies]));
+  for (const [k, x] of Object.entries(total)) if (x !== null && x > 1_000_000_000) p3Fail(`The ${k} total exceeds the 10,000,000.00 limit.`);
+  return { copies, perCopy: per, total, missing: PRINT_COMPONENTS.filter(k => per[k] === null) };
+}
+
+function applyToEstimate(estimate, result, description, lineId) {
+  const next = structuredClone(estimate);
+  for (const key of PRINT_COMPONENTS) {
+    const add = result.total[key];
+    if (add === null) continue;
+    const existing = parseMoney(next.costs[key], true);
+    next.costs[key] = amount((existing ?? 0) + add);
+  }
+  const line = {
+    id: lineId,
+    description: String(description ?? '').trim() || '3D printed part',
+    quantity: String(result.copies),
+    unitPrice: result.perCopy.price === null ? '' : amount(result.perCopy.price)
+  };
+  const blankFirst = next.items.length === 1 && !next.items[0].description.trim() && !next.items[0].unitPrice.trim();
+  if (blankFirst) next.items = [{ ...line, id: next.items[0].id }];
+  else {
+    if (next.items.length >= 100) p3Fail('A quote can hold at most 100 line items.');
+    next.items.push(line);
+  }
+  return next;
+}
+
+
+const READ_LIMIT = 512 * 1024;
+const INFLATE_LIMIT = 1024 * 1024;
+const ACCEPT = '.gcode,.gco,.g,.3mf,.bgcode';
+const ZIP_TAIL = 22 + 65535;
+const CD_LIMIT = 4 * 1024 * 1024;
+const SLICE_INFO = 'Metadata/slice_info.config';
+
+class SlicerFileError extends Error {
+  constructor(code, message) { super(message); this.code = code; }
+}
+const refuse = (code, message) => { throw new SlicerFileError(code, message); };
+
+const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const NUM = '(\\d{1,9}(?:\\.\\d{1,9})?)';
+function scaled(text, decimals) {
+  const m = /^(\d{1,9})(?:\.(\d{1,9}))?$/.exec(String(text).trim());
+  if (!m) return null;
+  const frac = (m[2] || '').padEnd(decimals + 1, '0');
+  const value = Number(m[1]) * 10 ** decimals + Number(frac.slice(0, decimals) || 0);
+  return value + (Number(frac[decimals]) >= 5 ? 1 : 0);
+}
+const hundredths = text => scaled(text, 2);
+const metresToMm = text => scaled(text, 3);
+const wholeSeconds = text => { const h = hundredths(text); return h === null ? null : Math.floor((h + 50) / 100); };
+const divHalfUp = (a, b) => Math.floor((2 * a + b) / (2 * b));
+const formatHundredths = h => `${Math.floor(h / 100)}.${String(h % 100).padStart(2, '0')}`;
+
+const DHMS = /^(?:(\d{1,6})d\s*)?(?:(\d{1,6})h\s*)?(?:(\d{1,6})m\s*)?(?:(\d{1,6})s)?$/;
+function parseDhms(text) {
+  const t = String(text).trim();
+  const m = DHMS.exec(t);
+  if (!t || !m) return null;
+  const [, d = 0, h = 0, min = 0, s = 0] = m;
+  return Number(d) * 86400 + Number(h) * 3600 + Number(min) * 60 + Number(s);
+}
+function formatDuration(seconds) {
+  const m = Math.floor(seconds / 60), s = seconds % 60;
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min${s ? ` ${String(s).padStart(2, '0')} s` : ''}`;
+}
+
+function knownWeight(weight, lengthMm = null) {
+  if (weight === null || weight === undefined) return null;
+  if (weight === 0) return lengthMm === 0 ? 0 : null;
+  return weight;
+}
+
+function filamentsWithoutWeight(filaments, rawWeights) {
+  return filaments.flatMap((f, i) => f.lengthMm !== null && f.lengthMm > 0 && f.weight === null
+    ? [{ id: f.id, lengthMm: f.lengthMm, why: rawWeights[i] === undefined || rawWeights[i] === '' ? 'absent' : hundredths(rawWeights[i]) === 0 ? 'zero' : 'unreadable' }] : []);
+}
+
+const bytesOf = async (blob, start, end) => new Uint8Array(await blob.slice(start, end).arrayBuffer());
+const ascii = bytes => String.fromCharCode(...bytes);
+
+async function readSlicerFile(file, { inflateRaw = defaultInflateRaw } = {}) {
+  if (!file || typeof file.size !== 'number' || typeof file.slice !== 'function') refuse('no-file', 'No file was given.');
+  const name = String(file.name ?? '');
+  if (file.size === 0) refuse('empty', 'The file is empty. Choose the sliced file again.');
+  const magic = ascii(await bytesOf(file, 0, Math.min(4, file.size)));
+  if (magic === 'GCDE') refuse('bgcode', 'This is binary G-code (.bgcode), which is not read here. Export plain G-code instead: in PrusaSlicer, turn off binary G-code in the printer settings and export again.');
+  if (magic === 'PK\x03\x04' || magic === 'PK\x05\x06') return { name, ...(await read3mf(file, inflateRaw)) };
+  return { name, ...(await readGcode(file)) };
+}
+
+async function readGcode(file) {
+  const size = file.size;
+  const decoder = () => new TextDecoder('utf-8', { fatal: false });
+  let headText, tailText = '';
+  if (size <= 2 * READ_LIMIT) headText = decoder().decode(await bytesOf(file, 0, size));
+  else {
+    const head = await bytesOf(file, 0, READ_LIMIT), tail = await bytesOf(file, size - READ_LIMIT, size);
+    headText = decoder().decode(head).replace(/[^\n]*$/, '');
+    tailText = decoder().decode(tail).replace(/^[^\n]*\n/, '');
+  }
+  const sample = headText.slice(0, 4096);
+  const control = (sample.match(/[\x00-\x08\x0e-\x1a\x1c-\x1f\ufffd]/g) || []).length;
+  if (!sample.trim() || control > sample.length / 100) refuse('not-gcode-or-zip', 'This file is neither G-code nor a 3MF (ZIP) file. Choose the .gcode or .3mf file your slicer exported.');
+  return parseGcodeText(headText + '\n' + tailText);
+}
+
+const list = text => text.split(',').map(s => s.trim());
+function parseGcodeText(text) {
+  const lines = String(text).split(/\r?\n|\r/);
+  const found = {};
+  const take = (key, value) => { if (found[key] === undefined) found[key] = value; };
+  const tailFirst = key => value => { found[key] = value; };
+  let header = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line.startsWith(';')) continue;
+    let m;
+    if (line === '; HEADER_BLOCK_START') { header = true; continue; }
+    if (line === '; HEADER_BLOCK_END') { header = false; continue; }
+    if (header && (m = /^; BambuStudio (\S+)$/.exec(line))) take('slicer', { name: 'Bambu Studio', version: m[1] });
+    else if (header && (m = /^; total filament weight \[g\] : (.+)$/.exec(line))) take('bbsG', list(m[1]));
+    else if (header && (m = /^; total filament length \[mm\] : (.+)$/.exec(line))) take('bbsMm', list(m[1]));
+    else if ((m = /^; generated by (PrusaSlicer|OrcaSlicer|BambuStudio|SuperSlicer|Slic3r)[ -]?([^ ]*)/.exec(line))) take('slicer', { name: m[1], version: m[2] });
+    else if ((m = /^;Generated with Cura_SteamEngine (\S+)/.exec(line))) take('slicer', { name: 'Cura', version: m[1] });
+    else if ((m = /^; estimated printing time \((normal|silent) mode\) = (.+)$/.exec(line))) tailFirst(`time-${m[1]}`)(m[2].trim());
+    else if ((m = /^; model printing time: ([^;]+); total estimated time: (.+)$/.exec(line))) { take('time-model', m[1].trim()); take('time-total', m[2].trim()); }
+    else if ((m = new RegExp(`^;(?:PRINT\\.)?TIME:${NUM}$`).exec(line))) take('time-cura', m[1]);
+    else if ((m = /^; total filament used \[g\] = (.+)$/.exec(line))) tailFirst('totalG')(m[1].trim());
+    else if ((m = /^; filament used \[g\] = (.+)$/.exec(line))) tailFirst('filG')(list(m[1]));
+    else if ((m = /^; filament used \[mm\] = (.+)$/.exec(line))) tailFirst('filMm')(list(m[1]));
+    else if ((m = /^;Filament used: (.+)$/.exec(line))) take('curaFil', list(m[1]));
+    else if ((m = /^; filament_type = (.+)$/.exec(line))) tailFirst('types')(m[1].split(';').map(s => s.trim()));
+  }
+  const timeKeys = ['time-normal', 'time-silent', 'time-total', 'time-model', 'time-cura'];
+  const weightKeys = ['totalG', 'filG', 'filMm', 'curaFil', 'bbsG', 'bbsMm'];
+  if (![...timeKeys, ...weightKeys].some(k => found[k] !== undefined)) {
+    refuse('no-known-lines', 'No print time or filament figures were found. Looked for the lines PrusaSlicer, OrcaSlicer, Bambu Studio and Cura write ("; estimated printing time", "; total filament used [g]", "; total filament weight [g]", ";TIME:", ";Filament used:"). CNC or hand-written G-code has none; enter the figures by hand.');
+  }
+  const plate = { index: null, time: null, timeText: null, otherTimes: [], weight: null, weightLine: false, noWeight: [], filaments: [], lengthMm: null, notes: [] };
+  const dhms = (label, key) => ({ label, text: found[key], seconds: parseDhms(found[key]) });
+  const candidates = [];
+  if (found['time-normal'] !== undefined) candidates.push(dhms('normal mode', 'time-normal'));
+  if (found['time-silent'] !== undefined) candidates.push(dhms('silent mode', 'time-silent'));
+  if (found['time-total'] !== undefined) candidates.push(dhms('total estimated time', 'time-total'));
+  if (found['time-model'] !== undefined) candidates.push(dhms('model printing time', 'time-model'));
+  if (found['time-cura'] !== undefined) candidates.push({ label: 'time', text: `${found['time-cura']} s`, seconds: wholeSeconds(found['time-cura']) });
+  const primary = candidates.find(c => c.label !== 'silent mode' && c.label !== 'model printing time') ?? null;
+  if (primary && primary.seconds !== null) { plate.time = primary.seconds; plate.timeText = primary.text; }
+  else if (primary) plate.notes.push(`Print time "${primary.text}" could not be read.`);
+  plate.otherTimes = candidates.filter(c => c !== primary).map(c => ({ label: c.label, text: c.text }));
+  const types = found.types ?? [];
+  const prusaLists = found.filMm !== undefined || found.filG !== undefined;
+  const mmList = (prusaLists ? found.filMm : found.bbsMm) ?? [];
+  const gList = (prusaLists ? found.filG : found.bbsG) ?? [];
+  const perFilamentWeights = (prusaLists ? found.filG : found.bbsG) !== undefined;
+  const mm = mmList.map(t => { const h = hundredths(t); return h === null ? null : h / 100; });
+  const g = gList.map(hundredths);
+  if (found.curaFil) {
+    for (const t of found.curaFil) {
+      const m = /^(\d{1,9}(?:\.\d{1,9})?)\s*(mm3|m)$/.exec(t);
+      if (m && m[2] === 'm') mm.push(metresToMm(m[1]));
+      else { mm.push(null); plate.notes.push(`Filament used is given as "${t}", a volume, not a length or a weight. Nothing is converted.`); }
+    }
+  }
+  const count = Math.max(mm.length, g.length);
+  for (let i = 0; i < count; i++) {
+    const lengthMm = mm[i] ?? null;
+    const weight = perFilamentWeights && g[i] === undefined && lengthMm === 0 ? 0 : knownWeight(g[i] ?? null, lengthMm);
+    plate.filaments.push({ id: i + 1, type: types[i] ?? null, lengthMm, weight });
+  }
+  const known = mm.filter(x => x !== null);
+  plate.lengthMm = known.length && known.length === mm.length ? known.reduce((s, x) => s + x, 0) : null;
+  plate.weightLine = found.totalG !== undefined || perFilamentWeights;
+  if (perFilamentWeights) plate.noWeight = filamentsWithoutWeight(plate.filaments, gList);
+  if (plate.noWeight.length) plate.weight = null;
+  else if (found.totalG !== undefined) plate.weight = knownWeight(hundredths(found.totalG), plate.lengthMm === 0 ? 0 : null);
+  else if (plate.filaments.length && plate.filaments.every(f => f.weight !== null) && perFilamentWeights) plate.weight = knownWeight(plate.filaments.reduce((s, f) => s + f.weight, 0));
+  plate.notes.push(...noWeightNotes(plate.noWeight));
+  const slicer = found.slicer ?? { name: found['time-cura'] !== undefined || found.curaFil ? 'Cura' : 'Unknown slicer', version: '' };
+  return { kind: 'gcode', slicer, plates: [plate] };
+}
+
+const u16 = (b, o) => b[o] | (b[o + 1] << 8);
+const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+
+async function read3mf(file, inflateRaw) {
+  const size = file.size;
+  const tailStart = Math.max(0, size - ZIP_TAIL);
+  const tail = await bytesOf(file, tailStart, size);
+  let eocd = -1;
+  for (let i = tail.length - 22; i >= 0; i--) if (u32(tail, i) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) refuse('bad-zip', 'This ZIP file is damaged or incomplete. Export the sliced file again.');
+  const cdSize = u32(tail, eocd + 12), cdOffset = u32(tail, eocd + 16);
+  if (cdSize === 0xffffffff || cdOffset === 0xffffffff || cdOffset + cdSize > size) refuse('bad-zip', 'This ZIP file is damaged or too large to read here. Export the sliced file again.');
+  if (cdSize > CD_LIMIT) refuse('bad-zip', 'This ZIP file lists too many entries to be a sliced plate. Choose the sliced 3MF your slicer exported.');
+  const cd = cdOffset >= tailStart ? tail.subarray(cdOffset - tailStart, cdOffset - tailStart + cdSize) : await bytesOf(file, cdOffset, cdOffset + cdSize);
+  let entry = null;
+  for (let o = 0; o + 46 <= cd.length && u32(cd, o) === 0x02014b50;) {
+    const nameLen = u16(cd, o + 28), extraLen = u16(cd, o + 30), commentLen = u16(cd, o + 32);
+    const name = new TextDecoder().decode(cd.subarray(o + 46, o + 46 + nameLen));
+    if (name === SLICE_INFO) entry = { method: u16(cd, o + 10), compressed: u32(cd, o + 20), size: u32(cd, o + 24), offset: u32(cd, o + 42) };
+    o += 46 + nameLen + extraLen + commentLen;
+  }
+  if (!entry) refuse('project-3mf', 'This 3MF holds no slice information: it is a project or model file, not a sliced plate. In Bambu Studio or OrcaSlicer, slice the plate and use "Export plate sliced file", then read that file.');
+  if (entry.size > INFLATE_LIMIT || entry.compressed > INFLATE_LIMIT) refuse('entry-too-large', 'The slice information in this file claims to be larger than 1 MB, which a sliced plate never needs. The file is not read.');
+  const local = await bytesOf(file, entry.offset, Math.min(size, entry.offset + 30));
+  if (local.length < 30 || u32(local, 0) !== 0x04034b50) refuse('bad-zip', 'This ZIP file is damaged or incomplete. Export the sliced file again.');
+  const dataStart = entry.offset + 30 + u16(local, 26) + u16(local, 28);
+  const data = await bytesOf(file, dataStart, Math.min(size, dataStart + entry.compressed));
+  let xmlBytes;
+  if (entry.method === 0) xmlBytes = data;
+  else if (entry.method === 8) xmlBytes = await inflateRaw(data, INFLATE_LIMIT);
+  else refuse('bad-zip', 'The slice information in this file is packed in a way that is not read here. Export the sliced file again.');
+  if (xmlBytes.length > INFLATE_LIMIT) refuse('entry-too-large', 'The slice information in this file is larger than 1 MB, which a sliced plate never needs. The file is not read.');
+  return parseSliceInfo(new TextDecoder().decode(xmlBytes));
+}
+
+async function defaultInflateRaw(bytes, limit) {
+  if (typeof DecompressionStream === 'undefined') refuse('no-inflate', 'This browser cannot unpack 3MF files. Use a current Chrome, Edge, Firefox or Safari, or read the G-code file instead.');
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > limit) { await reader.cancel(); refuse('entry-too-large', 'The slice information in this file unpacks to more than 1 MB, which a sliced plate never needs. The file is not read.'); }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (error instanceof SlicerFileError) throw error;
+    refuse('bad-zip', 'The slice information in this file could not be unpacked. Export the sliced file again.');
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.length; }
+  return out;
+}
+
+const xmlText = s => s.replace(/&(lt|gt|quot|apos|amp|#\d{1,7}|#x[0-9a-fA-F]{1,6});/g, (all, e) => ({ lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' }[e]
+  ?? (() => { const n = e[1] === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ''; })()));
+const attrs = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g)].map(m => [m[1], xmlText(m[2])]));
+
+function parseSliceInfo(xml) {
+  const version = /<header_item\s+key="X-BBL-Client-Version"\s+value="([^"]*)"/.exec(xml);
+  const plates = [];
+  for (const [, body] of xml.matchAll(/<plate>([\s\S]*?)<\/plate>/g)) {
+    const meta = {};
+    for (const [tag] of body.matchAll(/<metadata\s[^>]*\/?>/g)) { const a = attrs(tag); if (a.key && meta[a.key] === undefined) meta[a.key] = a.value ?? ''; }
+    const plate = { index: /^\d{1,4}$/.test(meta.index ?? '') ? Number(meta.index) : plates.length + 1, time: null, timeText: null, otherTimes: [], weight: null, weightLine: false, noWeight: [], filaments: [], lengthMm: null, notes: [] };
+    if (meta.prediction !== undefined) {
+      plate.time = wholeSeconds(meta.prediction);
+      plate.timeText = `${meta.prediction} s`;
+      if (plate.time === null) plate.notes.push(`Print time "${meta.prediction}" could not be read.`);
+    }
+    const usedG = [];
+    for (const [tag] of body.matchAll(/<filament\s[^>]*\/?>/g)) {
+      const a = attrs(tag);
+      usedG.push(a.used_g);
+      const lengthMm = metresToMm(a.used_m ?? '');
+      plate.filaments.push({ id: /^\d{1,4}$/.test(a.id ?? '') ? Number(a.id) : plate.filaments.length + 1, type: a.type || null, lengthMm, weight: knownWeight(hundredths(a.used_g ?? ''), lengthMm) });
+    }
+    const lengths = plate.filaments.map(f => f.lengthMm);
+    plate.lengthMm = lengths.length && lengths.every(x => x !== null) ? lengths.reduce((s, x) => s + x, 0) : null;
+    plate.weightLine = meta.weight !== undefined || usedG.some(x => x !== undefined);
+    plate.noWeight = filamentsWithoutWeight(plate.filaments, usedG);
+    plate.weight = plate.noWeight.length ? null : knownWeight(meta.weight === undefined ? null : hundredths(meta.weight), plate.lengthMm === 0 ? 0 : null);
+    plate.notes.push(...noWeightNotes(plate.noWeight));
+    if (plate.time !== null || plate.weight !== null || plate.filaments.length) plates.push(plate);
+  }
+  if (!plates.length) refuse('project-3mf', 'This 3MF holds no sliced plate: it is a project file, not a sliced plate. In Bambu Studio or OrcaSlicer, slice the plate and use "Export plate sliced file", then read that file.');
+  return { kind: '3mf', slicer: { name: 'Bambu Studio or OrcaSlicer (sliced 3MF)', version: version ? xmlText(version[1]) : '' }, plates };
+}
+
+function perCopy(plate, copiesText) {
+  const copies = Number(parseDecimal(String(copiesText ?? ''), 0, 9999, 'Copies on this plate') ?? 0n);
+  if (copies < 1) refuse('limit', 'Copies on this plate: enter a whole number from 1 to 9999.');
+  const out = { copies, grams: null, hours: null, minutes: null, weight: null, timeMinutes: null, unknown: [] };
+  if (plate.weight !== null) {
+    out.weight = divHalfUp(plate.weight, copies);
+    out.grams = formatHundredths(out.weight);
+    try { parseDecimal(out.grams, 2, 100000, 'Filament per copy'); } catch (e) { refuse('limit', `${e.message} The file gives ${formatHundredths(plate.weight)} g. Check the file, or enter the figure by hand.`); }
+  } else out.unknown.push('Filament per copy');
+  if (plate.time !== null) {
+    out.timeMinutes = divHalfUp(plate.time, 60 * copies);
+    out.hours = String(Math.floor(out.timeMinutes / 60));
+    out.minutes = String(out.timeMinutes % 60);
+    try { parseDecimal(out.hours, 0, 9999, 'Print time per copy'); } catch (e) { refuse('limit', `${e.message} hours. The file gives ${formatDuration(plate.time)}. Check the file, or enter the time by hand.`); }
+  } else out.unknown.push('Print time per copy', 'and minutes');
+  return out;
+}
+
+const mmText = mm => mm === null ? 'not in the file' : `${(mm / 1000).toFixed(2)} m`;
+const metres = mm => `${(mm / 1000).toFixed(2)} m`;
+const whyText = n => n.why === 'zero' ? `0.00 g for ${metres(n.lengthMm)}` : n.why === 'absent' ? `no figure for ${metres(n.lengthMm)}` : `a figure that could not be read, for ${metres(n.lengthMm)}`;
+const filamentNames = list => list.map(n => `Filament ${n.id}`).join(', ');
+function noWeightNotes(noWeight) {
+  if (!noWeight.length) return [];
+  const one = noWeight.length === 1;
+  return [`${filamentNames(noWeight)} ${one ? 'has' : 'have'} no weight in the file (${noWeight.map(whyText).join('; ')}): no density was set for ${one ? 'it' : 'them'} in the slicer. So the plate's weight is unknown; enter the filament per copy by hand.`];
+}
+function weightText(plate) {
+  if (plate.weight !== null) return `${formatHundredths(plate.weight)} g`;
+  if (!plate.weightLine) return 'not in the file';
+  if (plate.noWeight?.length) return `unknown: the file gives no weight for ${filamentNames(plate.noWeight)} (no density set in the slicer)`;
+  return 'unknown: the file gives 0.00 g';
+}
+function filamentWeightText(plate, f) {
+  if (f.weight !== null) return `${formatHundredths(f.weight)} g`;
+  const n = plate.noWeight?.find(x => x.id === f.id);
+  if (n) return `no weight: ${whyText(n)} (no density set in the slicer)`;
+  return plate.weightLine ? 'no weight in the file' : 'not in the file';
+}
+function leftAsTheyWere(plate, figures, past = false) {
+  if (!figures?.unknown.length) return [];
+  const noWeight = plate.weightLine && figures.unknown.includes('Filament per copy');
+  const absent = figures.unknown.filter(u => !(noWeight && u === 'Filament per copy'));
+  return [
+    ...(noWeight ? [`No weight in the file, left as ${past ? 'they were' : 'it is'}: Filament per copy.`] : []),
+    ...(absent.length ? [`Not in the file, left as ${past ? 'they were' : 'it is'}: ${absent.join(', ')}.`] : [])
+  ];
+}
+function renderResult(result, plate, figures) {
+  const e = escapeHtml;
+  const row = (label, value, css = '') => `<tr${css ? ` class="${css}"` : ''}><th scope="row">${e(label)}</th><td>${value}</td></tr>`;
+  const slicer = `${e(result.slicer.name)}${result.slicer.version ? ` <span class="mono">${e(result.slicer.version)}</span>` : ''}`;
+  const time = plate.time === null ? 'not in the file' : `${e(formatDuration(plate.time))} <small>(file: ${e(plate.timeText)})</small>`;
+  const others = plate.otherTimes.map(t => row(`Also in the file: ${t.label}`, e(t.text)));
+  const fil = plate.filaments.map(f => row(`Filament ${f.id}${f.type ? ` · ${f.type}` : ''}`, `${e(filamentWeightText(plate, f))} · ${e(mmText(f.lengthMm))}`));
+  const per = figures ? [
+    row(`Filament per copy (÷ ${figures.copies})`, figures.grams === null ? 'unknown' : `<strong>${e(figures.grams)} g</strong>`, 'sum'),
+    row(`Print time per copy (÷ ${figures.copies})`, figures.timeMinutes === null ? 'unknown' : `<strong>${e(figures.hours)} h ${e(figures.minutes)} min</strong>`, 'sum')
+  ] : [];
+  const notes = [...plate.notes, ...leftAsTheyWere(plate, figures)];
+  return `<table class="helper-table slicer-table"><tbody>${row('Slicer', slicer)}${plate.index !== null ? row('Plate', e(plate.index)) : ''}${row('Print time', time)}${others.join('')}${row('Filament weight', e(weightText(plate)))}${fil.join('')}${row('Filament length', e(mmText(plate.lengthMm)))}${per.join('')}</tbody></table>${notes.map(n => `<p class="micro slicer-note">${e(n)}</p>`).join('')}`;
+}
+
+const FIT_SOURCES = Object.freeze([{"id":"misumi","maker":"MISUMI","title":"MISUMI Technical Data: Basis of Fitting Selection / Dimensional Tolerances and Fitting (Drawing Manual in JIS series; excerpted and edited from JIS B 0401-2 (1998), the Japanese adoption of ISO 286-2)","url":"https://uk.misumi-ec.com/files/images/techblog/1_general-tolerances/tolerance-tables-according-to-ji.pdf","sha256":"0a207b330c4dc69f5b3723b5d0906b36782e51fca607366a32f0f19a1ac24c08","tables":[{"side":"shaft","page":2,"printedPages":"2","table":"Dimension Tolerance for Generally Used Hole Fits (Class of Tolerance Range for Shafts)"},{"side":"hole","page":2,"printedPages":"2","table":"Dimension Tolerance for Generally Used Shaft Fits (Class of Tolerance Range for Holes)"}]},{"id":"nsk","maker":"NSK","title":"NSK Fits and Clearances Pocket Guide (© NSK 2006; distributor-hosted copy of the NSK document)","url":"https://www.bearing.co.il/FITS06.pdf","sha256":"5f9106aaf61de0c27a113c69b5dbec8bc2f08c448f8c7225988f87fdc9d1435d","tables":[{"side":"shaft","page":6,"printedPages":"6-7","table":"Tolerances for Shaft Diameters"},{"side":"hole","page":7,"printedPages":"8-9","table":"Tolerances for Housing Bore Diameters"}]},{"id":"schaeffler","maker":"Schaeffler","title":"Schaeffler Technical Pocket Guide STT, 4th edition (STT 2025-03), chapter Tolerances and fits: ISO tolerances for shafts and ISO tolerances for holes (selection from ISO 286-2)","url":"https://www.schaeffler.com/remotemedien/media/_shared_media/08_media_library/01_publications/schaeffler_2/catalogue_1/downloads_6/stt_de_en.pdf","sha256":"ccf045993bce92f95a72ec7e8001d1e23663ed5dd48280d918dd2fbcaa01243f","tables":[{"side":"shaft","page":456,"printedPages":"438-441","table":"ISO tolerances for shafts"},{"side":"hole","page":460,"printedPages":"442-445","table":"ISO tolerances for holes"}]}]);
+const HOLE_DEVIATIONS = Object.freeze({"F6":[[3,6,18,10],[6,10,22,13],[10,14,27,16],[14,18,27,16],[18,24,33,20],[24,30,33,20],[30,40,41,25],[40,50,41,25],[50,65,49,30],[65,80,49,30],[80,100,58,36],[100,120,58,36],[120,140,68,43],[140,160,68,43],[160,180,68,43],[180,200,79,50],[200,225,79,50],[225,250,79,50],[250,280,88,56],[280,315,88,56],[315,355,98,62],[355,400,98,62],[400,450,108,68],[450,500,108,68]],"F7":[[3,6,22,10],[6,10,28,13],[10,14,34,16],[14,18,34,16],[18,24,41,20],[24,30,41,20],[30,40,50,25],[40,50,50,25],[50,65,60,30],[65,80,60,30],[80,100,71,36],[100,120,71,36],[120,140,83,43],[140,160,83,43],[160,180,83,43],[180,200,96,50],[200,225,96,50],[225,250,96,50],[250,280,108,56],[280,315,108,56],[315,355,119,62],[355,400,119,62],[400,450,131,68],[450,500,131,68]],"G6":[[3,6,12,4],[6,10,14,5],[10,14,17,6],[14,18,17,6],[18,24,20,7],[24,30,20,7],[30,40,25,9],[40,50,25,9],[50,65,29,10],[65,80,29,10],[80,100,34,12],[100,120,34,12],[120,140,39,14],[140,160,39,14],[160,180,39,14],[180,200,44,15],[200,225,44,15],[225,250,44,15],[250,280,49,17],[280,315,49,17],[315,355,54,18],[355,400,54,18],[400,450,60,20],[450,500,60,20]],"G7":[[3,6,16,4],[6,10,20,5],[10,14,24,6],[14,18,24,6],[18,24,28,7],[24,30,28,7],[30,40,34,9],[40,50,34,9],[50,65,40,10],[65,80,40,10],[80,100,47,12],[100,120,47,12],[120,140,54,14],[140,160,54,14],[160,180,54,14],[180,200,61,15],[200,225,61,15],[225,250,61,15],[250,280,69,17],[280,315,69,17],[315,355,75,18],[355,400,75,18],[400,450,83,20],[450,500,83,20]],"H6":[[3,6,8,0],[6,10,9,0],[10,14,11,0],[14,18,11,0],[18,24,13,0],[24,30,13,0],[30,40,16,0],[40,50,16,0],[50,65,19,0],[65,80,19,0],[80,100,22,0],[100,120,22,0],[120,140,25,0],[140,160,25,0],[160,180,25,0],[180,200,29,0],[200,225,29,0],[225,250,29,0],[250,280,32,0],[280,315,32,0],[315,355,36,0],[355,400,36,0],[400,450,40,0],[450,500,40,0]],"H7":[[3,6,12,0],[6,10,15,0],[10,14,18,0],[14,18,18,0],[18,24,21,0],[24,30,21,0],[30,40,25,0],[40,50,25,0],[50,65,30,0],[65,80,30,0],[80,100,35,0],[100,120,35,0],[120,140,40,0],[140,160,40,0],[160,180,40,0],[180,200,46,0],[200,225,46,0],[225,250,46,0],[250,280,52,0],[280,315,52,0],[315,355,57,0],[355,400,57,0],[400,450,63,0],[450,500,63,0]],"H8":[[3,6,18,0],[6,10,22,0],[10,14,27,0],[14,18,27,0],[18,24,33,0],[24,30,33,0],[30,40,39,0],[40,50,39,0],[50,65,46,0],[65,80,46,0],[80,100,54,0],[100,120,54,0],[120,140,63,0],[140,160,63,0],[160,180,63,0],[180,200,72,0],[200,225,72,0],[225,250,72,0],[250,280,81,0],[280,315,81,0],[315,355,89,0],[355,400,89,0],[400,450,97,0],[450,500,97,0]],"JS6":[[3,6,4,-4],[6,10,4.5,-4.5],[10,14,5.5,-5.5],[14,18,5.5,-5.5],[18,24,6.5,-6.5],[24,30,6.5,-6.5],[30,40,8,-8],[40,50,8,-8],[50,65,9.5,-9.5],[65,80,9.5,-9.5],[80,100,11,-11],[100,120,11,-11],[120,140,12.5,-12.5],[140,160,12.5,-12.5],[160,180,12.5,-12.5],[180,200,14.5,-14.5],[200,225,14.5,-14.5],[225,250,14.5,-14.5],[250,280,16,-16],[280,315,16,-16],[315,355,18,-18],[355,400,18,-18],[400,450,20,-20],[450,500,20,-20]],"JS7":[[3,6,6,-6],[6,10,7.5,-7.5],[10,14,9,-9],[14,18,9,-9],[18,24,10.5,-10.5],[24,30,10.5,-10.5],[30,40,12.5,-12.5],[40,50,12.5,-12.5],[50,65,15,-15],[65,80,15,-15],[80,100,17.5,-17.5],[100,120,17.5,-17.5],[120,140,20,-20],[140,160,20,-20],[160,180,20,-20],[180,200,23,-23],[200,225,23,-23],[225,250,23,-23],[250,280,26,-26],[280,315,26,-26],[315,355,28.5,-28.5],[355,400,28.5,-28.5],[400,450,31.5,-31.5],[450,500,31.5,-31.5]],"K6":[[3,6,2,-6],[6,10,2,-7],[10,14,2,-9],[14,18,2,-9],[18,24,2,-11],[24,30,2,-11],[30,40,3,-13],[40,50,3,-13],[50,65,4,-15],[65,80,4,-15],[80,100,4,-18],[100,120,4,-18],[120,140,4,-21],[140,160,4,-21],[160,180,4,-21],[180,200,5,-24],[200,225,5,-24],[225,250,5,-24],[250,280,5,-27],[280,315,5,-27],[315,355,7,-29],[355,400,7,-29],[400,450,8,-32],[450,500,8,-32]],"K7":[[3,6,3,-9],[6,10,5,-10],[10,14,6,-12],[14,18,6,-12],[18,24,6,-15],[24,30,6,-15],[30,40,7,-18],[40,50,7,-18],[50,65,9,-21],[65,80,9,-21],[80,100,10,-25],[100,120,10,-25],[120,140,12,-28],[140,160,12,-28],[160,180,12,-28],[180,200,13,-33],[200,225,13,-33],[225,250,13,-33],[250,280,16,-36],[280,315,16,-36],[315,355,17,-40],[355,400,17,-40],[400,450,18,-45],[450,500,18,-45]],"M6":[[3,6,-1,-9],[6,10,-3,-12],[10,14,-4,-15],[14,18,-4,-15],[18,24,-4,-17],[24,30,-4,-17],[30,40,-4,-20],[40,50,-4,-20],[50,65,-5,-24],[65,80,-5,-24],[80,100,-6,-28],[100,120,-6,-28],[120,140,-8,-33],[140,160,-8,-33],[160,180,-8,-33],[180,200,-8,-37],[200,225,-8,-37],[225,250,-8,-37],[250,280,-9,-41],[280,315,-9,-41],[315,355,-10,-46],[355,400,-10,-46],[400,450,-10,-50],[450,500,-10,-50]],"M7":[[3,6,0,-12],[6,10,0,-15],[10,14,0,-18],[14,18,0,-18],[18,24,0,-21],[24,30,0,-21],[30,40,0,-25],[40,50,0,-25],[50,65,0,-30],[65,80,0,-30],[80,100,0,-35],[100,120,0,-35],[120,140,0,-40],[140,160,0,-40],[160,180,0,-40],[180,200,0,-46],[200,225,0,-46],[225,250,0,-46],[250,280,0,-52],[280,315,0,-52],[315,355,0,-57],[355,400,0,-57],[400,450,0,-63],[450,500,0,-63]],"N6":[[3,6,-5,-13],[6,10,-7,-16],[10,14,-9,-20],[14,18,-9,-20],[18,24,-11,-24],[24,30,-11,-24],[30,40,-12,-28],[40,50,-12,-28],[50,65,-14,-33],[65,80,-14,-33],[80,100,-16,-38],[100,120,-16,-38],[120,140,-20,-45],[140,160,-20,-45],[160,180,-20,-45],[180,200,-22,-51],[200,225,-22,-51],[225,250,-22,-51],[250,280,-25,-57],[280,315,-25,-57],[315,355,-26,-62],[355,400,-26,-62],[400,450,-27,-67],[450,500,-27,-67]],"N7":[[3,6,-4,-16],[6,10,-4,-19],[10,14,-5,-23],[14,18,-5,-23],[18,24,-7,-28],[24,30,-7,-28],[30,40,-8,-33],[40,50,-8,-33],[50,65,-9,-39],[65,80,-9,-39],[80,100,-10,-45],[100,120,-10,-45],[120,140,-12,-52],[140,160,-12,-52],[160,180,-12,-52],[180,200,-14,-60],[200,225,-14,-60],[225,250,-14,-60],[250,280,-14,-66],[280,315,-14,-66],[315,355,-16,-73],[355,400,-16,-73],[400,450,-17,-80],[450,500,-17,-80]],"P6":[[3,6,-9,-17],[6,10,-12,-21],[10,14,-15,-26],[14,18,-15,-26],[18,24,-18,-31],[24,30,-18,-31],[30,40,-21,-37],[40,50,-21,-37],[50,65,-26,-45],[65,80,-26,-45],[80,100,-30,-52],[100,120,-30,-52],[120,140,-36,-61],[140,160,-36,-61],[160,180,-36,-61],[180,200,-41,-70],[200,225,-41,-70],[225,250,-41,-70],[250,280,-47,-79],[280,315,-47,-79],[315,355,-51,-87],[355,400,-51,-87],[400,450,-55,-95],[450,500,-55,-95]],"P7":[[3,6,-8,-20],[6,10,-9,-24],[10,14,-11,-29],[14,18,-11,-29],[18,24,-14,-35],[24,30,-14,-35],[30,40,-17,-42],[40,50,-17,-42],[50,65,-21,-51],[65,80,-21,-51],[80,100,-24,-59],[100,120,-24,-59],[120,140,-28,-68],[140,160,-28,-68],[160,180,-28,-68],[180,200,-33,-79],[200,225,-33,-79],[225,250,-33,-79],[250,280,-36,-88],[280,315,-36,-88],[315,355,-41,-98],[355,400,-41,-98],[400,450,-45,-108],[450,500,-45,-108]]});
+const SHAFT_DEVIATIONS = Object.freeze({"f6":[[1,3,-6,-12],[3,6,-10,-18],[6,10,-13,-22],[10,14,-16,-27],[14,18,-16,-27],[18,24,-20,-33],[24,30,-20,-33],[30,40,-25,-41],[40,50,-25,-41],[50,65,-30,-49],[65,80,-30,-49],[80,100,-36,-58],[100,120,-36,-58],[120,140,-43,-68],[140,160,-43,-68],[160,180,-43,-68],[180,200,-50,-79],[200,225,-50,-79],[225,250,-50,-79],[250,280,-56,-88],[280,315,-56,-88],[315,355,-62,-98],[355,400,-62,-98],[400,450,-68,-108],[450,500,-68,-108]],"g5":[[1,3,-2,-6],[3,6,-4,-9],[6,10,-5,-11],[10,14,-6,-14],[14,18,-6,-14],[18,24,-7,-16],[24,30,-7,-16],[30,40,-9,-20],[40,50,-9,-20],[50,65,-10,-23],[65,80,-10,-23],[80,100,-12,-27],[100,120,-12,-27],[120,140,-14,-32],[140,160,-14,-32],[160,180,-14,-32],[180,200,-15,-35],[200,225,-15,-35],[225,250,-15,-35],[250,280,-17,-40],[280,315,-17,-40],[315,355,-18,-43],[355,400,-18,-43],[400,450,-20,-47],[450,500,-20,-47]],"g6":[[1,3,-2,-8],[3,6,-4,-12],[6,10,-5,-14],[10,14,-6,-17],[14,18,-6,-17],[18,24,-7,-20],[24,30,-7,-20],[30,40,-9,-25],[40,50,-9,-25],[50,65,-10,-29],[65,80,-10,-29],[80,100,-12,-34],[100,120,-12,-34],[120,140,-14,-39],[140,160,-14,-39],[160,180,-14,-39],[180,200,-15,-44],[200,225,-15,-44],[225,250,-15,-44],[250,280,-17,-49],[280,315,-17,-49],[315,355,-18,-54],[355,400,-18,-54],[400,450,-20,-60],[450,500,-20,-60]],"h5":[[1,3,0,-4],[3,6,0,-5],[6,10,0,-6],[10,14,0,-8],[14,18,0,-8],[18,24,0,-9],[24,30,0,-9],[30,40,0,-11],[40,50,0,-11],[50,65,0,-13],[65,80,0,-13],[80,100,0,-15],[100,120,0,-15],[120,140,0,-18],[140,160,0,-18],[160,180,0,-18],[180,200,0,-20],[200,225,0,-20],[225,250,0,-20],[250,280,0,-23],[280,315,0,-23],[315,355,0,-25],[355,400,0,-25],[400,450,0,-27],[450,500,0,-27]],"h6":[[1,3,0,-6],[3,6,0,-8],[6,10,0,-9],[10,14,0,-11],[14,18,0,-11],[18,24,0,-13],[24,30,0,-13],[30,40,0,-16],[40,50,0,-16],[50,65,0,-19],[65,80,0,-19],[80,100,0,-22],[100,120,0,-22],[120,140,0,-25],[140,160,0,-25],[160,180,0,-25],[180,200,0,-29],[200,225,0,-29],[225,250,0,-29],[250,280,0,-32],[280,315,0,-32],[315,355,0,-36],[355,400,0,-36],[400,450,0,-40],[450,500,0,-40]],"h7":[[1,3,0,-10],[3,6,0,-12],[6,10,0,-15],[10,14,0,-18],[14,18,0,-18],[18,24,0,-21],[24,30,0,-21],[30,40,0,-25],[40,50,0,-25],[50,65,0,-30],[65,80,0,-30],[80,100,0,-35],[100,120,0,-35],[120,140,0,-40],[140,160,0,-40],[160,180,0,-40],[180,200,0,-46],[200,225,0,-46],[225,250,0,-46],[250,280,0,-52],[280,315,0,-52],[315,355,0,-57],[355,400,0,-57],[400,450,0,-63],[450,500,0,-63]],"h8":[[1,3,0,-14],[3,6,0,-18],[6,10,0,-22],[10,14,0,-27],[14,18,0,-27],[18,24,0,-33],[24,30,0,-33],[30,40,0,-39],[40,50,0,-39],[50,65,0,-46],[65,80,0,-46],[80,100,0,-54],[100,120,0,-54],[120,140,0,-63],[140,160,0,-63],[160,180,0,-63],[180,200,0,-72],[200,225,0,-72],[225,250,0,-72],[250,280,0,-81],[280,315,0,-81],[315,355,0,-89],[355,400,0,-89],[400,450,0,-97],[450,500,0,-97]],"h9":[[1,3,0,-25],[3,6,0,-30],[6,10,0,-36],[10,14,0,-43],[14,18,0,-43],[18,24,0,-52],[24,30,0,-52],[30,40,0,-62],[40,50,0,-62],[50,65,0,-74],[65,80,0,-74],[80,100,0,-87],[100,120,0,-87],[120,140,0,-100],[140,160,0,-100],[160,180,0,-100],[180,200,0,-115],[200,225,0,-115],[225,250,0,-115],[250,280,0,-130],[280,315,0,-130],[315,355,0,-140],[355,400,0,-140],[400,450,0,-155],[450,500,0,-155]],"js5":[[1,3,2,-2],[3,6,2.5,-2.5],[6,10,3,-3],[10,14,4,-4],[14,18,4,-4],[18,24,4.5,-4.5],[24,30,4.5,-4.5],[30,40,5.5,-5.5],[40,50,5.5,-5.5],[50,65,6.5,-6.5],[65,80,6.5,-6.5],[80,100,7.5,-7.5],[100,120,7.5,-7.5],[120,140,9,-9],[140,160,9,-9],[160,180,9,-9],[180,200,10,-10],[200,225,10,-10],[225,250,10,-10],[250,280,11.5,-11.5],[280,315,11.5,-11.5],[315,355,12.5,-12.5],[355,400,12.5,-12.5],[400,450,13.5,-13.5],[450,500,13.5,-13.5]],"js6":[[1,3,3,-3],[3,6,4,-4],[6,10,4.5,-4.5],[10,14,5.5,-5.5],[14,18,5.5,-5.5],[18,24,6.5,-6.5],[24,30,6.5,-6.5],[30,40,8,-8],[40,50,8,-8],[50,65,9.5,-9.5],[65,80,9.5,-9.5],[80,100,11,-11],[100,120,11,-11],[120,140,12.5,-12.5],[140,160,12.5,-12.5],[160,180,12.5,-12.5],[180,200,14.5,-14.5],[200,225,14.5,-14.5],[225,250,14.5,-14.5],[250,280,16,-16],[280,315,16,-16],[315,355,18,-18],[355,400,18,-18],[400,450,20,-20],[450,500,20,-20]],"k5":[[1,3,4,0],[3,6,6,1],[6,10,7,1],[10,14,9,1],[14,18,9,1],[18,24,11,2],[24,30,11,2],[30,40,13,2],[40,50,13,2],[50,65,15,2],[65,80,15,2],[80,100,18,3],[100,120,18,3],[120,140,21,3],[140,160,21,3],[160,180,21,3],[180,200,24,4],[200,225,24,4],[225,250,24,4],[250,280,27,4],[280,315,27,4],[315,355,29,4],[355,400,29,4],[400,450,32,5],[450,500,32,5]],"k6":[[1,3,6,0],[3,6,9,1],[6,10,10,1],[10,14,12,1],[14,18,12,1],[18,24,15,2],[24,30,15,2],[30,40,18,2],[40,50,18,2],[50,65,21,2],[65,80,21,2],[80,100,25,3],[100,120,25,3],[120,140,28,3],[140,160,28,3],[160,180,28,3],[180,200,33,4],[200,225,33,4],[225,250,33,4],[250,280,36,4],[280,315,36,4],[315,355,40,4],[355,400,40,4],[400,450,45,5],[450,500,45,5]],"m5":[[1,3,6,2],[3,6,9,4],[6,10,12,6],[10,14,15,7],[14,18,15,7],[18,24,17,8],[24,30,17,8],[30,40,20,9],[40,50,20,9],[50,65,24,11],[65,80,24,11],[80,100,28,13],[100,120,28,13],[120,140,33,15],[140,160,33,15],[160,180,33,15],[180,200,37,17],[200,225,37,17],[225,250,37,17],[250,280,43,20],[280,315,43,20],[315,355,46,21],[355,400,46,21],[400,450,50,23],[450,500,50,23]],"m6":[[1,3,8,2],[3,6,12,4],[6,10,15,6],[10,14,18,7],[14,18,18,7],[18,24,21,8],[24,30,21,8],[30,40,25,9],[40,50,25,9],[50,65,30,11],[65,80,30,11],[80,100,35,13],[100,120,35,13],[120,140,40,15],[140,160,40,15],[160,180,40,15],[180,200,46,17],[200,225,46,17],[225,250,46,17],[250,280,52,20],[280,315,52,20],[315,355,57,21],[355,400,57,21],[400,450,63,23],[450,500,63,23]],"n6":[[1,3,10,4],[3,6,16,8],[6,10,19,10],[10,14,23,12],[14,18,23,12],[18,24,28,15],[24,30,28,15],[30,40,33,17],[40,50,33,17],[50,65,39,20],[65,80,39,20],[80,100,45,23],[100,120,45,23],[120,140,52,27],[140,160,52,27],[160,180,52,27],[180,200,60,31],[200,225,60,31],[225,250,60,31],[250,280,66,34],[280,315,66,34],[315,355,73,37],[355,400,73,37],[400,450,80,40],[450,500,80,40]],"p6":[[1,3,12,6],[3,6,20,12],[6,10,24,15],[10,14,29,18],[14,18,29,18],[18,24,35,22],[24,30,35,22],[30,40,42,26],[40,50,42,26],[50,65,51,32],[65,80,51,32],[80,100,59,37],[100,120,59,37],[120,140,68,43],[140,160,68,43],[160,180,68,43],[180,200,79,50],[200,225,79,50],[225,250,79,50],[250,280,88,56],[280,315,88,56],[315,355,98,62],[355,400,98,62],[400,450,108,68],[450,500,108,68]],"r6":[[3,6,23,15],[6,10,28,19],[10,14,34,23],[14,18,34,23],[18,24,41,28],[24,30,41,28],[30,40,50,34],[40,50,50,34],[50,65,60,41],[65,80,62,43],[80,100,73,51],[100,120,76,54],[120,140,88,63],[140,160,90,65],[160,180,93,68],[180,200,106,77],[200,225,109,80],[225,250,113,84],[250,280,126,94],[280,315,130,98],[315,355,144,108],[355,400,150,114],[400,450,166,126],[450,500,172,132]]});
+const FIT_MISMATCHES = 0;
+
+
+const TOL_VERSION = '1.0.0';
+const TOL_DP = 3;
+const MAX_DIMS = 60;
+const MC_DEFAULT_SAMPLES = 100000;
+const MC_MAX_SAMPLES = 1000000;
+const MC_DEFAULT_SEED = 20261220;
+
+function readNumber(raw, label, { min = -1e6, max = 1e6, integer = false, blank = 'missing' } = {}) {
+  const text = raw === null || raw === undefined ? '' : String(raw).trim().replace(/^[\u2212\u2013]/, '-');
+  if (text === '') return blank === 'missing' ? { ok: false, error: `Enter the ${label}.` } : { ok: true, value: null };
+  const normal = /^[+-]?\d*,\d+$/.test(text) ? text.replace(',', '.') : text;
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(normal)) return { ok: false, error: `The ${label} must be a number.` };
+  const value = Number(normal);
+  if (!Number.isFinite(value)) return { ok: false, error: `The ${label} must be a number.` };
+  if (integer && !Number.isInteger(value)) return { ok: false, error: `The ${label} must be a whole number.` };
+  if (value < min || value > max) return { ok: false, error: `The ${label} must be between ${min} and ${max}.` };
+  return { ok: true, value: Object.is(value, -0) ? 0 : value };
+}
+function fmtMm(value, dp = TOL_DP) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '';
+  const s = value.toFixed(dp);
+  return /^-0\.?0*$/.test(s) ? s.slice(1) : s;
+}
+const fmtSigned = (value, dp = TOL_DP) => { const s = fmtMm(value, dp); return s && !s.startsWith('-') ? `+${s}` : s; };
+const fmtPct = (value, dp = 1) => fmtMm(value * 100, dp);
+const fmtUm = value => (value > 0 ? `+${value}` : String(value));
+
+const DIRECTIONS = Object.freeze(['+', '-']);
+function blankDimension(n = 1) { return { name: `Dimension ${n}`, nominal: '', plus: '', minus: '', dir: '+' }; }
+function defaultStack() {
+  return {
+    title: 'Shaft end play',
+    partNumber: '',
+    revision: '',
+    author: '',
+    date: '',
+    reqMin: '0.05',
+    reqMax: '0.5',
+    dims: [
+      { name: 'Housing bore depth', nominal: '40', plus: '0.1', minus: '0', dir: '+' },
+      { name: 'Bearing width', nominal: '12', plus: '0', minus: '0.12', dir: '-' },
+      { name: 'Spacer', nominal: '15.8', plus: '0.05', minus: '0.05', dir: '-' },
+      { name: 'Bearing width', nominal: '12', plus: '0', minus: '0.12', dir: '-' }
+    ]
+  };
+}
+
+function readDim(d, i) {
+  const label = d.name && String(d.name).trim() ? `"${String(d.name).trim()}"` : `dimension ${i + 1}`;
+  const errors = [];
+  const nominal = readNumber(d.nominal, `nominal of ${label}`, { min: -100000, max: 100000 });
+  const plus = readNumber(d.plus, `plus tolerance of ${label}`, { min: -10000, max: 10000 });
+  const minus = readNumber(d.minus, `minus tolerance of ${label}`, { min: -10000, max: 10000 });
+  for (const r of [nominal, plus, minus]) if (!r.ok) errors.push(r.error);
+  if (!DIRECTIONS.includes(d.dir)) errors.push(`Choose whether ${label} adds to or takes from the gap.`);
+  if (errors.length) return { errors };
+  if (plus.value + minus.value < 0) return { errors: [`The plus and minus tolerances of ${label} leave its largest size below its smallest.`] };
+  const name = String(d.name ?? '').trim() || `Dimension ${i + 1}`;
+  const s = d.dir === '+' ? 1 : -1;
+  const max = nominal.value + plus.value;
+  const min = nominal.value - minus.value;
+  const mean = (max + min) / 2;
+  const half = (max - min) / 2;
+  return { name, dir: d.dir, sign: s, nominal: nominal.value, plus: plus.value, minus: minus.value, max, min, mean, half };
+}
+
+function calcStack(stack) {
+  const dims = Array.isArray(stack?.dims) ? stack.dims : [];
+  if (!dims.length) return { ok: false, errors: ['Add at least one dimension.'] };
+  if (dims.length > MAX_DIMS) return { ok: false, errors: [`At most ${MAX_DIMS} dimensions in one stack.`] };
+  const errors = [];
+  const read = dims.map((d, i) => { const r = readDim(d, i); if (r.errors) errors.push(...r.errors); return r; });
+  const reqMin = readNumber(stack.reqMin, 'required minimum gap', { min: -100000, max: 100000, blank: 'none' });
+  const reqMax = readNumber(stack.reqMax, 'required maximum gap', { min: -100000, max: 100000, blank: 'none' });
+  for (const r of [reqMin, reqMax]) if (!r.ok) errors.push(r.error);
+  if (!errors.length && reqMin.value !== null && reqMax.value !== null && reqMin.value > reqMax.value) errors.push('The required minimum gap is larger than the required maximum.');
+  if (errors.length) return { ok: false, errors };
+  let nominal = 0, worstMin = 0, worstMax = 0, mean = 0, sumHalf = 0, sumSq = 0;
+  for (const d of read) {
+    nominal += d.sign * d.nominal;
+    worstMax += d.sign > 0 ? d.max : -d.min;
+    worstMin += d.sign > 0 ? d.min : -d.max;
+    mean += d.sign * d.mean;
+    sumHalf += d.half;
+    sumSq += d.half * d.half;
+  }
+  const rss = Math.sqrt(sumSq);
+  const shares = read.map(d => ({
+    name: d.name, dir: d.dir, nominal: d.nominal, plus: d.plus, minus: d.minus, min: d.min, max: d.max, mean: d.mean, half: d.half,
+    contribution: d.sign * d.nominal,
+    worstShare: sumHalf > 0 ? d.half / sumHalf : 0,
+    statShare: sumSq > 0 ? d.half * d.half / sumSq : 0
+  }));
+  const stat = { mean, half: rss, sigma: rss / 3, min: mean - rss, max: mean + rss };
+  const limits = { min: reqMin.value, max: reqMax.value };
+  const judge = (lo, hi) => {
+    if (limits.min === null && limits.max === null) return null;
+    const okMin = limits.min === null || lo >= limits.min - 1e-9;
+    const okMax = limits.max === null || hi <= limits.max + 1e-9;
+    return { pass: okMin && okMax, okMin, okMax };
+  };
+  const outside = stat.sigma > 0 ? normalOutside(stat.mean, stat.sigma, limits.min, limits.max) : (judge(stat.mean, stat.mean)?.pass === false ? 1 : 0);
+  return {
+    ok: true,
+    count: read.length,
+    nominal,
+    worst: { min: worstMin, max: worstMax, half: sumHalf },
+    stat,
+    shares,
+    limits,
+    check: { worst: judge(worstMin, worstMax), stat: judge(stat.min, stat.max), statOutside: limits.min === null && limits.max === null ? null : outside }
+  };
+}
+
+function erf(x) {
+  const s = x < 0 ? -1 : 1;
+  const a = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * a);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
+  return s * y;
+}
+const normalCdf = (x, mean, sigma) => 0.5 * (1 + erf((x - mean) / (sigma * Math.SQRT2)));
+function normalOutside(mean, sigma, lo, hi) {
+  let p = 0;
+  if (lo !== null) p += normalCdf(lo, mean, sigma);
+  if (hi !== null) p += 1 - normalCdf(hi, mean, sigma);
+  return Math.min(1, Math.max(0, p));
+}
+
+function tolRandom(seed) {
+  let x = (Number(seed) >>> 0) || 0x9e3779b9;
+  return () => {
+    x ^= x << 13; x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5; x >>>= 0;
+    return x / 4294967296;
+  };
+}
+function normalSampler(rand) {
+  let spare = null;
+  return () => {
+    if (spare !== null) { const v = spare; spare = null; return v; }
+    let u = 0;
+    while (u === 0) u = rand();
+    const v = rand();
+    const r = Math.sqrt(-2 * Math.log(u));
+    spare = r * Math.sin(2 * Math.PI * v);
+    return r * Math.cos(2 * Math.PI * v);
+  };
+}
+function monteCarlo(stack, { samples = MC_DEFAULT_SAMPLES, seed = MC_DEFAULT_SEED } = {}) {
+  const base = calcStack(stack);
+  if (!base.ok) return base;
+  const n = readNumber(samples, 'number of samples', { min: 1000, max: MC_MAX_SAMPLES, integer: true });
+  const s = readNumber(seed, 'seed', { min: 0, max: 4294967295, integer: true });
+  const errors = [n, s].filter(r => !r.ok).map(r => r.error);
+  if (errors.length) return { ok: false, errors };
+  const normal = normalSampler(tolRandom(s.value));
+  const dims = base.shares.map(d => ({ sign: d.dir === '+' ? 1 : -1, mean: d.mean, sigma: d.half / 3 }));
+  const values = new Float64Array(n.value);
+  let sum = 0;
+  for (let i = 0; i < n.value; i++) {
+    let g = 0;
+    for (const d of dims) g += d.sign * (d.mean + d.sigma * normal());
+    values[i] = g;
+    sum += g;
+  }
+  const mean = sum / n.value;
+  let sq = 0, below = 0, above = 0;
+  for (const g of values) {
+    sq += (g - mean) * (g - mean);
+    if (base.limits.min !== null && g < base.limits.min) below++;
+    if (base.limits.max !== null && g > base.limits.max) above++;
+  }
+  const sd = n.value > 1 ? Math.sqrt(sq / (n.value - 1)) : 0;
+  values.sort();
+  const pick = q => values[Math.min(n.value - 1, Math.max(0, Math.round(q * (n.value - 1))))];
+  const seMean = sd / Math.sqrt(n.value);
+  const seSd = sd / Math.sqrt(2 * (n.value - 1));
+  const seLimit = Math.sqrt(seMean * seMean + 9 * seSd * seSd);
+  return {
+    ok: true,
+    samples: n.value,
+    seed: s.value,
+    mean, sd,
+    min3: mean - 3 * sd, max3: mean + 3 * sd,
+    low: values[0], high: values[n.value - 1],
+    p00135: pick(0.00135), p99865: pick(0.99865),
+    outside: base.limits.min === null && base.limits.max === null ? null : (below + above) / n.value,
+    below, above,
+    se: { mean: seMean, sd: seSd, limit: seLimit },
+    error3: { mean: 3 * seMean, limit: 3 * seLimit }
+  };
+}
+
+const HOLE_CLASSES = Object.freeze(Object.keys(HOLE_DEVIATIONS));
+const SHAFT_CLASSES = Object.freeze(Object.keys(SHAFT_DEVIATIONS));
+const classSort = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+const HOLE_CLASS_LIST = Object.freeze([...HOLE_CLASSES].sort(classSort));
+const SHAFT_CLASS_LIST = Object.freeze([...SHAFT_CLASSES].sort(classSort));
+function coverageText() {
+  const part = (label, table, list) => {
+    const groups = new Map();
+    for (const cls of list) { const r = table[cls], key = `over ${r[0][0]} up to ${r[r.length - 1][1]} mm`; groups.set(key, [...(groups.get(key) || []), cls]); }
+    return [...groups].map(([k, cs]) => `${label} ${k}: ${cs.join(', ')}.`).join(' ');
+  };
+  const holeFrom = Math.min(...HOLE_CLASS_LIST.map(c => HOLE_DEVIATIONS[c][0][0])), shaftFrom = Math.min(...SHAFT_CLASS_LIST.map(c => SHAFT_DEVIATIONS[c][0][0]));
+  return `${part('Holes', HOLE_DEVIATIONS, HOLE_CLASS_LIST)} ${part('Shafts', SHAFT_DEVIATIONS, SHAFT_CLASS_LIST)} Holes up to ${holeFrom} mm, shafts up to ${shaftFrom} mm and other classes are refused rather than guessed.`;
+}
+function deviation(side, cls, size) {
+  const table = side === 'hole' ? HOLE_DEVIATIONS : SHAFT_DEVIATIONS;
+  const rows = table[cls];
+  if (!rows) return { ok: false, error: `${cls} is not in the shipped ${side} tables.` };
+  const row = rows.find(([over, upTo]) => size > over && size <= upTo);
+  if (!row) {
+    const from = rows[0][0], to = rows[rows.length - 1][1];
+    return { ok: false, error: `${cls} is shipped for sizes over ${from} mm up to ${to} mm; ${fmtMm(size)} mm is outside (see "Where the tables come from").` };
+  }
+  const [over, upTo, upper, lower] = row;
+  return { ok: true, cls, over, upTo, upper, lower };
+}
+function fitName(hole, shaft) { return `${hole}/${shaft}`; }
+function calcFit({ size, hole, shaft } = {}) {
+  const d = readNumber(size, 'nominal size', { min: 0.001, max: 500 });
+  if (!d.ok) return { ok: false, errors: [d.error] };
+  const h = deviation('hole', hole, d.value);
+  const s = deviation('shaft', shaft, d.value);
+  const errors = [h, s].filter(r => !r.ok).map(r => r.error);
+  if (errors.length) return { ok: false, errors };
+  const um = v => v / 1000;
+  const holeMax = d.value + um(h.upper), holeMin = d.value + um(h.lower);
+  const shaftMax = d.value + um(s.upper), shaftMin = d.value + um(s.lower);
+  const maxClearUm = h.upper - s.lower;
+  const minClearUm = h.lower - s.upper;
+  const kind = minClearUm >= 0 ? 'clearance' : maxClearUm <= 0 ? 'interference' : 'transition';
+  return {
+    ok: true,
+    size: d.value, name: fitName(hole, shaft), kind,
+    hole: { cls: hole, upper: h.upper, lower: h.lower, max: holeMax, min: holeMin, over: h.over, upTo: h.upTo },
+    shaft: { cls: shaft, upper: s.upper, lower: s.lower, max: shaftMax, min: shaftMin, over: s.over, upTo: s.upTo },
+    maxClearance: um(maxClearUm), minClearance: um(minClearUm),
+    maxInterference: um(-minClearUm), minInterference: um(-maxClearUm)
+  };
+}
+const FIT_TAKES = Object.freeze(['hole', 'shaft', 'clearance', 'radial']);
+function fitDimension(fit, what, dir = '+') {
+  if (!fit?.ok) throw new Error('No valid fit.');
+  const n = trim(fit.size);
+  const mk = (name, max, min, nominal) => ({ name, nominal: trim(nominal), plus: trim(max - nominal), minus: trim(nominal - min), dir });
+  if (what === 'hole') return mk(`Ø${n} ${fit.hole.cls} hole`, fit.hole.max, fit.hole.min, fit.size);
+  if (what === 'shaft') return mk(`Ø${n} ${fit.shaft.cls} shaft`, fit.shaft.max, fit.shaft.min, fit.size);
+  if (what === 'clearance') return mk(`Ø${n} ${fit.name} clearance`, fit.maxClearance, fit.minClearance, fit.minClearance);
+  if (what === 'radial') return mk(`Ø${n} ${fit.name} radial play`, fit.maxClearance / 2, fit.minClearance / 2, fit.minClearance / 2);
+  throw new Error(`Unknown fit dimension: ${what}`);
+}
+function trim(v) { const s = String(Number(v.toFixed(6))); return s === '-0' ? '0' : s; }
+
+const PROJECT_FORMAT = 'hawkridge-tolsheet-project';
+const TEXT_KEYS = ['title', 'partNumber', 'revision', 'author', 'date', 'reqMin', 'reqMax'];
+const cleanText = (v, max = 200) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').slice(0, max);
+function normalizeStack(stack) {
+  const s = stack && typeof stack === 'object' ? stack : {};
+  const out = {};
+  for (const k of TEXT_KEYS) out[k] = cleanText(s[k], k === 'title' ? 120 : 60);
+  out.dims = (Array.isArray(s.dims) ? s.dims : []).slice(0, MAX_DIMS).map((d, i) => ({
+    name: cleanText(d?.name, 80) || `Dimension ${i + 1}`,
+    nominal: cleanText(d?.nominal, 30), plus: cleanText(d?.plus, 30), minus: cleanText(d?.minus, 30),
+    dir: DIRECTIONS.includes(d?.dir) ? d.dir : '+'
+  }));
+  return out;
+}
+function normalizeFitInputs(f) {
+  const v = f && typeof f === 'object' ? f : {};
+  return { size: cleanText(v.size, 30) || '20', hole: HOLE_CLASSES.includes(v.hole) ? v.hole : 'H7', shaft: SHAFT_CLASSES.includes(v.shaft) ? v.shaft : 'g6' };
+}
+function exportProject({ current, fit, saved = [], mc = null }, now = new Date()) {
+  return JSON.stringify({
+    format: PROJECT_FORMAT, version: 1, app: 'TolSheet', appVersion: TOL_VERSION, savedAt: now.toISOString(),
+    current: normalizeStack(current), fit: normalizeFitInputs(fit),
+    monteCarlo: mc ? { samples: cleanText(mc.samples, 12), seed: cleanText(mc.seed, 12) } : undefined,
+    saved: saved.map(s => ({ name: cleanText(s.name, 60), savedAt: cleanText(s.savedAt, 40), stack: normalizeStack(s.stack) }))
+  }, null, 2);
+}
+function importProject(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('This is not a TolSheet project file (it is not JSON).'); }
+  if (!data || data.format !== PROJECT_FORMAT) throw new Error('This is not a TolSheet project file.');
+  if (data.version !== 1) throw new Error(`This project file is version ${data.version}; this TolSheet reads version 1.`);
+  return {
+    current: normalizeStack(data.current),
+    fit: normalizeFitInputs(data.fit),
+    monteCarlo: data.monteCarlo && typeof data.monteCarlo === 'object' ? { samples: cleanText(data.monteCarlo.samples, 12) || String(MC_DEFAULT_SAMPLES), seed: cleanText(data.monteCarlo.seed, 12) || String(MC_DEFAULT_SEED) } : null,
+    saved: (Array.isArray(data.saved) ? data.saved : []).filter(s => s && typeof s.name === 'string' && s.name.trim()).map(s => ({ name: s.name.trim().slice(0, 60), savedAt: cleanText(s.savedAt, 40), stack: normalizeStack(s.stack) }))
+  };
+}
+
+const csvCell = v => { const s = String(v ?? ''); return /[",\n;]/.test(s) || /^[=+\-@]/.test(s) && !/^[+-]?\d/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function stackCsv(stack, result = calcStack(stack)) {
+  const rows = [['#', 'Dimension', 'Direction', 'Nominal (mm)', 'Plus (mm)', 'Minus (mm)', 'Smallest (mm)', 'Largest (mm)', 'Mean (mm)', 'Share worst case (%)', 'Share statistical (%)']];
+  if (result.ok) {
+    result.shares.forEach((d, i) => rows.push([i + 1, d.name, d.dir === '+' ? 'adds' : 'subtracts', fmtMm(d.nominal), fmtMm(d.plus), fmtMm(d.minus), fmtMm(d.min), fmtMm(d.max), fmtMm(d.mean, 4), fmtPct(d.worstShare), fmtPct(d.statShare)]));
+    rows.push([]);
+    for (const [k, v] of summaryRows(stack, result)) rows.push([k, v]);
+  } else for (const e of result.errors) rows.push(['', e]);
+  return rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+
+function verdict(check) { return check === null ? 'no limit set' : check.pass ? 'PASS' : 'FAIL'; }
+function summaryRows(stack, r) {
+  const rows = [
+    ['Nominal gap', `${fmtMm(r.nominal)} mm`],
+    ['Worst case minimum', `${fmtMm(r.worst.min)} mm`],
+    ['Worst case maximum', `${fmtMm(r.worst.max)} mm`],
+    ['Statistical mean', `${fmtMm(r.stat.mean)} mm`],
+    ['Statistical minimum (RSS)', `${fmtMm(r.stat.min)} mm`],
+    ['Statistical maximum (RSS)', `${fmtMm(r.stat.max)} mm`],
+    ['Gap standard deviation', `${fmtMm(r.stat.sigma, 4)} mm`],
+    ['Required minimum', r.limits.min === null ? 'none' : `${fmtMm(r.limits.min)} mm`],
+    ['Required maximum', r.limits.max === null ? 'none' : `${fmtMm(r.limits.max)} mm`],
+    ['Worst case', verdict(r.check.worst)],
+    ['Statistical', verdict(r.check.stat)]
+  ];
+  if (r.check.statOutside !== null) rows.push(['Expected outside the limits (statistical)', `${fmtPpm(r.check.statOutside)}`]);
+  return rows;
+}
+function fmtPpm(p) { return p >= 0.001 ? `${fmtPct(p, 2)} %` : `${fmtMm(p * 1e6, 1)} ppm`; }
+function mcRows(mc) {
+  const rows = [
+    ['Samples', String(mc.samples)],
+    ['Seed', String(mc.seed)],
+    ['Mean', `${fmtMm(mc.mean)} mm`],
+    ['Standard deviation', `${fmtMm(mc.sd, 4)} mm`],
+    ['Mean - 3 sd', `${fmtMm(mc.min3)} mm`],
+    ['Mean + 3 sd', `${fmtMm(mc.max3)} mm`],
+    ['Smallest drawn', `${fmtMm(mc.low)} mm`],
+    ['Largest drawn', `${fmtMm(mc.high)} mm`],
+    ['Sampling error (3 standard errors) of mean ± 3 sd', `${fmtMm(mc.error3.limit, 4)} mm`]
+  ];
+  if (mc.outside !== null) rows.push(['Drawn outside the limits', `${mc.below + mc.above} of ${mc.samples} (${fmtPpm(mc.outside)})`]);
+  return rows;
+}
+const ASSUMPTIONS = Object.freeze([
+  'Worst case: every dimension at the limit that makes the gap smallest, then largest.',
+  'Statistical (root sum square): each tolerance is plus or minus 3 standard deviations of a normal distribution, the dimensions are independent, and an asymmetric tolerance is first re-centred on its mean. The statistical result holds only under this assumption.',
+  'Monte Carlo: each dimension is drawn from the same normal distribution as the statistical result, with the seed shown, so the run can be repeated exactly.',
+  'This sheet is an aid for a design review, not a substitute for it.'
+]);
+const TABLE_SOURCES_TEXT = FIT_SOURCES.map(s => `${s.maker}: ${s.title}, ${s.tables.map(t => `${t.side} table "${t.table}" (PDF page ${t.page})`).join('; ')}`);
+
+
+const A4 = Object.freeze({ width: 595.28, height: 841.89 });
+const MARGIN = 48;
+const CHAR_EM = 0.6;
+
+const WIN_ANSI_EXTRA = { 0x20ac: 0x80, 0x201a: 0x82, 0x0192: 0x83, 0x201e: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02c6: 0x88, 0x2030: 0x89, 0x0160: 0x8a, 0x2039: 0x8b, 0x0152: 0x8c, 0x017d: 0x8e, 0x2018: 0x91, 0x2019: 0x92, 0x201c: 0x93, 0x201d: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02dc: 0x98, 0x2122: 0x99, 0x0161: 0x9a, 0x203a: 0x9b, 0x0153: 0x9c, 0x017e: 0x9e, 0x0178: 0x9f };
+function winAnsiBytes(text) {
+  const out = [];
+  for (const ch of String(text)) {
+    const c = ch.codePointAt(0);
+    if (c === 0x2212) out.push(0x2d);
+    else if (c >= 0x20 && c < 0x7f) out.push(c);
+    else if (c >= 0xa0 && c <= 0xff) out.push(c);
+    else if (WIN_ANSI_EXTRA[c]) out.push(WIN_ANSI_EXTRA[c]);
+    else if (c === 0x09) out.push(0x20);
+    else out.push(0x3f);
+  }
+  return out;
+}
+function pdfString(text) {
+  let s = '(';
+  for (const b of winAnsiBytes(text)) {
+    if (b === 0x28 || b === 0x29 || b === 0x5c) s += `\\${String.fromCharCode(b)}`;
+    else if (b < 0x20 || b > 0x7e) s += `\\${b.toString(8).padStart(3, '0')}`;
+    else s += String.fromCharCode(b);
+  }
+  return `${s})`;
+}
+const num = v => { const s = (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, ''); return s === '-0' ? '0' : s; };
+const textWidth = (text, size) => [...String(text)].length * CHAR_EM * size;
+
+function pageStream(ops) {
+  const out = [];
+  for (const op of ops) {
+    if (op.t === 'text') out.push(`BT /${op.bold ? 'F2' : 'F1'} ${num(op.size)} Tf ${num(op.x)} ${num(op.y)} Td ${pdfString(op.text)} Tj ET`);
+    else if (op.t === 'line') out.push(`${num(op.w ?? 0.5)} w ${num(op.x1)} ${num(op.y1)} m ${num(op.x2)} ${num(op.y2)} l S`);
+    else if (op.t === 'rect') out.push(`${num(op.gray)} g ${num(op.x)} ${num(op.y)} ${num(op.w)} ${num(op.h)} re f 0 g`);
+  }
+  return out.join('\n');
+}
+const pdfDate = d => {
+  const p = n => String(n).padStart(2, '0');
+  return `D:${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+};
+function writePdf(pages, { title = '', author = '', subject = '', created = new Date() } = {}) {
+  const objects = [];
+  const add = body => { objects.push(body); return objects.length; };
+  const catalog = add(null);
+  const pagesObj = add(null);
+  const f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');
+  const f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>');
+  const kids = [];
+  for (const ops of pages) {
+    const stream = pageStream(ops);
+    const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    kids.push(add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${num(A4.width)} ${num(A4.height)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${content} 0 R >>`));
+  }
+  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
+  objects[pagesObj - 1] = `<< /Type /Pages /Kids [${kids.map(k => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`;
+  const info = add(`<< /Title ${pdfString(title)} /Author ${pdfString(author)} /Subject ${pdfString(subject)} /Creator ${pdfString(`TolSheet ${TOL_VERSION} (Hawkridge apps)`)} /Producer ${pdfString('TolSheet PDF writer')} /CreationDate ${pdfString(pdfDate(created))} >>`);
+  let body = '%PDF-1.4\n';
+  const offsets = [];
+  objects.forEach((obj, i) => { offsets.push(body.length); body += `${i + 1} 0 obj\n${obj}\nendobj\n`; });
+  const xref = body.length;
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
+  body += `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const bytes = new Uint8Array(body.length);
+  for (let i = 0; i < body.length; i++) {
+    const c = body.charCodeAt(i);
+    if (c > 0x7e && c !== 0x0a) throw new Error('PDF body must be ASCII.');
+    bytes[i] = c;
+  }
+  return bytes;
+}
+
+function wrapText(text, cols) {
+  const out = [];
+  for (const para of String(text).split('\n')) {
+    let line = '';
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      let w = word;
+      while (w.length > cols) { if (line) { out.push(line); line = ''; } out.push(w.slice(0, cols)); w = w.slice(cols); }
+      if (!w) continue;
+      if (!line) line = w;
+      else if (line.length + 1 + w.length <= cols) line += ` ${w}`;
+      else { out.push(line); line = w; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+function layout(footer) {
+  const pages = [];
+  let ops = null, y = 0;
+  const top = A4.height - MARGIN, bottom = MARGIN + 24;
+  const newPage = () => { ops = []; pages.push(ops); y = top; };
+  newPage();
+  const need = h => { if (y - h < bottom) newPage(); };
+  const api = {
+    get y() { return y; },
+    gap(h) { y -= h; },
+    text(str, { size = 9, bold = false, x = MARGIN } = {}) { need(size * 1.4); y -= size * 1.35; ops.push({ t: 'text', x, y, size, bold, text: str }); },
+    para(str, { size = 9, bold = false, indent = 0 } = {}) {
+      const cols = Math.floor((A4.width - 2 * MARGIN - indent) / (CHAR_EM * size));
+      for (const line of wrapText(str, cols)) api.text(line, { size, bold, x: MARGIN + indent });
+    },
+    rule(w = 0.6) { need(8); y -= 4; ops.push({ t: 'line', x1: MARGIN, y1: y, x2: A4.width - MARGIN, y2: y, w }); y -= 4; },
+    row(lines, { size = 8, bold = false, shade = false } = {}) {
+      const h = lines.length * size * 1.3 + 2;
+      need(h);
+      if (shade) ops.push({ t: 'rect', x: MARGIN - 2, y: y - h + 1, w: A4.width - 2 * MARGIN + 4, h, gray: 0.92 });
+      for (const l of lines) { y -= size * 1.3; ops.push({ t: 'text', x: MARGIN, y, size, bold, text: l }); }
+      y -= 2;
+    }
+  };
+  const finish = () => {
+    pages.forEach((p, i) => {
+      p.push({ t: 'line', x1: MARGIN, y1: MARGIN + 12, x2: A4.width - MARGIN, y2: MARGIN + 12, w: 0.4 });
+      p.push({ t: 'text', x: MARGIN, y: MARGIN, size: 7, bold: false, text: `${footer} | page ${i + 1} of ${pages.length}` });
+    });
+    return pages;
+  };
+  return { api, finish };
+}
+const label = (k, w) => (k.length >= w ? `${k}  ` : k.padEnd(w));
+const colWidth = rows => Math.max(44, ...rows.map(([k]) => k.length + 2));
+function kv(api, k, v, { w = 44, size = 9, bold = false } = {}) {
+  const cols = Math.floor((A4.width - 2 * MARGIN) / (CHAR_EM * size)) - w;
+  const head = label(k, w), indent = ' '.repeat(head.length);
+  const lines = wrapText(String(v), Math.max(10, cols)).map((l, i) => (i ? indent : head) + l);
+  api.row(lines, { size, bold });
+}
+const pad = (s, w, right = false) => { s = String(s); return s.length >= w ? s.slice(0, w) : right ? s.padStart(w) : s.padEnd(w); };
+
+const REPORT_COLUMNS = Object.freeze([
+  { key: 'no', title: '#', w: 3, right: true },
+  { key: 'name', title: 'Dimension', w: 24 },
+  { key: 'dir', title: 'Dir', w: 4 },
+  { key: 'nominal', title: 'Nominal', w: 10, right: true },
+  { key: 'plus', title: '+Tol', w: 8, right: true },
+  { key: 'minus', title: '-Tol', w: 8, right: true },
+  { key: 'min', title: 'Smallest', w: 10, right: true },
+  { key: 'max', title: 'Largest', w: 10, right: true },
+  { key: 'wc', title: 'WC %', w: 6, right: true },
+  { key: 'st', title: 'RSS %', w: 6, right: true }
+]);
+function stackTableRows(result) {
+  return result.shares.map((d, i) => ({ no: String(i + 1), name: d.name, dir: d.dir === '+' ? '+' : '-', nominal: fmtMm(d.nominal), plus: fmtMm(d.plus), minus: fmtMm(d.minus), min: fmtMm(d.min), max: fmtMm(d.max), wc: fmtPct(d.worstShare), st: fmtPct(d.statShare) }));
+}
+function tableLines(row) {
+  const nameLines = wrapText(row.name, REPORT_COLUMNS[1].w);
+  return nameLines.map((nl, li) => REPORT_COLUMNS.map(c => pad(c.key === 'name' ? nl : li === 0 ? row[c.key] : '', c.w, c.right)).join(' '));
+}
+
+function buildReport({ stack, result, mc = null, created = new Date() }) {
+  if (!result?.ok) throw new Error('The stack has errors; fix them before making the report.');
+  const { api, finish } = layout(`TolSheet ${TOL_VERSION} report | Hawkridge apps`);
+  const meta = k => String(stack[k] ?? '').trim() || '-';
+  api.text('TolSheet tolerance stack-up report', { size: 15, bold: true });
+  api.gap(4);
+  api.text(meta('title'), { size: 11, bold: true });
+  api.gap(2);
+  for (const [k, name] of [['partNumber', 'Part number'], ['revision', 'Revision'], ['author', 'Author'], ['date', 'Date']]) kv(api, name, meta(k), { w: 13 });
+  api.rule();
+  api.text('Stack: closing gap = sum of the dimensions (+ adds to the gap, - takes from it). Lengths in mm.', { size: 8.5, bold: true });
+  api.gap(2);
+  api.row([REPORT_COLUMNS.map(c => pad(c.title, c.w, c.right)).join(' ')], { size: 7.5, bold: true, shade: true });
+  for (const row of stackTableRows(result)) api.row(tableLines(row), { size: 7.5 });
+  api.rule(0.4);
+  api.text('Results', { size: 10, bold: true });
+  { const rows = summaryRows(stack, result), w = colWidth(rows); for (const [k, v] of rows) kv(api, k, v, { w, bold: /^(Worst case|Statistical)$/.test(k) }); }
+  if (mc?.ok) {
+    api.rule(0.4);
+    api.text('Monte Carlo', { size: 10, bold: true });
+    { const rows = mcRows(mc), w = colWidth(rows); for (const [k, v] of rows) kv(api, k, v, { w }); }
+  }
+  api.rule(0.4);
+  api.text('Assumptions', { size: 10, bold: true });
+  for (const a of ASSUMPTIONS) api.para(`- ${a}`, { size: 8.5 });
+  api.rule(0.4);
+  api.text('Sources', { size: 10, bold: true });
+  api.para('Stack-up method: worst case and root sum square of the closing gap, as written out under Assumptions. ISO fits (where a dimension comes from a fit): ISO 286 deviations shipped only where MISUMI and at least one of these other manufacturer tables give the same value and none differs:', { size: 8.5 });
+  for (const s of TABLE_SOURCES_TEXT) api.para(`- ${s}`, { size: 8, indent: 8 });
+  api.gap(6);
+  api.para(`Made with TolSheet ${TOL_VERSION} on ${created.toISOString().slice(0, 10)}. An aid for a design review, not a substitute for it.`, { size: 8 });
+  return writePdf(finish(), { title: `${meta('title')} - TolSheet report`, author: String(stack.author ?? ''), subject: 'Tolerance stack-up', created });
+}
+function reportFileName(stack, ext = 'pdf') {
+  const base = [stack.partNumber, stack.title].map(s => String(s ?? '').trim()).filter(Boolean).join('-') || 'tolsheet-stack';
+  return `${base.normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'tolsheet-stack'}.${ext}`;
+}
+
+const BB_AFFILIATE_SENTENCE = "As an Amazon Associate I earn from qualifying purchases.";
+const BB_CATEGORIES = Object.freeze(["Boards","Motors","Drivers","Modules","Power","Hardware","Wiring"]);
+const BB_CATALOGUE = Object.freeze([
+ {
+  "id": "arduino-nano",
+  "category": "Boards",
+  "item": "Arduino Nano compatible (328P)",
+  "asin": "B07G99NNXL",
+  "pack": 3,
+  "url": "https://geni.us/BkNQP"
+ },
+ {
+  "id": "arduino-uno",
+  "category": "Boards",
+  "item": "Arduino Uno R3 compatible board",
+  "asin": "B01EWOE0UU",
+  "pack": 1,
+  "url": "https://geni.us/0rrBqQ"
+ },
+ {
+  "id": "arduino-mega",
+  "category": "Boards",
+  "item": "Arduino Mega 2560 compatible",
+  "asin": "B01H4ZLZLQ",
+  "pack": 1,
+  "url": "https://geni.us/6CCxVI"
+ },
+ {
+  "id": "esp32-devkit",
+  "category": "Boards",
+  "item": "ESP32-WROOM-32 dev board, 30 pins",
+  "asin": "B0C7C2HQ7P",
+  "pack": 3,
+  "url": "https://geni.us/CdGTD"
+ },
+ {
+  "id": "esp32-c3-supermini",
+  "category": "Boards",
+  "item": "ESP32-C3 Super Mini board",
+  "asin": "B0GX98KRH5",
+  "pack": 6,
+  "url": "https://geni.us/TPTxAu"
+ },
+ {
+  "id": "pico",
+  "category": "Boards",
+  "item": "Raspberry Pi Pico (RP2040)",
+  "asin": "B0BDLHMQ9C",
+  "pack": 2,
+  "url": "https://geni.us/NivABy2"
+ },
+ {
+  "id": "sg90",
+  "category": "Motors",
+  "item": "SG90 9 g micro servo",
+  "asin": "B07L2SF3R4",
+  "pack": 10,
+  "url": "https://geni.us/CRb6y"
+ },
+ {
+  "id": "mg90s",
+  "category": "Motors",
+  "item": "MG90S metal-gear micro servo",
+  "asin": "B0BHYHKF2P",
+  "pack": 2,
+  "url": "https://geni.us/4sGiON"
+ },
+ {
+  "id": "nema17",
+  "category": "Motors",
+  "item": "NEMA 17 stepper, 1.8 degree",
+  "asin": "B07DPFD22K",
+  "pack": null,
+  "url": "https://geni.us/lfJ7f"
+ },
+ {
+  "id": "28byj48",
+  "category": "Motors",
+  "item": "28BYJ-48 stepper + ULN2003 board",
+  "asin": "B01CP18J4A",
+  "pack": 5,
+  "url": "https://geni.us/pO0A8b"
+ },
+ {
+  "id": "pca9685",
+  "category": "Drivers",
+  "item": "PCA9685 16-channel servo driver",
+  "asin": "B0CRV3MK14",
+  "pack": 1,
+  "url": "https://geni.us/VQT2R"
+ },
+ {
+  "id": "drv8825",
+  "category": "Drivers",
+  "item": "DRV8825 stepper driver module",
+  "asin": "B0B3884KGS",
+  "pack": null,
+  "url": "https://geni.us/1buV7i"
+ },
+ {
+  "id": "tmc2209",
+  "category": "Drivers",
+  "item": "TMC2209 stepper driver with UART",
+  "asin": "B07ZQ3C1XW",
+  "pack": null,
+  "url": "https://geni.us/QcZr60"
+ },
+ {
+  "id": "l298n",
+  "category": "Drivers",
+  "item": "L298N dual H-bridge motor driver",
+  "asin": "B0CR6BX5QL",
+  "pack": 2,
+  "url": "https://geni.us/IWMOm"
+ },
+ {
+  "id": "ws2812b",
+  "category": "Modules",
+  "item": "WS2812B LED strip, 5 m, 300 LEDs",
+  "asin": "B01CDTEJBG",
+  "pack": 1,
+  "url": "https://geni.us/fBdATAz"
+ },
+ {
+  "id": "ds3231",
+  "category": "Modules",
+  "item": "DS3231 real-time clock module",
+  "asin": "B07Q7NZTQS",
+  "pack": null,
+  "url": "https://geni.us/jRxO"
+ },
+ {
+  "id": "nrf24l01",
+  "category": "Modules",
+  "item": "nRF24L01+ 2.4 GHz radio module",
+  "asin": "B00LX47OCY",
+  "pack": 4,
+  "url": "https://geni.us/Rhi1NLi"
+ },
+ {
+  "id": "ssd1306",
+  "category": "Modules",
+  "item": "SSD1306 0.96 in OLED, I2C",
+  "asin": "B06XRBTBTB",
+  "pack": null,
+  "url": "https://geni.us/Lypv7"
+ },
+ {
+  "id": "bme280",
+  "category": "Modules",
+  "item": "BME280 temp/humidity/pressure",
+  "asin": "B0DHPCFJD6",
+  "pack": 2,
+  "url": "https://geni.us/8LBkq"
+ },
+ {
+  "id": "ky040",
+  "category": "Modules",
+  "item": "KY-040 rotary encoder module",
+  "asin": "B07T3672VK",
+  "pack": 5,
+  "url": "https://geni.us/ELKC01O"
+ },
+ {
+  "id": "lm2596",
+  "category": "Power",
+  "item": "LM2596 adjustable buck converter",
+  "asin": "B0DBVYP91F",
+  "pack": 5,
+  "url": "https://geni.us/EnwRv"
+ },
+ {
+  "id": "psu-12v-10a",
+  "category": "Power",
+  "item": "12 V 10 A adapter, 5.5 x 2.5 mm",
+  "asin": "B07PWZQ33N",
+  "pack": 1,
+  "url": "https://geni.us/B6RCE"
+ },
+ {
+  "id": "xt60",
+  "category": "Power",
+  "item": "XT60H connector pairs",
+  "asin": "B07Q2SJSZ1",
+  "pack": 10,
+  "url": "https://geni.us/5TYfjA"
+ },
+ {
+  "id": "xt30",
+  "category": "Power",
+  "item": "XT30U connector pairs",
+  "asin": "B0DB5DPDB8",
+  "pack": 5,
+  "url": "https://geni.us/DXWtFqh"
+ },
+ {
+  "id": "holder-18650",
+  "category": "Power",
+  "item": "18650 battery holder, 1 cell",
+  "asin": "B07KD9JLH3",
+  "pack": null,
+  "url": "https://geni.us/s7PAz"
+ },
+ {
+  "id": "rocker-switch",
+  "category": "Power",
+  "item": "Mini rocker switch, 10 x 15 mm",
+  "asin": "B0HDC94R5V",
+  "pack": 10,
+  "url": "https://geni.us/sZvp"
+ },
+ {
+  "id": "m3-insert",
+  "category": "Hardware",
+  "item": "M3 brass heat-set inserts",
+  "asin": "B0CS6VZYL8",
+  "pack": null,
+  "url": "https://geni.us/3ZxdEdO"
+ },
+ {
+  "id": "m3x8",
+  "category": "Hardware",
+  "item": "M3 x 8 mm socket head cap screws",
+  "asin": "B0GCSKJWNF",
+  "pack": 50,
+  "url": "https://geni.us/RBZAR"
+ },
+ {
+  "id": "m3x10",
+  "category": "Hardware",
+  "item": "M3 x 10 mm socket head cap screws",
+  "asin": "B0FKLRP6P4",
+  "pack": 200,
+  "url": "https://geni.us/6TBwp5"
+ },
+ {
+  "id": "bearing-693zz",
+  "category": "Hardware",
+  "item": "693ZZ ball bearing, 3 x 8 x 4 mm",
+  "asin": "B00ZHSRCFQ",
+  "pack": null,
+  "url": "https://geni.us/9u5PL"
+ },
+ {
+  "id": "bearing-f608zz",
+  "category": "Hardware",
+  "item": "F608ZZ flanged bearing 8x22x7",
+  "asin": "B0197SR8R8",
+  "pack": null,
+  "url": "https://geni.us/AkrQA"
+ },
+ {
+  "id": "gt2-20t",
+  "category": "Hardware",
+  "item": "GT2 20-tooth pulley, 5 mm bore",
+  "asin": "B077GNZK3J",
+  "pack": null,
+  "url": "https://geni.us/eOB9z"
+ },
+ {
+  "id": "magnet-3x1",
+  "category": "Hardware",
+  "item": "Neodymium disc magnets, 3 x 1 mm",
+  "asin": "B08NZSL2V6",
+  "pack": 300,
+  "url": "https://geni.us/JbgPp"
+ },
+ {
+  "id": "dupont",
+  "category": "Wiring",
+  "item": "Dupont jumper wires, mixed",
+  "asin": "B01EV70C78",
+  "pack": 120,
+  "url": "https://geni.us/5351dw"
+ },
+ {
+  "id": "wire-22awg",
+  "category": "Wiring",
+  "item": "22 AWG solid hook-up wire kit",
+  "asin": "B07TX6BX47",
+  "pack": null,
+  "url": "https://geni.us/C0jN"
+ }
+].map(p => Object.freeze(p)));
+
+
+const BB_VERSION = '1.0';
+const BB_FORMAT = 'hawkridge-bombench';
+const BB_SCHEMA = 1;
+const BB_CURRENCIES = Object.freeze(['EUR', 'USD', 'GBP', 'SEK']);
+const BB_LIMITS = Object.freeze({ lines: 200, filaments: 12, builds: 9999, qty: 9999, pack: 100000, have: 1000000, name: 120, source: 120, note: 200, spool: 100000, fileBytes: 1024 * 1024 });
+const BB_COMPONENTS = Object.freeze([
+  { key: 'material', label: 'filament', needs: 'grams and a filament price' },
+  { key: 'machine', label: 'machine', needs: 'print time and a machine rate' },
+  { key: 'electricity', label: 'power', needs: 'print time, power draw and an electricity price' },
+  { key: 'labour', label: 'labour', needs: 'post-processing minutes and a labour rate' },
+  { key: 'reserve', label: 'failure reserve', needs: 'a reserve share and known filament, machine and power costs' }
+]);
+const RATE_KEYS = ['machineRate', 'watts', 'kwhPrice', 'reservePercent', 'labourRate'];
+
+const bbFail = message => { throw new Error(message); };
+const bbCatalogue = id => BB_CATALOGUE.find(p => p.id === id) ?? null;
+const bbCataloguePart = bbCatalogue;
+
+function bbText(value, max, label, required = false) {
+  if (typeof value !== 'string') bbFail(`${label}: expected text.`);
+  const s = value.trim();
+  if (s.length > max) bbFail(`${label}: at most ${max} characters.`);
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(s)) bbFail(`${label}: contains a control character.`);
+  if (required && !s) bbFail(`${label}: enter a name.`);
+  return s;
+}
+function bbWhole(value, label, min, max, blank) {
+  const s = typeof value === 'number' ? String(value) : typeof value === 'string' ? value.trim() : bbFail(`${label}: enter a whole number.`);
+  if (s === '' && blank !== undefined) return blank;
+  if (!/^\d{1,9}$/.test(s)) bbFail(`${label}: enter a whole number from ${min} to ${max}.`);
+  const n = Number(s);
+  if (n < min || n > max) bbFail(`${label}: enter a whole number from ${min} to ${max}.`);
+  return n;
+}
+const bbMoneyText = (value, label) => {
+  const s = typeof value === 'string' ? value.trim().replace(',', '.') : bbFail(`${label}: expected text.`);
+  try { const c = parseMoney(s, true); return c === null ? '' : amount(c); } catch (error) { bbFail(`${label}: ${error.message}`); }
+};
+const bbDecimalText = (value, decimals, max, label) => {
+  const s = typeof value === 'string' ? value.trim().replace(',', '.') : bbFail(`${label}: expected text.`);
+  const scaled = parseDecimal(s, decimals, max, label);
+  if (scaled === null) return '';
+  if (decimals === 0) return String(scaled);
+  const p = 10n ** BigInt(decimals);
+  const frac = String(scaled % p).padStart(decimals, '0').replace(/0+$/, '');
+  return `${scaled / p}${frac ? `.${frac}` : ''}`;
+};
+
+function bbEmptyProject() {
+  return {
+    name: '', builds: 1, currency: 'EUR',
+    rates: { machineRate: '', watts: '', kwhPrice: '', reservePercent: '', labourRate: '' },
+    filaments: [{ id: 'f1', name: 'PLA', pricePerKg: '', spoolGrams: 1000 }],
+    bought: [], printed: [], nextId: 2
+  };
+}
+const bbNewId = (project, prefix) => [`${prefix}${project.nextId}`, project.nextId + 1];
+
+function bbSetProject(project, { name = project.name, builds = project.builds, currency = project.currency } = {}) {
+  const next = structuredClone(project);
+  next.name = bbText(name, BB_LIMITS.name, 'Project name');
+  next.builds = bbWhole(builds, 'Builds', 1, BB_LIMITS.builds);
+  next.currency = BB_CURRENCIES.includes(currency) ? currency : bbFail('Currency: choose EUR, USD, GBP or SEK.');
+  return next;
+}
+function bbCheckRates(rates) {
+  const r = rates && typeof rates === 'object' ? rates : bbFail('Rates: missing.');
+  return {
+    machineRate: bbMoneyText(r.machineRate ?? '', 'Machine rate'),
+    watts: bbDecimalText(r.watts ?? '', 0, 10000, 'Average power draw'),
+    kwhPrice: bbDecimalText(r.kwhPrice ?? '', 4, 100, 'Electricity price'),
+    reservePercent: bbDecimalText(r.reservePercent ?? '', 2, 100, 'Failure reserve'),
+    labourRate: bbMoneyText(r.labourRate ?? '', 'Labour rate')
+  };
+}
+function bbSetRates(project, rates) { const next = structuredClone(project); next.rates = bbCheckRates(rates); return next; }
+
+function bbCheckFilament(f) {
+  return { name: bbText(f.name ?? '', 40, 'Filament name', true), pricePerKg: bbMoneyText(f.pricePerKg ?? '', 'Filament price per kg'), spoolGrams: bbWhole(f.spoolGrams ?? '', 'Spool weight', 1, BB_LIMITS.spool, null) };
+}
+function bbAddFilament(project, fields) {
+  if (project.filaments.length >= BB_LIMITS.filaments) bbFail(`At most ${BB_LIMITS.filaments} filaments.`);
+  const next = structuredClone(project);
+  const [id, nextId] = bbNewId(project, 'f');
+  next.filaments.push({ id, ...bbCheckFilament(fields) });
+  next.nextId = nextId;
+  return next;
+}
+function bbUpdateFilament(project, id, fields) {
+  const next = structuredClone(project);
+  const i = next.filaments.findIndex(f => f.id === id);
+  if (i < 0) bbFail('That filament is not in the project.');
+  next.filaments[i] = { id, ...bbCheckFilament({ ...next.filaments[i], ...fields }) };
+  return next;
+}
+function bbRemoveFilament(project, id) {
+  const used = project.printed.filter(p => p.filament === id);
+  if (used.length) bbFail(`This filament is used by ${used.length} printed part${used.length === 1 ? '' : 's'}; change ${used.length === 1 ? 'it' : 'them'} first.`);
+  if (project.filaments.length <= 1) bbFail('Keep at least one filament.');
+  const next = structuredClone(project);
+  next.filaments = next.filaments.filter(f => f.id !== id);
+  return next;
+}
+const bbFilament = (project, id) => project.filaments.find(f => f.id === id) ?? null;
+
+function bbCheckBought(b) {
+  const catalogId = b.catalogId ?? '';
+  if (catalogId !== '' && !bbCatalogue(catalogId)) bbFail('That part is not in the parts list.');
+  return {
+    name: bbText(b.name ?? '', BB_LIMITS.name, 'Part', true),
+    qty: bbWhole(b.qty ?? '', 'Quantity per build', 1, BB_LIMITS.qty),
+    pack: bbWhole(b.pack ?? '', 'Pieces per pack', 1, BB_LIMITS.pack, 1),
+    packPrice: bbMoneyText(b.packPrice ?? '', 'Pack price'),
+    have: bbWhole(b.have ?? '', 'Already have', 0, BB_LIMITS.have, 0),
+    source: bbText(b.source ?? '', BB_LIMITS.source, 'Where from'),
+    catalogId
+  };
+}
+function bbLineCount(project) { if (project.bought.length + project.printed.length >= BB_LIMITS.lines) bbFail(`A project holds at most ${BB_LIMITS.lines} lines.`); }
+function bbAddBought(project, fields) {
+  bbLineCount(project);
+  const next = structuredClone(project);
+  const [id, nextId] = bbNewId(project, 'b');
+  next.bought.push({ id, ...bbCheckBought(fields) });
+  next.nextId = nextId;
+  return next;
+}
+function bbAddFromCatalogue(project, catalogId, qty = 1) {
+  const part = bbCatalogue(catalogId) ?? bbFail('That part is not in the parts list.');
+  return bbAddBought(project, { name: part.item, qty: String(qty), pack: part.pack ? String(part.pack) : '', packPrice: '', have: '', source: '', catalogId });
+}
+function bbUpdateBought(project, id, fields) {
+  const next = structuredClone(project);
+  const i = next.bought.findIndex(b => b.id === id);
+  if (i < 0) bbFail('That part is not in the project.');
+  const merged = { ...next.bought[i], ...fields };
+  for (const k of ['qty', 'pack', 'have']) if (typeof merged[k] === 'number') merged[k] = String(merged[k]);
+  next.bought[i] = { id, ...bbCheckBought(merged) };
+  return next;
+}
+
+function bbCheckPrinted(p, project) {
+  const filament = typeof p.filament === 'string' && bbFilament(project, p.filament) ? p.filament : bbFail('Choose a filament for the part.');
+  const minutesText = bbDecimalText(p.minutes ?? '', 0, 59, 'and minutes');
+  return {
+    name: bbText(p.name ?? '', BB_LIMITS.name, 'Printed part', true),
+    qty: bbWhole(p.qty ?? '', 'Copies per build', 1, BB_LIMITS.qty),
+    grams: bbDecimalText(p.grams ?? '', 2, 100000, 'Filament per copy'),
+    hours: bbDecimalText(p.hours ?? '', 0, 9999, 'Print time per copy'),
+    minutes: minutesText,
+    postMinutes: bbDecimalText(p.postMinutes ?? '', 0, 100000, 'Post-processing per copy'),
+    filament,
+    note: bbText(p.note ?? '', BB_LIMITS.note, 'Note')
+  };
+}
+function bbAddPrinted(project, fields) {
+  bbLineCount(project);
+  const next = structuredClone(project);
+  const [id, nextId] = bbNewId(project, 'p');
+  next.printed.push({ id, ...bbCheckPrinted(fields, project) });
+  next.nextId = nextId;
+  return next;
+}
+function bbUpdatePrinted(project, id, fields) {
+  const next = structuredClone(project);
+  const i = next.printed.findIndex(p => p.id === id);
+  if (i < 0) bbFail('That part is not in the project.');
+  const merged = { ...next.printed[i], ...fields };
+  if (typeof merged.qty === 'number') merged.qty = String(merged.qty);
+  next.printed[i] = { id, ...bbCheckPrinted(merged, project) };
+  return next;
+}
+function bbRemoveLine(project, id) {
+  const next = structuredClone(project);
+  const before = next.bought.length + next.printed.length;
+  next.bought = next.bought.filter(b => b.id !== id);
+  next.printed = next.printed.filter(p => p.id !== id);
+  if (next.bought.length + next.printed.length === before) bbFail('That line is not in the project.');
+  return next;
+}
+function bbMoveLine(project, id, step) {
+  const next = structuredClone(project);
+  for (const list of [next.bought, next.printed]) {
+    const i = list.findIndex(x => x.id === id);
+    if (i < 0) continue;
+    const j = i + step;
+    if (j >= 0 && j < list.length) [list[i], list[j]] = [list[j], list[i]];
+    return next;
+  }
+  return bbFail('That line is not in the project.');
+}
+
+const bbHalfUp = (num, den) => Math.floor((2 * num + den) / (2 * den));
+const bbPrice = text => text === '' ? null : parseMoney(text, true);
+function bbBoughtLine(project, b) {
+  const needed = b.qty * project.builds;
+  const toBuy = Math.max(0, needed - b.have);
+  const packs = Math.ceil(toBuy / b.pack);
+  const price = bbPrice(b.packPrice);
+  return {
+    needed, toBuy, packs, spare: packs * b.pack - toBuy,
+    spend: price === null ? null : packs * price,
+    perBuild: price === null ? null : bbHalfUp(b.qty * price, b.pack),
+    unit: price === null ? null : bbHalfUp(price, b.pack)
+  };
+}
+function bbPrintedLine(project, p) {
+  const f = bbFilament(project, p.filament);
+  const r = project.rates;
+  const res = computePrintCost({ copies: '1', grams: p.grams, pricePerKg: f?.pricePerKg ?? '', hours: p.hours, minutes: p.minutes, machineRate: r.machineRate, watts: r.watts, kwhPrice: r.kwhPrice, postMinutes: p.postMinutes, labourRate: r.labourRate, reservePercent: r.reservePercent, markupPercent: '' });
+  const per = res.perCopy;
+  const counted = BB_COMPONENTS.filter(c => per[c.key] !== null).map(c => c.key);
+  const perCopy = counted.length ? counted.reduce((s, k) => s + per[k], 0) : null;
+  const centi = p.grams === '' ? null : Number(parseDecimal(p.grams, 2, 100000, 'Filament per copy'));
+  const seconds = p.hours === '' && p.minutes === '' ? null : (Number(p.hours || 0) * 60 + Number(p.minutes || 0)) * 60;
+  return {
+    components: per, counted, notCounted: BB_COMPONENTS.filter(c => per[c.key] === null).map(c => c.key),
+    perCopy, perBuild: perCopy === null ? null : perCopy * p.qty,
+    copies: p.qty * project.builds,
+    centigramsPerBuild: centi === null ? null : centi * p.qty,
+    secondsPerBuild: seconds === null ? null : seconds * p.qty
+  };
+}
+const bbSum = xs => xs.reduce((s, x) => s + x, 0);
+function bbTotals(project) {
+  const n = project.builds;
+  const bought = project.bought.map(b => ({ line: b, ...bbBoughtLine(project, b) }));
+  const printed = project.printed.map(p => ({ line: p, ...bbPrintedLine(project, p) }));
+  const boughtPerBuild = bbSum(bought.filter(x => x.perBuild !== null).map(x => x.perBuild));
+  const printedPerBuild = bbSum(printed.filter(x => x.perBuild !== null).map(x => x.perBuild));
+  const filaments = project.filaments.map(f => {
+    const lines = printed.filter(x => x.line.filament === f.id);
+    const centi = bbSum(lines.filter(x => x.centigramsPerBuild !== null).map(x => x.centigramsPerBuild)) * n;
+    const price = bbPrice(f.pricePerKg);
+    return { filament: f, parts: lines.length, centigrams: centi, spools: f.spoolGrams ? Math.ceil(centi / (f.spoolGrams * 100)) : null, cost: price === null ? null : bbHalfUp(centi * price, 100 * 1000), noGrams: lines.filter(x => x.centigramsPerBuild === null).map(x => x.line.name) };
+  }).filter(f => f.parts > 0);
+  const notCounted = BB_COMPONENTS.filter(c => printed.some(x => x.notCounted.includes(c.key))).map(c => c.key);
+  return {
+    builds: n, bought, printed, filaments,
+    boughtPerBuild, printedPerBuild, perBuild: boughtPerBuild + printedPerBuild, allBuilds: (boughtPerBuild + printedPerBuild) * n,
+    toBuySpend: bbSum(bought.filter(x => x.spend !== null).map(x => x.spend)),
+    packsToBuy: bbSum(bought.map(x => x.packs)),
+    unpriced: bought.filter(x => x.perBuild === null).map(x => x.line.name),
+    printedUncosted: printed.filter(x => x.perCopy === null).map(x => x.line.name),
+    notCounted,
+    printSeconds: bbSum(printed.filter(x => x.secondsPerBuild !== null).map(x => x.secondsPerBuild)) * n,
+    noTime: printed.filter(x => x.secondsPerBuild === null).map(x => x.line.name),
+    copies: bbSum(printed.map(x => x.copies)),
+    links: bought.filter(x => x.line.catalogId).length
+  };
+}
+
+const bbMoney = (project, cents) => cents === null ? '–' : `${project.currency} ${amount(cents)}`;
+const bbGrams = centigrams => centigrams === null ? '–' : (centigrams / 100).toFixed(centigrams % 100 ? 2 : 0);
+function bbDuration(seconds) {
+  if (seconds === null) return '–';
+  const m = Math.round(seconds / 60);
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+}
+const bbComponentLabel = key => BB_COMPONENTS.find(c => c.key === key)?.label ?? key;
+
+function bbExportProject(project, savedOn = '') {
+  const { name, builds, currency, rates, filaments, bought, printed, nextId } = project;
+  return JSON.stringify({ format: BB_FORMAT, schema: BB_SCHEMA, app: `BomBench ${BB_VERSION}`, savedOn, project: { name, builds, currency, rates, filaments, bought, printed, nextId } }, null, 2) + '\n';
+}
+const bbExact = (obj, keys, at) => {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) bbFail(`${at}: expected an object.`);
+  const extra = Object.keys(obj).filter(k => !keys.includes(k)), missing = keys.filter(k => !Object.hasOwn(obj, k));
+  if (extra.length || missing.length) bbFail(`${at}: ${missing.length ? `missing ${missing.join(', ')}` : `unexpected ${extra.join(', ')}`}.`);
+};
+function bbNormalize(raw) {
+  bbExact(raw, ['name', 'builds', 'currency', 'rates', 'filaments', 'bought', 'printed', 'nextId'], 'Project');
+  let project = bbSetProject(bbEmptyProject(), { name: raw.name, builds: raw.builds, currency: raw.currency });
+  bbExact(raw.rates, RATE_KEYS, 'Rates');
+  for (const k of RATE_KEYS) if (typeof raw.rates[k] !== 'string') bbFail(`Rates: ${k} is not text.`);
+  project.rates = bbCheckRates(raw.rates);
+  for (const [k, max] of [['filaments', BB_LIMITS.filaments], ['bought', BB_LIMITS.lines], ['printed', BB_LIMITS.lines]]) if (!Array.isArray(raw[k]) || raw[k].length > max) bbFail(`${k}: not a list, or too long.`);
+  if (raw.bought.length + raw.printed.length > BB_LIMITS.lines) bbFail(`A project holds at most ${BB_LIMITS.lines} lines.`);
+  if (!raw.filaments.length) bbFail('The file has no filament.');
+  const ids = new Set();
+  let maxId = 0;
+  const takeId = (id, prefix, at) => {
+    if (typeof id !== 'string' || !new RegExp(`^${prefix}\\d{1,9}$`).test(id) || ids.has(id)) bbFail(`${at}: the id is not valid or used twice.`);
+    ids.add(id); maxId = Math.max(maxId, Number(id.slice(1)));
+    return id;
+  };
+  const wrap = (at, fn) => { try { return fn(); } catch (error) { return bbFail(`${at}: ${error.message}`); } };
+  project.filaments = raw.filaments.map((f, i) => { bbExact(f, ['id', 'name', 'pricePerKg', 'spoolGrams'], `Filament ${i + 1}`); return { id: takeId(f.id, 'f', `Filament ${i + 1}`), ...wrap(`Filament ${i + 1}`, () => bbCheckFilament({ ...f, spoolGrams: f.spoolGrams === null ? '' : f.spoolGrams })) }; });
+  project.bought = raw.bought.map((b, i) => { bbExact(b, ['id', 'name', 'qty', 'pack', 'packPrice', 'have', 'source', 'catalogId'], `Bought part ${i + 1}`); return { id: takeId(b.id, 'b', `Bought part ${i + 1}`), ...wrap(`Bought part ${i + 1}`, () => bbCheckBought(b)) }; });
+  project.printed = raw.printed.map((p, i) => { bbExact(p, ['id', 'name', 'qty', 'grams', 'hours', 'minutes', 'postMinutes', 'filament', 'note'], `Printed part ${i + 1}`); return { id: takeId(p.id, 'p', `Printed part ${i + 1}`), ...wrap(`Printed part ${i + 1}`, () => bbCheckPrinted(p, project)) }; });
+  project.nextId = Number.isInteger(raw.nextId) && raw.nextId > maxId ? raw.nextId : maxId + 1;
+  return project;
+}
+function bbImportProject(text) {
+  if (String(text).length > BB_LIMITS.fileBytes) bbFail('The file is larger than a BomBench project can be.');
+  let raw;
+  try { raw = JSON.parse(text); } catch { bbFail('This file is not a BomBench project (it is not JSON).'); }
+  if (!raw || raw.format !== BB_FORMAT) bbFail('This file is not a BomBench project.');
+  if (raw.schema !== BB_SCHEMA) bbFail(`This project was written by a newer BomBench (schema ${raw.schema}).`);
+  return bbNormalize(raw.project);
+}
+
+const BB_CSV_HEAD = Object.freeze(['kind', 'part', 'qty_per_build', 'qty_all_builds', 'already_have', 'pack', 'packs_to_buy', 'pack_price', 'cost_per_build', 'spend', 'filament', 'grams_per_copy', 'print_minutes_per_copy', 'print_cost_per_copy', 'not_counted', 'where_from', 'note', 'currency']);
+function bbCsvCell(value) {
+  let s = value === null || value === undefined ? '' : String(value);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\r\n]/.test(s) || s !== s.trim() ? `"${s.replace(/"/g, '""')}"` : s;
+}
+const bbAmt = c => c === null ? '' : amount(c);
+function bbCsv(project) {
+  const t = bbTotals(project);
+  const rows = [
+    ...t.bought.map(x => ['bought', x.line.name, x.line.qty, x.needed, x.line.have, x.line.pack, x.packs, x.line.packPrice, bbAmt(x.perBuild), bbAmt(x.spend), '', '', '', '', '', x.line.source, '', project.currency]),
+    ...t.printed.map(x => {
+      const minutes = x.line.hours === '' && x.line.minutes === '' ? '' : Number(x.line.hours || 0) * 60 + Number(x.line.minutes || 0);
+      return ['printed', x.line.name, x.line.qty, x.copies, '', '', '', '', bbAmt(x.perBuild), '', bbFilament(project, x.line.filament)?.name ?? '', x.line.grams, minutes, bbAmt(x.perCopy), x.notCounted.map(bbComponentLabel).join('; '), '', x.line.note, project.currency];
+    })
+  ];
+  return [BB_CSV_HEAD, ...rows].map(r => r.map(bbCsvCell).join(',')).join('\r\n') + '\r\n';
+}
+const bbMd = s => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ');
+function bbMarkdown(project) {
+  const t = bbTotals(project);
+  const out = [`## ${bbMd(project.name || 'Parts list')}`, ''];
+  if (t.bought.length) {
+    out.push('### Parts to buy', '', '| Qty | Part | Notes |', '|---:|---|---|');
+    for (const x of t.bought) out.push(`| ${x.line.qty} | ${bbMd(x.line.name)} | ${bbMd(x.line.source)} |`);
+    out.push('');
+  }
+  if (t.printed.length) {
+    out.push('### Printed parts', '', '| Qty | Part | Filament | Grams each | Print time each |', '|---:|---|---|---:|---:|');
+    for (const x of t.printed) {
+      const sec = x.line.hours === '' && x.line.minutes === '' ? null : (Number(x.line.hours || 0) * 60 + Number(x.line.minutes || 0)) * 60;
+      out.push(`| ${x.line.qty} | ${bbMd(x.line.name)} | ${bbMd(bbFilament(project, x.line.filament)?.name ?? '')} | ${x.line.grams || '–'} | ${bbDuration(sec)} |`);
+    }
+    out.push('');
+    const g = bbSum(t.printed.filter(x => x.centigramsPerBuild !== null).map(x => x.centigramsPerBuild));
+    out.push(`Filament for one build: ${bbGrams(g)} g. Print time for one build: ${bbDuration(t.printSeconds / t.builds)}.`, '');
+  }
+  return out.join('\n');
+}
+
+function bbSample() {
+  let p = bbSetProject(bbEmptyProject(), { name: 'Desk robot arm (example)', builds: 2, currency: 'EUR' });
+  p = bbUpdateFilament(p, 'f1', { name: 'PLA', pricePerKg: '20.00', spoolGrams: '1000' });
+  p = bbAddFilament(p, { name: 'PETG', pricePerKg: '24.00', spoolGrams: '1000' });
+  p = bbSetRates(p, { machineRate: '0.30', watts: '120', kwhPrice: '0.25', reservePercent: '10', labourRate: '' });
+  p = bbAddFromCatalogue(p, 'mg90s', 4); p = bbUpdateBought(p, p.bought.at(-1).id, { packPrice: '11.99' });
+  p = bbAddFromCatalogue(p, 'pca9685', 1); p = bbUpdateBought(p, p.bought.at(-1).id, { packPrice: '9.49' });
+  p = bbAddFromCatalogue(p, 'arduino-nano', 1); p = bbUpdateBought(p, p.bought.at(-1).id, { packPrice: '17.99', have: '1' });
+  p = bbAddFromCatalogue(p, 'm3x10', 24); p = bbUpdateBought(p, p.bought.at(-1).id, { packPrice: '8.99' });
+  p = bbAddBought(p, { name: '5 V 3 A USB-C power supply', qty: '1', pack: '1', packPrice: '', have: '', source: 'local shop', catalogId: '' });
+  p = bbAddPrinted(p, { name: 'Base', qty: '1', grams: '86.4', hours: '4', minutes: '12', postMinutes: '', filament: 'f1', note: '' });
+  p = bbAddPrinted(p, { name: 'Upper arm', qty: '2', grams: '31.25', hours: '1', minutes: '48', postMinutes: '', filament: 'f1', note: 'print on its side' });
+  p = bbAddPrinted(p, { name: 'Gripper jaw', qty: '2', grams: '6.8', hours: '0', minutes: '35', postMinutes: '', filament: 'f2', note: '' });
+  return p;
+}
+
+
+const BB_SHEET_MARGIN = 40, BB_SHEET_SIZE = 8.5, BB_SHEET_LEAD = 11;
+const BB_SHEET_COLS = Math.floor((A4.width - 2 * BB_SHEET_MARGIN) / (0.6 * BB_SHEET_SIZE));
+const bbPad = (s, n) => { const t = String(s); return t.length >= n ? `${t.slice(0, n - 1)} ` : t + ' '.repeat(n - t.length); };
+const bbPadL = (s, n) => { const t = String(s); return t.length >= n ? `${t} ` : ' '.repeat(n - t.length - 1) + t + ' '; };
+
+function bbSheetLines(project, { created = new Date() } = {}) {
+  const t = bbTotals(project);
+  const L = [];
+  const add = (text, bold = false) => { for (const s of wrapText(text, BB_SHEET_COLS)) L.push({ text: s, bold }); };
+  const gap = () => L.push({ text: '' });
+  const money = c => bbMoney(project, c);
+  add(`BomBench shopping list: ${project.name || 'My build'}`, true);
+  add(`${t.builds} build${t.builds === 1 ? '' : 's'}. Written by BomBench ${BB_VERSION} on ${created.toISOString().slice(0, 10)}. Prices are the ones entered in the project.`);
+  gap();
+  add('TO BUY', true);
+  const nameW = BB_SHEET_COLS - 9 - 7 - 7 - 15;
+  add(`${bbPad('Part', nameW)}${bbPadL('Need', 9)}${bbPadL('Have', 7)}${bbPadL('Packs', 7)}${bbPadL('Spend', 15)}`.trimEnd(), true);
+  L.push({ text: '', rule: true });
+  if (!t.bought.length) add('No bought parts.');
+  for (const x of t.bought) {
+    add(`${bbPad(`[ ] ${x.line.name}`, nameW)}${bbPadL(x.needed, 9)}${bbPadL(x.line.have, 7)}${bbPadL(`${x.packs}x${x.line.pack}`, 7)}${bbPadL(x.spend === null ? 'no price' : money(x.spend), 15)}`.trimEnd());
+    if (x.line.source) add(`      from: ${x.line.source}`);
+  }
+  add(`Spend on these packs: ${money(t.toBuySpend)}${t.unpriced.length ? ` (no price yet: ${t.unpriced.join(', ')})` : ''}.`, true);
+  gap();
+  add('TO PRINT', true);
+  if (!t.printed.length) add('No printed parts.');
+  for (const x of t.printed) {
+    const f = bbFilament(project, x.line.filament);
+    add(`[ ] ${x.copies} x ${x.line.name}: ${f?.name ?? ''}, ${x.line.grams || '?'} g and ${bbDuration(x.secondsPerBuild === null ? null : x.secondsPerBuild / x.line.qty)} each${x.line.note ? `; ${x.line.note}` : ''}`);
+  }
+  for (const f of t.filaments) add(`${f.filament.name}: ${bbGrams(f.centigrams)} g for all builds${f.spools !== null ? `, ${f.spools} spool${f.spools === 1 ? '' : 's'} of ${f.filament.spoolGrams} g` : ''}${f.cost !== null ? `, ${money(f.cost)}` : ''}${f.noGrams.length ? ` (no grams yet: ${f.noGrams.join(', ')})` : ''}.`);
+  if (t.printed.length) add(`Print time for all builds: ${bbDuration(t.printSeconds)}${t.noTime.length ? ` (no time yet: ${t.noTime.join(', ')})` : ''}.`);
+  gap();
+  add('COST', true);
+  add(`Bought parts per build: ${money(t.boughtPerBuild)}. Printed parts per build: ${money(t.printedPerBuild)}.`);
+  add(`Per build: ${money(t.perBuild)}. All ${t.builds} build${t.builds === 1 ? '' : 's'}: ${money(t.allBuilds)}.`, true);
+  if (t.notCounted.length) add(`Not counted in the print cost: ${t.notCounted.map(bbComponentLabel).join(', ')} (no figure entered).`);
+  if (t.unpriced.length) add(`Not counted: parts with no price (${t.unpriced.join(', ')}).`);
+  return L;
+}
+
+function bbSheetPdf(project, { created = new Date() } = {}) {
+  const lines = bbSheetLines(project, { created });
+  const pages = [];
+  let ops = [], y = A4.height - BB_SHEET_MARGIN;
+  const footer = n => ({ t: 'text', x: BB_SHEET_MARGIN, y: BB_SHEET_MARGIN - 18, size: 7.5, bold: false, text: `BomBench ${BB_VERSION} - Hawkridge apps - page ${n}` });
+  for (const line of lines) {
+    if (y < BB_SHEET_MARGIN + BB_SHEET_LEAD) { ops.push(footer(pages.length + 1)); pages.push(ops); ops = []; y = A4.height - BB_SHEET_MARGIN; }
+    if (line.rule) { ops.push({ t: 'line', x1: BB_SHEET_MARGIN, y1: y + BB_SHEET_LEAD - 3, x2: A4.width - BB_SHEET_MARGIN, y2: y + BB_SHEET_LEAD - 3, w: 0.5 }); continue; }
+    if (line.text) ops.push({ t: 'text', x: BB_SHEET_MARGIN, y, size: BB_SHEET_SIZE, bold: Boolean(line.bold), text: line.text });
+    y -= BB_SHEET_LEAD;
+  }
+  ops.push(footer(pages.length + 1));
+  pages.push(ops);
+  return writePdf(pages, { title: `BomBench shopping list: ${project.name || 'My build'}`, author: '', subject: 'Parts list and cost', created });
+}
+
+
+const BB_STORAGE_KEY = 'hawkridge.bombench.v1';
+
+function bbLoadDevice(storage) {
+  let raw;
+  try { raw = storage ? storage.getItem(BB_STORAGE_KEY) : null; } catch { return { on: false, project: null, problem: 'blocked', raw: null }; }
+  if (raw === null || raw === undefined) return { on: false, project: null, problem: storage ? '' : 'blocked', raw: null };
+  try { return { on: true, project: bbImportProject(raw), problem: '', raw }; }
+  catch { return { on: true, project: null, problem: 'damaged', raw }; }
+}
+function bbSaveDevice(storage, project, savedOn) {
+  if (!storage) throw new Error('This browser does not allow saving.');
+  const text = bbExportProject(project, savedOn);
+  storage.setItem(BB_STORAGE_KEY, text);
+  if (storage.getItem(BB_STORAGE_KEY) !== text) throw new Error('This browser did not keep the project.');
+  return text.length;
+}
+function bbForgetDevice(storage) {
+  try { storage?.removeItem(BB_STORAGE_KEY); return storage ? storage.getItem(BB_STORAGE_KEY) === null : true; } catch { return false; }
+}
+
+const TEXTS = Object.freeze({ empty: '', malformed: '', storedUnchecked: '', storedInvalid: '', activeStatus: '', freeStatus: '', noticeTail: '', removed: '', activated: '', removeConfirm: '', expired: null });
+
+function createEntitlement({ mode = 'locked' } = {}) {
+  return Object.freeze({
+    mode,
+    adapterName: 'none',
+    texts: TEXTS,
+    acceptsKeys: false,
+    isPro: () => true,
+    feature: () => 'on',
+    async refresh() { return { active: true, stored: false, expired: false, reason: '' }; },
+    storedProblem: () => '',
+    hasStoredKey: () => false,
+    async activate() { return { valid: false, reason: '' }; },
+    deactivate: () => true
+  });
+}
+
+function adapterFor(name) { return { name: String(name), acceptsKeys: false, validate: () => ({ valid: false, reason: '' }) }; }
+
+function renderProPanel() {}
+function showPassMessage() {}
+
+function showEdition(entitlement, version, el) {
+  document.documentElement.dataset.edition = 'free';
+  if (el) el.textContent = `FREE · V${version}`;
+}
+
+
+const bbBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(bbBuild.adapter), storage: null, mode: bbBuild.proMode });
+
+let project = bbEmptyProject();
+let keep = false;
+let damagedRaw = null;
+let editBought = null, editPrinted = null;
+let filePlates = [];
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const slug = () => (project.name || 'build').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'build';
+
+function keepStatus(text, mode) { const el = ui('keep-status'); el.textContent = text; el.dataset.state = mode; }
+function persist() {
+  if (!keep || damagedRaw !== null) return;
+  try {
+    bbSaveDevice(storage, project, today());
+    const t = new Date();
+    keepStatus(`Kept in this browser; saved at ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}.`, 'saved');
+  } catch (error) { keepStatus(`Not saved in this browser: ${error.message} Save the project file now.`, 'error'); }
+}
+function message(id, text, warn = false) { const el = ui(id); if (!el) return; el.textContent = text; el.classList.toggle('warn', warn); }
+function guard(target, fn) { try { return fn(); } catch (error) { message(target, error.message, true); return undefined; } }
+function commit(next, text = '', target = '') {
+  project = next;
+  persist();
+  renderAll();
+  if (text && target) message(target, text);
+}
+
+const money = c => bbMoney(project, c);
+function renderProject() {
+  if (document.activeElement !== ui('p-name')) ui('p-name').value = project.name;
+  if (document.activeElement !== ui('p-builds')) ui('p-builds').value = String(project.builds);
+  ui('p-currency').value = project.currency;
+  const r = project.rates;
+  for (const [id, k] of [['rate-machine', 'machineRate'], ['rate-watts', 'watts'], ['rate-kwh', 'kwhPrice'], ['rate-reserve', 'reservePercent'], ['rate-labour', 'labourRate']]) if (document.activeElement !== ui(id)) ui(id).value = r[k];
+}
+function renderFilaments() {
+  ui('filaments').innerHTML = project.filaments.map(f => `<li data-f="${esc(f.id)}">
+    <label class="field"><span>Name</span><input type="text" maxlength="40" data-ff="name" value="${esc(f.name)}" aria-label="Filament name"></label>
+    <label class="field"><span>Price per kg</span><input type="text" inputmode="decimal" data-ff="pricePerKg" value="${esc(f.pricePerKg)}" placeholder="unknown" aria-label="${esc(f.name)} price per kg"></label>
+    <label class="field"><span>Spool (g)</span><input type="text" inputmode="numeric" data-ff="spoolGrams" value="${esc(f.spoolGrams ?? '')}" aria-label="${esc(f.name)} spool weight in grams"></label>
+    <button type="button" class="quiet small" data-remove-filament="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join('');
+  const current = ui('r-filament').value;
+  ui('r-filament').innerHTML = project.filaments.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+  if (project.filaments.some(f => f.id === current)) ui('r-filament').value = current;
+}
+function buyLink(catalogId, cls = '') {
+  const part = catalogId ? bbCataloguePart(catalogId) : null;
+  if (!part) return null;
+  const a = document.createElement('a');
+  a.href = part.url; a.rel = 'sponsored noopener noreferrer'; a.target = '_blank'; a.textContent = 'View listing ↗';
+  if (cls) a.className = cls;
+  a.setAttribute('aria-label', `View the listing for ${part.item} (opens a new tab)`);
+  return a;
+}
+function moveButtons(id, i, n) {
+  return `<button type="button" class="quiet small" data-move="${esc(id)}" data-step="-1" aria-label="Move up"${i === 0 ? ' disabled' : ''}>↑</button><button type="button" class="quiet small" data-move="${esc(id)}" data-step="1" aria-label="Move down"${i === n - 1 ? ' disabled' : ''}>↓</button>`;
+}
+function renderBought(t) {
+  const body = ui('bought-table').querySelector('tbody');
+  body.innerHTML = t.bought.length ? t.bought.map((x, i) => {
+    const b = x.line;
+    const sub = [b.source ? esc(b.source) : '', b.pack > 1 ? `${b.pack} per pack${x.unit !== null ? `, ${esc(money(x.unit))} each` : ''}` : '', x.spare ? `${x.spare} spare after this` : ''].filter(Boolean).map(s => `<span class="sub">${s}</span>`).join('');
+    return `<tr data-id="${esc(b.id)}"><td><span class="part-name">${esc(b.name)}</span>${sub}<span class="link-slot" data-catalog="${esc(b.catalogId)}"></span></td>
+      <td class="num">${b.qty}</td><td class="num">${x.needed}</td><td class="num">${b.have}</td><td class="num">${x.packs}</td>
+      <td class="num">${b.packPrice ? esc(money(bbPrice(b.packPrice))) : '<span class="unknown">no price</span>'}</td>
+      <td class="num">${esc(money(x.perBuild))}</td><td class="num">${esc(money(x.spend))}</td>
+      <td class="act">${moveButtons(b.id, i, t.bought.length)}<button type="button" class="quiet small" data-edit="${esc(b.id)}" aria-label="Edit ${esc(b.name)}">Edit</button><button type="button" class="quiet small" data-remove="${esc(b.id)}" aria-label="Remove ${esc(b.name)}">Remove</button></td></tr>`;
+  }).join('') : '<tr><td colspan="9" class="none">No bought parts yet. Add one from the parts list or your own.</td></tr>';
+  for (const slot of body.querySelectorAll('.link-slot')) { const a = buyLink(slot.dataset.catalog); if (a) slot.append(a); }
+  ui('bought-affiliate').hidden = !t.links;
+  ui('bought-affiliate').textContent = t.links ? `${BB_AFFILIATE_SENTENCE} Listing links go to parts we use in our own builds; you pay the same.` : '';
+}
+function renderPrinted(t) {
+  const body = ui('printed-table').querySelector('tbody');
+  body.innerHTML = t.printed.length ? t.printed.map((x, i) => {
+    const p = x.line, f = bbFilament(project, p.filament);
+    const each = `${p.grams ? `${esc(p.grams)} g` : '<span class="unknown">? g</span>'}<span class="sub">${x.secondsPerBuild === null ? 'no time' : esc(bbDuration(x.secondsPerBuild / p.qty))}</span>`;
+    const missing = x.notCounted.length && x.perCopy !== null ? `<span class="sub">without ${esc(x.notCounted.map(bbComponentLabel).join(', '))}</span>` : '';
+    return `<tr data-id="${esc(p.id)}"><td><span class="part-name">${esc(p.name)}</span>${p.note ? `<span class="sub">${esc(p.note)}</span>` : ''}</td>
+      <td class="num">${p.qty}<span class="sub">${x.copies} in all</span></td><td>${esc(f?.name ?? '')}</td><td class="num">${each}</td>
+      <td class="num">${x.perCopy === null ? '<span class="unknown">no figures</span>' : esc(money(x.perCopy))}${missing}</td><td class="num">${esc(money(x.perBuild))}</td>
+      <td class="act">${moveButtons(p.id, i, t.printed.length)}<button type="button" class="quiet small" data-edit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">Edit</button><button type="button" class="quiet small" data-remove="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">Remove</button></td></tr>`;
+  }).join('') : '<tr><td colspan="7" class="none">No printed parts yet. Read one from a sliced file or type its figures.</td></tr>';
+  ui('filament-totals').innerHTML = t.filaments.length ? `<p class="tight"><strong>For ${t.builds} build${t.builds === 1 ? '' : 's'}:</strong> ${t.filaments.map(f => `${esc(f.filament.name)} ${esc(bbGrams(f.centigrams))} g${f.spools !== null ? ` (${f.spools} × ${f.filament.spoolGrams} g spool${f.spools === 1 ? '' : 's'})` : ''}`).join(' · ')} · ${esc(bbDuration(t.printSeconds))} of printing, ${t.copies} prints.</p>` : '';
+}
+function renderTotals(t) {
+  const card = (label, value, sub = '') => `<div class="total-card"><span class="t-label">${esc(label)}</span><span class="t-value">${esc(value)}</span>${sub ? `<span class="t-sub">${esc(sub)}</span>` : ''}</div>`;
+  ui('totals').innerHTML = [
+    card('Per build', money(t.perBuild), `${money(t.boughtPerBuild)} bought + ${money(t.printedPerBuild)} printed`),
+    card(`${t.builds} build${t.builds === 1 ? '' : 's'}`, money(t.allBuilds), 'parts used, at their share of each pack'),
+    card('To buy now', money(t.toBuySpend), `${t.packsToBuy} pack${t.packsToBuy === 1 ? '' : 's'}, after what you have`),
+    card('Printing', bbDuration(t.printSeconds), `${t.copies} print${t.copies === 1 ? '' : 's'}, ${bbGrams(t.filaments.reduce((s, f) => s + f.centigrams, 0))} g of filament`)
+  ].join('');
+  const notes = [];
+  if (t.unpriced.length) notes.push(`No price yet, not counted: ${t.unpriced.join(', ')}.`);
+  if (t.notCounted.length) notes.push(`Not in the print cost: ${t.notCounted.map(bbComponentLabel).join(', ')} (no figure entered for some parts).`);
+  if (t.printedUncosted.length) notes.push(`Printed parts with no cost figures: ${t.printedUncosted.join(', ')}.`);
+  if (t.noTime.length) notes.push(`No print time yet: ${t.noTime.join(', ')}.`);
+  if (!t.bought.length && !t.printed.length) notes.push('Add parts to see the totals.');
+  ui('totals-notes').innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join('');
+}
+function renderCatalogue() {
+  const cat = ui('c-category').value;
+  const parts = BB_CATALOGUE.filter(p => p.category === cat);
+  const current = ui('c-part').value;
+  ui('c-part').innerHTML = parts.map(p => `<option value="${esc(p.id)}">${esc(p.item)}</option>`).join('');
+  if (parts.some(p => p.id === current)) ui('c-part').value = current;
+  const part = bbCataloguePart(ui('c-part').value);
+  ui('c-info').textContent = part ? (part.pack ? `The listing we checked sells ${part.pack} per pack.` : 'The listing does not say how many per pack: check it, then set the pack.') : '';
+  const slot = ui('c-link'); slot.textContent = '';
+  const a = buyLink(part?.id); if (a) slot.append(a);
+}
+function renderAll() {
+  const t = bbTotals(project);
+  renderProject(); renderFilaments(); renderBought(t); renderPrinted(t); renderTotals(t);
+}
+
+const boughtFields = () => ({ name: ui('b-name').value, qty: ui('b-qty').value, pack: ui('b-pack').value, packPrice: ui('b-price').value, have: ui('b-have').value, source: ui('b-source').value });
+const printedFields = () => ({ name: ui('r-name').value, qty: ui('r-qty').value, grams: ui('r-grams').value, hours: ui('r-hours').value, minutes: ui('r-minutes').value, postMinutes: ui('r-post').value, filament: ui('r-filament').value, note: ui('r-note').value });
+function resetBoughtForm() {
+  editBought = null;
+  for (const id of ['b-name', 'b-pack', 'b-price', 'b-have', 'b-source']) ui(id).value = '';
+  ui('b-qty').value = '1';
+  ui('add-bought').textContent = 'Add part'; ui('cancel-bought').hidden = true; ui('bought-legend').textContent = 'Your own part';
+}
+function resetPrintedForm() {
+  editPrinted = null;
+  for (const id of ['r-name', 'r-grams', 'r-hours', 'r-minutes', 'r-post', 'r-note']) ui(id).value = '';
+  ui('r-qty').value = '1'; ui('r-file').value = ''; ui('r-copies').value = '1';
+  ui('r-plate-row').hidden = true; filePlates = []; message('file-msg', '');
+  ui('add-printed').textContent = 'Add printed part'; ui('cancel-printed').hidden = true; ui('printed-legend').textContent = 'Printed part';
+}
+function startEdit(id) {
+  const b = project.bought.find(x => x.id === id);
+  if (b) {
+    editBought = id;
+    ui('b-name').value = b.name; ui('b-qty').value = String(b.qty); ui('b-pack').value = String(b.pack); ui('b-price').value = b.packPrice; ui('b-have').value = String(b.have); ui('b-source').value = b.source;
+    ui('add-bought').textContent = 'Save part'; ui('cancel-bought').hidden = false; ui('bought-legend').textContent = `Editing: ${b.name}`;
+    ui('b-name').focus();
+    return;
+  }
+  const p = project.printed.find(x => x.id === id);
+  if (!p) return;
+  resetPrintedForm();
+  editPrinted = id;
+  ui('r-name').value = p.name; ui('r-qty').value = String(p.qty); ui('r-grams').value = p.grams; ui('r-hours').value = p.hours; ui('r-minutes').value = p.minutes; ui('r-post').value = p.postMinutes; ui('r-filament').value = p.filament; ui('r-note').value = p.note;
+  ui('add-printed').textContent = 'Save printed part'; ui('cancel-printed').hidden = false; ui('printed-legend').textContent = `Editing: ${p.name}`;
+  ui('r-name').focus();
+}
+
+function usePlate() {
+  const plate = filePlates[Number(ui('r-plate').value) || 0];
+  if (!plate) return;
+  try {
+    const fig = perCopy(plate, ui('r-copies').value);
+    if (fig.grams !== null) ui('r-grams').value = fig.grams;
+    if (fig.hours !== null) { ui('r-hours').value = fig.hours; ui('r-minutes').value = fig.minutes; }
+    const per = fig.copies > 1 ? ` per copy (the plate's figures ÷ ${fig.copies})` : '';
+    message('file-msg', `${formatDuration(plate.time ?? 0)}${plate.weight !== null ? `, ${(plate.weight / 100).toFixed(2)} g` : ', no filament weight in the file'} on the plate; filled in${per}.${fig.unknown.length ? ` Not in the file: ${fig.unknown.join(', ')}.` : ''}`);
+  } catch (error) { message('file-msg', error.message, true); }
+}
+async function bbReadSliced(file) {
+  filePlates = [];
+  ui('r-plate-row').hidden = true;
+  try {
+    const result = await readSlicerFile(file);
+    filePlates = result.plates.filter(p => p.time !== null || p.weight !== null);
+    if (!filePlates.length) { message('file-msg', 'The file has no print time or filament weight. Enter them by hand.', true); return; }
+    ui('r-plate').innerHTML = filePlates.map((p, i) => `<option value="${i}">Plate ${esc(p.index ?? i + 1)} · ${p.time !== null ? esc(formatDuration(p.time)) : 'no time'}${p.weight !== null ? ` · ${(p.weight / 100).toFixed(2)} g` : ''}</option>`).join('');
+    ui('r-plate-row').hidden = false;
+    if (!ui('r-name').value.trim()) ui('r-name').value = String(file.name).replace(/\.(gcode|gco|g|3mf)$/i, '').slice(0, 120);
+    usePlate();
+    message('file-msg', `Read from ${result.slicer.name}${result.slicer.version ? ` ${result.slicer.version}` : ''}: ${ui('file-msg').textContent}`);
+  } catch (error) { message('file-msg', error.message, true); }
+}
+
+function saveBytes(data, name, type) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+const actions = {
+  'load-example': () => {
+    if ((project.bought.length || project.printed.length) && !confirm('Replace the project on this page with the example? Save the project file first if you want to keep it.')) return;
+    resetBoughtForm(); resetPrintedForm();
+    commit(bbSample(), 'The example project is loaded. Its prices and print figures are made up for the example.', 'project-msg');
+  },
+  'new-project': () => {
+    if ((project.bought.length || project.printed.length) && !confirm('Start a new, empty project? Save the project file first if you want to keep this one.')) return;
+    resetBoughtForm(); resetPrintedForm();
+    commit(bbEmptyProject(), 'A new, empty project.', 'project-msg');
+  },
+  'add-catalogue': () => guard('bought-msg', () => {
+    const next = bbAddFromCatalogue(project, ui('c-part').value, ui('c-qty').value.trim() || '1');
+    const added = next.bought.at(-1);
+    commit(next, `Added ${added.name}. Enter the pack price you pay${added.pack > 1 ? '' : ' and the pieces per pack'} with Edit.`, 'bought-msg');
+  }),
+  'add-bought': () => guard('bought-msg', () => {
+    const next = editBought ? bbUpdateBought(project, editBought, boughtFields()) : bbAddBought(project, { ...boughtFields(), catalogId: '' });
+    const was = editBought;
+    resetBoughtForm();
+    commit(next, was ? 'Part saved.' : `Added ${next.bought.at(-1).name}.`, 'bought-msg');
+  }),
+  'cancel-bought': () => { resetBoughtForm(); message('bought-msg', ''); },
+  'add-printed': () => guard('printed-msg', () => {
+    const next = editPrinted ? bbUpdatePrinted(project, editPrinted, printedFields()) : bbAddPrinted(project, printedFields());
+    const was = editPrinted;
+    resetPrintedForm();
+    commit(next, was ? 'Printed part saved.' : `Added ${next.printed.at(-1).name}.`, 'printed-msg');
+  }),
+  'cancel-printed': () => { resetPrintedForm(); message('printed-msg', ''); },
+  'add-filament': () => guard('filament-msg', () => commit(bbAddFilament(project, { name: `Filament ${project.filaments.length + 1}`, pricePerKg: '', spoolGrams: '1000' }), 'Filament added: name it and enter its price.', 'filament-msg')),
+  'dl-project': () => { saveBytes(bbExportProject(project, today()), `bombench-${slug()}.json`, 'application/json'); message('files-msg', 'Project file saved.'); },
+  'open-project': () => ui('open-file').click(),
+  'dl-pdf': () => { saveBytes(bbSheetPdf(project, { created: new Date() }), `bombench-${slug()}-shopping-list.pdf`, 'application/pdf'); message('files-msg', 'Shopping list downloaded as PDF.'); },
+  'dl-csv': () => { saveBytes(bbCsv(project), `bombench-${slug()}.csv`, 'text/csv'); message('files-msg', 'Parts list downloaded as CSV.'); },
+  'dl-md': () => { saveBytes(bbMarkdown(project), `bombench-${slug()}.md`, 'text/markdown'); message('files-msg', 'Parts list downloaded as Markdown.'); },
+  'dl-damaged': () => { if (damagedRaw !== null) saveBytes(damagedRaw, `bombench-device-copy-${today()}.json`, 'application/json'); },
+  'forget': () => {
+    if (!confirm('Forget the copy in this browser? Download it first if you may need it.')) return;
+    bbForgetDevice(storage);
+    damagedRaw = null; keep = false;
+    ui('keep').disabled = false; ui('keep').checked = false;
+    ui('dl-damaged').hidden = true; ui('forget').hidden = true;
+    keepStatus('Not kept in this browser: save the project file before you leave.', 'memory');
+  }
+};
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.edit) { startEdit(button.dataset.edit); return; }
+  if (button.dataset.remove) {
+    const id = button.dataset.remove;
+    const line = project.bought.find(x => x.id === id) ?? project.printed.find(x => x.id === id);
+    if (line && confirm(`Remove ${line.name} from the list?`)) { if (editBought === id) resetBoughtForm(); if (editPrinted === id) resetPrintedForm(); commit(bbRemoveLine(project, id)); }
+    return;
+  }
+  if (button.dataset.move) { commit(bbMoveLine(project, button.dataset.move, Number(button.dataset.step))); return; }
+  if (button.dataset.removeFilament) { guard('filament-msg', () => commit(bbRemoveFilament(project, button.dataset.removeFilament), 'Filament removed.', 'filament-msg')); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'p-name' || el.id === 'p-builds' || el.id === 'p-currency') {
+    guard('project-msg', () => { commit(bbSetProject(project, { name: ui('p-name').value, builds: ui('p-builds').value.trim(), currency: ui('p-currency').value })); message('project-msg', ''); });
+    if (el.id === 'p-builds') ui('p-builds').value = String(project.builds);
+  } else if (el.id.startsWith('rate-')) {
+    guard('rates-msg', () => { commit(bbSetRates(project, { machineRate: ui('rate-machine').value, watts: ui('rate-watts').value, kwhPrice: ui('rate-kwh').value, reservePercent: ui('rate-reserve').value, labourRate: ui('rate-labour').value })); message('rates-msg', ''); });
+  } else if (el.dataset.ff) {
+    const id = el.closest('li').dataset.f;
+    guard('filament-msg', () => { commit(bbUpdateFilament(project, id, { [el.dataset.ff]: el.value })); message('filament-msg', ''); });
+  } else if (el.id === 'c-category' || el.id === 'c-part') renderCatalogue();
+  else if (el.id === 'r-file' && el.files[0]) bbReadSliced(el.files[0]);
+  else if (el.id === 'r-plate' || el.id === 'r-copies') usePlate();
+  else if (el.id === 'keep') {
+    if (el.checked) { keep = true; persist(); }
+    else if (confirm('Remove the project from this browser? It stays on this page until you close it. Save the project file first.')) {
+      keep = false;
+      const gone = bbForgetDevice(storage);
+      keepStatus(gone ? 'Not kept in this browser: save the project file before you leave.' : 'The copy in this browser could not be removed.', gone ? 'memory' : 'error');
+    } else el.checked = true;
+  } else if (el.id === 'open-file' && el.files[0]) {
+    const file = el.files[0];
+    file.text().then(text => {
+      const next = bbImportProject(text);
+      if ((project.bought.length || project.printed.length) && !confirm(`Replace the project on this page with ${next.name || 'this project'} (${next.bought.length} bought, ${next.printed.length} printed parts)?`)) return;
+      resetBoughtForm(); resetPrintedForm();
+      commit(next, `Opened ${next.name || 'the project'}: ${next.bought.length} bought and ${next.printed.length} printed parts.`, 'files-msg');
+    }).catch(error => message('files-msg', `Not opened: ${error.message}`, true)).finally(() => { el.value = ''; });
+  }
+});
+
+function start() {
+  showEdition(entitlement, BB_VERSION, ui('edition'));
+  ui('p-currency').innerHTML = BB_CURRENCIES.map(c => `<option value="${c}">${c}</option>`).join('');
+  ui('c-category').innerHTML = BB_CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  ui('affiliate-note').textContent = BB_AFFILIATE_SENTENCE;
+  renderCatalogue();
+  const loaded = bbLoadDevice(storage);
+  if (loaded.problem === 'blocked') { ui('keep').disabled = true; keepStatus('This browser does not allow keeping data here. Save the project file before you leave.', 'error'); }
+  else if (loaded.problem === 'damaged') {
+    damagedRaw = loaded.raw;
+    ui('keep').disabled = true; ui('dl-damaged').hidden = false; ui('forget').hidden = false;
+    keepStatus('The copy in this browser could not be read, so it is left as it is and nothing is saved over it. Download it, then forget it to start keeping the project again.', 'error');
+  } else if (loaded.on) {
+    project = loaded.project; keep = true; ui('keep').checked = true;
+    keepStatus('Kept in this browser: every change is saved here.', 'saved');
+  } else keepStatus('Not kept in this browser: switch it on, or save the project file before you leave.', 'memory');
+  renderAll();
+  document.documentElement.dataset.ready = 'true';
+}
+start();
+</script>
+</body>
+</html>

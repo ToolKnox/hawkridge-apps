@@ -1,0 +1,1856 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src about:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="NozzleTally: a service log for your 3D printers. Print hours per printer, the maker's service schedule with what is due, calibration notes, a year at a glance, and print time read from your sliced G-code or 3MF. Backup, restore and CSV. Runs in your browser.">
+  <title>NozzleTally — printer hours, service schedule and log · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+
+/* NozzleTally: light engineer look (paper background, sans text, mono labels, thin rectangular controls). */
+.nt { margin: 0; background: var(--bg, #f7f5f0); color: var(--text, #2a241f); font: 15px/1.55 var(--sans, system-ui, sans-serif); }
+.nt * { box-sizing: border-box; }
+.nt-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--border, #d4ccc0); background: var(--surface, #fffef9); }
+.nt-brand { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.nt-brand h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.3px; }
+.nt-header-right { display: flex; align-items: center; gap: 10px; }
+.nt-intro { max-width: 82ch; margin: 12px 20px; }
+.nt-main { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px 20px; padding: 0 20px 20px; align-items: start; }
+.nt-side { grid-row: span 5; display: grid; gap: 16px; min-width: 0; }
+.nt-main > section { grid-column: 2; min-width: 0; }
+.panel { min-width: 0; }
+.nt h2 { font-size: 1.15rem; margin: 0 0 8px; letter-spacing: -0.2px; }
+.nt .panel { border-top: 1px solid var(--border, #d4ccc0); padding-top: 10px; }
+.nt .mono, .nt #edition { font-family: var(--mono, monospace); font-size: 0.78rem; letter-spacing: 0.06em; }
+.nt .micro { font-size: 0.82rem; color: var(--muted, #746b61); }
+.nt .tight { margin: 4px 0; }
+.nt fieldset { border: 1px solid var(--border, #d4ccc0); border-radius: var(--radius, 2px); background: var(--surface, #fffef9); margin: 0 0 10px; min-width: 0; padding: 8px 10px; }
+.nt legend { font-family: var(--mono, monospace); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted, #746b61); padding: 0 4px; }
+.field { display: grid; gap: 2px; margin: 0 0 8px; min-width: 0; }
+.nt .field > span { font-size: 0.82rem; color: var(--muted, #746b61); }
+.field select, .field input { min-width: 0; width: 100%; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; }
+.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+.check { display: flex; gap: 6px; align-items: baseline; margin: 0 0 6px; }
+.nt input[type=text], .nt input[type=date], .nt select { font: 14px var(--sans, system-ui, sans-serif); color: var(--text, #2a241f); background: #fff; border: 1px solid var(--border, #d4ccc0); border-radius: var(--radius, 2px); padding: 4px 6px; min-height: 32px; }
+.nt input[type=file] { font: 13px var(--sans, system-ui, sans-serif); max-width: 100%; min-width: 0; }
+.nt button { font: 12px var(--mono, monospace); border: 1px solid var(--accent, #3a5a7a); background: var(--surface, #fffef9); color: var(--accent, #3a5a7a); border-radius: var(--radius, 2px); padding: 6px 10px; min-height: 32px; cursor: pointer; }
+.nt button:hover { background: var(--accent-soft, #edf2f5); }
+.nt button.quiet { border-color: var(--border, #d4ccc0); color: var(--text, #2a241f); }
+.nt button.small { min-height: 28px; padding: 3px 8px; }
+.nt .button-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.nt :focus-visible { outline: 2px solid var(--accent, #3a5a7a); outline-offset: 1px; }
+.nt .skip-link { position: absolute; left: -999px; }
+.nt .skip-link:focus { left: 8px; top: 8px; background: var(--surface, #fffef9); padding: 4px 8px; z-index: 5; }
+.nt a { color: var(--accent, #3a5a7a); }
+.nt [hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.warn { color: var(--red, #9b4034); }
+
+/* printers */
+.printer-list { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
+.printer-list button { width: 100%; text-align: left; display: grid; gap: 2px; color: var(--text, #2a241f); border-color: var(--border, #d4ccc0); font-family: var(--sans, system-ui, sans-serif); font-size: 14px; padding: 8px 10px; }
+.printer-list button[aria-pressed=true] { border-color: var(--accent, #3a5a7a); box-shadow: inset 3px 0 0 var(--accent, #3a5a7a); }
+.printer-list .p-name { font-weight: 600; overflow-wrap: anywhere; }
+.printer-list .p-meta { font: 12px var(--mono, monospace); color: var(--muted, #746b61); overflow-wrap: anywhere; }
+
+/* status tags */
+.tag { display: inline-block; font: 11px var(--mono, monospace); letter-spacing: 0.04em; border: 1px solid var(--border, #d4ccc0); padding: 1px 6px; border-radius: var(--radius, 2px); white-space: nowrap; background: var(--surface, #fffef9); }
+.tag.due { border-color: var(--red, #9b4034); color: var(--red, #9b4034); }
+.tag.soon { border-color: #b07a1a; color: #8a5d0f; }
+.tag.ok { border-color: var(--green, #35624f); color: var(--green, #35624f); }
+
+/* tables */
+.table-wrap { overflow-x: auto; }
+.nt-table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.nt-table th, .nt-table td { border-bottom: 1px solid var(--border, #d4ccc0); padding: 4px 6px; text-align: left; vertical-align: top; }
+.nt-table th { font: 11px var(--mono, monospace); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted, #746b61); white-space: nowrap; }
+.nt-table td { overflow-wrap: anywhere; }
+.nt-table td.num, .nt-table td.date, .nt-table td.every { font-family: var(--mono, monospace); font-size: 0.82rem; white-space: nowrap; }
+.nt-table td.act { white-space: nowrap; text-align: right; }
+.nt-table tr.due td:first-child { box-shadow: inset 3px 0 0 var(--red, #9b4034); }
+.nt-table tr.soon td:first-child { box-shadow: inset 3px 0 0 #b07a1a; }
+.nt-table .sub { display: block; color: var(--muted, #746b61); font-size: 0.78rem; }
+.schedule-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin: 0 0 6px; }
+.schedule-head strong { font-size: 1.02rem; overflow-wrap: anywhere; }
+.schedule-notes { font-size: 0.82rem; color: var(--muted, #746b61); }
+.schedule-notes ul { margin: 4px 0; padding-left: 18px; }
+.schedule-notes .caution { color: var(--red, #9b4034); margin: 6px 0; }
+.custom-task { margin: 8px 0; border: 1px solid var(--border, #d4ccc0); background: var(--surface, #fffef9); padding: 6px 10px; }
+.custom-task summary { cursor: pointer; font: 12px var(--mono, monospace); color: var(--accent, #3a5a7a); }
+.log-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 0 10px; }
+.fit-offer { border-left: 2px solid var(--accent, #3a5a7a); padding-left: 8px; margin: 0 0 8px; }
+
+/* year board */
+.year-pick { max-width: 160px; }
+.board { border-collapse: collapse; width: 100%; font-size: 0.82rem; table-layout: fixed; min-width: 640px; }
+.board th, .board td { border: 1px solid var(--border, #d4ccc0); padding: 3px 4px; text-align: center; vertical-align: top; }
+.board thead th { font: 11px var(--mono, monospace); color: var(--muted, #746b61); }
+.board thead th:first-child { width: 17%; }
+.board thead th:last-child { width: 9%; }
+.board th[scope=row] { text-align: left; font-size: 0.82rem; overflow-wrap: break-word; font-weight: 600; }
+.board td { font-family: var(--mono, monospace); height: 46px; }
+.board td .h { display: block; }
+.board td.total { background: var(--surface, #fffef9); }
+.mark { display: inline-block; font: 10px var(--mono, monospace); border: 1px solid; padding: 0 3px; margin: 1px; line-height: 1.3; }
+.mark.s { color: var(--green, #35624f); }
+.mark.c { color: var(--accent, #3a5a7a); }
+
+.source-list { display: grid; gap: 8px; padding: 0; list-style: none; font-size: 0.85rem; }
+.source-list > li { border-left: 2px solid var(--border, #d4ccc0); padding-left: 8px; overflow-wrap: anywhere; }
+.source-list ul { margin: 2px 0; padding-left: 16px; color: var(--muted, #746b61); }
+.keep-status { font-size: 0.85rem; margin: 4px 0; }
+.keep-status[data-state=saved] { color: var(--green, #35624f); }
+.keep-status[data-state=error] { color: var(--red, #9b4034); }
+.nt-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid var(--border, #d4ccc0); font-size: 0.85rem; }
+@media (max-width: 900px) {
+  .nt-main { grid-template-columns: minmax(0, 1fr); padding: 0 12px 16px; }
+  .nt-side { display: contents; }
+  .printers { order: 1; } .schedule { order: 2; } .entry { order: 3; } .log { order: 4; } .year { order: 5; } .files { order: 6; } .sources { order: 7; }
+  .nt-main > section { grid-column: auto; }
+  .nt-intro { margin: 12px; }
+  .nt-header { padding: 10px 12px; }
+}
+@media (max-width: 480px) {
+  .row3 { grid-template-columns: minmax(0, 1fr); }
+  .log-filter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+</style>
+</head>
+<body class="nt">
+  <a class="skip-link" href="#printers">Skip to the printers</a>
+  <header class="nt-header">
+    <div class="nt-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>NozzleTally</h1></div>
+    <div class="nt-header-right"><span id="edition" class="mono"></span></div>
+  </header>
+  <p class="nt-intro">Print hours for each of your printers, the service schedule from the printer maker's own pages with what is due next, and a log of every print, service, calibration and note. Read the print time from a sliced G-code or 3MF file instead of typing it. Everything stays in this browser.</p>
+  <main class="nt-main">
+    <div class="nt-side">
+      <section id="printers" class="panel printers" aria-labelledby="h-printers" tabindex="-1">
+        <h2 id="h-printers">Printers</h2>
+        <ul id="printer-list" class="printer-list"></ul>
+        <p id="no-printers" class="micro tight">No printers yet. Add one below, or look around with the example log first.</p>
+        <div class="button-row"><button type="button" id="load-example" class="quiet">Load the example log</button></div>
+        <fieldset class="group"><legend>Add a printer</legend>
+          <label class="field" for="np-name"><span>Name</span><input id="np-name" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Workshop MK4S"></label>
+          <label class="field" for="np-model"><span>Service schedule</span><select id="np-model"></select></label>
+          <div class="row2">
+            <label class="field" for="np-hours"><span>Print hours on it now</span><input id="np-hours" type="text" inputmode="decimal" autocomplete="off" value="0"></label>
+            <label class="field" for="np-added"><span>From</span><input id="np-added" type="date"></label>
+          </div>
+          <p class="micro tight">Most printers show their total print time in a statistics menu; start from that figure.</p>
+          <div class="button-row"><button type="button" id="add-printer">Add printer</button></div>
+          <p id="printer-msg" class="micro" role="status" aria-live="polite"></p>
+        </fieldset>
+      </section>
+
+      <section class="panel entry" aria-labelledby="h-entry">
+        <h2 id="h-entry">Add to the log</h2>
+        <fieldset class="group"><legend>Entry</legend>
+          <div class="row2">
+            <label class="field" for="e-printer"><span>Printer</span><select id="e-printer"></select></label>
+            <label class="field" for="e-date"><span>Date</span><input id="e-date" type="date"></label>
+          </div>
+          <label class="field" for="e-kind"><span>What</span><select id="e-kind"></select></label>
+          <div class="kind-fields" data-kind="print">
+            <label class="field" for="e-file"><span>Read a sliced file (G-code or 3MF)</span><input id="e-file" type="file" accept=".gcode,.gco,.g,.3mf,.bgcode"></label>
+            <label class="field" id="e-plate-row" for="e-plate" hidden><span>Plate</span><select id="e-plate"></select></label>
+            <p id="file-msg" class="micro tight" role="status" aria-live="polite"></p>
+            <label class="field" for="e-title"><span>Print</span><input id="e-title" type="text" maxlength="100" autocomplete="off" placeholder="what was printed"></label>
+            <div class="row2">
+              <label class="field" for="e-hours"><span>Print time (h or h:mm)</span><input id="e-hours" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 3.5 or 3:30"></label>
+              <label class="field" for="e-grams"><span>Filament (g, optional)</span><input id="e-grams" type="text" inputmode="decimal" autocomplete="off"></label>
+            </div>
+          </div>
+          <div class="kind-fields" data-kind="service">
+            <label class="field" for="e-task"><span>Task</span><select id="e-task"></select></label>
+            <label class="field" id="e-other-row" for="e-other"><span>What was done</span><input id="e-other" type="text" maxlength="100" autocomplete="off" placeholder="e.g. replaced the nozzle"></label>
+          </div>
+          <div class="kind-fields" data-kind="calibration">
+            <div class="row2">
+              <label class="field" for="e-what"><span>Calibration</span><input id="e-what" type="text" maxlength="60" autocomplete="off" list="cal-list" placeholder="e.g. Z offset"></label>
+              <label class="field" for="e-value"><span>Value</span><input id="e-value" type="text" maxlength="60" autocomplete="off" placeholder="e.g. -0.012 mm"></label>
+            </div>
+            <datalist id="cal-list"></datalist>
+            <div id="fit-offer" class="fit-offer" hidden><p id="fit-line" class="micro tight"></p><div class="button-row"><button type="button" id="use-fit" class="quiet">Use FitGauge's clearance</button></div></div>
+          </div>
+          <div class="kind-fields" data-kind="meter">
+            <label class="field" for="e-meter"><span>The printer's total print hours now</span><input id="e-meter" type="text" inputmode="decimal" autocomplete="off" placeholder="from the statistics menu"></label>
+            <p class="micro tight">A reading replaces the total from here on; prints logged after it add to it.</p>
+          </div>
+          <label class="field" for="e-note"><span>Note (optional)</span><input id="e-note" type="text" maxlength="500" autocomplete="off"></label>
+          <div class="button-row"><button type="button" id="add-entry">Add to the log</button></div>
+          <p id="entry-msg" class="micro" role="status" aria-live="polite"></p>
+        </fieldset>
+      </section>
+    </div>
+
+    <section class="panel schedule" aria-labelledby="h-schedule">
+      <h2 id="h-schedule">Service schedule</h2>
+      <div id="schedule-head" class="schedule-head"></div>
+      <div class="table-wrap"><table id="tasks" class="nt-table"><caption class="sr-only">Service tasks and when each is due</caption><thead><tr><th scope="col">Task</th><th scope="col">Every</th><th scope="col">Last done</th><th scope="col">Next</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody></tbody></table></div>
+      <div id="schedule-notes" class="schedule-notes"></div>
+      <details id="custom-task" class="custom-task"><summary>Add a task of your own</summary>
+        <label class="field" for="t-title"><span>Task</span><input id="t-title" type="text" maxlength="100" autocomplete="off" placeholder="e.g. Wash the build plate"></label>
+        <div class="row3">
+          <label class="field" for="t-hours"><span>Every … print h</span><input id="t-hours" type="text" inputmode="numeric" autocomplete="off"></label>
+          <label class="field" for="t-days"><span>or … days</span><input id="t-days" type="text" inputmode="numeric" autocomplete="off"></label>
+          <label class="field" for="t-months"><span>or … months</span><input id="t-months" type="text" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <div class="button-row"><button type="button" id="add-task">Add task</button></div>
+      </details>
+      <p id="schedule-msg" class="micro" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel log" aria-labelledby="h-log">
+      <h2 id="h-log">Log</h2>
+      <div class="log-filter">
+        <label class="field" for="log-filter"><span>Show</span><select id="log-filter"><option value="printer">This printer</option><option value="all">All printers</option></select></label>
+        <label class="field" for="log-kind"><span>Kind</span><select id="log-kind"><option value="">Everything</option></select></label>
+      </div>
+      <div class="table-wrap"><table id="log" class="nt-table"><caption class="sr-only">Log entries, newest first</caption><thead><tr><th scope="col">Date</th><th scope="col">Printer</th><th scope="col">Kind</th><th scope="col">Entry</th><th scope="col">Hours</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody></tbody></table></div>
+      <p id="log-count" class="micro tight"></p>
+      <div class="button-row"><button type="button" id="log-more" class="quiet" hidden>Show all</button></div>
+    </section>
+
+    <section class="panel year" aria-labelledby="h-year">
+      <h2 id="h-year">Year at a glance</h2>
+      <label class="field year-pick" for="year"><span>Year</span><select id="year"></select></label>
+      <div class="table-wrap"><table id="board" class="board"><caption class="sr-only">Print hours per month, with services and calibrations</caption><thead></thead><tbody></tbody></table></div>
+      <p class="micro tight">Each month shows the print hours logged; <span class="mark s">S</span> services and <span class="mark c">C</span> calibrations done that month. A meter reading is not counted as printing.</p>
+    </section>
+
+    <section class="panel files" aria-labelledby="h-files">
+      <h2 id="h-files">Your data</h2>
+      <label class="check" for="keep"><input id="keep" type="checkbox"> Keep the log in this browser</label>
+      <p id="keep-status" class="keep-status" role="status" aria-live="polite" data-state="memory"></p>
+      <div class="button-row"><button type="button" id="dl-damaged" class="quiet" hidden>Download the damaged copy</button><button type="button" id="forget" class="quiet" hidden>Forget the copy in this browser</button></div>
+      <p class="micro tight">The copy in this browser is not a backup: clearing browser data removes it. Download a backup now and then and keep it somewhere safe.</p>
+      <div class="button-row">
+        <button type="button" id="dl-backup">Download backup (JSON)</button>
+        <button type="button" id="restore" class="quiet">Restore from a backup</button>
+        <button type="button" id="dl-csv">Download the log (CSV)</button>
+        <input type="file" id="restore-file" accept="application/json,.json" hidden aria-label="Backup file">
+      </div>
+      <p id="files-msg" class="micro" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel sources" aria-labelledby="h-sources">
+      <h2 id="h-sources">Where the schedules come from</h2>
+      <ul id="sources" class="source-list"></ul>
+      <p class="micro">These are the makers' own intervals for these models. Your printer's manual, a different model or a clone may ask for something else; add your own tasks for any other printer. Tasks the makers count in filament rolls are listed under the schedule, not tracked.</p>
+    </section>
+  </main>
+  <footer class="nt-footer"><span>NozzleTally · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"nozzletally","edition":"free"});
+const VERSION = '0.3.0';
+const STORAGE_KEY = 'workshop.quote-actual.v1';
+const COSTS = Object.freeze([
+  { key: 'material', label: 'Material', help: 'Total material, including supports, purge and actual reprints.' },
+  { key: 'machine', label: 'Machine wear', help: 'Allocated machine wear and maintenance. Exclude electricity and labour.' },
+  { key: 'electricity', label: 'Electricity', help: 'Power cost for all production attempts.' },
+  { key: 'labour', label: 'Hands-on labour', help: 'Your allocated time cost: setup, finishing, packing and rework.' },
+  { key: 'delivery', label: 'Packing & shipping', help: 'Packaging and delivery costs you cover.' },
+  { key: 'fees', label: 'Selling fees', help: 'Actual channel and payment fees. No tax or fee schedule is assumed.' }
+]);
+const wKeys = COSTS.map(c => c.key);
+const wPlanKeys = [...wKeys, 'reserve'];
+const wMaxBytes = 1024 * 1024;
+const wMaxTotal = 1_000_000_000;
+const wFail = message => { throw new Error(message); };
+const wClone = value => structuredClone(value);
+const wBytes = value => new TextEncoder().encode(value).length;
+function wExact(obj, keys, label) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) wFail(`${label}: expected an object.`);
+  if (Object.keys(obj).some(k => !keys.includes(k)) || keys.some(k => !Object.hasOwn(obj, k))) wFail(`${label}: missing or unexpected field.`);
+}
+function wText(value, max, label) {
+  if (typeof value !== 'string' || value.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value)) wFail(`${label}: invalid text or length limit exceeded.`);
+}
+function wId(value) { if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(value)) wFail('Invalid identifier.'); }
+function wTime(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString() !== value) wFail('Expected a valid ISO timestamp.');
+}
+function wCanonical(value) {
+  if (Array.isArray(value)) return value.map(wCanonical);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(k => [k, wCanonical(value[k])]));
+  return value;
+}
+function parseMoney(value, allowBlank = false) {
+  if (typeof value !== 'string' || value.length > 32) wFail('Money amount must be decimal text.');
+  const trimmed = value.trim();
+  if (trimmed === '' && allowBlank) return null;
+  if (!/^\d{1,8}(?:[.,]\d{1,2})?$/.test(trimmed)) wFail('Enter a non-negative amount with at most two decimal places.');
+  const [whole, fraction = ''] = trimmed.replace(',', '.').split('.');
+  const result = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  if (!Number.isSafeInteger(result) || result > 1_000_000_000) wFail('Money amount exceeds the 10,000,000.00 limit.');
+  return result;
+}
+function amount(cents) {
+  if (cents === null) return '';
+  if (!Number.isSafeInteger(cents)) wFail('Invalid amount in cents.');
+  const magnitude = Math.abs(cents);
+  return `${cents < 0 ? '-' : ''}${Math.floor(magnitude / 100)}.${String(magnitude % 100).padStart(2, '0')}`;
+}
+const wSum = values => values.some(v => v === null) ? null : values.reduce((s,v) => s + v, 0);
+const wDifference = (a,b) => a === null || b === null ? null : a - b;
+function wEstimate(estimate, complete) {
+  wExact(estimate, ['business','reference','customer','title','currency','items','costs','publicNote'], 'Quote');
+  for (const key of ['business','reference','customer','title']) wText(estimate[key], key === 'reference' ? 120 : 200, key);
+  wText(estimate.publicNote, 4000, 'Public quote note');
+  if (!['SEK','EUR','USD','GBP'].includes(estimate.currency)) wFail('Choose SEK, EUR, USD or GBP.');
+  if (complete && !estimate.reference.trim()) wFail('A quote reference is required.');
+  if (!Array.isArray(estimate.items) || estimate.items.length < 1 || estimate.items.length > 100) wFail('A quote needs 1–100 line items.');
+  const seen = new Set();
+  const lineTotals = Array.from(estimate.items, item => {
+    wExact(item, ['id','description','quantity','unitPrice'], 'Quote item'); wId(item.id);
+    if (seen.has(item.id)) wFail('Line item identifiers must be unique.'); seen.add(item.id);
+    wText(item.description, 300, 'Item description');
+    if (complete && !item.description.trim()) wFail('Every quoted item needs a description.');
+    if (typeof item.quantity !== 'string' || !/^\d{1,4}$/.test(item.quantity) || Number(item.quantity) < 1) wFail('Item quantity must be a whole number from 1 to 9999.');
+    const price = parseMoney(item.unitPrice, !complete);
+    return price === null ? null : price * Number(item.quantity);
+  });
+  if (lineTotals.filter(x => x !== null).reduce((s,v) => s + v, 0) > wMaxTotal) wFail('Quote total exceeds the supported limit.');
+  wExact(estimate.costs, wPlanKeys, 'Planned costs');
+  for (const key of wPlanKeys) {
+    if (complete && estimate.costs[key] === '') wFail(`Complete planned ${key}, using 0 only when known.`);
+    parseMoney(estimate.costs[key], !complete);
+  }
+}
+function wActual(actual) {
+  wExact(actual, ['revenue','costs','notes'], 'Actuals');
+  parseMoney(actual.revenue, true); wText(actual.notes,4000,'Internal notes');
+  wExact(actual.costs,wKeys,'Actual costs');
+  for (const key of wKeys) parseMoney(actual.costs[key],true);
+}
+function wMissing(actual) { return ['revenue',...wKeys].filter(k => parseMoney(k === 'revenue' ? actual.revenue : actual.costs[k],true) === null); }
+function createJob(id) {
+  wId(id);
+  return { id, status:'draft', estimate:{business:'',reference:'',customer:'',title:'',currency:'SEK',items:[{id:'line-1',description:'',quantity:'1',unitPrice:''}],costs:Object.fromEntries(wPlanKeys.map(k=>[k,''])),publicNote:''},snapshot:null,actual:{revenue:'',costs:Object.fromEntries(wKeys.map(k=>[k,''])),notes:''},closedAt:null };
+}
+function validateJob(job) {
+  wExact(job,['id','status','estimate','snapshot','actual','closedAt'],'Job'); wId(job.id);
+  if (!['draft','quoted','closed'].includes(job.status)) wFail('Invalid job status.');
+  wEstimate(job.estimate, job.status !== 'draft'); wActual(job.actual);
+  if (job.status === 'draft') {
+    if (job.snapshot !== null || job.closedAt !== null) wFail('Draft cannot have a locked snapshot or closure.');
+    if (job.actual.revenue !== '' || job.actual.notes !== '' || Object.values(job.actual.costs).some(v => v !== '')) wFail('Lock the quote before recording actuals.');
+  } else {
+    wExact(job.snapshot,['at','estimate'],'Snapshot'); wTime(job.snapshot.at); wEstimate(job.snapshot.estimate,true);
+    if (JSON.stringify(wCanonical(job.snapshot.estimate)) !== JSON.stringify(wCanonical(job.estimate))) wFail('Locked quote must match its original snapshot.');
+    if (job.status === 'closed') {
+      wTime(job.closedAt); if (job.closedAt < job.snapshot.at) wFail('Closure cannot predate the quote.');
+      if (wMissing(job.actual).length) wFail('Complete every actual amount before closing.');
+    } else if (job.closedAt !== null) wFail('Open quoted job cannot have a closure timestamp.');
+  }
+  return wClone(job);
+}
+function updateEstimate(job, estimate) {
+  const copy=validateJob(job); if (copy.status !== 'draft') wFail('The quote is locked. Duplicate it to make a new draft.');
+  copy.estimate=wClone(estimate); return validateJob(copy);
+}
+function lockQuote(job, at) {
+  const copy=validateJob(job); if(copy.status !== 'draft') wFail('Only a draft can be locked.');
+  wTime(at); wEstimate(copy.estimate,true);copy.status='quoted';copy.snapshot={at,estimate:wClone(copy.estimate)};return validateJob(copy);
+}
+function updateActual(job, actual) {
+  const copy=validateJob(job);if(copy.status !== 'quoted') wFail('Lock the quote first, or reopen this closed job to change actuals.');
+  copy.actual=wClone(actual);return validateJob(copy);
+}
+function closeJob(job, at) {
+  const copy=validateJob(job);if(copy.status !== 'quoted') wFail('Only an open quoted job can be closed.');
+  if(wMissing(copy.actual).length) wFail(`Complete actual amounts: ${wMissing(copy.actual).join(', ')}. Unknown is not zero.`);
+  wTime(at);copy.status='closed';copy.closedAt=at;return validateJob(copy);
+}
+function reopenJob(job) {
+  const copy=validateJob(job);if(copy.status !== 'closed') wFail('Only a closed job can be reopened.');
+  copy.status='quoted';copy.closedAt=null;return validateJob(copy);
+}
+function duplicateJob(job,id) {
+  const source=validateJob(job), result=createJob(id);result.estimate=wClone(source.estimate);result.estimate.reference='';return validateJob(result);
+}
+function calculate(input) {
+  const job=validateJob(input), estimate=job.estimate, actual=job.actual;
+  const quotedRevenue=wSum(estimate.items.map(item=>{const price=parseMoney(item.unitPrice,true);return price===null?null:price*Number(item.quantity);}));
+  const plannedCost=wSum(wPlanKeys.map(k=>parseMoney(estimate.costs[k],true)));
+  const actualRevenue=parseMoney(actual.revenue,true),actualCost=wSum(wKeys.map(k=>parseMoney(actual.costs[k],true)));
+  const plannedContribution=wDifference(quotedRevenue,plannedCost),actualContribution=wDifference(actualRevenue,actualCost);
+  let actualMarginBps=null;
+  if(actualRevenue !== null && actualRevenue > 0 && actualContribution !== null) {
+    const magnitude=BigInt(Math.abs(actualContribution))*10000n, denominator=BigInt(actualRevenue);
+    const rounded=(magnitude*2n+denominator)/(denominator*2n);
+    actualMarginBps=Number(rounded)*(actualContribution<0?-1:1);
+  }
+  return {quotedRevenue,plannedCost,plannedContribution,actualRevenue,actualCost,actualContribution,costVariance:wDifference(actualCost,plannedCost),revenueVariance:wDifference(actualRevenue,quotedRevenue),contributionVariance:wDifference(actualContribution,plannedContribution),actualMarginBps,missingActuals:wMissing(actual),categoryVariances:Object.fromEntries(wPlanKeys.map(k=>[k,wDifference(k==='reserve'?0:parseMoney(actual.costs[k],true),parseMoney(estimate.costs[k],true))]))};
+}
+function wJobs(jobs) {
+  if(!Array.isArray(jobs)||jobs.length>100)wFail('A workspace may contain at most 100 jobs.');
+  const seen=new Set();return Array.from(jobs,job=>{const copy=validateJob(job);if(seen.has(copy.id))wFail('Duplicate job identifier.');seen.add(copy.id);return copy;});
+}
+function exportBackup(jobs) {
+  const result=JSON.stringify({format:'workshop-quote-actual',version:1,jobs:wJobs(jobs)});
+  if(wBytes(result)>wMaxBytes)wFail('Backup exceeds the 1 MiB limit.');return result;
+}
+function importBackup(value) {
+  if(typeof value!=='string'||wBytes(value)>wMaxBytes)wFail('Backup exceeds the 1 MiB limit.');
+  let data;try{data=JSON.parse(value);}catch{wFail('Invalid JSON backup.');}
+  wExact(data,['format','version','jobs'],'Backup');
+  if(data.format!=='workshop-quote-actual'||data.version!==1)wFail('Unsupported backup format or version.');return wJobs(data.jobs);
+}
+const wEscape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wDisplay = value => value === null ? 'Not entered' : amount(value);
+function exportCsv(jobs) {
+  const csvCell=value=>`"${String(value).replace(/"/g,'""')}"`;
+  const safeText=value=>/^[\s]*[=+@-]/.test(value)||/^[\t\r\n]/.test(value)?`'${value}`:value;
+  const rows=[['Reference','Title','Currency','Status','Quoted revenue','Planned cost','Planned contribution','Actual revenue','Actual cost','Actual contribution','Contribution change','Actual margin percent']];
+  for(const j of wJobs(jobs)) {const r=calculate(j);rows.push([safeText(j.estimate.reference),safeText(j.estimate.title),j.estimate.currency,j.status,...['quotedRevenue','plannedCost','plannedContribution','actualRevenue','actualCost','actualContribution','contributionVariance'].map(k=>amount(r[k])),r.actualMarginBps===null?'':amount(r.actualMarginBps)]);}
+  return rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+function renderReport(input,kind) {
+  const job=validateJob(input);if(!job.snapshot)wFail('Lock a complete quote before exporting a report.');
+  if(!['quote','internal'].includes(kind))wFail('Unknown report type.');
+  const q=job.snapshot.estimate,r=calculate(job),e=wEscape;
+  const head=`<p class="eyebrow">${kind==='quote'?'Customer quote':'Internal job comparison'} · ${e(q.currency)}</p><h1>${e(q.title||'Job quote')}</h1><p>${e(q.business)}</p><dl><dt>Reference</dt><dd>${e(q.reference)}</dd><dt>Customer</dt><dd>${e(q.customer||'Not specified')}</dd><dt>Quote locked (UTC)</dt><dd>${e(job.snapshot.at)}</dd></dl>`;
+  let body;
+  if(kind==='quote') {
+    body=`<table><thead><tr><th>Description</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${q.items.map(item=>`<tr><td>${e(item.description)}</td><td>${e(item.quantity)}</td><td>${amount(parseMoney(item.unitPrice))}</td><td>${amount(parseMoney(item.unitPrice)*Number(item.quantity))}</td></tr>`).join('')}</tbody></table><h2>Quote total: ${amount(r.quotedRevenue)} ${e(q.currency)}</h2><p class="pre">${e(q.publicNote)}</p><footer>Amounts exclude tax; no tax calculation is included. This is a quote, not a tax invoice.</footer>`;
+  } else {
+    const moneyRows=[['Revenue',r.quotedRevenue,r.actualRevenue,r.revenueVariance],...wPlanKeys.map(key=>[COSTS.find(c=>c.key===key)?.label||'Failure reserve (planned only)',parseMoney(q.costs[key]),key==='reserve'?0:parseMoney(job.actual.costs[key],true),r.categoryVariances[key]]),['Entered costs',r.plannedCost,r.actualCost,r.costVariance],['Contribution after entered costs',r.plannedContribution,r.actualContribution,r.contributionVariance]];
+    body=`<p>Status: ${e(job.status)}${job.closedAt?` · Closed (UTC): ${e(job.closedAt)}`:''}</p><table><thead><tr><th>Category</th><th>Quote</th><th>Actual</th><th>Actual − quote</th></tr></thead><tbody>${moneyRows.map(row=>`<tr><th>${e(row[0])}</th>${row.slice(1).map(v=>`<td>${wDisplay(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><p>Actual contribution margin: ${r.actualMarginBps===null?(r.actualRevenue===0?'Undefined (zero revenue)':'Not entered'):amount(r.actualMarginBps)+'%'}</p><h2>Internal notes</h2><p class="pre">${e(job.actual.notes||'No internal notes.')}</p><footer>Not business net profit or take-home pay. Calculations cover entered costs, including allocated labour and wear. Unknown values remain unknown. Actual reprints belong in actual categories, not in an extra failure reserve. No tax calculation or currency conversion. Keep original source records separately.</footer>`;
+  }
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>${e(q.reference)} — ${kind==='quote'?'quote':'internal comparison'}</title><style>*{box-sizing:border-box}body{font:15px/1.55 system-ui,sans-serif;color:#2a241f;background:#fff;margin:0}main{max-width:900px;padding:36px;margin:auto}h1{font-size:30px;line-height:1.2;overflow-wrap:anywhere}h2{font-size:19px}p,dd,td,th{overflow-wrap:anywhere}.eyebrow{font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:#3a5a7a}dl{display:grid;grid-template-columns:150px 1fr;gap:6px}dd{margin:0}table{width:100%;border-collapse:collapse;table-layout:fixed;margin:24px 0}th,td{border-bottom:1px solid #d4ccc0;padding:10px 8px;text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left;width:40%}thead{display:table-header-group}tr{break-inside:avoid}.pre{white-space:pre-wrap}footer{border-top:2px solid #3a5a7a;margin-top:28px;padding-top:16px;font-size:12px;color:#5b554e}@media(max-width:500px){main{padding:18px}th,td{padding:8px 4px;font-size:12px}dl{grid-template-columns:110px 1fr}}@media print{main{padding:0;max-width:none}@page{size:A4;margin:16mm}}</style></head><body><main>${head}${body}</main></body></html>`;
+}
+function saveDevice(storage,jobs,optedIn=false) {
+  if(optedIn!==true)return {ok:false,message:'Memory only — download a backup before closing.'};
+  let data;
+  try{data=exportBackup(jobs);}catch(error){return {ok:false,message:`Workspace cannot be saved: ${error.message} Correct the data or reduce its size before saving.`};}
+  try{storage.setItem(STORAGE_KEY,data);if(storage.getItem(STORAGE_KEY)!==data)wFail('Storage readback failed.');return {ok:true,message:'Saved on this device. Keep a downloaded backup too.'};}
+  catch{return {ok:false,message:'Device save failed or storage is blocked/full. Jobs remain in memory; download a backup now.'};}
+}
+function loadDevice(storage) {
+  try{const raw=storage.getItem(STORAGE_KEY);if(raw===null)return {ok:true,jobs:[],message:'No device copy. Memory only until you enable saving.'};return {ok:true,jobs:importBackup(raw),message:'Device copy restored. Keep a downloaded backup too.'};}
+  catch{return {ok:false,jobs:[],message:'Device copy is corrupt or storage is blocked. It has not been overwritten. Restore a trusted backup or explicitly forget the device copy.'};}
+}
+function clearDevice(storage,confirmed=false) {
+  if(confirmed!==true)return {ok:false,message:'Device copy kept.'};
+  try{storage.removeItem(STORAGE_KEY);if(storage.getItem(STORAGE_KEY)!==null)wFail('Removal not confirmed.');return {ok:true,message:'Device copy removed. Current jobs remain in memory; download a backup before closing.'};}
+  catch{return {ok:false,message:'Could not remove the device copy. Check browser storage permissions.'};}
+}
+
+
+const PRINT_FIELDS = Object.freeze([
+  { key: 'copies', label: 'Copies', unit: 'pcs', decimals: 0, min: 1, max: 9999, required: true, help: 'How many identical parts the customer gets.' },
+  { key: 'grams', label: 'Filament per copy', unit: 'g', decimals: 2, max: 100000, help: 'From the slicer, including supports and purge.' },
+  { key: 'pricePerKg', label: 'Filament price', unit: 'per kg', decimals: 2, max: 100000, money: true, help: 'What a 1 kg spool costs you.' },
+  { key: 'hours', label: 'Print time per copy', unit: 'h', decimals: 0, max: 9999, help: 'Hours part of the slicer estimate.' },
+  { key: 'minutes', label: 'and minutes', unit: 'min', decimals: 0, max: 59, help: '0–59.' },
+  { key: 'machineRate', label: 'Machine rate', unit: 'per hour', decimals: 2, max: 100000, money: true, help: 'Wear and maintenance per printing hour. Exclude power and labour.' },
+  { key: 'watts', label: 'Average power draw', unit: 'W', decimals: 0, max: 10000, help: 'Average while printing, not the PSU rating.' },
+  { key: 'kwhPrice', label: 'Electricity price', unit: 'per kWh', decimals: 4, max: 100, help: 'Up to four decimals.' },
+  { key: 'postMinutes', label: 'Post-processing per copy', unit: 'min', decimals: 0, max: 100000, help: 'Support removal, sanding, packing.' },
+  { key: 'labourRate', label: 'Labour rate', unit: 'per hour', decimals: 2, max: 100000, money: true, help: 'Your own time.' },
+  { key: 'reservePercent', label: 'Failure reserve', unit: '%', decimals: 2, max: 100, help: 'Share of material, machine and power held back for failed prints.' },
+  { key: 'markupPercent', label: 'Markup (optional)', unit: '%', decimals: 2, max: 1000, help: 'Leave blank to set the unit price yourself.' }
+]);
+const PRINT_COMPONENTS = Object.freeze(['material', 'machine', 'electricity', 'labour', 'reserve']);
+
+const p3Fail = message => { throw new Error(message); };
+const p3Pow = decimals => 10n ** BigInt(decimals);
+
+function parseDecimal(text, decimals, max, label = 'Value') {
+  if (typeof text !== 'string' || text.length > 32) p3Fail(`${label}: enter a number.`);
+  const trimmed = text.trim();
+  if (trimmed === '') return null;
+  const pattern = decimals === 0 ? /^\d{1,9}$/ : new RegExp(`^\\d{1,9}(?:[.,]\\d{1,${decimals}})?$`);
+  if (!pattern.test(trimmed)) p3Fail(decimals === 0 ? `${label}: enter a whole number.` : `${label}: enter a non-negative number with at most ${decimals} decimals.`);
+  const [whole, fraction = ''] = trimmed.replace(',', '.').split('.');
+  const scaled = BigInt(whole) * p3Pow(decimals) + BigInt(fraction.padEnd(decimals, '0') || '0');
+  if (scaled > BigInt(max) * p3Pow(decimals)) p3Fail(`${label}: maximum is ${max}.`);
+  return scaled;
+}
+
+const p3Round = (num, den) => Number((num * 2n + den) / (den * 2n));
+
+function p3Read(input) {
+  if (!input || typeof input !== 'object') p3Fail('Missing helper input.');
+  const values = {};
+  for (const f of PRINT_FIELDS) {
+    const raw = input[f.key] ?? '';
+    values[f.key] = parseDecimal(raw, f.decimals, f.max, f.label);
+    if (f.required && values[f.key] === null) p3Fail(`${f.label} is required.`);
+    if (f.min !== undefined && values[f.key] !== null && values[f.key] < BigInt(f.min)) p3Fail(`${f.label}: minimum is ${f.min}.`);
+  }
+  if (values.minutes !== null && values.hours === null) values.hours = 0n;
+  if (values.hours !== null && values.minutes === null) values.minutes = 0n;
+  return values;
+}
+
+function computePrintCost(input) {
+  const v = p3Read(input);
+  const known = (...keys) => keys.every(k => v[k] !== null);
+  const printMinutes = known('hours') ? v.hours * 60n + v.minutes : null;
+  const per = {};
+  per.material = known('grams', 'pricePerKg') ? p3Round(v.grams * v.pricePerKg, 100n * 1000n) : null;
+  per.machine = printMinutes !== null && known('machineRate') ? p3Round(printMinutes * v.machineRate, 60n) : null;
+  per.electricity = printMinutes !== null && known('watts', 'kwhPrice') ? p3Round(v.watts * printMinutes * v.kwhPrice, 60n * 1000n * 100n) : null;
+  per.labour = known('postMinutes', 'labourRate') ? p3Round(v.postMinutes * v.labourRate, 60n) : null;
+  const reserveBase = [per.material, per.machine, per.electricity];
+  per.reserve = known('reservePercent') && reserveBase.every(x => x !== null)
+    ? p3Round(BigInt(reserveBase.reduce((s, x) => s + x, 0)) * v.reservePercent, 100n * 100n) : null;
+  per.cost = PRINT_COMPONENTS.every(k => per[k] !== null) ? PRINT_COMPONENTS.reduce((s, k) => s + per[k], 0) : null;
+  per.price = per.cost !== null && known('markupPercent') ? p3Round(BigInt(per.cost) * (10000n + v.markupPercent), 10000n) : null;
+  const copies = Number(v.copies);
+  const total = Object.fromEntries(Object.entries(per).map(([k, x]) => [k, x === null ? null : x * copies]));
+  for (const [k, x] of Object.entries(total)) if (x !== null && x > 1_000_000_000) p3Fail(`The ${k} total exceeds the 10,000,000.00 limit.`);
+  return { copies, perCopy: per, total, missing: PRINT_COMPONENTS.filter(k => per[k] === null) };
+}
+
+function applyToEstimate(estimate, result, description, lineId) {
+  const next = structuredClone(estimate);
+  for (const key of PRINT_COMPONENTS) {
+    const add = result.total[key];
+    if (add === null) continue;
+    const existing = parseMoney(next.costs[key], true);
+    next.costs[key] = amount((existing ?? 0) + add);
+  }
+  const line = {
+    id: lineId,
+    description: String(description ?? '').trim() || '3D printed part',
+    quantity: String(result.copies),
+    unitPrice: result.perCopy.price === null ? '' : amount(result.perCopy.price)
+  };
+  const blankFirst = next.items.length === 1 && !next.items[0].description.trim() && !next.items[0].unitPrice.trim();
+  if (blankFirst) next.items = [{ ...line, id: next.items[0].id }];
+  else {
+    if (next.items.length >= 100) p3Fail('A quote can hold at most 100 line items.');
+    next.items.push(line);
+  }
+  return next;
+}
+
+
+const READ_LIMIT = 512 * 1024;
+const INFLATE_LIMIT = 1024 * 1024;
+const ACCEPT = '.gcode,.gco,.g,.3mf,.bgcode';
+const ZIP_TAIL = 22 + 65535;
+const CD_LIMIT = 4 * 1024 * 1024;
+const SLICE_INFO = 'Metadata/slice_info.config';
+
+class SlicerFileError extends Error {
+  constructor(code, message) { super(message); this.code = code; }
+}
+const refuse = (code, message) => { throw new SlicerFileError(code, message); };
+
+const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const NUM = '(\\d{1,9}(?:\\.\\d{1,9})?)';
+function scaled(text, decimals) {
+  const m = /^(\d{1,9})(?:\.(\d{1,9}))?$/.exec(String(text).trim());
+  if (!m) return null;
+  const frac = (m[2] || '').padEnd(decimals + 1, '0');
+  const value = Number(m[1]) * 10 ** decimals + Number(frac.slice(0, decimals) || 0);
+  return value + (Number(frac[decimals]) >= 5 ? 1 : 0);
+}
+const hundredths = text => scaled(text, 2);
+const metresToMm = text => scaled(text, 3);
+const wholeSeconds = text => { const h = hundredths(text); return h === null ? null : Math.floor((h + 50) / 100); };
+const divHalfUp = (a, b) => Math.floor((2 * a + b) / (2 * b));
+const formatHundredths = h => `${Math.floor(h / 100)}.${String(h % 100).padStart(2, '0')}`;
+
+const DHMS = /^(?:(\d{1,6})d\s*)?(?:(\d{1,6})h\s*)?(?:(\d{1,6})m\s*)?(?:(\d{1,6})s)?$/;
+function parseDhms(text) {
+  const t = String(text).trim();
+  const m = DHMS.exec(t);
+  if (!t || !m) return null;
+  const [, d = 0, h = 0, min = 0, s = 0] = m;
+  return Number(d) * 86400 + Number(h) * 3600 + Number(min) * 60 + Number(s);
+}
+function formatDuration(seconds) {
+  const m = Math.floor(seconds / 60), s = seconds % 60;
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min${s ? ` ${String(s).padStart(2, '0')} s` : ''}`;
+}
+
+function knownWeight(weight, lengthMm = null) {
+  if (weight === null || weight === undefined) return null;
+  if (weight === 0) return lengthMm === 0 ? 0 : null;
+  return weight;
+}
+
+function filamentsWithoutWeight(filaments, rawWeights) {
+  return filaments.flatMap((f, i) => f.lengthMm !== null && f.lengthMm > 0 && f.weight === null
+    ? [{ id: f.id, lengthMm: f.lengthMm, why: rawWeights[i] === undefined || rawWeights[i] === '' ? 'absent' : hundredths(rawWeights[i]) === 0 ? 'zero' : 'unreadable' }] : []);
+}
+
+const bytesOf = async (blob, start, end) => new Uint8Array(await blob.slice(start, end).arrayBuffer());
+const ascii = bytes => String.fromCharCode(...bytes);
+
+async function readSlicerFile(file, { inflateRaw = defaultInflateRaw } = {}) {
+  if (!file || typeof file.size !== 'number' || typeof file.slice !== 'function') refuse('no-file', 'No file was given.');
+  const name = String(file.name ?? '');
+  if (file.size === 0) refuse('empty', 'The file is empty. Choose the sliced file again.');
+  const magic = ascii(await bytesOf(file, 0, Math.min(4, file.size)));
+  if (magic === 'GCDE') refuse('bgcode', 'This is binary G-code (.bgcode), which is not read here. Export plain G-code instead: in PrusaSlicer, turn off binary G-code in the printer settings and export again.');
+  if (magic === 'PK\x03\x04' || magic === 'PK\x05\x06') return { name, ...(await read3mf(file, inflateRaw)) };
+  return { name, ...(await readGcode(file)) };
+}
+
+async function readGcode(file) {
+  const size = file.size;
+  const decoder = () => new TextDecoder('utf-8', { fatal: false });
+  let headText, tailText = '';
+  if (size <= 2 * READ_LIMIT) headText = decoder().decode(await bytesOf(file, 0, size));
+  else {
+    const head = await bytesOf(file, 0, READ_LIMIT), tail = await bytesOf(file, size - READ_LIMIT, size);
+    headText = decoder().decode(head).replace(/[^\n]*$/, '');
+    tailText = decoder().decode(tail).replace(/^[^\n]*\n/, '');
+  }
+  const sample = headText.slice(0, 4096);
+  const control = (sample.match(/[\x00-\x08\x0e-\x1a\x1c-\x1f\ufffd]/g) || []).length;
+  if (!sample.trim() || control > sample.length / 100) refuse('not-gcode-or-zip', 'This file is neither G-code nor a 3MF (ZIP) file. Choose the .gcode or .3mf file your slicer exported.');
+  return parseGcodeText(headText + '\n' + tailText);
+}
+
+const list = text => text.split(',').map(s => s.trim());
+function parseGcodeText(text) {
+  const lines = String(text).split(/\r?\n|\r/);
+  const found = {};
+  const take = (key, value) => { if (found[key] === undefined) found[key] = value; };
+  const tailFirst = key => value => { found[key] = value; };
+  let header = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line.startsWith(';')) continue;
+    let m;
+    if (line === '; HEADER_BLOCK_START') { header = true; continue; }
+    if (line === '; HEADER_BLOCK_END') { header = false; continue; }
+    if (header && (m = /^; BambuStudio (\S+)$/.exec(line))) take('slicer', { name: 'Bambu Studio', version: m[1] });
+    else if (header && (m = /^; total filament weight \[g\] : (.+)$/.exec(line))) take('bbsG', list(m[1]));
+    else if (header && (m = /^; total filament length \[mm\] : (.+)$/.exec(line))) take('bbsMm', list(m[1]));
+    else if ((m = /^; generated by (PrusaSlicer|OrcaSlicer|BambuStudio|SuperSlicer|Slic3r)[ -]?([^ ]*)/.exec(line))) take('slicer', { name: m[1], version: m[2] });
+    else if ((m = /^;Generated with Cura_SteamEngine (\S+)/.exec(line))) take('slicer', { name: 'Cura', version: m[1] });
+    else if ((m = /^; estimated printing time \((normal|silent) mode\) = (.+)$/.exec(line))) tailFirst(`time-${m[1]}`)(m[2].trim());
+    else if ((m = /^; model printing time: ([^;]+); total estimated time: (.+)$/.exec(line))) { take('time-model', m[1].trim()); take('time-total', m[2].trim()); }
+    else if ((m = new RegExp(`^;(?:PRINT\\.)?TIME:${NUM}$`).exec(line))) take('time-cura', m[1]);
+    else if ((m = /^; total filament used \[g\] = (.+)$/.exec(line))) tailFirst('totalG')(m[1].trim());
+    else if ((m = /^; filament used \[g\] = (.+)$/.exec(line))) tailFirst('filG')(list(m[1]));
+    else if ((m = /^; filament used \[mm\] = (.+)$/.exec(line))) tailFirst('filMm')(list(m[1]));
+    else if ((m = /^;Filament used: (.+)$/.exec(line))) take('curaFil', list(m[1]));
+    else if ((m = /^; filament_type = (.+)$/.exec(line))) tailFirst('types')(m[1].split(';').map(s => s.trim()));
+  }
+  const timeKeys = ['time-normal', 'time-silent', 'time-total', 'time-model', 'time-cura'];
+  const weightKeys = ['totalG', 'filG', 'filMm', 'curaFil', 'bbsG', 'bbsMm'];
+  if (![...timeKeys, ...weightKeys].some(k => found[k] !== undefined)) {
+    refuse('no-known-lines', 'No print time or filament figures were found. Looked for the lines PrusaSlicer, OrcaSlicer, Bambu Studio and Cura write ("; estimated printing time", "; total filament used [g]", "; total filament weight [g]", ";TIME:", ";Filament used:"). CNC or hand-written G-code has none; enter the figures by hand.');
+  }
+  const plate = { index: null, time: null, timeText: null, otherTimes: [], weight: null, weightLine: false, noWeight: [], filaments: [], lengthMm: null, notes: [] };
+  const dhms = (label, key) => ({ label, text: found[key], seconds: parseDhms(found[key]) });
+  const candidates = [];
+  if (found['time-normal'] !== undefined) candidates.push(dhms('normal mode', 'time-normal'));
+  if (found['time-silent'] !== undefined) candidates.push(dhms('silent mode', 'time-silent'));
+  if (found['time-total'] !== undefined) candidates.push(dhms('total estimated time', 'time-total'));
+  if (found['time-model'] !== undefined) candidates.push(dhms('model printing time', 'time-model'));
+  if (found['time-cura'] !== undefined) candidates.push({ label: 'time', text: `${found['time-cura']} s`, seconds: wholeSeconds(found['time-cura']) });
+  const primary = candidates.find(c => c.label !== 'silent mode' && c.label !== 'model printing time') ?? null;
+  if (primary && primary.seconds !== null) { plate.time = primary.seconds; plate.timeText = primary.text; }
+  else if (primary) plate.notes.push(`Print time "${primary.text}" could not be read.`);
+  plate.otherTimes = candidates.filter(c => c !== primary).map(c => ({ label: c.label, text: c.text }));
+  const types = found.types ?? [];
+  const prusaLists = found.filMm !== undefined || found.filG !== undefined;
+  const mmList = (prusaLists ? found.filMm : found.bbsMm) ?? [];
+  const gList = (prusaLists ? found.filG : found.bbsG) ?? [];
+  const perFilamentWeights = (prusaLists ? found.filG : found.bbsG) !== undefined;
+  const mm = mmList.map(t => { const h = hundredths(t); return h === null ? null : h / 100; });
+  const g = gList.map(hundredths);
+  if (found.curaFil) {
+    for (const t of found.curaFil) {
+      const m = /^(\d{1,9}(?:\.\d{1,9})?)\s*(mm3|m)$/.exec(t);
+      if (m && m[2] === 'm') mm.push(metresToMm(m[1]));
+      else { mm.push(null); plate.notes.push(`Filament used is given as "${t}", a volume, not a length or a weight. Nothing is converted.`); }
+    }
+  }
+  const count = Math.max(mm.length, g.length);
+  for (let i = 0; i < count; i++) {
+    const lengthMm = mm[i] ?? null;
+    const weight = perFilamentWeights && g[i] === undefined && lengthMm === 0 ? 0 : knownWeight(g[i] ?? null, lengthMm);
+    plate.filaments.push({ id: i + 1, type: types[i] ?? null, lengthMm, weight });
+  }
+  const known = mm.filter(x => x !== null);
+  plate.lengthMm = known.length && known.length === mm.length ? known.reduce((s, x) => s + x, 0) : null;
+  plate.weightLine = found.totalG !== undefined || perFilamentWeights;
+  if (perFilamentWeights) plate.noWeight = filamentsWithoutWeight(plate.filaments, gList);
+  if (plate.noWeight.length) plate.weight = null;
+  else if (found.totalG !== undefined) plate.weight = knownWeight(hundredths(found.totalG), plate.lengthMm === 0 ? 0 : null);
+  else if (plate.filaments.length && plate.filaments.every(f => f.weight !== null) && perFilamentWeights) plate.weight = knownWeight(plate.filaments.reduce((s, f) => s + f.weight, 0));
+  plate.notes.push(...noWeightNotes(plate.noWeight));
+  const slicer = found.slicer ?? { name: found['time-cura'] !== undefined || found.curaFil ? 'Cura' : 'Unknown slicer', version: '' };
+  return { kind: 'gcode', slicer, plates: [plate] };
+}
+
+const u16 = (b, o) => b[o] | (b[o + 1] << 8);
+const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+
+async function read3mf(file, inflateRaw) {
+  const size = file.size;
+  const tailStart = Math.max(0, size - ZIP_TAIL);
+  const tail = await bytesOf(file, tailStart, size);
+  let eocd = -1;
+  for (let i = tail.length - 22; i >= 0; i--) if (u32(tail, i) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) refuse('bad-zip', 'This ZIP file is damaged or incomplete. Export the sliced file again.');
+  const cdSize = u32(tail, eocd + 12), cdOffset = u32(tail, eocd + 16);
+  if (cdSize === 0xffffffff || cdOffset === 0xffffffff || cdOffset + cdSize > size) refuse('bad-zip', 'This ZIP file is damaged or too large to read here. Export the sliced file again.');
+  if (cdSize > CD_LIMIT) refuse('bad-zip', 'This ZIP file lists too many entries to be a sliced plate. Choose the sliced 3MF your slicer exported.');
+  const cd = cdOffset >= tailStart ? tail.subarray(cdOffset - tailStart, cdOffset - tailStart + cdSize) : await bytesOf(file, cdOffset, cdOffset + cdSize);
+  let entry = null;
+  for (let o = 0; o + 46 <= cd.length && u32(cd, o) === 0x02014b50;) {
+    const nameLen = u16(cd, o + 28), extraLen = u16(cd, o + 30), commentLen = u16(cd, o + 32);
+    const name = new TextDecoder().decode(cd.subarray(o + 46, o + 46 + nameLen));
+    if (name === SLICE_INFO) entry = { method: u16(cd, o + 10), compressed: u32(cd, o + 20), size: u32(cd, o + 24), offset: u32(cd, o + 42) };
+    o += 46 + nameLen + extraLen + commentLen;
+  }
+  if (!entry) refuse('project-3mf', 'This 3MF holds no slice information: it is a project or model file, not a sliced plate. In Bambu Studio or OrcaSlicer, slice the plate and use "Export plate sliced file", then read that file.');
+  if (entry.size > INFLATE_LIMIT || entry.compressed > INFLATE_LIMIT) refuse('entry-too-large', 'The slice information in this file claims to be larger than 1 MB, which a sliced plate never needs. The file is not read.');
+  const local = await bytesOf(file, entry.offset, Math.min(size, entry.offset + 30));
+  if (local.length < 30 || u32(local, 0) !== 0x04034b50) refuse('bad-zip', 'This ZIP file is damaged or incomplete. Export the sliced file again.');
+  const dataStart = entry.offset + 30 + u16(local, 26) + u16(local, 28);
+  const data = await bytesOf(file, dataStart, Math.min(size, dataStart + entry.compressed));
+  let xmlBytes;
+  if (entry.method === 0) xmlBytes = data;
+  else if (entry.method === 8) xmlBytes = await inflateRaw(data, INFLATE_LIMIT);
+  else refuse('bad-zip', 'The slice information in this file is packed in a way that is not read here. Export the sliced file again.');
+  if (xmlBytes.length > INFLATE_LIMIT) refuse('entry-too-large', 'The slice information in this file is larger than 1 MB, which a sliced plate never needs. The file is not read.');
+  return parseSliceInfo(new TextDecoder().decode(xmlBytes));
+}
+
+async function defaultInflateRaw(bytes, limit) {
+  if (typeof DecompressionStream === 'undefined') refuse('no-inflate', 'This browser cannot unpack 3MF files. Use a current Chrome, Edge, Firefox or Safari, or read the G-code file instead.');
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > limit) { await reader.cancel(); refuse('entry-too-large', 'The slice information in this file unpacks to more than 1 MB, which a sliced plate never needs. The file is not read.'); }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (error instanceof SlicerFileError) throw error;
+    refuse('bad-zip', 'The slice information in this file could not be unpacked. Export the sliced file again.');
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.length; }
+  return out;
+}
+
+const xmlText = s => s.replace(/&(lt|gt|quot|apos|amp|#\d{1,7}|#x[0-9a-fA-F]{1,6});/g, (all, e) => ({ lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' }[e]
+  ?? (() => { const n = e[1] === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ''; })()));
+const attrs = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g)].map(m => [m[1], xmlText(m[2])]));
+
+function parseSliceInfo(xml) {
+  const version = /<header_item\s+key="X-BBL-Client-Version"\s+value="([^"]*)"/.exec(xml);
+  const plates = [];
+  for (const [, body] of xml.matchAll(/<plate>([\s\S]*?)<\/plate>/g)) {
+    const meta = {};
+    for (const [tag] of body.matchAll(/<metadata\s[^>]*\/?>/g)) { const a = attrs(tag); if (a.key && meta[a.key] === undefined) meta[a.key] = a.value ?? ''; }
+    const plate = { index: /^\d{1,4}$/.test(meta.index ?? '') ? Number(meta.index) : plates.length + 1, time: null, timeText: null, otherTimes: [], weight: null, weightLine: false, noWeight: [], filaments: [], lengthMm: null, notes: [] };
+    if (meta.prediction !== undefined) {
+      plate.time = wholeSeconds(meta.prediction);
+      plate.timeText = `${meta.prediction} s`;
+      if (plate.time === null) plate.notes.push(`Print time "${meta.prediction}" could not be read.`);
+    }
+    const usedG = [];
+    for (const [tag] of body.matchAll(/<filament\s[^>]*\/?>/g)) {
+      const a = attrs(tag);
+      usedG.push(a.used_g);
+      const lengthMm = metresToMm(a.used_m ?? '');
+      plate.filaments.push({ id: /^\d{1,4}$/.test(a.id ?? '') ? Number(a.id) : plate.filaments.length + 1, type: a.type || null, lengthMm, weight: knownWeight(hundredths(a.used_g ?? ''), lengthMm) });
+    }
+    const lengths = plate.filaments.map(f => f.lengthMm);
+    plate.lengthMm = lengths.length && lengths.every(x => x !== null) ? lengths.reduce((s, x) => s + x, 0) : null;
+    plate.weightLine = meta.weight !== undefined || usedG.some(x => x !== undefined);
+    plate.noWeight = filamentsWithoutWeight(plate.filaments, usedG);
+    plate.weight = plate.noWeight.length ? null : knownWeight(meta.weight === undefined ? null : hundredths(meta.weight), plate.lengthMm === 0 ? 0 : null);
+    plate.notes.push(...noWeightNotes(plate.noWeight));
+    if (plate.time !== null || plate.weight !== null || plate.filaments.length) plates.push(plate);
+  }
+  if (!plates.length) refuse('project-3mf', 'This 3MF holds no sliced plate: it is a project file, not a sliced plate. In Bambu Studio or OrcaSlicer, slice the plate and use "Export plate sliced file", then read that file.');
+  return { kind: '3mf', slicer: { name: 'Bambu Studio or OrcaSlicer (sliced 3MF)', version: version ? xmlText(version[1]) : '' }, plates };
+}
+
+function perCopy(plate, copiesText) {
+  const copies = Number(parseDecimal(String(copiesText ?? ''), 0, 9999, 'Copies on this plate') ?? 0n);
+  if (copies < 1) refuse('limit', 'Copies on this plate: enter a whole number from 1 to 9999.');
+  const out = { copies, grams: null, hours: null, minutes: null, weight: null, timeMinutes: null, unknown: [] };
+  if (plate.weight !== null) {
+    out.weight = divHalfUp(plate.weight, copies);
+    out.grams = formatHundredths(out.weight);
+    try { parseDecimal(out.grams, 2, 100000, 'Filament per copy'); } catch (e) { refuse('limit', `${e.message} The file gives ${formatHundredths(plate.weight)} g. Check the file, or enter the figure by hand.`); }
+  } else out.unknown.push('Filament per copy');
+  if (plate.time !== null) {
+    out.timeMinutes = divHalfUp(plate.time, 60 * copies);
+    out.hours = String(Math.floor(out.timeMinutes / 60));
+    out.minutes = String(out.timeMinutes % 60);
+    try { parseDecimal(out.hours, 0, 9999, 'Print time per copy'); } catch (e) { refuse('limit', `${e.message} hours. The file gives ${formatDuration(plate.time)}. Check the file, or enter the time by hand.`); }
+  } else out.unknown.push('Print time per copy', 'and minutes');
+  return out;
+}
+
+const mmText = mm => mm === null ? 'not in the file' : `${(mm / 1000).toFixed(2)} m`;
+const metres = mm => `${(mm / 1000).toFixed(2)} m`;
+const whyText = n => n.why === 'zero' ? `0.00 g for ${metres(n.lengthMm)}` : n.why === 'absent' ? `no figure for ${metres(n.lengthMm)}` : `a figure that could not be read, for ${metres(n.lengthMm)}`;
+const filamentNames = list => list.map(n => `Filament ${n.id}`).join(', ');
+function noWeightNotes(noWeight) {
+  if (!noWeight.length) return [];
+  const one = noWeight.length === 1;
+  return [`${filamentNames(noWeight)} ${one ? 'has' : 'have'} no weight in the file (${noWeight.map(whyText).join('; ')}): no density was set for ${one ? 'it' : 'them'} in the slicer. So the plate's weight is unknown; enter the filament per copy by hand.`];
+}
+function weightText(plate) {
+  if (plate.weight !== null) return `${formatHundredths(plate.weight)} g`;
+  if (!plate.weightLine) return 'not in the file';
+  if (plate.noWeight?.length) return `unknown: the file gives no weight for ${filamentNames(plate.noWeight)} (no density set in the slicer)`;
+  return 'unknown: the file gives 0.00 g';
+}
+function filamentWeightText(plate, f) {
+  if (f.weight !== null) return `${formatHundredths(f.weight)} g`;
+  const n = plate.noWeight?.find(x => x.id === f.id);
+  if (n) return `no weight: ${whyText(n)} (no density set in the slicer)`;
+  return plate.weightLine ? 'no weight in the file' : 'not in the file';
+}
+function leftAsTheyWere(plate, figures, past = false) {
+  if (!figures?.unknown.length) return [];
+  const noWeight = plate.weightLine && figures.unknown.includes('Filament per copy');
+  const absent = figures.unknown.filter(u => !(noWeight && u === 'Filament per copy'));
+  return [
+    ...(noWeight ? [`No weight in the file, left as ${past ? 'they were' : 'it is'}: Filament per copy.`] : []),
+    ...(absent.length ? [`Not in the file, left as ${past ? 'they were' : 'it is'}: ${absent.join(', ')}.`] : [])
+  ];
+}
+function renderResult(result, plate, figures) {
+  const e = escapeHtml;
+  const row = (label, value, css = '') => `<tr${css ? ` class="${css}"` : ''}><th scope="row">${e(label)}</th><td>${value}</td></tr>`;
+  const slicer = `${e(result.slicer.name)}${result.slicer.version ? ` <span class="mono">${e(result.slicer.version)}</span>` : ''}`;
+  const time = plate.time === null ? 'not in the file' : `${e(formatDuration(plate.time))} <small>(file: ${e(plate.timeText)})</small>`;
+  const others = plate.otherTimes.map(t => row(`Also in the file: ${t.label}`, e(t.text)));
+  const fil = plate.filaments.map(f => row(`Filament ${f.id}${f.type ? ` · ${f.type}` : ''}`, `${e(filamentWeightText(plate, f))} · ${e(mmText(f.lengthMm))}`));
+  const per = figures ? [
+    row(`Filament per copy (÷ ${figures.copies})`, figures.grams === null ? 'unknown' : `<strong>${e(figures.grams)} g</strong>`, 'sum'),
+    row(`Print time per copy (÷ ${figures.copies})`, figures.timeMinutes === null ? 'unknown' : `<strong>${e(figures.hours)} h ${e(figures.minutes)} min</strong>`, 'sum')
+  ] : [];
+  const notes = [...plate.notes, ...leftAsTheyWere(plate, figures)];
+  return `<table class="helper-table slicer-table"><tbody>${row('Slicer', slicer)}${plate.index !== null ? row('Plate', e(plate.index)) : ''}${row('Print time', time)}${others.join('')}${row('Filament weight', e(weightText(plate)))}${fil.join('')}${row('Filament length', e(mmText(plate.lengthMm)))}${per.join('')}</tbody></table>${notes.map(n => `<p class="micro slicer-note">${e(n)}</p>`).join('')}`;
+}
+
+const NT_SOURCES = {
+ "prusa-mk4": {
+  "title": "Prusa Knowledge Base: Regular printer maintenance (MK4/S, MK3.9/S)",
+  "url": "https://help.prusa3d.com/article/regular-printer-maintenance-mk4-s-mk3-9-s_419000",
+  "extract": "prusa-mk4-regular-maintenance.md",
+  "sha256": "9f83f738123db89bf641bc00cf4a38531d86fee4462f81db90ad73e403a93abe"
+ },
+ "bambu-p1": {
+  "title": "Bambu Lab Wiki: P1 series printer Maintenance Recommendation",
+  "url": "https://wiki.bambulab.com/en/p1/maintenance/p1p-maintenance",
+  "extract": "bambu-p1-maintenance.md",
+  "sha256": "cdcb2ccc1a62260fd521108728bb51c5d57e8d6eb72cb7aa56ffa4e0e8afc502"
+ },
+ "bambu-a1": {
+  "title": "Bambu Lab Wiki: A1 Maintenance Guidelines",
+  "url": "https://wiki.bambulab.com/en/a1/maintenance/basic-maintenance",
+  "extract": "bambu-a1-maintenance.md",
+  "sha256": "eddfdb47f50ee25dddb6fe45d4a86494e66bb4508c3c03fe94fc215f53b6d26a"
+ }
+};
+const NT_TEMPLATES = [
+ {
+  "id": "prusa-mk4",
+  "label": "Prusa MK4 / MK4S / MK3.9 / MK3.9S",
+  "source": "prusa-mk4",
+  "cautions": [
+   "Do not apply lubricant on the trapezoid nuts or the threaded lead screws of the Z-axis!"
+  ],
+  "notTracked": [
+   "Before every print: keep the printer clean, clean the hotend, check the hotend thumb screws and the steel sheet."
+  ],
+  "tasks": [
+   {
+    "id": "rods",
+    "title": "Smooth rods and bearings: check, clean and lubricate",
+    "hours": 200,
+    "days": null,
+    "months": null,
+    "where": "Sporadic maintenance, Axes check",
+    "figure": "The following checks should be done every 200 hours of printing time."
+   },
+   {
+    "id": "belts",
+    "title": "Belts and belt pulleys: tension, debris, pulley set screw",
+    "hours": 200,
+    "days": null,
+    "months": null,
+    "where": "Sporadic maintenance, Axes check",
+    "figure": "The following checks should be done every 200 hours of printing time."
+   },
+   {
+    "id": "fans",
+    "title": "Both fans: check and clean",
+    "hours": 200,
+    "days": null,
+    "months": null,
+    "where": "Sporadic maintenance, Fans",
+    "figure": "The following checks should be done every 200 hours of printing time."
+   },
+   {
+    "id": "nextruder",
+    "title": "Nextruder primary gear: clean the grooves",
+    "hours": 200,
+    "days": null,
+    "months": null,
+    "where": "Sporadic maintenance, Nextruder",
+    "figure": "The following checks should be done every 200 hours of printing time."
+   },
+   {
+    "id": "electronics",
+    "title": "Electronics: check and reseat the connectors (printer off and unplugged)",
+    "hours": 600,
+    "days": null,
+    "months": null,
+    "where": "Annual maintenance, Electronics (600 is the low end of 600-800)",
+    "figure": "every 600-800 hours of printing"
+   }
+  ]
+ },
+ {
+  "id": "bambu-p1",
+  "label": "Bambu Lab P1P / P1S",
+  "source": "bambu-p1",
+  "cautions": [
+   "Do not use grease on the carbon rods as it will cause additional buildup and premature wear or part failure."
+  ],
+  "notTracked": [
+   "Nozzle wiper: before starting any print.",
+   "Filament cutter: every 3-5 rolls of PLA/PETG/ABS/PC, after 1-2 rolls of abrasive filament.",
+   "PTFE tube: after about 10 rolls, or about 5 rolls of abrasive filament.",
+   "Y and Z rods with ABS/ASA: clean every 5 rolls."
+  ],
+  "tasks": [
+   {
+    "id": "carbon-rods",
+    "title": "X-axis carbon rods: check and clean with IPA (no grease)",
+    "hours": null,
+    "days": null,
+    "months": 1,
+    "where": "X-axis Carbon Rods, When to do it",
+    "figure": "The x-axis carbon rods should be checked once a month for any dust and particle buildup."
+   },
+   {
+    "id": "yz-rods",
+    "title": "Y and Z linear rods: check for dust and buildup",
+    "hours": null,
+    "days": null,
+    "months": 1,
+    "where": "Y-axis and Z-axis Linear Rods and Bearings, When to do it?",
+    "figure": "Y-axis and Z-axis linear rods should be checked once a month for any dust and particle buildup."
+   },
+   {
+    "id": "yz-rust",
+    "title": "Y and Z linear rods: anti-rust treatment",
+    "hours": null,
+    "days": null,
+    "months": 3,
+    "where": "Y-axis and Z-axis Linear Rods and Bearings, When to do it?",
+    "figure": "Y-axis and Z-axis rods should also have an anti-rust treatment every three months."
+   },
+   {
+    "id": "lead-screws",
+    "title": "Z-axis lead screws: clean and grease",
+    "hours": null,
+    "days": null,
+    "months": 3,
+    "where": "Z-axis Lead Screws, When to do it",
+    "figure": "The z-axis lead screws should be checked and greased every three months."
+   },
+   {
+    "id": "fans",
+    "title": "Fans: check and clean the blades",
+    "hours": null,
+    "days": 7,
+    "months": null,
+    "where": "Fans, When to do it",
+    "figure": "We recommend checking the fans every week to clean any debris or dust that might have built up around the blades."
+   }
+  ]
+ },
+ {
+  "id": "bambu-a1",
+  "label": "Bambu Lab A1",
+  "source": "bambu-a1",
+  "cautions": [
+   "Please note that it is strictly prohibited to use lubricating grease on the X-axis linear rail."
+  ],
+  "notTracked": [
+   "Belts: re-tension when the printer (HMS) prompts.",
+   "Filament cutter: check the blade once every 3 rolls of PLA/ABS/PETG.",
+   "PTFE tube: every 6 rolls, every 2 rolls of carbon fibre or other high-friction filament.",
+   "Nozzle and extruder gear: every 5 spools, every 2 spools of carbon fibre."
+  ],
+  "tasks": [
+   {
+    "id": "x-rail",
+    "title": "X rail: clean and oil (lubricant oil, never grease)",
+    "hours": null,
+    "days": null,
+    "months": 1,
+    "where": "Guide rail system, X rail",
+    "figure": "X rail | When: Every month"
+   },
+   {
+    "id": "y-rail",
+    "title": "Y rails: clean and oil",
+    "hours": null,
+    "days": null,
+    "months": 1,
+    "where": "Guide rail system, Y rail",
+    "figure": "Y rail | When: Every month"
+   },
+   {
+    "id": "lead-screws",
+    "title": "Lead screws: grease",
+    "hours": null,
+    "days": null,
+    "months": 3,
+    "where": "Lead screw",
+    "figure": "Lead screw | When: Every 3 months"
+   },
+   {
+    "id": "idlers",
+    "title": "X and Y idler pulleys: a drop of oil",
+    "hours": null,
+    "days": null,
+    "months": 3,
+    "where": "Idler pulley",
+    "figure": "X Idler pulley | When: Every 3 months"
+   },
+   {
+    "id": "fans",
+    "title": "Part cooling and hotend fans: clean",
+    "hours": null,
+    "days": 7,
+    "months": null,
+    "where": "Part cooling fan, Hotend cooling fan",
+    "figure": "Part cooling fan | When: Every week"
+   },
+   {
+    "id": "hotend",
+    "title": "Hotend heating assembly: clean",
+    "hours": null,
+    "days": null,
+    "months": 1,
+    "where": "Hotend Heating Assembly",
+    "figure": "Hotend Heating Assembly | When: Every month"
+   }
+  ]
+ }
+];
+
+
+const NT_VERSION = '1.0';
+const NT_FORMAT = 'hawkridge-nozzletally';
+const NT_SCHEMA = 1;
+const NT_KINDS = Object.freeze(['print', 'service', 'calibration', 'meter', 'note']);
+const NT_KIND_LABELS = Object.freeze({ print: 'Print', service: 'Service', calibration: 'Calibration', meter: 'Meter reading', note: 'Note' });
+const NT_LIMITS = Object.freeze({
+  printers: 50, tasks: 40, entries: 20000, name: 60, title: 100, what: 60, value: 60, note: 500,
+  printHours: 1000, meterHours: 1000000, hours: 100000, days: 3650, months: 120, grams: 100000, backupBytes: 8 * 1024 * 1024
+});
+const NT_SOON = 0.1;
+const NT_CALIBRATIONS = Object.freeze(['Z offset', 'First layer', 'Pressure advance', 'Linear advance', 'Flow rate', 'E-steps', 'rotation_distance', 'Input shaper', 'Bed mesh', 'Belt tension', 'Temperature tower', 'PID tune', 'Fit clearance (FitGauge)']);
+
+class NtInputError extends Error {}
+const ntFail = message => { throw new NtInputError(message); };
+const pad2 = n => String(n).padStart(2, '0');
+
+const ntDaysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+function ntIsDate(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text ?? ''));
+  if (!m) return false;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  return y >= 1970 && y <= 2999 && mo >= 1 && mo <= 12 && d >= 1 && d <= ntDaysInMonth(y, mo);
+}
+const ntDayNumber = date => { const [y, m, d] = date.split('-').map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
+const ntFromDayNumber = n => new Date(n * 86400000).toISOString().slice(0, 10);
+const ntAddDays = (date, n) => ntFromDayNumber(ntDayNumber(date) + n);
+function ntAddMonths(date, n) {
+  const [y, m, d] = date.split('-').map(Number);
+  const t = m - 1 + n;
+  const yy = y + Math.floor(t / 12), mm = ((t % 12) + 12) % 12 + 1;
+  return `${String(yy).padStart(4, '0')}-${pad2(mm)}-${pad2(Math.min(d, ntDaysInMonth(yy, mm)))}`;
+}
+const ntToday = (now = new Date()) => `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+const ntCheckDate = (date, label, today = null) => {
+  if (!ntIsDate(date)) ntFail(`${label}: enter a date as YYYY-MM-DD.`);
+  if (today && date > today) ntFail(`${label}: the date is after today.`);
+  return date;
+};
+
+function ntParseHours(text, label = 'Hours', maxHours = NT_LIMITS.printHours) {
+  const t = String(text ?? '').trim();
+  let m, seconds;
+  if ((m = /^(\d{1,7})(?:\.(\d{1,4}))?$/.exec(t))) seconds = Number(m[1]) * 3600 + Math.round(Number(`0.${m[2] || '0'}`) * 3600);
+  else if ((m = /^(\d{1,7}):([0-5]\d)$/.exec(t))) seconds = Number(m[1]) * 3600 + Number(m[2]) * 60;
+  else ntFail(`${label}: enter hours as 12.5 or 12:30.`);
+  if (seconds > maxHours * 3600) ntFail(`${label}: at most ${maxHours} hours.`);
+  return seconds;
+}
+const ntHours = (seconds, decimals = 1) => (seconds / 3600).toFixed(decimals);
+const ntHoursText = seconds => `${ntHours(seconds)} h`;
+function ntParseGrams(text) {
+  const t = String(text ?? '').trim();
+  if (!t) return null;
+  if (!/^\d{1,6}(?:\.\d{1,2})?$/.test(t)) ntFail('Filament: enter grams as 12 or 12.34, or leave it blank.');
+  const g = Number(t);
+  if (g > NT_LIMITS.grams) ntFail(`Filament: at most ${NT_LIMITS.grams} g.`);
+  return g;
+}
+
+function ntText(value, max, label, required = false) {
+  const s = String(value ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
+  if (required && !s) ntFail(`${label}: this cannot be empty.`);
+  if (s.length > max) ntFail(`${label}: at most ${max} characters.`);
+  return s;
+}
+const ntWhole = (value, min, max, label) => {
+  if (value === null || value === undefined || value === '') return null;
+  const n = typeof value === 'number' ? value : /^\d{1,7}$/.test(String(value).trim()) ? Number(String(value).trim()) : NaN;
+  if (!Number.isInteger(n) || n < min || n > max) ntFail(`${label}: enter a whole number from ${min} to ${max}, or leave it blank.`);
+  return n;
+};
+function ntInterval({ hours = null, days = null, months = null } = {}) {
+  const out = {
+    hours: ntWhole(hours, 1, NT_LIMITS.hours, 'Every … print hours'),
+    days: ntWhole(days, 1, NT_LIMITS.days, 'Every … days'),
+    months: ntWhole(months, 1, NT_LIMITS.months, 'Every … months')
+  };
+  if (out.hours === null && out.days === null && out.months === null) ntFail('Give the task an interval: print hours, days or months.');
+  if (out.days !== null && out.months !== null) ntFail('Give days or months, not both.');
+  return out;
+}
+function ntIntervalText(task) {
+  const parts = [];
+  if (task.hours) parts.push(`${task.hours} print h`);
+  if (task.days) parts.push(task.days === 7 ? 'week' : task.days % 7 === 0 ? `${task.days / 7} weeks` : `${task.days} days`);
+  if (task.months) parts.push(task.months === 1 ? 'month' : `${task.months} months`);
+  return parts.join(' or ');
+}
+
+const ntTemplate = id => NT_TEMPLATES.find(t => t.id === id) ?? null;
+const ntSource = id => NT_SOURCES[id] ?? null;
+const ntTemplates = () => NT_TEMPLATES;
+
+const ntEmptyState = () => ({ printers: [], entries: [], nextId: 1 });
+const ntCopy = state => JSON.parse(JSON.stringify(state));
+const ntPrinter = (state, id) => state.printers.find(p => p.id === id) ?? null;
+const ntNeedPrinter = (state, id) => ntPrinter(state, id) ?? ntFail('Choose a printer first.');
+const ntCompareKey = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id);
+const ntSorted = entries => [...entries].sort(ntCompareKey);
+
+function ntAddPrinter(state, { name, model = 'custom', added, hours = '0' }, today) {
+  if (state.printers.length >= NT_LIMITS.printers) ntFail(`At most ${NT_LIMITS.printers} printers.`);
+  const template = model === 'custom' ? null : ntTemplate(model) ?? ntFail('Choose a printer model from the list.');
+  const next = ntCopy(state);
+  const printer = {
+    id: `p${next.nextId++}`,
+    name: ntText(name, NT_LIMITS.name, 'Printer name', true),
+    model: template ? template.id : 'custom',
+    added: ntCheckDate(added, 'Added on', today),
+    startSeconds: ntParseHours(hours, 'Hours on the printer now', NT_LIMITS.meterHours),
+    tasks: template ? template.tasks.map(t => ({ id: t.id, title: t.title, hours: t.hours, days: t.days, months: t.months, source: template.id })) : []
+  };
+  if (next.printers.some(p => p.name.toLowerCase() === printer.name.toLowerCase())) ntFail(`There is already a printer called "${printer.name}".`);
+  next.printers.push(printer);
+  return { state: next, printer };
+}
+function ntRemovePrinter(state, printerId) {
+  const next = ntCopy(state);
+  next.printers = next.printers.filter(p => p.id !== printerId);
+  next.entries = next.entries.filter(e => e.printer !== printerId);
+  return next;
+}
+function ntAddTask(state, printerId, { title, hours, days, months }) {
+  const next = ntCopy(state);
+  const p = ntNeedPrinter(next, printerId);
+  if (p.tasks.length >= NT_LIMITS.tasks) ntFail(`At most ${NT_LIMITS.tasks} tasks per printer.`);
+  const task = { id: `c${next.nextId++}`, title: ntText(title, NT_LIMITS.title, 'Task', true), ...ntInterval({ hours, days, months }), source: null };
+  p.tasks.push(task);
+  return { state: next, task };
+}
+function ntRemoveTask(state, printerId, taskId) {
+  const next = ntCopy(state);
+  const p = ntNeedPrinter(next, printerId);
+  p.tasks = p.tasks.filter(t => t.id !== taskId);
+  return next;
+}
+
+function ntCheckEntry(input, printer, today) {
+  const kind = NT_KINDS.includes(input.kind) ? input.kind : ntFail('Choose what to log.');
+  const e = { printer: printer.id, date: ntCheckDate(input.date, 'Date', today), kind, title: '', seconds: null, grams: null, task: null, what: '', value: '', note: ntText(input.note, NT_LIMITS.note, 'Note') };
+  if (kind === 'print') {
+    e.title = ntText(input.title, NT_LIMITS.title, 'Print');
+    e.seconds = typeof input.seconds === 'number' ? input.seconds : ntParseHours(input.hours, 'Print time');
+    if (!Number.isInteger(e.seconds) || e.seconds <= 0 || e.seconds > NT_LIMITS.printHours * 3600) ntFail(`Print time: more than 0 and at most ${NT_LIMITS.printHours} hours.`);
+    e.grams = typeof input.grams === 'number' || input.grams === null ? input.grams : ntParseGrams(input.grams);
+    if (e.grams !== null && !(Number.isFinite(e.grams) && e.grams >= 0 && e.grams <= NT_LIMITS.grams)) ntFail('Filament: grams out of range.');
+    if (e.grams !== null) e.grams = Math.round(e.grams * 100) / 100;
+  } else if (kind === 'service') {
+    const task = input.task ? printer.tasks.find(t => t.id === input.task) : null;
+    if (input.task && !task && !input.title) ntFail('That task is not on this printer.');
+    e.task = task ? task.id : input.task ? String(input.task) : null;
+    e.title = ntText(task ? task.title : input.title, NT_LIMITS.title, 'Service', true);
+  } else if (kind === 'calibration') {
+    e.what = ntText(input.what, NT_LIMITS.what, 'Calibration', true);
+    e.value = ntText(input.value, NT_LIMITS.value, 'Value');
+  } else if (kind === 'meter') {
+    e.seconds = typeof input.seconds === 'number' ? input.seconds : ntParseHours(input.hours, 'Meter reading', NT_LIMITS.meterHours);
+    if (!Number.isInteger(e.seconds) || e.seconds < 0 || e.seconds > NT_LIMITS.meterHours * 3600) ntFail('Meter reading: out of range.');
+  } else if (!e.note) ntFail('Note: write something to log.');
+  return e;
+}
+function ntAddEntry(state, input, today) {
+  if (state.entries.length >= NT_LIMITS.entries) ntFail(`The log holds at most ${NT_LIMITS.entries} entries. Download a backup and start a new log.`);
+  const next = ntCopy(state);
+  const printer = ntNeedPrinter(next, input.printer);
+  const entry = { id: next.nextId++, ...ntCheckEntry(input, printer, today) };
+  next.entries.push(entry);
+  return { state: next, entry };
+}
+function ntDeleteEntry(state, id) {
+  const next = ntCopy(state);
+  next.entries = next.entries.filter(e => e.id !== id);
+  return next;
+}
+
+function ntHoursAt(state, printerId, until = null) {
+  const p = ntNeedPrinter(state, printerId);
+  let seconds = p.startSeconds;
+  for (const e of ntSorted(state.entries.filter(x => x.printer === printerId))) {
+    if (until && ntCompareKey(e, until) > 0) break;
+    if (e.kind === 'print') seconds += e.seconds;
+    else if (e.kind === 'meter') seconds = e.seconds;
+  }
+  return seconds;
+}
+function ntLastService(state, printerId, taskId) {
+  const done = ntSorted(state.entries.filter(e => e.printer === printerId && e.kind === 'service' && e.task === taskId));
+  return done.length ? done[done.length - 1] : null;
+}
+function ntTaskStatus(state, printerId, task, today) {
+  const p = ntNeedPrinter(state, printerId);
+  const last = ntLastService(state, printerId, task.id);
+  const base = last ?? { date: p.added, id: 0 };
+  const baseSeconds = last ? ntHoursAt(state, printerId, last) : ntHoursAt(state, printerId, { date: ntAddDays(p.added, -1), id: Number.MAX_SAFE_INTEGER });
+  const nowSeconds = ntHoursAt(state, printerId);
+  const sides = [];
+  if (task.hours) {
+    const span = task.hours * 3600;
+    const left = baseSeconds + span - nowSeconds;
+    sides.push({ unit: 'hours', span, left, dueSeconds: baseSeconds + span, frac: left / span });
+  }
+  if (task.days || task.months) {
+    const dueDate = task.days ? ntAddDays(base.date, task.days) : ntAddMonths(base.date, task.months);
+    const span = ntDayNumber(dueDate) - ntDayNumber(base.date);
+    const left = ntDayNumber(dueDate) - ntDayNumber(today);
+    sides.push({ unit: 'days', span, left, dueDate, frac: left / span });
+  }
+  const status = sides.some(s => s.left <= 0) ? 'due' : sides.some(s => s.left <= s.span * NT_SOON) ? 'soon' : 'ok';
+  const next = sides.reduce((a, b) => (b.frac < a.frac ? b : a));
+  return { task, last, baseDate: base.date, baseSeconds, nowSeconds, sides, next, status };
+}
+const NT_RANK = { due: 0, soon: 1, ok: 2 };
+function ntPrinterSummary(state, printerId, today) {
+  const p = ntNeedPrinter(state, printerId);
+  const tasks = p.tasks.map(t => ntTaskStatus(state, printerId, t, today)).sort((a, b) => NT_RANK[a.status] - NT_RANK[b.status] || a.next.frac - b.next.frac);
+  return { printer: p, seconds: ntHoursAt(state, printerId), tasks, due: tasks.filter(t => t.status === 'due').length, soon: tasks.filter(t => t.status === 'soon').length };
+}
+function ntSideText(side) {
+  if (side.unit === 'hours') return side.left > 0 ? `${ntHours(side.left)} h left` : `${ntHours(-side.left)} h over`;
+  if (side.left === 0) return 'due today';
+  return side.left > 0 ? `${side.left} day${side.left === 1 ? '' : 's'} left` : `${-side.left} day${side.left === -1 ? '' : 's'} over`;
+}
+
+function ntYears(state, today) {
+  const years = new Set([Number(today.slice(0, 4))]);
+  for (const e of state.entries) years.add(Number(e.date.slice(0, 4)));
+  return [...years].sort((a, b) => b - a);
+}
+function ntYearBoard(state, year) {
+  const prefix = `${String(year).padStart(4, '0')}-`;
+  return state.printers.map(p => {
+    const months = Array.from({ length: 12 }, () => ({ seconds: 0, grams: 0, prints: 0, services: 0, calibrations: 0 }));
+    for (const e of state.entries) {
+      if (e.printer !== p.id || !e.date.startsWith(prefix)) continue;
+      const m = months[Number(e.date.slice(5, 7)) - 1];
+      if (e.kind === 'print') { m.seconds += e.seconds; m.prints++; if (e.grams !== null) m.grams = Math.round((m.grams + e.grams) * 100) / 100; }
+      else if (e.kind === 'service') m.services++;
+      else if (e.kind === 'calibration') m.calibrations++;
+    }
+    return { printer: p, months, seconds: months.reduce((s, m) => s + m.seconds, 0), prints: months.reduce((s, m) => s + m.prints, 0) };
+  });
+}
+
+function ntExportBackup(state, today) {
+  return `${JSON.stringify({ format: NT_FORMAT, schema: NT_SCHEMA, app: 'NozzleTally', version: NT_VERSION, exported: today, nextId: state.nextId, printers: state.printers, entries: ntSorted(state.entries) }, null, 1)}\n`;
+}
+function ntNormalize(raw) {
+  if (!raw || typeof raw !== 'object') ntFail('The file holds no NozzleTally log.');
+  const printersIn = Array.isArray(raw.printers) ? raw.printers : ntFail('The file has no printer list.');
+  const entriesIn = Array.isArray(raw.entries) ? raw.entries : ntFail('The file has no log entries list.');
+  if (printersIn.length > NT_LIMITS.printers) ntFail(`The file has more than ${NT_LIMITS.printers} printers.`);
+  if (entriesIn.length > NT_LIMITS.entries) ntFail(`The file has more than ${NT_LIMITS.entries} log entries.`);
+  const printers = [];
+  let maxId = 0;
+  for (const [i, p] of printersIn.entries()) {
+    const at = `Printer ${i + 1}`;
+    if (!p || typeof p !== 'object' || !/^p\d{1,9}$/.test(p.id ?? '')) ntFail(`${at}: the id is not valid.`);
+    if (printers.some(x => x.id === p.id)) ntFail(`${at}: the id ${p.id} is used twice.`);
+    const model = p.model === 'custom' || ntTemplate(p.model) ? p.model : ntFail(`${at}: unknown printer model.`);
+    if (!Number.isInteger(p.startSeconds) || p.startSeconds < 0 || p.startSeconds > NT_LIMITS.meterHours * 3600) ntFail(`${at}: the starting hours are not valid.`);
+    const tasksIn = Array.isArray(p.tasks) ? p.tasks : ntFail(`${at}: the task list is missing.`);
+    if (tasksIn.length > NT_LIMITS.tasks) ntFail(`${at}: more than ${NT_LIMITS.tasks} tasks.`);
+    const tasks = [];
+    for (const t of tasksIn) {
+      if (!t || typeof t !== 'object' || !/^[a-z0-9-]{1,40}$/.test(t.id ?? '') || tasks.some(x => x.id === t.id)) ntFail(`${at}: a task id is not valid or used twice.`);
+      const source = t.source === null || t.source === undefined ? null : ntTemplate(t.source) ? t.source : ntFail(`${at}: a task names an unknown source.`);
+      tasks.push({ id: t.id, title: ntText(t.title, NT_LIMITS.title, `${at}, task`, true), ...ntInterval({ hours: t.hours, days: t.days, months: t.months }), source });
+      const n = /^c(\d+)$/.exec(t.id); if (n) maxId = Math.max(maxId, Number(n[1]));
+    }
+    printers.push({ id: p.id, name: ntText(p.name, NT_LIMITS.name, `${at}, name`, true), model, added: ntCheckDate(p.added, `${at}, added on`), startSeconds: p.startSeconds, tasks });
+    maxId = Math.max(maxId, Number(p.id.slice(1)));
+  }
+  const entries = [];
+  const ids = new Set();
+  for (const [i, e] of entriesIn.entries()) {
+    const at = `Log entry ${i + 1}`;
+    if (!e || typeof e !== 'object' || !Number.isInteger(e.id) || e.id < 1 || ids.has(e.id)) ntFail(`${at}: the id is not valid or used twice.`);
+    const printer = printers.find(p => p.id === e.printer) ?? ntFail(`${at}: it names a printer that is not in the file.`);
+    let checked;
+    try { checked = ntCheckEntry({ ...e, title: e.title, hours: undefined }, printer, null); }
+    catch (error) { ntFail(`${at}: ${error.message}`); }
+    if (e.kind === 'service') { checked.task = typeof e.task === 'string' && /^[a-z0-9-]{1,40}$/.test(e.task) ? e.task : null; checked.title = ntText(e.title, NT_LIMITS.title, `${at}, service`, true); }
+    ids.add(e.id);
+    entries.push({ id: e.id, ...checked });
+    maxId = Math.max(maxId, e.id);
+  }
+  const nextId = Number.isInteger(raw.nextId) && raw.nextId > maxId ? raw.nextId : maxId + 1;
+  return { printers, entries: ntSorted(entries), nextId };
+}
+function ntImportBackup(text) {
+  if (String(text).length > NT_LIMITS.backupBytes) ntFail('The file is larger than a NozzleTally backup can be.');
+  let raw;
+  try { raw = JSON.parse(text); } catch { ntFail('This file is not a NozzleTally backup (it is not JSON).'); }
+  if (!raw || raw.format !== NT_FORMAT) ntFail('This file is not a NozzleTally backup.');
+  if (raw.schema !== NT_SCHEMA) ntFail(`This backup was written by a newer NozzleTally (schema ${raw.schema}). Open it in the current version.`);
+  return ntNormalize(raw);
+}
+
+const NT_CSV_HEAD = Object.freeze(['date', 'printer', 'kind', 'item', 'value', 'print_hours', 'meter_hours', 'grams', 'note']);
+function ntCsvCell(value) {
+  let s = value === null || value === undefined ? '' : String(value);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\r\n]/.test(s) || s !== s.trim() ? `"${s.replace(/"/g, '""')}"` : s;
+}
+function ntCsv(state) {
+  const name = id => ntPrinter(state, id)?.name ?? '';
+  const rows = ntSorted(state.entries).map(e => [
+    e.date, name(e.printer), e.kind,
+    e.kind === 'calibration' ? e.what : e.title,
+    e.kind === 'calibration' ? e.value : '',
+    e.kind === 'print' ? ntHours(e.seconds, 2) : '',
+    e.kind === 'meter' ? ntHours(e.seconds, 2) : '',
+    e.kind === 'print' && e.grams !== null ? e.grams.toFixed(2) : '',
+    e.note
+  ]);
+  return [NT_CSV_HEAD, ...rows].map(r => r.map(ntCsvCell).join(',')).join('\r\n') + '\r\n';
+}
+
+function ntSample(today) {
+  let state = ntEmptyState();
+  let seed = 7;
+  const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const add = input => { state = ntAddEntry(state, input, today).state; };
+  ({ state } = ntAddPrinter(state, { name: 'Workshop MK4S', model: 'prusa-mk4', added: ntAddDays(today, -340), hours: '412' }, today));
+  ({ state } = ntAddPrinter(state, { name: 'Office P1S', model: 'bambu-p1', added: ntAddDays(today, -300), hours: '35' }, today));
+  const [mk4, p1s] = state.printers.map(p => p.id);
+  const parts = ['Bracket', 'Gridfinity bin', 'Cable clip', 'Enclosure lid', 'Knob', 'Fan duct', 'Tool holder', 'Planter'];
+  let mk4Done = ntHoursAt(state, mk4);
+  for (let day = -338; day <= 0; day++) {
+    const date = ntAddDays(today, day);
+    if (rand() < 0.42) add({ printer: mk4, date, kind: 'print', title: parts[Math.floor(rand() * parts.length)], seconds: Math.round((1.5 + rand() * 7) * 12) * 300, grams: Math.round((20 + rand() * 140) * 100) / 100 });
+    if (rand() < 0.5) add({ printer: p1s, date, kind: 'print', title: parts[Math.floor(rand() * parts.length)], seconds: Math.round((0.5 + rand() * 5) * 12) * 300, grams: Math.round((10 + rand() * 90) * 100) / 100 });
+    const now = ntHoursAt(state, mk4);
+    if (now - mk4Done >= 190 * 3600 && day < -12) {
+      for (const task of ['rods', 'belts', 'fans', 'nextruder']) add({ printer: mk4, date, kind: 'service', task });
+      mk4Done = now;
+    }
+    if (day < -25 && (day + 338) % 30 === 3) add({ printer: p1s, date, kind: 'service', task: 'carbon-rods' });
+    if (day < -2 && (day + 338) % 30 === 4) add({ printer: p1s, date, kind: 'service', task: 'yz-rods' });
+    if ((day + 338) % 91 === 10) { add({ printer: p1s, date, kind: 'service', task: 'lead-screws' }); add({ printer: p1s, date, kind: 'service', task: 'yz-rust' }); }
+    if (day < -9 && (day + 338) % 7 === 0) add({ printer: p1s, date, kind: 'service', task: 'fans' });
+  }
+  let sheet;
+  ({ state, task: sheet } = ntAddTask(state, mk4, { title: 'Wash the textured sheet with dish soap', days: 14 }));
+  add({ printer: mk4, date: ntAddDays(today, -13), kind: 'service', task: sheet.id });
+  const meterDate = ntAddDays(today, -200);
+  add({ printer: mk4, date: meterDate, kind: 'meter', seconds: ntHoursAt(state, mk4, { date: meterDate, id: Number.MAX_SAFE_INTEGER }) + 3.5 * 3600, note: 'Read from the printer statistics menu' });
+  add({ printer: mk4, date: ntAddDays(today, -150), kind: 'service', task: 'electronics' });
+  add({ printer: mk4, date: ntAddDays(today, -190), kind: 'calibration', what: 'Z offset', value: '-0.012 mm', note: 'New textured sheet' });
+  add({ printer: mk4, date: ntAddDays(today, -60), kind: 'calibration', what: 'Fit clearance (FitGauge)', value: '0.15 mm per side' });
+  add({ printer: p1s, date: ntAddDays(today, -120), kind: 'calibration', what: 'Pressure advance', value: '0.025', note: 'PETG, 0.4 mm nozzle' });
+  add({ printer: p1s, date: ntAddDays(today, -40), kind: 'service', title: 'Replaced the filament cutter blade' });
+  add({ printer: mk4, date: ntAddDays(today, -15), kind: 'note', note: 'Slight squeak on the Y axis; watch it' });
+  return state;
+}
+
+
+const NT_STORAGE_KEY = 'hawkridge.nozzletally.v1';
+
+function ntLoadDevice(storage) {
+  let raw;
+  try { raw = storage ? storage.getItem(NT_STORAGE_KEY) : null; } catch { return { on: false, state: null, problem: 'blocked', raw: null }; }
+  if (raw === null || raw === undefined) return { on: false, state: null, problem: storage ? '' : 'blocked', raw: null };
+  try { return { on: true, state: ntImportBackup(raw), problem: '', raw }; }
+  catch { return { on: true, state: null, problem: 'damaged', raw }; }
+}
+
+function ntSaveDevice(storage, state, today) {
+  if (!storage) throw new Error('This browser does not allow saving.');
+  const text = ntExportBackup(state, today);
+  storage.setItem(NT_STORAGE_KEY, text);
+  if (storage.getItem(NT_STORAGE_KEY) !== text) throw new Error('This browser did not keep the log.');
+  return text.length;
+}
+
+function ntForgetDevice(storage) {
+  try { storage?.removeItem(NT_STORAGE_KEY); return storage ? storage.getItem(NT_STORAGE_KEY) === null : true; } catch { return false; }
+}
+
+const FIT_STORAGE_KEY = 'hawkridge.fit.v1';
+const FIT_LIMITS = Object.freeze({ min: -0.5, max: 2 });
+const FIT_MODES = ['round', 'square', 'pip'];
+
+function parseFit(raw) {
+  try {
+    const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!d || d.version !== 1 || typeof d.clearance !== 'number' || !Number.isFinite(d.clearance)) return null;
+    if (d.clearance < FIT_LIMITS.min || d.clearance > FIT_LIMITS.max) return null;
+    return {
+      version: 1,
+      clearance: Math.round(d.clearance * 100) / 100,
+      mode: FIT_MODES.includes(d.mode) ? d.mode : 'round',
+      nominal: typeof d.nominal === 'number' && Number.isFinite(d.nominal) ? d.nominal : null,
+      savedAt: typeof d.savedAt === 'string' ? d.savedAt.slice(0, 32) : ''
+    };
+  } catch { return null; }
+}
+
+function readFit(storage) {
+  try { return parseFit(storage?.getItem(FIT_STORAGE_KEY) ?? null); } catch { return null; }
+}
+
+function saveFit(storage, { clearance, mode, nominal }, now = Date.now()) {
+  const record = parseFit({ version: 1, clearance, mode, nominal, savedAt: new Date(now).toISOString() });
+  if (!record) throw new Error('That clearance cannot be saved.');
+  if (!storage) throw new Error('This browser does not allow saving.');
+  storage.setItem(FIT_STORAGE_KEY, JSON.stringify(record));
+  const back = readFit(storage);
+  if (!back || back.clearance !== record.clearance) throw new Error('This browser did not keep the value.');
+  return back;
+}
+
+function clearFit(storage) {
+  try { storage?.removeItem(FIT_STORAGE_KEY); } catch {   }
+  return readFit(storage) === null;
+}
+
+const TEXTS = Object.freeze({ empty: '', malformed: '', storedUnchecked: '', storedInvalid: '', activeStatus: '', freeStatus: '', noticeTail: '', removed: '', activated: '', removeConfirm: '', expired: null });
+
+function createEntitlement({ mode = 'locked' } = {}) {
+  return Object.freeze({
+    mode,
+    adapterName: 'none',
+    texts: TEXTS,
+    acceptsKeys: false,
+    isPro: () => true,
+    feature: () => 'on',
+    async refresh() { return { active: true, stored: false, expired: false, reason: '' }; },
+    storedProblem: () => '',
+    hasStoredKey: () => false,
+    async activate() { return { valid: false, reason: '' }; },
+    deactivate: () => true
+  });
+}
+
+function adapterFor(name) { return { name: String(name), acceptsKeys: false, validate: () => ({ valid: false, reason: '' }) }; }
+
+function renderProPanel() {}
+function showPassMessage() {}
+
+function showEdition(entitlement, version, el) {
+  document.documentElement.dataset.edition = 'free';
+  if (el) el.textContent = `FREE · V${version}`;
+}
+
+
+const ntBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(ntBuild.adapter), storage: null, mode: ntBuild.proMode });
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const LOG_PAGE = 25;
+
+let state = ntEmptyState();
+let selected = null;
+let keep = false;
+let damagedRaw = null;
+let logAll = false;
+let year = null;
+let fileSeconds = null;
+let fileHoursText = '';
+let filePlates = [];
+const today = () => ntToday();
+const modelLabel = id => ntTemplate(id)?.label ?? 'Other printer';
+
+function keepStatus(text, mode) { const el = ui('keep-status'); el.textContent = text; el.dataset.state = mode; }
+function persist() {
+  if (!keep || damagedRaw !== null) return;
+  try {
+    ntSaveDevice(storage, state, today());
+    const t = new Date();
+    keepStatus(`Kept in this browser; saved at ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}.`, 'saved');
+  } catch (error) { keepStatus(`Not saved in this browser: ${error.message} Download a backup now.`, 'error'); }
+}
+function commit(next, text = '', target = 'entry-msg') {
+  state = next;
+  if (selected && !ntPrinter(state, selected)) selected = null;
+  if (!selected && state.printers.length) selected = state.printers[0].id;
+  persist();
+  renderAll();
+  if (text) message(target, text);
+}
+function message(id, text, warn = false) { const el = ui(id); if (!el) return; el.textContent = text; el.classList.toggle('warn', warn); }
+function guard(target, fn) { try { return fn(); } catch (error) { message(target, error.message, true); return undefined; } }
+
+function renderPrinters() {
+  const list = ui('printer-list');
+  list.innerHTML = state.printers.map(p => {
+    const s = ntPrinterSummary(state, p.id, today());
+    const due = s.due ? `${s.due} due` : s.soon ? `${s.soon} soon` : s.tasks.length ? 'nothing due' : 'no tasks';
+    return `<li><button type="button" data-printer="${esc(p.id)}" aria-pressed="${p.id === selected}"><span class="p-name">${esc(p.name)}</span><span class="p-meta">${esc(modelLabel(p.model))} · ${esc(ntHoursText(s.seconds))} · ${esc(due)}</span></button></li>`;
+  }).join('');
+  ui('no-printers').hidden = state.printers.length > 0;
+  const printerOptions = state.printers.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  const ep = ui('e-printer');
+  ep.innerHTML = printerOptions || '<option value="">add a printer first</option>';
+  if (selected) ep.value = selected;
+}
+function renderSchedule() {
+  const head = ui('schedule-head'), body = ui('tasks').querySelector('tbody'), notes = ui('schedule-notes');
+  const p = selected ? ntPrinter(state, selected) : null;
+  ui('custom-task').hidden = !p;
+  if (!p) { head.innerHTML = '<p class="micro tight">Add a printer to see its service schedule.</p>'; body.innerHTML = ''; notes.innerHTML = ''; return; }
+  const s = ntPrinterSummary(state, p.id, today());
+  head.innerHTML = `<div><strong>${esc(p.name)}</strong> <span class="mono">${esc(modelLabel(p.model))} · ${esc(ntHoursText(s.seconds))} printed · since ${esc(p.added)}</span></div><button type="button" class="quiet small" id="remove-printer">Remove printer</button>`;
+  body.innerHTML = s.tasks.length ? s.tasks.map(t => {
+    const last = t.last ? `${esc(t.last.date)}${t.task.hours ? `<span class="sub">at ${esc(ntHoursText(ntHoursAt(state, p.id, t.last)))}</span>` : ''}` : `never<span class="sub">counted from ${esc(p.added)}</span>`;
+    const other = t.sides.filter(x => x !== t.next).map(x => `<span class="sub">${esc(ntSideText(x))}</span>`).join('');
+    const origin = t.task.source ? '' : '<span class="sub">your own task</span>';
+    return `<tr class="${t.status}" data-task="${esc(t.task.id)}"><td>${esc(t.task.title)}${origin}</td><td class="every">${esc(ntIntervalText(t.task))}</td><td class="date">${last}</td><td>${esc(ntSideText(t.next))}${other}</td><td><span class="tag ${t.status}">${t.status}</span></td><td class="act"><button type="button" class="small" data-done="${esc(t.task.id)}">Done today</button> <button type="button" class="quiet small" data-remove-task="${esc(t.task.id)}" aria-label="Remove the task ${esc(t.task.title)}">Remove</button></td></tr>`;
+  }).join('') : '<tr><td colspan="6">No tasks on this printer. Add a task of your own below.</td></tr>';
+  const template = ntTemplate(p.model);
+  const source = template ? NT_SOURCES[template.source] : null;
+  notes.innerHTML = template ? `${template.cautions.map(c => `<p class="caution">${esc(c)} <span class="micro">(the maker's own words)</span></p>`).join('')}
+    <p class="tight">Schedule from <a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a>.</p>
+    <p class="tight">Not tracked here (the maker counts these in rolls or ties them to a printer message):</p><ul>${template.notTracked.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`
+    : '<p class="tight">No maker schedule is built in for this printer: add the tasks from its manual.</p>';
+}
+
+function renderEntryForm() {
+  const kind = ui('e-kind').value || 'print';
+  for (const el of document.querySelectorAll('.kind-fields')) el.hidden = el.dataset.kind !== kind;
+  const p = ntPrinter(state, ui('e-printer').value);
+  const task = ui('e-task');
+  const was = task.value;
+  task.innerHTML = (p ? p.tasks.map(t => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('') : '') + '<option value="">Something else</option>';
+  if ([...task.options].some(o => o.value === was)) task.value = was;
+  ui('e-other-row').hidden = task.value !== '';
+  const fit = readFit(storage);
+  ui('fit-offer').hidden = !fit;
+  if (fit) ui('fit-line').textContent = `FitGauge saved a clearance of ${fit.clearance.toFixed(2)} mm per side in this browser${fit.savedAt ? ` (${fit.savedAt.slice(0, 10)})` : ''}.`;
+}
+
+function entryText(e) {
+  if (e.kind === 'print') return `${e.title || 'Print'}${e.grams !== null ? ` · ${e.grams.toFixed(2)} g` : ''}`;
+  if (e.kind === 'service') return e.title;
+  if (e.kind === 'calibration') return `${e.what}${e.value ? ` = ${e.value}` : ''}`;
+  if (e.kind === 'meter') return 'The printer\'s counter';
+  return '';
+}
+function renderLog() {
+  const scope = ui('log-filter').value, kind = ui('log-kind').value;
+  const rows = ntSorted(state.entries).reverse().filter(e => (scope === 'all' || e.printer === selected) && (!kind || e.kind === kind));
+  const shown = logAll ? rows : rows.slice(0, LOG_PAGE);
+  ui('log').querySelector('tbody').innerHTML = shown.length ? shown.map(e => {
+    const hours = e.kind === 'print' ? `+${ntHours(e.seconds, 2)} h` : e.kind === 'meter' ? `= ${ntHours(e.seconds, 2)} h` : '';
+    const text = entryText(e);
+    return `<tr data-entry="${e.id}"><td class="date">${esc(e.date)}</td><td>${esc(ntPrinter(state, e.printer)?.name ?? '')}</td><td>${esc(NT_KIND_LABELS[e.kind])}</td><td>${esc(text)}${e.note ? `<span class="sub">${esc(e.note)}</span>` : ''}</td><td class="num">${esc(hours)}</td><td class="act"><button type="button" class="quiet small" data-delete="${e.id}" aria-label="Delete the ${esc(NT_KIND_LABELS[e.kind].toLowerCase())} of ${esc(e.date)}">Delete</button></td></tr>`;
+  }).join('') : '<tr><td colspan="6">Nothing logged yet.</td></tr>';
+  ui('log-count').textContent = rows.length ? `${shown.length} of ${rows.length} entries shown.` : '';
+  ui('log-more').hidden = shown.length >= rows.length;
+}
+
+function renderYear() {
+  const years = ntYears(state, today());
+  if (year === null || !years.includes(year)) year = years[0];
+  ui('year').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+  ui('year').value = String(year);
+  const rows = ntYearBoard(state, year);
+  const max = Math.max(1, ...rows.flatMap(r => r.months.map(m => m.seconds)));
+  const board = ui('board');
+  board.querySelector('thead').innerHTML = `<tr><th scope="col">Printer</th>${MONTHS.map(m => `<th scope="col">${m}</th>`).join('')}<th scope="col">Year</th></tr>`;
+  board.querySelector('tbody').innerHTML = rows.length ? rows.map(r => `<tr><th scope="row">${esc(r.printer.name)}</th>${r.months.map((m, i) => {
+    const shade = m.seconds ? `background:rgba(58,90,122,${(0.06 + 0.34 * m.seconds / max).toFixed(3)})` : '';
+    const marks = `${m.services ? `<span class="mark s" title="services">S${m.services}</span>` : ''}${m.calibrations ? `<span class="mark c" title="calibrations">C${m.calibrations}</span>` : ''}`;
+    return `<td${shade ? ` style="${shade}"` : ''} aria-label="${MONTHS[i]}: ${esc(ntHours(m.seconds))} print hours, ${m.prints} prints, ${m.services} services, ${m.calibrations} calibrations"><span class="h">${m.seconds ? esc(ntHours(m.seconds, 0)) : '·'}</span>${marks}</td>`;
+  }).join('')}<td class="total"><span class="h">${esc(ntHours(r.seconds, 0))} h</span><span class="h micro">${r.prints} prints</span></td></tr>`).join('') : '<tr><td colspan="14">Add a printer to fill the board.</td></tr>';
+}
+
+function renderSources() {
+  ui('sources').innerHTML = NT_TEMPLATES.map(t => {
+    const s = NT_SOURCES[t.source];
+    return `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a> (${esc(t.label)})<ul>${t.tasks.map(k => `<li>${esc(k.title)}: every ${esc(ntIntervalText(k))}. ${esc(k.where)}: “${esc(k.figure)}”</li>`).join('')}</ul></li>`;
+  }).join('');
+}
+function renderAll() {
+  showEdition(entitlement, NT_VERSION, ui('edition'));
+  renderPrinters();
+  renderSchedule();
+  renderEntryForm();
+  renderLog();
+  renderYear();
+}
+
+function hmText(seconds) { const min = Math.floor((seconds + 30) / 60); return `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`; }
+function usePlate(plate) {
+  fileSeconds = plate.time;
+  fileHoursText = hmText(plate.time);
+  ui('e-hours').value = fileHoursText;
+  ui('e-grams').value = plate.weight !== null ? (plate.weight / 100).toFixed(2) : '';
+}
+async function ntReadSliced(file) {
+  fileSeconds = null; filePlates = [];
+  ui('e-plate-row').hidden = true;
+  try {
+    const result = await readSlicerFile(file);
+    filePlates = result.plates.filter(p => p.time !== null);
+    if (!filePlates.length) { message('file-msg', 'The file has no print time. Enter the time by hand.', true); return; }
+    if (filePlates.length > 1) {
+      ui('e-plate').innerHTML = filePlates.map((p, i) => `<option value="${i}">Plate ${esc(p.index ?? i + 1)} · ${esc(formatDuration(p.time))}${p.weight !== null ? ` · ${(p.weight / 100).toFixed(2)} g` : ''}</option>`).join('');
+      ui('e-plate-row').hidden = false;
+    }
+    usePlate(filePlates[0]);
+    if (!ui('e-title').value.trim()) ui('e-title').value = String(file.name).replace(/\.(gcode|gco|g|3mf)$/i, '').slice(0, 100);
+    const p = filePlates[0];
+    message('file-msg', `Read from ${result.slicer.name}${result.slicer.version ? ` ${result.slicer.version}` : ''}: ${formatDuration(p.time)}${p.weight !== null ? `, ${(p.weight / 100).toFixed(2)} g` : ', no filament weight in the file'}.`);
+  } catch (error) { message('file-msg', error.message, true); }
+}
+
+function entryInput() {
+  const kind = ui('e-kind').value;
+  const input = { printer: ui('e-printer').value, date: ui('e-date').value, kind, note: ui('e-note').value };
+  if (kind === 'print') {
+    input.title = ui('e-title').value;
+    if (fileSeconds !== null && ui('e-hours').value.trim() === fileHoursText) input.seconds = fileSeconds; else input.hours = ui('e-hours').value;
+    input.grams = ui('e-grams').value;
+  } else if (kind === 'service') { input.task = ui('e-task').value || null; input.title = ui('e-other').value; }
+  else if (kind === 'calibration') { input.what = ui('e-what').value; input.value = ui('e-value').value; }
+  else if (kind === 'meter') input.hours = ui('e-meter').value;
+  return input;
+}
+function clearEntryFields() {
+  for (const id of ['e-title', 'e-hours', 'e-grams', 'e-other', 'e-what', 'e-value', 'e-meter', 'e-note']) ui(id).value = '';
+  ui('e-file').value = '';
+  ui('e-plate-row').hidden = true;
+  fileSeconds = null; filePlates = [];
+  message('file-msg', '');
+}
+function saveBytes(text, name, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const actions = {
+  'add-printer': () => guard('printer-msg', () => {
+    const { state: next, printer } = ntAddPrinter(state, { name: ui('np-name').value, model: ui('np-model').value, added: ui('np-added').value, hours: ui('np-hours').value }, today());
+    selected = printer.id;
+    ui('np-name').value = ''; ui('np-hours').value = '0';
+    commit(next, `Added ${printer.name} with ${printer.tasks.length} service task${printer.tasks.length === 1 ? '' : 's'}.`, 'printer-msg');
+  }),
+  'load-example': () => {
+    if (state.printers.length && !confirm('Replace the log on this page with the example log? Download a backup first if you want to keep it.')) return;
+    selected = null;
+    commit(ntSample(today()), 'The example log is loaded: two printers and about a year of made-up prints and services.', 'printer-msg');
+  },
+  'remove-printer': () => {
+    const p = ntPrinter(state, selected);
+    const n = state.entries.filter(e => e.printer === p.id).length;
+    if (!confirm(`Remove ${p.name} and its ${n} log entries?`)) return;
+    selected = null;
+    commit(ntRemovePrinter(state, p.id), `Removed ${p.name}.`, 'schedule-msg');
+  },
+  'add-task': () => guard('schedule-msg', () => {
+    const { state: next, task } = ntAddTask(state, selected, { title: ui('t-title').value, hours: ui('t-hours').value, days: ui('t-days').value, months: ui('t-months').value });
+    for (const id of ['t-title', 't-hours', 't-days', 't-months']) ui(id).value = '';
+    commit(next, `Added the task "${task.title}", every ${ntIntervalText(task)}.`, 'schedule-msg');
+  }),
+  'add-entry': () => guard('entry-msg', () => {
+    const { state: next, entry } = ntAddEntry(state, entryInput(), today());
+    clearEntryFields();
+    if (entry.printer !== selected) selected = entry.printer;
+    commit(next, `Logged: ${NT_KIND_LABELS[entry.kind].toLowerCase()}${entryText(entry) ? `, ${entryText(entry)}` : ''} on ${entry.date}.`);
+  }),
+  'use-fit': () => {
+    const fit = readFit(storage);
+    if (!fit) return;
+    ui('e-what').value = 'Fit clearance (FitGauge)';
+    ui('e-value').value = `${fit.clearance.toFixed(2)} mm per side`;
+  },
+  'log-more': () => { logAll = true; renderLog(); },
+  'dl-backup': () => { saveBytes(ntExportBackup(state, today()), `nozzletally-backup-${today()}.json`, 'application/json'); message('files-msg', 'Backup downloaded.'); },
+  'dl-csv': () => { saveBytes(ntCsv(state), `nozzletally-log-${today()}.csv`, 'text/csv'); message('files-msg', 'Log downloaded as CSV.'); },
+  'restore': () => ui('restore-file').click(),
+  'dl-damaged': () => { if (damagedRaw !== null) saveBytes(damagedRaw, `nozzletally-device-copy-${today()}.json`, 'application/json'); },
+  'forget': () => {
+    if (!confirm('Forget the copy in this browser? Download it first if you may need it.')) return;
+    ntForgetDevice(storage);
+    damagedRaw = null; keep = false;
+    ui('keep').disabled = false; ui('keep').checked = false;
+    ui('dl-damaged').hidden = true; ui('forget').hidden = true;
+    keepStatus('Not kept in this browser: download a backup before you leave.', 'memory');
+  }
+};
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.printer) { selected = button.dataset.printer; logAll = false; renderAll(); return; }
+  if (button.dataset.done) {
+    const task = button.dataset.done;
+    guard('schedule-msg', () => { const { state: next, entry } = ntAddEntry(state, { printer: selected, date: today(), kind: 'service', task }, today()); commit(next, `Logged as done today: ${entry.title}.`, 'schedule-msg'); });
+    return;
+  }
+  if (button.dataset.removeTask) {
+    const p = ntPrinter(state, selected), t = p.tasks.find(x => x.id === button.dataset.removeTask);
+    if (t && confirm(`Remove the task "${t.title}" from ${p.name}? Services already logged stay in the log.`)) commit(ntRemoveTask(state, p.id, t.id), `Removed the task "${t.title}".`, 'schedule-msg');
+    return;
+  }
+  if (button.dataset.delete) {
+    const id = Number(button.dataset.delete);
+    const entry = state.entries.find(x => x.id === id);
+    if (entry && confirm(`Delete this ${NT_KIND_LABELS[entry.kind].toLowerCase()} of ${entry.date}?`)) commit(ntDeleteEntry(state, id), 'Entry deleted.', 'files-msg');
+    return;
+  }
+  const action = actions[button.id];
+  if (action) action();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'e-kind' || el.id === 'e-printer' || el.id === 'e-task') renderEntryForm();
+  else if (el.id === 'e-file' && el.files[0]) ntReadSliced(el.files[0]);
+  else if (el.id === 'e-plate') usePlate(filePlates[Number(el.value)]);
+  else if (el.id === 'log-filter' || el.id === 'log-kind') { logAll = false; renderLog(); }
+  else if (el.id === 'year') { year = Number(el.value); renderYear(); }
+  else if (el.id === 'keep') {
+    if (el.checked) { keep = true; persist(); }
+    else if (confirm('Remove the log from this browser? It stays on this page until you close it. Download a backup first.')) {
+      keep = false;
+      const gone = ntForgetDevice(storage);
+      keepStatus(gone ? 'Not kept in this browser: download a backup before you leave.' : 'The copy in this browser could not be removed.', gone ? 'memory' : 'error');
+    } else el.checked = true;
+  } else if (el.id === 'restore-file' && el.files[0]) {
+    const file = el.files[0];
+    file.text().then(text => {
+      const next = ntImportBackup(text);
+      if (!confirm(`Replace the log on this page with this backup (${next.printers.length} printers, ${next.entries.length} entries)?`)) return;
+      selected = null;
+      commit(next, `Restored ${next.printers.length} printers and ${next.entries.length} log entries.`, 'files-msg');
+    }).catch(error => message('files-msg', `Not restored: ${error.message}`, true)).finally(() => { el.value = ''; });
+  }
+});
+
+function start() {
+  ui('np-model').innerHTML = NT_TEMPLATES.map(t => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('') + '<option value="custom">Other printer (your own tasks)</option>';
+  ui('e-kind').innerHTML = NT_KINDS.map(k => `<option value="${k}">${esc(NT_KIND_LABELS[k])}</option>`).join('');
+  ui('log-kind').innerHTML = '<option value="">Everything</option>' + NT_KINDS.map(k => `<option value="${k}">${esc(NT_KIND_LABELS[k])}</option>`).join('');
+  ui('cal-list').innerHTML = NT_CALIBRATIONS.map(c => `<option value="${esc(c)}"></option>`).join('');
+  ui('np-added').value = today(); ui('e-date').value = today();
+  ui('np-added').max = today(); ui('e-date').max = today();
+  renderSources();
+  const loaded = ntLoadDevice(storage);
+  if (loaded.problem === 'blocked') { ui('keep').disabled = true; keepStatus('This browser does not allow keeping data here. Download a backup before you leave.', 'error'); }
+  else if (loaded.problem === 'damaged') {
+    damagedRaw = loaded.raw;
+    ui('keep').disabled = true; ui('dl-damaged').hidden = false; ui('forget').hidden = false;
+    keepStatus('The copy in this browser could not be read, so it is left as it is and nothing is saved over it. Download it, then forget it to start keeping the log again.', 'error');
+  } else if (loaded.on) {
+    state = loaded.state; keep = true; ui('keep').checked = true;
+    keepStatus('Kept in this browser: every change is saved here.', 'saved');
+  } else keepStatus('Not kept in this browser: switch it on, or download a backup before you leave.', 'memory');
+  selected = state.printers[0]?.id ?? null;
+  renderAll();
+  document.documentElement.dataset.ready = 'true';
+}
+start();
+</script>
+</body>
+</html>

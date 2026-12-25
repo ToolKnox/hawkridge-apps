@@ -101,6 +101,8 @@ button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:
 .branding-panel h2{font-size:14px;margin:0 0 4px}
 .branding-panel input[type=file]{font-size:11px;max-width:100%}
 .logo-preview{max-width:160px;max-height:64px;object-fit:contain;border:1px solid var(--border);background:#fff;padding:4px}
+.branding-panel .pdf-settings-title{margin-top:8px}
+.pdf-number-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 @media(max-width:760px){.helper-grid{grid-template-columns:1fr 1fr}.helper-body{padding:12px}.branding-panel{grid-row:6;margin:0}}
 /* Sliced file import (batch 5). */
 .slicer-import{border:1px dashed var(--border);background:var(--surface,#fffef9);padding:12px;display:grid;gap:10px;min-width:0}
@@ -811,7 +813,8 @@ function renderResult(result, plate, figures) {
 // Free: the calculator and 3D-print helper, up to 3 jobs in the workspace,
 //       customer quote, internal comparison, JSON backup and restore.
 // Pro:  unlimited jobs, saved printer and filament profiles, CSV summaries,
-//       own logo and business details on the customer quote.
+//       own logo and business details on the customer quote, and the
+//       numbered PDF quote (batch 7 U1).
 //
 // The limit only stops NEW jobs (new, duplicate, example). It never blocks
 // viewing, editing, exporting, backing up, restoring or device-saving jobs a
@@ -823,7 +826,8 @@ const PRO_FEATURES = Object.freeze([
   { key: 'unlimitedJobs', title: 'Unlimited saved jobs', text: `Free keeps up to ${FREE_JOB_LIMIT} jobs at a time. Pro removes the limit.` },
   { key: 'profiles', title: 'Printer and filament profiles', text: 'Save machine rate, power draw, filament prices and your labour rate, then fill the print helper in one click.' },
   { key: 'csv', title: 'CSV summaries', text: 'One row per job with quote, actuals and margin, ready for a spreadsheet.' },
-  { key: 'branding', title: 'Your logo and business details', text: 'Put your logo, address and contact details on the customer quote.' }
+  { key: 'branding', title: 'Your logo and business details', text: 'Put your logo, address and contact details on the customer quote.' },
+  { key: 'pdfQuote', title: 'Numbered PDF quote', text: 'Download the customer quote as a numbered A4 PDF with your logo, business details, a valid-until date and your terms. It never shows your costs or internal notes.' }
 ]);
 
 function canAddJob(jobCount, pro) {
@@ -854,8 +858,15 @@ const stFail = message => { throw new Error(message); };
 const stLogo = /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
 const LOGO_MAX_CHARS = 200_000;
 
+// Quote numbering and terms for the PDF quote (Pro). `issued` remembers which job got which number,
+// so a job's PDF keeps its number; `next` is always above every number given out.
+const QUOTE_NUMBER_MAX = 999999;
+const stIssuedMax = 500;
+function emptyQuoteSettings() {
+  return { prefix: 'Q-', next: 1, validDays: '30', terms: '', issued: [] };
+}
 function emptySettings() {
-  return { printers: [], filaments: [], labourRate: '', branding: { details: '', logo: '' } };
+  return { printers: [], filaments: [], labourRate: '', branding: { details: '', logo: '' }, quote: emptyQuoteSettings() };
 }
 function stExact(obj, keys, label) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) stFail(`${label}: expected an object.`);
@@ -877,8 +888,45 @@ function stList(list, keys, label, check) {
     return { ...item };
   });
 }
-function validateSettings(settings) {
-  stExact(settings, ['printers', 'filaments', 'labourRate', 'branding'], 'Settings');
+function stQuote(q) {
+  stExact(q, ['prefix', 'next', 'validDays', 'terms', 'issued'], 'Quote numbering');
+  if (typeof q.prefix !== 'string' || !/^[A-Za-z0-9 ._/-]{0,12}$/.test(q.prefix)) stFail('Quote number prefix: up to 12 letters, digits, spaces or . _ / -');
+  if (!Number.isSafeInteger(q.next) || q.next < 1 || q.next > QUOTE_NUMBER_MAX) stFail(`Next quote number: a whole number from 1 to ${QUOTE_NUMBER_MAX}.`);
+  if (typeof q.validDays !== 'string' || !/^(?:[1-9]\d{0,2})?$/.test(q.validDays)) stFail('Valid for: leave blank, or 1 to 999 days.');
+  stText(q.terms, 2000, 'Quote terms');
+  if (!Array.isArray(q.issued) || q.issued.length > stIssuedMax) stFail(`Quote numbering: at most ${stIssuedMax} issued numbers.`);
+  const jobsSeen = new Set();
+  const issued = q.issued.map(pair => {
+    if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(pair[0]) || jobsSeen.has(pair[0])) stFail('Quote numbering: invalid or duplicate job.');
+    if (!Number.isSafeInteger(pair[1]) || pair[1] < 1 || pair[1] >= q.next) stFail('Quote numbering: the next number must be above every number already given out.');
+    jobsSeen.add(pair[0]);
+    return [pair[0], pair[1]];
+  });
+  return { prefix: q.prefix, next: q.next, validDays: q.validDays, terms: q.terms, issued };
+}
+const formatQuoteNumber = (prefix, n) => `${prefix}${String(n).padStart(4, '0')}`;
+// The number of a job's PDF quote. A job that already has one keeps it; otherwise it gets `next`,
+// and `next` moves on. Returns the new settings (unchanged when the job had a number).
+function issueQuoteNumber(settings, jobId) {
+  const s = validateSettings(settings);
+  if (typeof jobId !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(jobId)) stFail('Invalid job identifier.');
+  const had = s.quote.issued.find(([id]) => id === jobId);
+  if (had) return { settings: s, number: had[1], label: formatQuoteNumber(s.quote.prefix, had[1]), fresh: false };
+  if (s.quote.next >= QUOTE_NUMBER_MAX) stFail(`Quote numbers stop at ${QUOTE_NUMBER_MAX - 1}.`);
+  const number = s.quote.next;
+  const issued = [...s.quote.issued, [jobId, number]].slice(-stIssuedMax);
+  const nextSettings = { ...s, quote: { ...s.quote, next: number + 1, issued } };
+  return { settings: validateSettings(nextSettings), number, label: formatQuoteNumber(s.quote.prefix, number), fresh: true };
+}
+// The number a job already has, or null.
+function quoteNumberOf(settings, jobId) {
+  const had = settings.quote.issued.find(([id]) => id === jobId);
+  return had ? { number: had[1], label: formatQuoteNumber(settings.quote.prefix, had[1]) } : null;
+}
+function validateSettings(input) {
+  // Settings saved before the PDF quote existed have no `quote` field: they get the defaults.
+  const settings = input && typeof input === 'object' && !Array.isArray(input) && !Object.hasOwn(input, 'quote') ? { ...input, quote: emptyQuoteSettings() } : input;
+  stExact(settings, ['printers', 'filaments', 'labourRate', 'branding', 'quote'], 'Settings');
   const printers = stList(settings.printers, ['id', 'name', 'watts', 'machineRate'], 'Printer profile', p => {
     parseDecimal(p.watts, 0, 10000, 'Power draw'); parseDecimal(p.machineRate, 2, 100000, 'Machine rate');
   });
@@ -889,7 +937,7 @@ function validateSettings(settings) {
   stExact(settings.branding, ['details', 'logo'], 'Branding');
   stText(settings.branding.details, 600, 'Business details');
   if (typeof settings.branding.logo !== 'string' || settings.branding.logo.length > LOGO_MAX_CHARS || (settings.branding.logo && !stLogo.test(settings.branding.logo))) stFail('Logo must be a PNG or JPEG under about 140 KB.');
-  return { printers, filaments, labourRate: settings.labourRate, branding: { ...settings.branding } };
+  return { printers, filaments, labourRate: settings.labourRate, branding: { ...settings.branding }, quote: stQuote(settings.quote) };
 }
 
 function exportWorkspace(jobs, settings) {
@@ -935,6 +983,912 @@ function brandQuote(html, branding) {
   if (html.split(csp).length !== 2 || html.split('<main>').length !== 2) stFail('Unexpected quote template.');
   const head = `<header class="letterhead" style="display:flex;gap:20px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #d4ccc0;padding-bottom:16px;margin-bottom:8px">${b.logo ? `<img src="${b.logo}" alt="Logo" style="max-width:180px;max-height:80px;object-fit:contain">` : ''}<p class="pre" style="margin:0;text-align:right;font-size:13px">${stEscape(b.details)}</p></header>`;
   return html.replace(csp, `${csp}; img-src data:`).replace('<main>', `<main>${head}`);
+}
+
+// ---- fits.gen.mjs
+// Generated by scripts/gen-fit-data.mjs from data/fits. Do not edit.
+// ISO 286 deviations in µm as [over, upTo, upper, lower]; a size d belongs to the row over < d <= upTo.
+const FIT_SOURCES = Object.freeze([{"id":"misumi","maker":"MISUMI","title":"MISUMI Technical Data: Basis of Fitting Selection / Dimensional Tolerances and Fitting (Drawing Manual in JIS series; excerpted and edited from JIS B 0401-2 (1998), the Japanese adoption of ISO 286-2)","url":"https://uk.misumi-ec.com/files/images/techblog/1_general-tolerances/tolerance-tables-according-to-ji.pdf","sha256":"0a207b330c4dc69f5b3723b5d0906b36782e51fca607366a32f0f19a1ac24c08","tables":[{"side":"shaft","page":2,"printedPages":"2","table":"Dimension Tolerance for Generally Used Hole Fits (Class of Tolerance Range for Shafts)"},{"side":"hole","page":2,"printedPages":"2","table":"Dimension Tolerance for Generally Used Shaft Fits (Class of Tolerance Range for Holes)"}]},{"id":"nsk","maker":"NSK","title":"NSK Fits and Clearances Pocket Guide (© NSK 2006; distributor-hosted copy of the NSK document)","url":"https://www.bearing.co.il/FITS06.pdf","sha256":"5f9106aaf61de0c27a113c69b5dbec8bc2f08c448f8c7225988f87fdc9d1435d","tables":[{"side":"shaft","page":6,"printedPages":"6-7","table":"Tolerances for Shaft Diameters"},{"side":"hole","page":7,"printedPages":"8-9","table":"Tolerances for Housing Bore Diameters"}]},{"id":"schaeffler","maker":"Schaeffler","title":"Schaeffler Technical Pocket Guide STT, 4th edition (STT 2025-03), chapter Tolerances and fits: ISO tolerances for shafts and ISO tolerances for holes (selection from ISO 286-2)","url":"https://www.schaeffler.com/remotemedien/media/_shared_media/08_media_library/01_publications/schaeffler_2/catalogue_1/downloads_6/stt_de_en.pdf","sha256":"ccf045993bce92f95a72ec7e8001d1e23663ed5dd48280d918dd2fbcaa01243f","tables":[{"side":"shaft","page":456,"printedPages":"438-441","table":"ISO tolerances for shafts"},{"side":"hole","page":460,"printedPages":"442-445","table":"ISO tolerances for holes"}]}]);
+const HOLE_DEVIATIONS = Object.freeze({"F6":[[3,6,18,10],[6,10,22,13],[10,14,27,16],[14,18,27,16],[18,24,33,20],[24,30,33,20],[30,40,41,25],[40,50,41,25],[50,65,49,30],[65,80,49,30],[80,100,58,36],[100,120,58,36],[120,140,68,43],[140,160,68,43],[160,180,68,43],[180,200,79,50],[200,225,79,50],[225,250,79,50],[250,280,88,56],[280,315,88,56],[315,355,98,62],[355,400,98,62],[400,450,108,68],[450,500,108,68]],"F7":[[3,6,22,10],[6,10,28,13],[10,14,34,16],[14,18,34,16],[18,24,41,20],[24,30,41,20],[30,40,50,25],[40,50,50,25],[50,65,60,30],[65,80,60,30],[80,100,71,36],[100,120,71,36],[120,140,83,43],[140,160,83,43],[160,180,83,43],[180,200,96,50],[200,225,96,50],[225,250,96,50],[250,280,108,56],[280,315,108,56],[315,355,119,62],[355,400,119,62],[400,450,131,68],[450,500,131,68]],"G6":[[3,6,12,4],[6,10,14,5],[10,14,17,6],[14,18,17,6],[18,24,20,7],[24,30,20,7],[30,40,25,9],[40,50,25,9],[50,65,29,10],[65,80,29,10],[80,100,34,12],[100,120,34,12],[120,140,39,14],[140,160,39,14],[160,180,39,14],[180,200,44,15],[200,225,44,15],[225,250,44,15],[250,280,49,17],[280,315,49,17],[315,355,54,18],[355,400,54,18],[400,450,60,20],[450,500,60,20]],"G7":[[3,6,16,4],[6,10,20,5],[10,14,24,6],[14,18,24,6],[18,24,28,7],[24,30,28,7],[30,40,34,9],[40,50,34,9],[50,65,40,10],[65,80,40,10],[80,100,47,12],[100,120,47,12],[120,140,54,14],[140,160,54,14],[160,180,54,14],[180,200,61,15],[200,225,61,15],[225,250,61,15],[250,280,69,17],[280,315,69,17],[315,355,75,18],[355,400,75,18],[400,450,83,20],[450,500,83,20]],"H6":[[3,6,8,0],[6,10,9,0],[10,14,11,0],[14,18,11,0],[18,24,13,0],[24,30,13,0],[30,40,16,0],[40,50,16,0],[50,65,19,0],[65,80,19,0],[80,100,22,0],[100,120,22,0],[120,140,25,0],[140,160,25,0],[160,180,25,0],[180,200,29,0],[200,225,29,0],[225,250,29,0],[250,280,32,0],[280,315,32,0],[315,355,36,0],[355,400,36,0],[400,450,40,0],[450,500,40,0]],"H7":[[3,6,12,0],[6,10,15,0],[10,14,18,0],[14,18,18,0],[18,24,21,0],[24,30,21,0],[30,40,25,0],[40,50,25,0],[50,65,30,0],[65,80,30,0],[80,100,35,0],[100,120,35,0],[120,140,40,0],[140,160,40,0],[160,180,40,0],[180,200,46,0],[200,225,46,0],[225,250,46,0],[250,280,52,0],[280,315,52,0],[315,355,57,0],[355,400,57,0],[400,450,63,0],[450,500,63,0]],"H8":[[3,6,18,0],[6,10,22,0],[10,14,27,0],[14,18,27,0],[18,24,33,0],[24,30,33,0],[30,40,39,0],[40,50,39,0],[50,65,46,0],[65,80,46,0],[80,100,54,0],[100,120,54,0],[120,140,63,0],[140,160,63,0],[160,180,63,0],[180,200,72,0],[200,225,72,0],[225,250,72,0],[250,280,81,0],[280,315,81,0],[315,355,89,0],[355,400,89,0],[400,450,97,0],[450,500,97,0]],"JS6":[[3,6,4,-4],[6,10,4.5,-4.5],[10,14,5.5,-5.5],[14,18,5.5,-5.5],[18,24,6.5,-6.5],[24,30,6.5,-6.5],[30,40,8,-8],[40,50,8,-8],[50,65,9.5,-9.5],[65,80,9.5,-9.5],[80,100,11,-11],[100,120,11,-11],[120,140,12.5,-12.5],[140,160,12.5,-12.5],[160,180,12.5,-12.5],[180,200,14.5,-14.5],[200,225,14.5,-14.5],[225,250,14.5,-14.5],[250,280,16,-16],[280,315,16,-16],[315,355,18,-18],[355,400,18,-18],[400,450,20,-20],[450,500,20,-20]],"JS7":[[3,6,6,-6],[6,10,7.5,-7.5],[10,14,9,-9],[14,18,9,-9],[18,24,10.5,-10.5],[24,30,10.5,-10.5],[30,40,12.5,-12.5],[40,50,12.5,-12.5],[50,65,15,-15],[65,80,15,-15],[80,100,17.5,-17.5],[100,120,17.5,-17.5],[120,140,20,-20],[140,160,20,-20],[160,180,20,-20],[180,200,23,-23],[200,225,23,-23],[225,250,23,-23],[250,280,26,-26],[280,315,26,-26],[315,355,28.5,-28.5],[355,400,28.5,-28.5],[400,450,31.5,-31.5],[450,500,31.5,-31.5]],"K6":[[3,6,2,-6],[6,10,2,-7],[10,14,2,-9],[14,18,2,-9],[18,24,2,-11],[24,30,2,-11],[30,40,3,-13],[40,50,3,-13],[50,65,4,-15],[65,80,4,-15],[80,100,4,-18],[100,120,4,-18],[120,140,4,-21],[140,160,4,-21],[160,180,4,-21],[180,200,5,-24],[200,225,5,-24],[225,250,5,-24],[250,280,5,-27],[280,315,5,-27],[315,355,7,-29],[355,400,7,-29],[400,450,8,-32],[450,500,8,-32]],"K7":[[3,6,3,-9],[6,10,5,-10],[10,14,6,-12],[14,18,6,-12],[18,24,6,-15],[24,30,6,-15],[30,40,7,-18],[40,50,7,-18],[50,65,9,-21],[65,80,9,-21],[80,100,10,-25],[100,120,10,-25],[120,140,12,-28],[140,160,12,-28],[160,180,12,-28],[180,200,13,-33],[200,225,13,-33],[225,250,13,-33],[250,280,16,-36],[280,315,16,-36],[315,355,17,-40],[355,400,17,-40],[400,450,18,-45],[450,500,18,-45]],"M6":[[3,6,-1,-9],[6,10,-3,-12],[10,14,-4,-15],[14,18,-4,-15],[18,24,-4,-17],[24,30,-4,-17],[30,40,-4,-20],[40,50,-4,-20],[50,65,-5,-24],[65,80,-5,-24],[80,100,-6,-28],[100,120,-6,-28],[120,140,-8,-33],[140,160,-8,-33],[160,180,-8,-33],[180,200,-8,-37],[200,225,-8,-37],[225,250,-8,-37],[250,280,-9,-41],[280,315,-9,-41],[315,355,-10,-46],[355,400,-10,-46],[400,450,-10,-50],[450,500,-10,-50]],"M7":[[3,6,0,-12],[6,10,0,-15],[10,14,0,-18],[14,18,0,-18],[18,24,0,-21],[24,30,0,-21],[30,40,0,-25],[40,50,0,-25],[50,65,0,-30],[65,80,0,-30],[80,100,0,-35],[100,120,0,-35],[120,140,0,-40],[140,160,0,-40],[160,180,0,-40],[180,200,0,-46],[200,225,0,-46],[225,250,0,-46],[250,280,0,-52],[280,315,0,-52],[315,355,0,-57],[355,400,0,-57],[400,450,0,-63],[450,500,0,-63]],"N6":[[3,6,-5,-13],[6,10,-7,-16],[10,14,-9,-20],[14,18,-9,-20],[18,24,-11,-24],[24,30,-11,-24],[30,40,-12,-28],[40,50,-12,-28],[50,65,-14,-33],[65,80,-14,-33],[80,100,-16,-38],[100,120,-16,-38],[120,140,-20,-45],[140,160,-20,-45],[160,180,-20,-45],[180,200,-22,-51],[200,225,-22,-51],[225,250,-22,-51],[250,280,-25,-57],[280,315,-25,-57],[315,355,-26,-62],[355,400,-26,-62],[400,450,-27,-67],[450,500,-27,-67]],"N7":[[3,6,-4,-16],[6,10,-4,-19],[10,14,-5,-23],[14,18,-5,-23],[18,24,-7,-28],[24,30,-7,-28],[30,40,-8,-33],[40,50,-8,-33],[50,65,-9,-39],[65,80,-9,-39],[80,100,-10,-45],[100,120,-10,-45],[120,140,-12,-52],[140,160,-12,-52],[160,180,-12,-52],[180,200,-14,-60],[200,225,-14,-60],[225,250,-14,-60],[250,280,-14,-66],[280,315,-14,-66],[315,355,-16,-73],[355,400,-16,-73],[400,450,-17,-80],[450,500,-17,-80]],"P6":[[3,6,-9,-17],[6,10,-12,-21],[10,14,-15,-26],[14,18,-15,-26],[18,24,-18,-31],[24,30,-18,-31],[30,40,-21,-37],[40,50,-21,-37],[50,65,-26,-45],[65,80,-26,-45],[80,100,-30,-52],[100,120,-30,-52],[120,140,-36,-61],[140,160,-36,-61],[160,180,-36,-61],[180,200,-41,-70],[200,225,-41,-70],[225,250,-41,-70],[250,280,-47,-79],[280,315,-47,-79],[315,355,-51,-87],[355,400,-51,-87],[400,450,-55,-95],[450,500,-55,-95]],"P7":[[3,6,-8,-20],[6,10,-9,-24],[10,14,-11,-29],[14,18,-11,-29],[18,24,-14,-35],[24,30,-14,-35],[30,40,-17,-42],[40,50,-17,-42],[50,65,-21,-51],[65,80,-21,-51],[80,100,-24,-59],[100,120,-24,-59],[120,140,-28,-68],[140,160,-28,-68],[160,180,-28,-68],[180,200,-33,-79],[200,225,-33,-79],[225,250,-33,-79],[250,280,-36,-88],[280,315,-36,-88],[315,355,-41,-98],[355,400,-41,-98],[400,450,-45,-108],[450,500,-45,-108]]});
+const SHAFT_DEVIATIONS = Object.freeze({"f6":[[1,3,-6,-12],[3,6,-10,-18],[6,10,-13,-22],[10,14,-16,-27],[14,18,-16,-27],[18,24,-20,-33],[24,30,-20,-33],[30,40,-25,-41],[40,50,-25,-41],[50,65,-30,-49],[65,80,-30,-49],[80,100,-36,-58],[100,120,-36,-58],[120,140,-43,-68],[140,160,-43,-68],[160,180,-43,-68],[180,200,-50,-79],[200,225,-50,-79],[225,250,-50,-79],[250,280,-56,-88],[280,315,-56,-88],[315,355,-62,-98],[355,400,-62,-98],[400,450,-68,-108],[450,500,-68,-108]],"g5":[[1,3,-2,-6],[3,6,-4,-9],[6,10,-5,-11],[10,14,-6,-14],[14,18,-6,-14],[18,24,-7,-16],[24,30,-7,-16],[30,40,-9,-20],[40,50,-9,-20],[50,65,-10,-23],[65,80,-10,-23],[80,100,-12,-27],[100,120,-12,-27],[120,140,-14,-32],[140,160,-14,-32],[160,180,-14,-32],[180,200,-15,-35],[200,225,-15,-35],[225,250,-15,-35],[250,280,-17,-40],[280,315,-17,-40],[315,355,-18,-43],[355,400,-18,-43],[400,450,-20,-47],[450,500,-20,-47]],"g6":[[1,3,-2,-8],[3,6,-4,-12],[6,10,-5,-14],[10,14,-6,-17],[14,18,-6,-17],[18,24,-7,-20],[24,30,-7,-20],[30,40,-9,-25],[40,50,-9,-25],[50,65,-10,-29],[65,80,-10,-29],[80,100,-12,-34],[100,120,-12,-34],[120,140,-14,-39],[140,160,-14,-39],[160,180,-14,-39],[180,200,-15,-44],[200,225,-15,-44],[225,250,-15,-44],[250,280,-17,-49],[280,315,-17,-49],[315,355,-18,-54],[355,400,-18,-54],[400,450,-20,-60],[450,500,-20,-60]],"h5":[[1,3,0,-4],[3,6,0,-5],[6,10,0,-6],[10,14,0,-8],[14,18,0,-8],[18,24,0,-9],[24,30,0,-9],[30,40,0,-11],[40,50,0,-11],[50,65,0,-13],[65,80,0,-13],[80,100,0,-15],[100,120,0,-15],[120,140,0,-18],[140,160,0,-18],[160,180,0,-18],[180,200,0,-20],[200,225,0,-20],[225,250,0,-20],[250,280,0,-23],[280,315,0,-23],[315,355,0,-25],[355,400,0,-25],[400,450,0,-27],[450,500,0,-27]],"h6":[[1,3,0,-6],[3,6,0,-8],[6,10,0,-9],[10,14,0,-11],[14,18,0,-11],[18,24,0,-13],[24,30,0,-13],[30,40,0,-16],[40,50,0,-16],[50,65,0,-19],[65,80,0,-19],[80,100,0,-22],[100,120,0,-22],[120,140,0,-25],[140,160,0,-25],[160,180,0,-25],[180,200,0,-29],[200,225,0,-29],[225,250,0,-29],[250,280,0,-32],[280,315,0,-32],[315,355,0,-36],[355,400,0,-36],[400,450,0,-40],[450,500,0,-40]],"h7":[[1,3,0,-10],[3,6,0,-12],[6,10,0,-15],[10,14,0,-18],[14,18,0,-18],[18,24,0,-21],[24,30,0,-21],[30,40,0,-25],[40,50,0,-25],[50,65,0,-30],[65,80,0,-30],[80,100,0,-35],[100,120,0,-35],[120,140,0,-40],[140,160,0,-40],[160,180,0,-40],[180,200,0,-46],[200,225,0,-46],[225,250,0,-46],[250,280,0,-52],[280,315,0,-52],[315,355,0,-57],[355,400,0,-57],[400,450,0,-63],[450,500,0,-63]],"h8":[[1,3,0,-14],[3,6,0,-18],[6,10,0,-22],[10,14,0,-27],[14,18,0,-27],[18,24,0,-33],[24,30,0,-33],[30,40,0,-39],[40,50,0,-39],[50,65,0,-46],[65,80,0,-46],[80,100,0,-54],[100,120,0,-54],[120,140,0,-63],[140,160,0,-63],[160,180,0,-63],[180,200,0,-72],[200,225,0,-72],[225,250,0,-72],[250,280,0,-81],[280,315,0,-81],[315,355,0,-89],[355,400,0,-89],[400,450,0,-97],[450,500,0,-97]],"h9":[[1,3,0,-25],[3,6,0,-30],[6,10,0,-36],[10,14,0,-43],[14,18,0,-43],[18,24,0,-52],[24,30,0,-52],[30,40,0,-62],[40,50,0,-62],[50,65,0,-74],[65,80,0,-74],[80,100,0,-87],[100,120,0,-87],[120,140,0,-100],[140,160,0,-100],[160,180,0,-100],[180,200,0,-115],[200,225,0,-115],[225,250,0,-115],[250,280,0,-130],[280,315,0,-130],[315,355,0,-140],[355,400,0,-140],[400,450,0,-155],[450,500,0,-155]],"js5":[[1,3,2,-2],[3,6,2.5,-2.5],[6,10,3,-3],[10,14,4,-4],[14,18,4,-4],[18,24,4.5,-4.5],[24,30,4.5,-4.5],[30,40,5.5,-5.5],[40,50,5.5,-5.5],[50,65,6.5,-6.5],[65,80,6.5,-6.5],[80,100,7.5,-7.5],[100,120,7.5,-7.5],[120,140,9,-9],[140,160,9,-9],[160,180,9,-9],[180,200,10,-10],[200,225,10,-10],[225,250,10,-10],[250,280,11.5,-11.5],[280,315,11.5,-11.5],[315,355,12.5,-12.5],[355,400,12.5,-12.5],[400,450,13.5,-13.5],[450,500,13.5,-13.5]],"js6":[[1,3,3,-3],[3,6,4,-4],[6,10,4.5,-4.5],[10,14,5.5,-5.5],[14,18,5.5,-5.5],[18,24,6.5,-6.5],[24,30,6.5,-6.5],[30,40,8,-8],[40,50,8,-8],[50,65,9.5,-9.5],[65,80,9.5,-9.5],[80,100,11,-11],[100,120,11,-11],[120,140,12.5,-12.5],[140,160,12.5,-12.5],[160,180,12.5,-12.5],[180,200,14.5,-14.5],[200,225,14.5,-14.5],[225,250,14.5,-14.5],[250,280,16,-16],[280,315,16,-16],[315,355,18,-18],[355,400,18,-18],[400,450,20,-20],[450,500,20,-20]],"k5":[[1,3,4,0],[3,6,6,1],[6,10,7,1],[10,14,9,1],[14,18,9,1],[18,24,11,2],[24,30,11,2],[30,40,13,2],[40,50,13,2],[50,65,15,2],[65,80,15,2],[80,100,18,3],[100,120,18,3],[120,140,21,3],[140,160,21,3],[160,180,21,3],[180,200,24,4],[200,225,24,4],[225,250,24,4],[250,280,27,4],[280,315,27,4],[315,355,29,4],[355,400,29,4],[400,450,32,5],[450,500,32,5]],"k6":[[1,3,6,0],[3,6,9,1],[6,10,10,1],[10,14,12,1],[14,18,12,1],[18,24,15,2],[24,30,15,2],[30,40,18,2],[40,50,18,2],[50,65,21,2],[65,80,21,2],[80,100,25,3],[100,120,25,3],[120,140,28,3],[140,160,28,3],[160,180,28,3],[180,200,33,4],[200,225,33,4],[225,250,33,4],[250,280,36,4],[280,315,36,4],[315,355,40,4],[355,400,40,4],[400,450,45,5],[450,500,45,5]],"m5":[[1,3,6,2],[3,6,9,4],[6,10,12,6],[10,14,15,7],[14,18,15,7],[18,24,17,8],[24,30,17,8],[30,40,20,9],[40,50,20,9],[50,65,24,11],[65,80,24,11],[80,100,28,13],[100,120,28,13],[120,140,33,15],[140,160,33,15],[160,180,33,15],[180,200,37,17],[200,225,37,17],[225,250,37,17],[250,280,43,20],[280,315,43,20],[315,355,46,21],[355,400,46,21],[400,450,50,23],[450,500,50,23]],"m6":[[1,3,8,2],[3,6,12,4],[6,10,15,6],[10,14,18,7],[14,18,18,7],[18,24,21,8],[24,30,21,8],[30,40,25,9],[40,50,25,9],[50,65,30,11],[65,80,30,11],[80,100,35,13],[100,120,35,13],[120,140,40,15],[140,160,40,15],[160,180,40,15],[180,200,46,17],[200,225,46,17],[225,250,46,17],[250,280,52,20],[280,315,52,20],[315,355,57,21],[355,400,57,21],[400,450,63,23],[450,500,63,23]],"n6":[[1,3,10,4],[3,6,16,8],[6,10,19,10],[10,14,23,12],[14,18,23,12],[18,24,28,15],[24,30,28,15],[30,40,33,17],[40,50,33,17],[50,65,39,20],[65,80,39,20],[80,100,45,23],[100,120,45,23],[120,140,52,27],[140,160,52,27],[160,180,52,27],[180,200,60,31],[200,225,60,31],[225,250,60,31],[250,280,66,34],[280,315,66,34],[315,355,73,37],[355,400,73,37],[400,450,80,40],[450,500,80,40]],"p6":[[1,3,12,6],[3,6,20,12],[6,10,24,15],[10,14,29,18],[14,18,29,18],[18,24,35,22],[24,30,35,22],[30,40,42,26],[40,50,42,26],[50,65,51,32],[65,80,51,32],[80,100,59,37],[100,120,59,37],[120,140,68,43],[140,160,68,43],[160,180,68,43],[180,200,79,50],[200,225,79,50],[225,250,79,50],[250,280,88,56],[280,315,88,56],[315,355,98,62],[355,400,98,62],[400,450,108,68],[450,500,108,68]],"r6":[[3,6,23,15],[6,10,28,19],[10,14,34,23],[14,18,34,23],[18,24,41,28],[24,30,41,28],[30,40,50,34],[40,50,50,34],[50,65,60,41],[65,80,62,43],[80,100,73,51],[100,120,76,54],[120,140,88,63],[140,160,90,65],[160,180,93,68],[180,200,106,77],[200,225,109,80],[225,250,113,84],[250,280,126,94],[280,315,130,98],[315,355,144,108],[355,400,150,114],[400,450,166,126],[450,500,172,132]]});
+const FIT_MISMATCHES = 0;
+
+// ---- core.mjs
+// TolSheet core: pure calculation module, no DOM.
+//   Stack-up: worst case and statistical (root sum square) for a closing gap.
+//   ISO fits: hole and shaft limits from the shipped ISO 286 tables (fits.gen.mjs).
+//   Monte Carlo with a fixed, shown seed.
+// Inputs are the fields as typed (strings). A blank field is never read as zero, and no
+// result is ever NaN or Infinity: an impossible input returns a plain message instead.
+// All lengths are millimetres; table deviations are micrometres.
+
+const TOL_VERSION = '1.0.0';
+const TOL_DP = 3; // decimals shown for lengths
+const MAX_DIMS = 60;
+const MC_DEFAULT_SAMPLES = 100000;
+const MC_MAX_SAMPLES = 1000000;
+const MC_DEFAULT_SEED = 20261220;
+
+// ---- numbers in and out -----------------------------------------------------------------
+// Reads one number. Blank is "missing", never zero. A comma is read as a decimal point,
+// and a typographic minus as a minus.
+function readNumber(raw, label, { min = -1e6, max = 1e6, integer = false, blank = 'missing' } = {}) {
+  const text = raw === null || raw === undefined ? '' : String(raw).trim().replace(/^[\u2212\u2013]/, '-');
+  if (text === '') return blank === 'missing' ? { ok: false, error: `Enter the ${label}.` } : { ok: true, value: null };
+  const normal = /^[+-]?\d*,\d+$/.test(text) ? text.replace(',', '.') : text;
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(normal)) return { ok: false, error: `The ${label} must be a number.` };
+  const value = Number(normal);
+  if (!Number.isFinite(value)) return { ok: false, error: `The ${label} must be a number.` };
+  if (integer && !Number.isInteger(value)) return { ok: false, error: `The ${label} must be a whole number.` };
+  if (value < min || value > max) return { ok: false, error: `The ${label} must be between ${min} and ${max}.` };
+  return { ok: true, value: Object.is(value, -0) ? 0 : value };
+}
+// Fixed decimals, never "-0.000", never NaN.
+function fmtMm(value, dp = TOL_DP) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '';
+  const s = value.toFixed(dp);
+  return /^-0\.?0*$/.test(s) ? s.slice(1) : s;
+}
+const fmtSigned = (value, dp = TOL_DP) => { const s = fmtMm(value, dp); return s && !s.startsWith('-') ? `+${s}` : s; };
+const fmtPct = (value, dp = 1) => fmtMm(value * 100, dp);
+const fmtUm = value => (value > 0 ? `+${value}` : String(value));
+
+// ---- the stack ------------------------------------------------------------------------------
+// A dimension: { name, nominal, plus, minus, dir }. Its largest size is nominal + plus and its
+// smallest nominal - minus (either tolerance may be negative, but the largest may not be below
+// the smallest). dir '+' adds to the gap, '-' takes it away.
+const DIRECTIONS = Object.freeze(['+', '-']);
+function blankDimension(n = 1) { return { name: `Dimension ${n}`, nominal: '', plus: '', minus: '', dir: '+' }; }
+function defaultStack() {
+  return {
+    title: 'Shaft end play',
+    partNumber: '',
+    revision: '',
+    author: '',
+    date: '',
+    reqMin: '0.05',
+    reqMax: '0.5',
+    dims: [
+      { name: 'Housing bore depth', nominal: '40', plus: '0.1', minus: '0', dir: '+' },
+      { name: 'Bearing width', nominal: '12', plus: '0', minus: '0.12', dir: '-' },
+      { name: 'Spacer', nominal: '15.8', plus: '0.05', minus: '0.05', dir: '-' },
+      { name: 'Bearing width', nominal: '12', plus: '0', minus: '0.12', dir: '-' }
+    ]
+  };
+}
+
+function readDim(d, i) {
+  const label = d.name && String(d.name).trim() ? `"${String(d.name).trim()}"` : `dimension ${i + 1}`;
+  const errors = [];
+  const nominal = readNumber(d.nominal, `nominal of ${label}`, { min: -100000, max: 100000 });
+  const plus = readNumber(d.plus, `plus tolerance of ${label}`, { min: -10000, max: 10000 });
+  const minus = readNumber(d.minus, `minus tolerance of ${label}`, { min: -10000, max: 10000 });
+  for (const r of [nominal, plus, minus]) if (!r.ok) errors.push(r.error);
+  if (!DIRECTIONS.includes(d.dir)) errors.push(`Choose whether ${label} adds to or takes from the gap.`);
+  if (errors.length) return { errors };
+  if (plus.value + minus.value < 0) return { errors: [`The plus and minus tolerances of ${label} leave its largest size below its smallest.`] };
+  const name = String(d.name ?? '').trim() || `Dimension ${i + 1}`;
+  const s = d.dir === '+' ? 1 : -1;
+  const max = nominal.value + plus.value;
+  const min = nominal.value - minus.value;
+  const mean = (max + min) / 2; // the asymmetric tolerance re-centred on its mean
+  const half = (max - min) / 2;
+  return { name, dir: d.dir, sign: s, nominal: nominal.value, plus: plus.value, minus: minus.value, max, min, mean, half };
+}
+
+// The closing gap. Returns { ok, nominal, worst: {min, max}, stat: {mean, sigma, half, min, max},
+// shares: [...], check: {...} } or { ok: false, errors }.
+function calcStack(stack) {
+  const dims = Array.isArray(stack?.dims) ? stack.dims : [];
+  if (!dims.length) return { ok: false, errors: ['Add at least one dimension.'] };
+  if (dims.length > MAX_DIMS) return { ok: false, errors: [`At most ${MAX_DIMS} dimensions in one stack.`] };
+  const errors = [];
+  const read = dims.map((d, i) => { const r = readDim(d, i); if (r.errors) errors.push(...r.errors); return r; });
+  const reqMin = readNumber(stack.reqMin, 'required minimum gap', { min: -100000, max: 100000, blank: 'none' });
+  const reqMax = readNumber(stack.reqMax, 'required maximum gap', { min: -100000, max: 100000, blank: 'none' });
+  for (const r of [reqMin, reqMax]) if (!r.ok) errors.push(r.error);
+  if (!errors.length && reqMin.value !== null && reqMax.value !== null && reqMin.value > reqMax.value) errors.push('The required minimum gap is larger than the required maximum.');
+  if (errors.length) return { ok: false, errors };
+  let nominal = 0, worstMin = 0, worstMax = 0, mean = 0, sumHalf = 0, sumSq = 0;
+  for (const d of read) {
+    nominal += d.sign * d.nominal;
+    worstMax += d.sign > 0 ? d.max : -d.min;
+    worstMin += d.sign > 0 ? d.min : -d.max;
+    mean += d.sign * d.mean;
+    sumHalf += d.half;
+    sumSq += d.half * d.half;
+  }
+  const rss = Math.sqrt(sumSq);
+  const shares = read.map(d => ({
+    name: d.name, dir: d.dir, nominal: d.nominal, plus: d.plus, minus: d.minus, min: d.min, max: d.max, mean: d.mean, half: d.half,
+    contribution: d.sign * d.nominal,
+    worstShare: sumHalf > 0 ? d.half / sumHalf : 0,
+    statShare: sumSq > 0 ? d.half * d.half / sumSq : 0
+  }));
+  const stat = { mean, half: rss, sigma: rss / 3, min: mean - rss, max: mean + rss };
+  const limits = { min: reqMin.value, max: reqMax.value };
+  const judge = (lo, hi) => {
+    if (limits.min === null && limits.max === null) return null;
+    const okMin = limits.min === null || lo >= limits.min - 1e-9;
+    const okMax = limits.max === null || hi <= limits.max + 1e-9;
+    return { pass: okMin && okMax, okMin, okMax };
+  };
+  const outside = stat.sigma > 0 ? normalOutside(stat.mean, stat.sigma, limits.min, limits.max) : (judge(stat.mean, stat.mean)?.pass === false ? 1 : 0);
+  return {
+    ok: true,
+    count: read.length,
+    nominal,
+    worst: { min: worstMin, max: worstMax, half: sumHalf },
+    stat,
+    shares,
+    limits,
+    check: { worst: judge(worstMin, worstMax), stat: judge(stat.min, stat.max), statOutside: limits.min === null && limits.max === null ? null : outside }
+  };
+}
+
+// ---- normal distribution ------------------------------------------------------------------------
+// erf by the Abramowitz and Stegun 7.1.26 rational approximation (|error| < 1.5e-7).
+function erf(x) {
+  const s = x < 0 ? -1 : 1;
+  const a = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * a);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
+  return s * y;
+}
+const normalCdf = (x, mean, sigma) => 0.5 * (1 + erf((x - mean) / (sigma * Math.SQRT2)));
+// Fraction of a normal distribution outside [lo, hi] (either may be null).
+function normalOutside(mean, sigma, lo, hi) {
+  let p = 0;
+  if (lo !== null) p += normalCdf(lo, mean, sigma);
+  if (hi !== null) p += 1 - normalCdf(hi, mean, sigma);
+  return Math.min(1, Math.max(0, p));
+}
+
+// ---- Monte Carlo ------------------------------------------------------------------------------------
+// xorshift32 (Marsaglia, 2003) on a 32-bit state; the seed is shown and can be typed in.
+function tolRandom(seed) {
+  let x = (Number(seed) >>> 0) || 0x9e3779b9;
+  return () => {
+    x ^= x << 13; x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5; x >>>= 0;
+    return x / 4294967296;
+  };
+}
+// Normal samples by the Box-Muller transform.
+function normalSampler(rand) {
+  let spare = null;
+  return () => {
+    if (spare !== null) { const v = spare; spare = null; return v; }
+    let u = 0;
+    while (u === 0) u = rand();
+    const v = rand();
+    const r = Math.sqrt(-2 * Math.log(u));
+    spare = r * Math.sin(2 * Math.PI * v);
+    return r * Math.cos(2 * Math.PI * v);
+  };
+}
+// Each dimension is drawn normal about its mean with sigma = half range / 3 (the stated
+// assumption of the statistical result); the gap of each draw is added up.
+function monteCarlo(stack, { samples = MC_DEFAULT_SAMPLES, seed = MC_DEFAULT_SEED } = {}) {
+  const base = calcStack(stack);
+  if (!base.ok) return base;
+  const n = readNumber(samples, 'number of samples', { min: 1000, max: MC_MAX_SAMPLES, integer: true });
+  const s = readNumber(seed, 'seed', { min: 0, max: 4294967295, integer: true });
+  const errors = [n, s].filter(r => !r.ok).map(r => r.error);
+  if (errors.length) return { ok: false, errors };
+  const normal = normalSampler(tolRandom(s.value));
+  const dims = base.shares.map(d => ({ sign: d.dir === '+' ? 1 : -1, mean: d.mean, sigma: d.half / 3 }));
+  const values = new Float64Array(n.value);
+  let sum = 0;
+  for (let i = 0; i < n.value; i++) {
+    let g = 0;
+    for (const d of dims) g += d.sign * (d.mean + d.sigma * normal());
+    values[i] = g;
+    sum += g;
+  }
+  const mean = sum / n.value;
+  let sq = 0, below = 0, above = 0;
+  for (const g of values) {
+    sq += (g - mean) * (g - mean);
+    if (base.limits.min !== null && g < base.limits.min) below++;
+    if (base.limits.max !== null && g > base.limits.max) above++;
+  }
+  const sd = n.value > 1 ? Math.sqrt(sq / (n.value - 1)) : 0;
+  values.sort();
+  const pick = q => values[Math.min(n.value - 1, Math.max(0, Math.round(q * (n.value - 1))))];
+  // Sampling error (one standard error) of the mean and of mean ± 3 sd, for normal draws.
+  const seMean = sd / Math.sqrt(n.value);
+  const seSd = sd / Math.sqrt(2 * (n.value - 1));
+  const seLimit = Math.sqrt(seMean * seMean + 9 * seSd * seSd);
+  return {
+    ok: true,
+    samples: n.value,
+    seed: s.value,
+    mean, sd,
+    min3: mean - 3 * sd, max3: mean + 3 * sd,
+    low: values[0], high: values[n.value - 1],
+    p00135: pick(0.00135), p99865: pick(0.99865),
+    outside: base.limits.min === null && base.limits.max === null ? null : (below + above) / n.value,
+    below, above,
+    se: { mean: seMean, sd: seSd, limit: seLimit },
+    // The stated sampling error: three standard errors.
+    error3: { mean: 3 * seMean, limit: 3 * seLimit }
+  };
+}
+
+// ---- ISO fits ----------------------------------------------------------------------------------------
+const HOLE_CLASSES = Object.freeze(Object.keys(HOLE_DEVIATIONS));
+const SHAFT_CLASSES = Object.freeze(Object.keys(SHAFT_DEVIATIONS));
+const classSort = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+const HOLE_CLASS_LIST = Object.freeze([...HOLE_CLASSES].sort(classSort));
+const SHAFT_CLASS_LIST = Object.freeze([...SHAFT_CLASSES].sort(classSort));
+// Which sizes each class is shipped for, grouped: "Holes over 3 up to 500 mm: F6, F7, ...".
+function coverageText() {
+  const part = (label, table, list) => {
+    const groups = new Map();
+    for (const cls of list) { const r = table[cls], key = `over ${r[0][0]} up to ${r[r.length - 1][1]} mm`; groups.set(key, [...(groups.get(key) || []), cls]); }
+    return [...groups].map(([k, cs]) => `${label} ${k}: ${cs.join(', ')}.`).join(' ');
+  };
+  const holeFrom = Math.min(...HOLE_CLASS_LIST.map(c => HOLE_DEVIATIONS[c][0][0])), shaftFrom = Math.min(...SHAFT_CLASS_LIST.map(c => SHAFT_DEVIATIONS[c][0][0]));
+  return `${part('Holes', HOLE_DEVIATIONS, HOLE_CLASS_LIST)} ${part('Shafts', SHAFT_DEVIATIONS, SHAFT_CLASS_LIST)} Holes up to ${holeFrom} mm, shafts up to ${shaftFrom} mm and other classes are refused rather than guessed.`;
+}
+// Size range rule of the tables: a size d belongs to the row "over a, up to and including b".
+function deviation(side, cls, size) {
+  const table = side === 'hole' ? HOLE_DEVIATIONS : SHAFT_DEVIATIONS;
+  const rows = table[cls];
+  if (!rows) return { ok: false, error: `${cls} is not in the shipped ${side} tables.` };
+  const row = rows.find(([over, upTo]) => size > over && size <= upTo);
+  if (!row) {
+    const from = rows[0][0], to = rows[rows.length - 1][1];
+    return { ok: false, error: `${cls} is shipped for sizes over ${from} mm up to ${to} mm; ${fmtMm(size)} mm is outside (see "Where the tables come from").` };
+  }
+  const [over, upTo, upper, lower] = row;
+  return { ok: true, cls, over, upTo, upper, lower };
+}
+function fitName(hole, shaft) { return `${hole}/${shaft}`; }
+// A fit of a hole class and a shaft class at one nominal size.
+function calcFit({ size, hole, shaft } = {}) {
+  const d = readNumber(size, 'nominal size', { min: 0.001, max: 500 });
+  if (!d.ok) return { ok: false, errors: [d.error] };
+  const h = deviation('hole', hole, d.value);
+  const s = deviation('shaft', shaft, d.value);
+  const errors = [h, s].filter(r => !r.ok).map(r => r.error);
+  if (errors.length) return { ok: false, errors };
+  const um = v => v / 1000;
+  const holeMax = d.value + um(h.upper), holeMin = d.value + um(h.lower);
+  const shaftMax = d.value + um(s.upper), shaftMin = d.value + um(s.lower);
+  // Clearance in micrometres first, so that the kind is decided exactly.
+  const maxClearUm = h.upper - s.lower;
+  const minClearUm = h.lower - s.upper;
+  const kind = minClearUm >= 0 ? 'clearance' : maxClearUm <= 0 ? 'interference' : 'transition';
+  return {
+    ok: true,
+    size: d.value, name: fitName(hole, shaft), kind,
+    hole: { cls: hole, upper: h.upper, lower: h.lower, max: holeMax, min: holeMin, over: h.over, upTo: h.upTo },
+    shaft: { cls: shaft, upper: s.upper, lower: s.lower, max: shaftMax, min: shaftMin, over: s.over, upTo: s.upTo },
+    maxClearance: um(maxClearUm), minClearance: um(minClearUm),
+    maxInterference: um(-minClearUm), minInterference: um(-maxClearUm)
+  };
+}
+// A fit as a stack dimension. what: 'hole' | 'shaft' | 'clearance' (diametral) | 'radial' (half).
+const FIT_TAKES = Object.freeze(['hole', 'shaft', 'clearance', 'radial']);
+function fitDimension(fit, what, dir = '+') {
+  if (!fit?.ok) throw new Error('No valid fit.');
+  const n = trim(fit.size);
+  const mk = (name, max, min, nominal) => ({ name, nominal: trim(nominal), plus: trim(max - nominal), minus: trim(nominal - min), dir });
+  if (what === 'hole') return mk(`Ø${n} ${fit.hole.cls} hole`, fit.hole.max, fit.hole.min, fit.size);
+  if (what === 'shaft') return mk(`Ø${n} ${fit.shaft.cls} shaft`, fit.shaft.max, fit.shaft.min, fit.size);
+  // Clearance and play: the nominal is the smallest value, so the minus tolerance is 0.
+  if (what === 'clearance') return mk(`Ø${n} ${fit.name} clearance`, fit.maxClearance, fit.minClearance, fit.minClearance);
+  if (what === 'radial') return mk(`Ø${n} ${fit.name} radial play`, fit.maxClearance / 2, fit.minClearance / 2, fit.minClearance / 2);
+  throw new Error(`Unknown fit dimension: ${what}`);
+}
+// Shortest decimal text for a length (micrometre tables give at most 4 decimals in mm).
+function trim(v) { const s = String(Number(v.toFixed(6))); return s === '-0' ? '0' : s; }
+
+// ---- project file -------------------------------------------------------------------------------------
+const PROJECT_FORMAT = 'hawkridge-tolsheet-project';
+const TEXT_KEYS = ['title', 'partNumber', 'revision', 'author', 'date', 'reqMin', 'reqMax'];
+const cleanText = (v, max = 200) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').slice(0, max);
+// Keeps the fields as typed (text), drops unknown keys and anything that is not text.
+function normalizeStack(stack) {
+  const s = stack && typeof stack === 'object' ? stack : {};
+  const out = {};
+  for (const k of TEXT_KEYS) out[k] = cleanText(s[k], k === 'title' ? 120 : 60);
+  out.dims = (Array.isArray(s.dims) ? s.dims : []).slice(0, MAX_DIMS).map((d, i) => ({
+    name: cleanText(d?.name, 80) || `Dimension ${i + 1}`,
+    nominal: cleanText(d?.nominal, 30), plus: cleanText(d?.plus, 30), minus: cleanText(d?.minus, 30),
+    dir: DIRECTIONS.includes(d?.dir) ? d.dir : '+'
+  }));
+  return out;
+}
+function normalizeFitInputs(f) {
+  const v = f && typeof f === 'object' ? f : {};
+  return { size: cleanText(v.size, 30) || '20', hole: HOLE_CLASSES.includes(v.hole) ? v.hole : 'H7', shaft: SHAFT_CLASSES.includes(v.shaft) ? v.shaft : 'g6' };
+}
+// One file holds the sheet on screen, the fit panel and every stack saved in this browser.
+function exportProject({ current, fit, saved = [], mc = null }, now = new Date()) {
+  return JSON.stringify({
+    format: PROJECT_FORMAT, version: 1, app: 'TolSheet', appVersion: TOL_VERSION, savedAt: now.toISOString(),
+    current: normalizeStack(current), fit: normalizeFitInputs(fit),
+    monteCarlo: mc ? { samples: cleanText(mc.samples, 12), seed: cleanText(mc.seed, 12) } : undefined,
+    saved: saved.map(s => ({ name: cleanText(s.name, 60), savedAt: cleanText(s.savedAt, 40), stack: normalizeStack(s.stack) }))
+  }, null, 2);
+}
+function importProject(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('This is not a TolSheet project file (it is not JSON).'); }
+  if (!data || data.format !== PROJECT_FORMAT) throw new Error('This is not a TolSheet project file.');
+  if (data.version !== 1) throw new Error(`This project file is version ${data.version}; this TolSheet reads version 1.`);
+  return {
+    current: normalizeStack(data.current),
+    fit: normalizeFitInputs(data.fit),
+    monteCarlo: data.monteCarlo && typeof data.monteCarlo === 'object' ? { samples: cleanText(data.monteCarlo.samples, 12) || String(MC_DEFAULT_SAMPLES), seed: cleanText(data.monteCarlo.seed, 12) || String(MC_DEFAULT_SEED) } : null,
+    saved: (Array.isArray(data.saved) ? data.saved : []).filter(s => s && typeof s.name === 'string' && s.name.trim()).map(s => ({ name: s.name.trim().slice(0, 60), savedAt: cleanText(s.savedAt, 40), stack: normalizeStack(s.stack) }))
+  };
+}
+
+// ---- CSV ----------------------------------------------------------------------------------------------------
+const csvCell = v => { const s = String(v ?? ''); return /[",\n;]/.test(s) || /^[=+\-@]/.test(s) && !/^[+-]?\d/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function stackCsv(stack, result = calcStack(stack)) {
+  const rows = [['#', 'Dimension', 'Direction', 'Nominal (mm)', 'Plus (mm)', 'Minus (mm)', 'Smallest (mm)', 'Largest (mm)', 'Mean (mm)', 'Share worst case (%)', 'Share statistical (%)']];
+  if (result.ok) {
+    result.shares.forEach((d, i) => rows.push([i + 1, d.name, d.dir === '+' ? 'adds' : 'subtracts', fmtMm(d.nominal), fmtMm(d.plus), fmtMm(d.minus), fmtMm(d.min), fmtMm(d.max), fmtMm(d.mean, 4), fmtPct(d.worstShare), fmtPct(d.statShare)]));
+    rows.push([]);
+    for (const [k, v] of summaryRows(stack, result)) rows.push([k, v]);
+  } else for (const e of result.errors) rows.push(['', e]);
+  return rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+
+// ---- the figures shown for a stack (page, print view, PDF and CSV use the same text) ------------------------
+function verdict(check) { return check === null ? 'no limit set' : check.pass ? 'PASS' : 'FAIL'; }
+function summaryRows(stack, r) {
+  const rows = [
+    ['Nominal gap', `${fmtMm(r.nominal)} mm`],
+    ['Worst case minimum', `${fmtMm(r.worst.min)} mm`],
+    ['Worst case maximum', `${fmtMm(r.worst.max)} mm`],
+    ['Statistical mean', `${fmtMm(r.stat.mean)} mm`],
+    ['Statistical minimum (RSS)', `${fmtMm(r.stat.min)} mm`],
+    ['Statistical maximum (RSS)', `${fmtMm(r.stat.max)} mm`],
+    ['Gap standard deviation', `${fmtMm(r.stat.sigma, 4)} mm`],
+    ['Required minimum', r.limits.min === null ? 'none' : `${fmtMm(r.limits.min)} mm`],
+    ['Required maximum', r.limits.max === null ? 'none' : `${fmtMm(r.limits.max)} mm`],
+    ['Worst case', verdict(r.check.worst)],
+    ['Statistical', verdict(r.check.stat)]
+  ];
+  if (r.check.statOutside !== null) rows.push(['Expected outside the limits (statistical)', `${fmtPpm(r.check.statOutside)}`]);
+  return rows;
+}
+function fmtPpm(p) { return p >= 0.001 ? `${fmtPct(p, 2)} %` : `${fmtMm(p * 1e6, 1)} ppm`; }
+function mcRows(mc) {
+  const rows = [
+    ['Samples', String(mc.samples)],
+    ['Seed', String(mc.seed)],
+    ['Mean', `${fmtMm(mc.mean)} mm`],
+    ['Standard deviation', `${fmtMm(mc.sd, 4)} mm`],
+    ['Mean - 3 sd', `${fmtMm(mc.min3)} mm`],
+    ['Mean + 3 sd', `${fmtMm(mc.max3)} mm`],
+    ['Smallest drawn', `${fmtMm(mc.low)} mm`],
+    ['Largest drawn', `${fmtMm(mc.high)} mm`],
+    ['Sampling error (3 standard errors) of mean ± 3 sd', `${fmtMm(mc.error3.limit, 4)} mm`]
+  ];
+  if (mc.outside !== null) rows.push(['Drawn outside the limits', `${mc.below + mc.above} of ${mc.samples} (${fmtPpm(mc.outside)})`]);
+  return rows;
+}
+const ASSUMPTIONS = Object.freeze([
+  'Worst case: every dimension at the limit that makes the gap smallest, then largest.',
+  'Statistical (root sum square): each tolerance is plus or minus 3 standard deviations of a normal distribution, the dimensions are independent, and an asymmetric tolerance is first re-centred on its mean. The statistical result holds only under this assumption.',
+  'Monte Carlo: each dimension is drawn from the same normal distribution as the statistical result, with the seed shown, so the run can be repeated exactly.',
+  'This sheet is an aid for a design review, not a substitute for it.'
+]);
+const TABLE_SOURCES_TEXT = FIT_SOURCES.map(s => `${s.maker}: ${s.title}, ${s.tables.map(t => `${t.side} table "${t.table}" (PDF page ${t.page})`).join('; ')}`);
+
+// ---- pdf.mjs
+// TolSheet PDF report, written by our own code (no library).
+// A small PDF 1.4 writer: A4 pages, the standard Courier and Courier-Bold fonts (PDF base
+// fonts, nothing embedded; every glyph is 600/1000 em wide, so text can be measured without
+// font tables), WinAnsiEncoding, plain-text content streams and a byte-exact xref table.
+
+const A4 = Object.freeze({ width: 595.28, height: 841.89 });
+const MARGIN = 48;
+const CHAR_EM = 0.6; // Courier advance width
+
+// Unicode to WinAnsiEncoding (PDF 32000-1, Annex D.2). Latin-1 above 0xA0 keeps its code.
+const WIN_ANSI_EXTRA = { 0x20ac: 0x80, 0x201a: 0x82, 0x0192: 0x83, 0x201e: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02c6: 0x88, 0x2030: 0x89, 0x0160: 0x8a, 0x2039: 0x8b, 0x0152: 0x8c, 0x017d: 0x8e, 0x2018: 0x91, 0x2019: 0x92, 0x201c: 0x93, 0x201d: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02dc: 0x98, 0x2122: 0x99, 0x0161: 0x9a, 0x203a: 0x9b, 0x0153: 0x9c, 0x017e: 0x9e, 0x0178: 0x9f };
+function winAnsiBytes(text) {
+  const out = [];
+  for (const ch of String(text)) {
+    const c = ch.codePointAt(0);
+    if (c === 0x2212) out.push(0x2d); // minus sign: hyphen-minus
+    else if (c >= 0x20 && c < 0x7f) out.push(c);
+    else if (c >= 0xa0 && c <= 0xff) out.push(c);
+    else if (WIN_ANSI_EXTRA[c]) out.push(WIN_ANSI_EXTRA[c]);
+    else if (c === 0x09) out.push(0x20);
+    else out.push(0x3f); // "?" for anything the font cannot show
+  }
+  return out;
+}
+// A PDF literal string: ( ) and \ escaped, bytes above 126 as octal escapes, so the file stays ASCII.
+function pdfString(text) {
+  let s = '(';
+  for (const b of winAnsiBytes(text)) {
+    if (b === 0x28 || b === 0x29 || b === 0x5c) s += `\\${String.fromCharCode(b)}`;
+    else if (b < 0x20 || b > 0x7e) s += `\\${b.toString(8).padStart(3, '0')}`;
+    else s += String.fromCharCode(b);
+  }
+  return `${s})`;
+}
+const num = v => { const s = (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, ''); return s === '-0' ? '0' : s; };
+const textWidth = (text, size) => [...String(text)].length * CHAR_EM * size;
+
+// Pages are lists of drawing operations: { t: 'text', x, y, size, bold, text } | { t: 'line', x1, y1, x2, y2, w } | { t: 'rect', x, y, w, h, gray }.
+function pageStream(ops) {
+  const out = [];
+  for (const op of ops) {
+    if (op.t === 'text') out.push(`BT /${op.bold ? 'F2' : 'F1'} ${num(op.size)} Tf ${num(op.x)} ${num(op.y)} Td ${pdfString(op.text)} Tj ET`);
+    else if (op.t === 'line') out.push(`${num(op.w ?? 0.5)} w ${num(op.x1)} ${num(op.y1)} m ${num(op.x2)} ${num(op.y2)} l S`);
+    else if (op.t === 'rect') out.push(`${num(op.gray)} g ${num(op.x)} ${num(op.y)} ${num(op.w)} ${num(op.h)} re f 0 g`);
+  }
+  return out.join('\n');
+}
+const pdfDate = d => {
+  const p = n => String(n).padStart(2, '0');
+  return `D:${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+};
+// Assembles the file. Returns a Uint8Array (ASCII only).
+function writePdf(pages, { title = '', author = '', subject = '', created = new Date() } = {}) {
+  const objects = []; // index i holds object i + 1
+  const add = body => { objects.push(body); return objects.length; };
+  const catalog = add(null);
+  const pagesObj = add(null);
+  const f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');
+  const f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>');
+  const kids = [];
+  for (const ops of pages) {
+    const stream = pageStream(ops);
+    const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    kids.push(add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${num(A4.width)} ${num(A4.height)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${content} 0 R >>`));
+  }
+  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
+  objects[pagesObj - 1] = `<< /Type /Pages /Kids [${kids.map(k => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`;
+  const info = add(`<< /Title ${pdfString(title)} /Author ${pdfString(author)} /Subject ${pdfString(subject)} /Creator ${pdfString(`TolSheet ${TOL_VERSION} (Hawkridge apps)`)} /Producer ${pdfString('TolSheet PDF writer')} /CreationDate ${pdfString(pdfDate(created))} >>`);
+  let body = '%PDF-1.4\n';
+  const offsets = [];
+  objects.forEach((obj, i) => { offsets.push(body.length); body += `${i + 1} 0 obj\n${obj}\nendobj\n`; });
+  const xref = body.length;
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
+  body += `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const bytes = new Uint8Array(body.length);
+  for (let i = 0; i < body.length; i++) {
+    const c = body.charCodeAt(i);
+    if (c > 0x7e && c !== 0x0a) throw new Error('PDF body must be ASCII.');
+    bytes[i] = c;
+  }
+  return bytes;
+}
+
+// ---- simple flowing layout ------------------------------------------------------------------------
+// Wraps text to at most `cols` characters per line, at spaces where it can.
+function wrapText(text, cols) {
+  const out = [];
+  for (const para of String(text).split('\n')) {
+    let line = '';
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      let w = word;
+      while (w.length > cols) { if (line) { out.push(line); line = ''; } out.push(w.slice(0, cols)); w = w.slice(cols); }
+      if (!w) continue;
+      if (!line) line = w;
+      else if (line.length + 1 + w.length <= cols) line += ` ${w}`;
+      else { out.push(line); line = w; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+function layout(footer) {
+  const pages = [];
+  let ops = null, y = 0;
+  const top = A4.height - MARGIN, bottom = MARGIN + 24;
+  const newPage = () => { ops = []; pages.push(ops); y = top; };
+  newPage();
+  const need = h => { if (y - h < bottom) newPage(); };
+  const api = {
+    get y() { return y; },
+    gap(h) { y -= h; },
+    text(str, { size = 9, bold = false, x = MARGIN } = {}) { need(size * 1.4); y -= size * 1.35; ops.push({ t: 'text', x, y, size, bold, text: str }); },
+    para(str, { size = 9, bold = false, indent = 0 } = {}) {
+      const cols = Math.floor((A4.width - 2 * MARGIN - indent) / (CHAR_EM * size));
+      for (const line of wrapText(str, cols)) api.text(line, { size, bold, x: MARGIN + indent });
+    },
+    rule(w = 0.6) { need(8); y -= 4; ops.push({ t: 'line', x1: MARGIN, y1: y, x2: A4.width - MARGIN, y2: y, w }); y -= 4; },
+    // Table rows: cells already padded to their column widths; a row may hold several lines.
+    row(lines, { size = 8, bold = false, shade = false } = {}) {
+      const h = lines.length * size * 1.3 + 2;
+      need(h);
+      if (shade) ops.push({ t: 'rect', x: MARGIN - 2, y: y - h + 1, w: A4.width - 2 * MARGIN + 4, h, gray: 0.92 });
+      for (const l of lines) { y -= size * 1.3; ops.push({ t: 'text', x: MARGIN, y, size, bold, text: l }); }
+      y -= 2;
+    }
+  };
+  const finish = () => {
+    pages.forEach((p, i) => {
+      p.push({ t: 'line', x1: MARGIN, y1: MARGIN + 12, x2: A4.width - MARGIN, y2: MARGIN + 12, w: 0.4 });
+      p.push({ t: 'text', x: MARGIN, y: MARGIN, size: 7, bold: false, text: `${footer} | page ${i + 1} of ${pages.length}` });
+    });
+    return pages;
+  };
+  return { api, finish };
+}
+const label = (k, w) => (k.length >= w ? `${k}  ` : k.padEnd(w));
+// A label and its value as rows that keep their spaces, so every value starts in the same column
+// (para() wraps by words and would drop the padding). A long value wraps under itself.
+// One value column for a block: wide enough for its longest label plus two spaces.
+const colWidth = rows => Math.max(44, ...rows.map(([k]) => k.length + 2));
+function kv(api, k, v, { w = 44, size = 9, bold = false } = {}) {
+  const cols = Math.floor((A4.width - 2 * MARGIN) / (CHAR_EM * size)) - w;
+  const head = label(k, w), indent = ' '.repeat(head.length);
+  const lines = wrapText(String(v), Math.max(10, cols)).map((l, i) => (i ? indent : head) + l);
+  api.row(lines, { size, bold });
+}
+const pad = (s, w, right = false) => { s = String(s); return s.length >= w ? s.slice(0, w) : right ? s.padStart(w) : s.padEnd(w); };
+
+// The stack table: columns sized for Courier 7.5 pt across the page.
+const REPORT_COLUMNS = Object.freeze([
+  { key: 'no', title: '#', w: 3, right: true },
+  { key: 'name', title: 'Dimension', w: 24 },
+  { key: 'dir', title: 'Dir', w: 4 },
+  { key: 'nominal', title: 'Nominal', w: 10, right: true },
+  { key: 'plus', title: '+Tol', w: 8, right: true },
+  { key: 'minus', title: '-Tol', w: 8, right: true },
+  { key: 'min', title: 'Smallest', w: 10, right: true },
+  { key: 'max', title: 'Largest', w: 10, right: true },
+  { key: 'wc', title: 'WC %', w: 6, right: true },
+  { key: 'st', title: 'RSS %', w: 6, right: true }
+]);
+function stackTableRows(result) {
+  return result.shares.map((d, i) => ({ no: String(i + 1), name: d.name, dir: d.dir === '+' ? '+' : '-', nominal: fmtMm(d.nominal), plus: fmtMm(d.plus), minus: fmtMm(d.minus), min: fmtMm(d.min), max: fmtMm(d.max), wc: fmtPct(d.worstShare), st: fmtPct(d.statShare) }));
+}
+function tableLines(row) {
+  const nameLines = wrapText(row.name, REPORT_COLUMNS[1].w);
+  return nameLines.map((nl, li) => REPORT_COLUMNS.map(c => pad(c.key === 'name' ? nl : li === 0 ? row[c.key] : '', c.w, c.right)).join(' '));
+}
+
+// The report. meta: { title, partNumber, revision, author, date }; mc: a Monte Carlo result or null.
+function buildReport({ stack, result, mc = null, created = new Date() }) {
+  if (!result?.ok) throw new Error('The stack has errors; fix them before making the report.');
+  const { api, finish } = layout(`TolSheet ${TOL_VERSION} report | Hawkridge apps`);
+  const meta = k => String(stack[k] ?? '').trim() || '-';
+  api.text('TolSheet tolerance stack-up report', { size: 15, bold: true });
+  api.gap(4);
+  api.text(meta('title'), { size: 11, bold: true });
+  api.gap(2);
+  for (const [k, name] of [['partNumber', 'Part number'], ['revision', 'Revision'], ['author', 'Author'], ['date', 'Date']]) kv(api, name, meta(k), { w: 13 });
+  api.rule();
+  api.text('Stack: closing gap = sum of the dimensions (+ adds to the gap, - takes from it). Lengths in mm.', { size: 8.5, bold: true });
+  api.gap(2);
+  api.row([REPORT_COLUMNS.map(c => pad(c.title, c.w, c.right)).join(' ')], { size: 7.5, bold: true, shade: true });
+  for (const row of stackTableRows(result)) api.row(tableLines(row), { size: 7.5 });
+  api.rule(0.4);
+  api.text('Results', { size: 10, bold: true });
+  { const rows = summaryRows(stack, result), w = colWidth(rows); for (const [k, v] of rows) kv(api, k, v, { w, bold: /^(Worst case|Statistical)$/.test(k) }); }
+  if (mc?.ok) {
+    api.rule(0.4);
+    api.text('Monte Carlo', { size: 10, bold: true });
+    { const rows = mcRows(mc), w = colWidth(rows); for (const [k, v] of rows) kv(api, k, v, { w }); }
+  }
+  api.rule(0.4);
+  api.text('Assumptions', { size: 10, bold: true });
+  for (const a of ASSUMPTIONS) api.para(`- ${a}`, { size: 8.5 });
+  api.rule(0.4);
+  api.text('Sources', { size: 10, bold: true });
+  api.para('Stack-up method: worst case and root sum square of the closing gap, as written out under Assumptions. ISO fits (where a dimension comes from a fit): ISO 286 deviations shipped only where MISUMI and at least one of these other manufacturer tables give the same value and none differs:', { size: 8.5 });
+  for (const s of TABLE_SOURCES_TEXT) api.para(`- ${s}`, { size: 8, indent: 8 });
+  api.gap(6);
+  api.para(`Made with TolSheet ${TOL_VERSION} on ${created.toISOString().slice(0, 10)}. An aid for a design review, not a substitute for it.`, { size: 8 });
+  return writePdf(finish(), { title: `${meta('title')} - TolSheet report`, author: String(stack.author ?? ''), subject: 'Tolerance stack-up', created });
+}
+// File name from the title and part number, safe on every system.
+function reportFileName(stack, ext = 'pdf') {
+  const base = [stack.partNumber, stack.title].map(s => String(s ?? '').trim()).filter(Boolean).join('-') || 'tolsheet-stack';
+  return `${base.normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'tolsheet-stack'}.${ext}`;
+}
+
+// ---- pdfupdate.mjs
+// Adds pictures and new document information to a PDF made by TolSheet's PDF writer
+// (apps/tolsheet/pdf.mjs), without changing that writer. It appends an incremental update
+// (PDF 32000-1:2008, 7.5.6): new objects, a replaced page object, a new xref section and a trailer
+// whose /Prev points at the original xref. The original bytes stay unchanged at the start of the
+// file, and the result is still ASCII (image data as ASCIIHex, optionally over Flate).
+
+const puFail = message => { throw new Error(message); };
+const puNum = v => { const s = (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, ''); return s === '-0' ? '0' : s; };
+const puAscii = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return s; };
+const puDate = d => {
+  const p = n => String(n).padStart(2, '0');
+  return `D:${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+};
+
+// Reads the object table of a file written by writePdf (one xref section, "n 0 obj ... endobj").
+function readPdfStructure(bytes) {
+  const text = puAscii(bytes);
+  // Only a file straight from writePdf: its one trailer ends the file (an updated file has /Prev).
+  const trailer = /trailer\n<< \/Size (\d+) \/Root (\d+) 0 R \/Info (\d+) 0 R >>\nstartxref\n(\d+)\n%%EOF\n$/.exec(text) || puFail('Not a PDF from the shared writer: unexpected trailer.');
+  if (text.split('\nstartxref\n').length !== 2) puFail('Not a PDF from the shared writer: it was updated before.');
+  const objects = new Map();
+  for (const m of text.matchAll(/(?:^|\n)(\d+) 0 obj\n([\s\S]*?)\nendobj(?=\n)/g)) objects.set(Number(m[1]), m[2]);
+  const root = objects.get(Number(trailer[2])) || puFail('Catalog object missing.');
+  const pagesRef = /\/Pages (\d+) 0 R/.exec(root) || puFail('Catalog without pages.');
+  const kids = /\/Kids \[([^\]]*)\]/.exec(objects.get(Number(pagesRef[1])) || '') || puFail('Page tree missing.');
+  const pages = [...kids[1].matchAll(/(\d+) 0 R/g)].map(m => Number(m[1]));
+  return { size: Number(trailer[1]), root: Number(trailer[2]), info: Number(trailer[3]), xref: Number(trailer[4]), objects, pages };
+}
+
+// image: { width, height, data: Uint8Array of RGB bytes (8 bits each), filter: 'FlateDecode' | null }.
+// With 'FlateDecode', data is the zlib stream of those RGB bytes (see deflateBytes).
+function imageObject(image) {
+  const { width, height, data, filter = null } = image || {};
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 4000 || height > 4000) puFail('Image size must be 1 to 4000 pixels each way.');
+  if (!(data instanceof Uint8Array) || !data.length) puFail('Image data must be bytes.');
+  if (filter === null && data.length !== width * height * 3) puFail('Raw image data must hold 3 bytes (RGB) per pixel.');
+  if (filter !== null && filter !== 'FlateDecode') puFail('Only raw RGB or FlateDecode image data is supported.');
+  let hex = '';
+  const digits = '0123456789abcdef';
+  for (let i = 0; i < data.length; i++) { hex += digits[data[i] >> 4] + digits[data[i] & 15]; if (i % 64 === 63) hex += '\n'; }
+  hex += '>';
+  const filters = filter ? '[/ASCIIHexDecode /FlateDecode]' : '/ASCIIHexDecode';
+  return `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter ${filters} /Length ${hex.length} >>\nstream\n${hex}\nendstream`;
+}
+
+// Appends the update. images: [{ page (0-based), x, y, w, h (points, origin bottom left), image }];
+// info: { title, author, subject, creator, producer, created } replaces the document information.
+function updatePdf(bytes, { images = [], info = null } = {}) {
+  const pdf = readPdfStructure(bytes);
+  const changed = new Map();
+  let next = pdf.size;
+  const byPage = new Map();
+  for (const item of images) {
+    if (!Number.isInteger(item.page) || item.page < 0 || item.page >= pdf.pages.length) puFail('Image page out of range.');
+    for (const k of ['x', 'y', 'w', 'h']) if (!Number.isFinite(item[k]) || (k === 'w' || k === 'h') && item[k] <= 0) puFail(`Image ${k} must be a positive number of points.`);
+    if (!byPage.has(item.page)) byPage.set(item.page, []);
+    byPage.get(item.page).push(item);
+  }
+  for (const [page, list] of byPage) {
+    const pageNo = pdf.pages[page];
+    let body = pdf.objects.get(pageNo) || puFail('Page object missing.');
+    const names = [], draws = [];
+    for (const item of list) {
+      const imageNo = next++;
+      changed.set(imageNo, imageObject(item.image));
+      const name = `Im${names.length + 1}`;
+      names.push(`/${name} ${imageNo} 0 R`);
+      draws.push(`q ${puNum(item.w)} 0 0 ${puNum(item.h)} ${puNum(item.x)} ${puNum(item.y)} cm /${name} Do Q`);
+    }
+    const drawNo = next++;
+    const stream = draws.join('\n');
+    changed.set(drawNo, `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    const res = /\/Resources << \/Font << ([^<>]*) >> >>/;
+    const contents = /\/Contents (\d+) 0 R/;
+    if (body.split('/Resources').length !== 2 || !res.test(body) || !contents.test(body)) puFail('Unexpected page object; the update only reads pages from the shared writer.');
+    body = body.replace(res, (_, fonts) => `/Resources << /Font << ${fonts} >> /XObject << ${names.join(' ')} >> >>`);
+    // The pictures are drawn first, so text and lines stay on top.
+    body = body.replace(contents, (_, n) => `/Contents [${drawNo} 0 R ${n} 0 R]`);
+    changed.set(pageNo, body);
+  }
+  if (info) {
+    const fields = [['Title', info.title], ['Author', info.author], ['Subject', info.subject], ['Creator', info.creator], ['Producer', info.producer]]
+      .filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => `/${k} ${pdfString(String(v))}`);
+    if (info.created) fields.push(`/CreationDate ${pdfString(puDate(info.created))}`);
+    changed.set(pdf.info, `<< ${fields.join(' ')} >>`);
+  }
+  if (!changed.size) return bytes;
+  let tail = '';
+  const offsets = new Map();
+  const numbers = [...changed.keys()].sort((a, b) => a - b);
+  for (const n of numbers) { offsets.set(n, bytes.length + tail.length); tail += `${n} 0 obj\n${changed.get(n)}\nendobj\n`; }
+  const xref = bytes.length + tail.length;
+  tail += 'xref\n';
+  for (let i = 0; i < numbers.length;) {
+    let j = i;
+    while (j + 1 < numbers.length && numbers[j + 1] === numbers[j] + 1) j++;
+    tail += `${numbers[i]} ${j - i + 1}\n`;
+    for (let k = i; k <= j; k++) tail += `${String(offsets.get(numbers[k])).padStart(10, '0')} 00000 n \n`;
+    i = j + 1;
+  }
+  tail += `trailer\n<< /Size ${next} /Root ${pdf.root} 0 R /Info ${pdf.info} 0 R /Prev ${pdf.xref} >>\nstartxref\n${xref}\n%%EOF\n`;
+  const out = new Uint8Array(bytes.length + tail.length);
+  out.set(bytes);
+  for (let i = 0; i < tail.length; i++) {
+    const c = tail.charCodeAt(i);
+    if (c > 0x7e && c !== 0x0a) puFail('PDF update must be ASCII.');
+    out[bytes.length + i] = c;
+  }
+  return out;
+}
+
+// zlib (RFC 1950) stream of the bytes, as PDF's FlateDecode expects, with the platform's own
+// CompressionStream (browsers and Node 22; no library).
+async function deflateBytes(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+// ---- quotepdf.mjs
+// Quote vs Actual: the numbered PDF of the customer quote (Pro). Drawn with TolSheet's PDF writer
+// (A4, Courier, no library); the logo and the document information are added with the shared
+// incremental update (apps/shared/pdfupdate.mjs). Only the locked quote is used: title, business,
+// reference, customer, line items, total and the public note, plus the letterhead, quote number,
+// dates and terms from the settings. Planned costs and internal notes are never read here.
+
+const QP_M = 48;
+const QP_CW = 0.6; // Courier advance width, em
+const QP_W = A4.width - 2 * QP_M;
+const QP_LOGO_BOX = Object.freeze({ w: 170, h: 64 });
+const qpCols = size => Math.floor(QP_W / (QP_CW * size));
+const qpFail = message => { throw new Error(message); };
+const QP_TAX_LINE = 'Amounts exclude tax; no tax calculation is included. This is a quote, not a tax invoice.';
+// Table columns at 9 pt: 92 characters across the page.
+const QP_COLUMNS = Object.freeze([
+  { key: 'description', title: 'Description', w: 50 },
+  { key: 'quantity', title: 'Quantity', w: 9, right: true },
+  { key: 'unit', title: 'Unit price', w: 15, right: true },
+  { key: 'amount', title: 'Amount', w: 15, right: true }
+]);
+const qpPad = (s, w, right) => { s = String(s); return s.length >= w ? s : right ? s.padStart(w) : s.padEnd(w); };
+
+// The quote date is the day the quote was locked (UTC); "valid until" counts days from it.
+function quoteDates(job, validDays) {
+  const at = job.snapshot.at;
+  const date = at.slice(0, 10);
+  if (!validDays) return { date, validUntil: '' };
+  const days = Number(validDays);
+  if (!Number.isInteger(days) || days < 1 || days > 999) qpFail('Valid for: 1 to 999 days.');
+  const d = new Date(`${date}T00:00:00.000Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return { date, validUntil: d.toISOString().slice(0, 10) };
+}
+
+// Characters the PDF font (WinAnsi) cannot show; they come out as "?" in the PDF.
+function unprintableChars(...texts) {
+  const bad = new Set();
+  for (const t of texts) for (const ch of String(t ?? '')) if (ch !== '?' && ch !== '\n' && ch !== '\r' && winAnsiBytes(ch)[0] === 0x3f) bad.add(ch);
+  return [...bad];
+}
+// Every text of the quote that goes into the PDF, for the check above.
+function quoteTexts(job, settings) {
+  const q = job.snapshot.estimate;
+  return [q.title, q.business, q.reference, q.customer, q.publicNote, ...q.items.map(i => i.description), settings.branding.details, settings.quote.terms, settings.quote.prefix];
+}
+
+// The table rows: a long description wraps, and the figures stand on its last line, so each line of
+// the description and the figures read in order.
+function itemLines(item) {
+  const [desc, qty, unit, total] = QP_COLUMNS;
+  const price = parseMoney(item.unitPrice);
+  const lines = wrapText(item.description, desc.w);
+  const figures = [qpPad(item.quantity, qty.w, true), qpPad(amount(price), unit.w, true), qpPad(amount(price * Number(item.quantity)), total.w, true)].join(' ');
+  return lines.map((l, i) => (i === lines.length - 1 ? `${qpPad(l, desc.w)} ${figures}` : l));
+}
+
+function qpLayout(footer) {
+  const pages = [];
+  let ops = null, y = 0;
+  const top = A4.height - QP_M, bottom = QP_M + 26;
+  const newPage = () => { ops = []; pages.push(ops); y = top; };
+  newPage();
+  const need = h => { if (y - h < bottom) newPage(); };
+  const api = {
+    get y() { return y; },
+    set y(v) { y = v; },
+    get ops() { return ops; },
+    gap(h) { y -= h; },
+    text(str, { size = 9, bold = false, x = QP_M, right = false } = {}) {
+      need(size * 1.4);
+      y -= size * 1.35;
+      const tx = right ? A4.width - QP_M - [...String(str)].length * QP_CW * size : x;
+      ops.push({ t: 'text', x: tx, y, size, bold, text: str });
+    },
+    para(str, { size = 9, bold = false } = {}) { for (const line of wrapText(str, qpCols(size))) api.text(line, { size, bold }); },
+    rule(w = 0.6) { need(8); y -= 4; ops.push({ t: 'line', x1: QP_M, y1: y, x2: A4.width - QP_M, y2: y, w }); y -= 4; },
+    // A block of lines kept together on one page.
+    block(lines, { size = 9, bold = false, shade = false } = {}) {
+      const h = lines.length * size * 1.3 + 3;
+      need(h);
+      if (shade) ops.push({ t: 'rect', x: QP_M - 3, y: y - h + 1, w: QP_W + 6, h, gray: 0.92 });
+      for (const l of lines) { y -= size * 1.3; ops.push({ t: 'text', x: QP_M, y, size, bold, text: l }); }
+      y -= 3;
+    }
+  };
+  const finish = () => {
+    pages.forEach((p, i) => {
+      p.push({ t: 'line', x1: QP_M, y1: QP_M + 12, x2: A4.width - QP_M, y2: QP_M + 12, w: 0.4 });
+      p.push({ t: 'text', x: QP_M, y: QP_M, size: 7, bold: false, text: `${footer} | page ${i + 1} of ${pages.length}` });
+    });
+    return pages;
+  };
+  return { api, finish, newPage };
+}
+
+// Logo size on the page: fits a 170 x 64 pt box, keeping its shape.
+function logoBox(image) {
+  const s = Math.min(QP_LOGO_BOX.w / image.width, QP_LOGO_BOX.h / image.height);
+  return { w: image.width * s, h: image.height * s };
+}
+
+// job: a locked job; settings: the app settings (letterhead, numbering, terms); number: the quote
+// number as printed (e.g. "Q-0007"); logo: { width, height, data, filter } pixels or null.
+function buildQuotePdf({ job: input, settings: rawSettings, number, logo = null, created = new Date() }) {
+  const job = validateJob(input);
+  if (!job.snapshot) qpFail('Lock a complete quote before making the PDF.');
+  const settings = validateSettings(rawSettings);
+  if (typeof number !== 'string' || !number.trim() || number.length > 24) qpFail('The quote needs a number.');
+  const q = job.snapshot.estimate;
+  // The total comes from the locked lines only, as on the customer quote page; never from costs.
+  const total = q.items.reduce((sum, item) => sum + parseMoney(item.unitPrice) * Number(item.quantity), 0);
+  const b = settings.branding, qs = settings.quote;
+  const { date, validUntil } = quoteDates(job, qs.validDays);
+  const footer = [`Quote ${number}`, q.business.trim()].filter(Boolean).join(' | ');
+  const { api, finish } = qpLayout(footer);
+  const images = [];
+
+  // Letterhead: the logo on the left, the business details right-aligned.
+  const details = b.details.split('\n').flatMap(l => wrapText(l, 44)).filter((l, i, all) => l.trim() || (i > 0 && i < all.length - 1));
+  if (logo || details.length) {
+    const top = api.y;
+    let logoH = 0;
+    if (logo) {
+      const box = logoBox(logo);
+      logoH = box.h;
+      images.push({ page: 0, x: QP_M, y: top - box.h, w: box.w, h: box.h, image: logo });
+    }
+    for (const l of details) api.text(l, { size: 9, right: true });
+    api.y = Math.min(api.y, top - logoH) - 6;
+    api.rule(0.8);
+    api.gap(6);
+  }
+  api.text(`Customer quote · ${q.currency}`, { size: 8 });
+  api.gap(2);
+  for (const l of wrapText(q.title || 'Job quote', qpCols(16))) api.text(l, { size: 16, bold: true });
+  if (q.business.trim()) { api.gap(2); api.para(q.business, { size: 10, bold: true }); }
+  api.gap(8);
+  const meta = [['Quote number', number], ['Quote date', date], ...(validUntil ? [['Valid until', validUntil]] : []), ['Reference', q.reference], ['Customer', q.customer || 'Not specified'], ['Quote locked (UTC)', job.snapshot.at]];
+  for (const [k, v] of meta) {
+    const lines = wrapText(v, qpCols(9) - 20);
+    api.block(lines.map((l, i) => `${(i ? '' : k).padEnd(20)}${l}`), { size: 9, bold: false });
+  }
+  api.gap(10);
+  api.block([QP_COLUMNS.map(c => qpPad(c.title, c.w, c.right)).join(' ')], { size: 9, bold: true, shade: true });
+  for (const item of q.items) {
+    api.block(itemLines(item), { size: 9 });
+    api.ops.push({ t: 'line', x1: QP_M, y1: api.y - 0.5, x2: A4.width - QP_M, y2: api.y - 0.5, w: 0.3 });
+    api.gap(3);
+  }
+  api.gap(6);
+  api.text(`Quote total: ${amount(total)} ${q.currency}`, { size: 11, bold: true, right: true });
+  api.gap(10);
+  if (q.publicNote.trim()) {
+    for (const para of q.publicNote.split('\n')) { if (para.trim()) api.para(para, { size: 9 }); else api.gap(9 * 1.35); }
+    api.gap(10);
+  }
+  if (qs.terms.trim()) {
+    api.text('Terms', { size: 10, bold: true });
+    api.gap(2);
+    for (const para of qs.terms.split('\n')) { if (para.trim()) api.para(para, { size: 8.5 }); else api.gap(8.5 * 1.35); }
+    api.gap(10);
+  }
+  if (validUntil) { api.para(`This quote is valid until ${validUntil} (${qs.validDays} days from the quote date).`, { size: 8.5 }); api.gap(4); }
+  api.rule(0.4);
+  api.para(QP_TAX_LINE, { size: 8 });
+
+  const title = `Quote ${number}${q.title ? ` - ${q.title}` : ''}`;
+  const bytes = writePdf(finish(), { title, author: q.business, subject: 'Customer quote', created });
+  return updatePdf(bytes, { images, info: { title, author: q.business, subject: 'Customer quote', creator: `Quote vs Actual ${VERSION} (Hawkridge apps)`, producer: 'TolSheet PDF writer', created } });
+}
+
+// File name from the number and the reference, safe on every system.
+function quotePdfName(job, number) {
+  const base = ['quote', number, job.snapshot?.estimate.reference].map(s => String(s ?? '').trim()).filter(Boolean).join('-');
+  return `${base.normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'quote'}.pdf`;
 }
 
 // ---- pro.js
@@ -1339,8 +2293,8 @@ function renderBranding() {
   box.hidden = state === 'hidden';
   if (state === 'hidden') { box.innerHTML = ''; return; }
   if (state === 'locked') { box.innerHTML = `<p class="eyebrow">Customer quote</p><h2>Your letterhead</h2>${lockTag('branding')}`; return; }
-  const b = settings.branding;
-  box.innerHTML = `<p class="eyebrow">Customer quote · Pro</p><h2>Your letterhead</h2><label class="field" for="b-details"><span>Business details</span><textarea id="b-details" rows="4" maxlength="600" placeholder="Name, address, email, VAT or org. number">${esc(b.details)}</textarea></label><label class="field" for="b-logo"><span>Logo (PNG or JPEG)</span><input id="b-logo" type="file" accept="image/png,image/jpeg"></label>${b.logo ? `<img class="logo-preview" src="${b.logo}" alt="Current logo"><button type="button" id="remove-logo" class="quiet">Remove logo</button>` : ''}`;
+  const b = settings.branding, qs = settings.quote;
+  box.innerHTML = `<p class="eyebrow">Customer quote · Pro</p><h2>Your letterhead</h2><label class="field" for="b-details"><span>Business details</span><textarea id="b-details" rows="4" maxlength="600" placeholder="Name, address, email, VAT or org. number">${esc(b.details)}</textarea></label><label class="field" for="b-logo"><span>Logo (PNG or JPEG)</span><input id="b-logo" type="file" accept="image/png,image/jpeg"></label>${b.logo ? `<img class="logo-preview" src="${b.logo}" alt="Current logo"><button type="button" id="remove-logo" class="quiet">Remove logo</button>` : ''}<h2 class="pdf-settings-title">PDF quote</h2><div class="pdf-number-grid"><label class="field" for="q-prefix"><span>Number prefix</span><input id="q-prefix" maxlength="12" value="${esc(qs.prefix)}" autocomplete="off"></label><label class="field" for="q-next"><span>Next number</span><input id="q-next" inputmode="numeric" maxlength="6" value="${qs.next}" autocomplete="off"></label></div><label class="field" for="q-valid"><span>Valid for (days, blank for no date)</span><input id="q-valid" inputmode="numeric" maxlength="3" value="${esc(qs.validDays)}" autocomplete="off"></label><label class="field" for="q-terms"><span>Terms</span><textarea id="q-terms" rows="4" maxlength="2000" placeholder="Payment terms, delivery, what the price includes">${esc(qs.terms)}</textarea></label><p class="micro">Each job keeps its number. Numbers are kept with the device copy and in backups; without either, set the next number yourself.</p>`;
 }
 // ---- Pro panel ---------------------------------------------------------------
 function renderPro() {
@@ -1414,7 +2368,7 @@ function refreshFigures() {
   const r = calculate(job), currency = job.estimate.currency;
   const metric = (id, label, value, note = '', css = '') => `<div class="metric ${css}"><p class="metric-label">${label}</p><div id="${id}" class="metric-value${value === null ? ' unknown' : ''}" data-cents="${value === null ? '' : value}">${money(value)}${value === null ? '' : `<small>${currency}</small>`}</div>${note ? `<p class="metric-note">${note}</p>` : ''}</div>`;
   // Summary is outside the editable form; focused inputs are never replaced.
-  ui('summary').innerHTML = `<section class="summary-card"><div class="summary-top"><h2>Job figures</h2><span class="mono">${currency}</span></div>${metric('metric-revenue', 'Quoted revenue', r.quotedRevenue)}${metric('metric-plan', 'Planned contribution', r.plannedContribution, 'Revenue − planned costs, including reserve', 'key')}${metric('metric-actual', 'Actual contribution', r.actualContribution, 'Revenue − actual entered costs', 'key')}${metric('metric-variance', 'Contribution change', r.contributionVariance, 'Actual − planned. Negative means less kept.')}${metric('metric-plan-cost', 'Planned costs', r.plannedCost, '', 'compact')}${metric('metric-actual-cost', 'Actual costs', r.actualCost, '', 'compact')}${metric('metric-cost-variance', 'Cost change', r.costVariance, '', 'compact')}<div class="metric compact"><p class="metric-label">Actual contribution margin</p><div id="metric-margin" class="metric-value">${r.actualMarginBps === null ? (r.actualRevenue === 0 ? 'Not applicable (zero revenue)' : 'Not entered') : amount(r.actualMarginBps) + '%'}</div></div><p class="summary-caption">${invalid ? '<strong>Invalid edits not included. Fix or discard them.</strong><br>' : ''}Contribution is not business net profit. Only entered costs are included. Taxes are not calculated. Jobs are never summed across currencies.</p></section><section class="report-tools"><h3>Documents / this job</h3><div class="report-group"><p>Customer quote</p><small>Original price and public note only. No costs or internal notes.</small><div class="button-row"><button id="download-quote" ${!job.snapshot ? 'disabled' : ''}>Download HTML</button><button id="preview-quote" ${!job.snapshot ? 'disabled' : ''}>Preview / print</button></div></div><div class="report-group"><p>Internal comparison</p><small>Plan, actuals, variances and private notes.</small><div class="button-row"><button id="download-internal" ${!job.snapshot ? 'disabled' : ''}>Download HTML</button><button id="preview-internal" ${!job.snapshot ? 'disabled' : ''}>Preview / print</button></div></div><p class="report-warning">${job.snapshot ? 'Check the document before sharing. Neither document is a tax invoice.' : 'Lock a complete quote to create documents.'}</p></section>`;
+  ui('summary').innerHTML = `<section class="summary-card"><div class="summary-top"><h2>Job figures</h2><span class="mono">${currency}</span></div>${metric('metric-revenue', 'Quoted revenue', r.quotedRevenue)}${metric('metric-plan', 'Planned contribution', r.plannedContribution, 'Revenue − planned costs, including reserve', 'key')}${metric('metric-actual', 'Actual contribution', r.actualContribution, 'Revenue − actual entered costs', 'key')}${metric('metric-variance', 'Contribution change', r.contributionVariance, 'Actual − planned. Negative means less kept.')}${metric('metric-plan-cost', 'Planned costs', r.plannedCost, '', 'compact')}${metric('metric-actual-cost', 'Actual costs', r.actualCost, '', 'compact')}${metric('metric-cost-variance', 'Cost change', r.costVariance, '', 'compact')}<div class="metric compact"><p class="metric-label">Actual contribution margin</p><div id="metric-margin" class="metric-value">${r.actualMarginBps === null ? (r.actualRevenue === 0 ? 'Not applicable (zero revenue)' : 'Not entered') : amount(r.actualMarginBps) + '%'}</div></div><p class="summary-caption">${invalid ? '<strong>Invalid edits not included. Fix or discard them.</strong><br>' : ''}Contribution is not business net profit. Only entered costs are included. Taxes are not calculated. Jobs are never summed across currencies.</p></section><section class="report-tools"><h3>Documents / this job</h3><div class="report-group"><p>Customer quote</p><small>Original price and public note only. No costs or internal notes.</small><div class="button-row"><button id="download-quote" ${!job.snapshot ? 'disabled' : ''}>Download HTML</button><button id="preview-quote" ${!job.snapshot ? 'disabled' : ''}>Preview / print</button></div></div>${pdfGroup(job)}<div class="report-group"><p>Internal comparison</p><small>Plan, actuals, variances and private notes.</small><div class="button-row"><button id="download-internal" ${!job.snapshot ? 'disabled' : ''}>Download HTML</button><button id="preview-internal" ${!job.snapshot ? 'disabled' : ''}>Preview / print</button></div></div><p class="report-warning">${job.snapshot ? 'Check the document before sharing. Neither document is a tax invoice.' : 'Lock a complete quote to create documents.'}</p></section>`;
   for (const c of planCosts) if (ui(`variance-${c.key}`)) ui(`variance-${c.key}`).textContent = money(r.categoryVariances[c.key]);
   if (ui('missing-actuals')) ui('missing-actuals').textContent = r.missingActuals.length ? `${r.missingActuals.length} actual amounts still unknown.` : 'Every actual amount is entered.';
   if (ui('close-job')) ui('close-job').disabled = invalid || r.missingActuals.length > 0;
@@ -1475,6 +2429,47 @@ function addExample() {
   acceptWorkspace([...jobs, job], job.id);
   notice('Synthetic example loaded. This is demonstration data, not a real order.');
 }
+// ---- PDF quote (Pro) -----------------------------------------------------------
+function pdfGroup(job) {
+  const state = feature();
+  if (state === 'hidden') return '';
+  if (state === 'locked') return `<div class="report-group"><p>PDF quote</p><small>A numbered A4 PDF with your letterhead and terms.</small><div class="button-row">${lockTag('pdfQuote')}</div></div>`;
+  const has = quoteNumberOf(settings, job.id);
+  const numberNote = has ? `This job is quote ${esc(has.label)}.` : `Next number: ${esc(formatQuoteNumber(settings.quote.prefix, settings.quote.next))}.`;
+  return `<div class="report-group"><p>PDF quote · Pro</p><small id="pdf-number-note">Numbered A4 PDF with your letterhead and terms. ${numberNote}</small><div class="button-row"><button id="download-pdf" ${!job.snapshot ? 'disabled' : ''}>Download PDF</button></div></div>`;
+}
+// The logo as RGB pixels for the PDF: drawn on white (PNG transparency), at most 510 x 192 px
+// (three pixels per point of the 170 x 64 pt logo box), then deflated.
+async function logoPixels(dataUrl) {
+  if (!dataUrl) return null;
+  const img = new Image();
+  img.src = dataUrl;
+  await img.decode();
+  const scale = Math.min(1, 510 / img.naturalWidth, 192 / img.naturalHeight);
+  const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  const rgba = ctx.getImageData(0, 0, w, h).data, rgb = new Uint8Array(w * h * 3);
+  for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) { rgb[j] = rgba[i]; rgb[j + 1] = rgba[i + 1]; rgb[j + 2] = rgba[i + 2]; }
+  return { width: w, height: h, data: await deflateBytes(rgb), filter: 'FlateDecode' };
+}
+async function downloadPdf() {
+  if (feature() !== 'on') return openPro('pdfQuote');
+  if (!guardExport()) return;
+  const job = current();
+  if (!job?.snapshot) throw new Error('Lock a complete quote before making the PDF.');
+  const issued = issueQuoteNumber(settings, job.id);
+  const logo = await logoPixels(settings.branding.logo);
+  const bytes = buildQuotePdf({ job, settings: issued.settings, number: issued.label, logo });
+  if (issued.fresh) acceptSettings(issued.settings);
+  downloadText(bytes, quotePdfName(job, issued.label), 'application/pdf');
+  const bad = unprintableChars(...quoteTexts(job, issued.settings));
+  notice(`PDF quote ${issued.label} download started.${bad.length ? ` The PDF font cannot show ${bad.join(' ')}; these print as ? in the PDF. The HTML quote shows them.` : ''}`, bad.length > 0);
+}
 function documentAction(kind, preview) {
   if (!guardExport()) return;
   let html = renderReport(current(), kind);
@@ -1526,6 +2521,7 @@ const actions = {
   'pro-activate': async () => { const result = await entitlement.activate(ui('pro-key').value); showPassMessage(ui('pro-key-message'), result); if (result.valid) { ui('pro-key').value = ''; renderPro(); renderBranding(); renderAll(); notice(entitlement.texts.activated); } },
   'import-backup': () => { if (guardExport()) ui('import-file').click(); },
   'download-quote': () => documentAction('quote', false),
+  'download-pdf': downloadPdf,
   'download-internal': () => documentAction('internal', false),
   'preview-quote': () => documentAction('quote', true),
   'preview-internal': () => documentAction('internal', true),
@@ -1577,6 +2573,13 @@ ui('branding-panel')?.addEventListener('change', event => attempt(async () => {
   if (feature() !== 'on') return;
   const input = event.target;
   if (input.id === 'b-details') acceptSettings({ ...structuredClone(settings), branding: { ...settings.branding, details: input.value } });
+  const quoteField = { 'q-prefix': 'prefix', 'q-valid': 'validDays', 'q-terms': 'terms', 'q-next': 'next' }[input.id];
+  if (quoteField) {
+    let value = quoteField === 'terms' ? input.value : input.value.trim();
+    if (quoteField === 'next') { if (!/^\d{1,6}$/.test(value)) { renderBranding(); throw new Error('Next quote number: a whole number from 1 to 999998.'); } value = Number(value); }
+    try { acceptSettings({ ...structuredClone(settings), quote: { ...structuredClone(settings.quote), [quoteField]: value } }); }
+    catch (error) { renderBranding(); throw error; }
+  }
   if (input.id === 'b-logo' && input.files[0]) {
     const file = input.files[0];
     if (!['image/png', 'image/jpeg'].includes(file.type)) throw new Error('Choose a PNG or JPEG logo.');

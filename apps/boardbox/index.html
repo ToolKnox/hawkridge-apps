@@ -142,6 +142,11 @@ dialog h2{margin:0 0 6px;font-size:18px}
         <button id="dl-fit" type="button" disabled>Fit test STL</button>
         <span id="slot-3mf"></span>
       </div>
+      <div class="button-row">
+        <button id="dl-step-base" type="button" disabled>Base STEP</button>
+        <button id="dl-step-lid" type="button" disabled>Lid STEP</button>
+      </div>
+      <p class="micro">STEP is for CAD (Fusion, FreeCAD, Onshape, SolidWorks): exact flat faces and true round holes, not triangles, in the same layout as the STL. An engraved lid label is left out of the STEP; the lid STL has it.</p>
       <p class="micro">Print the fit test first: a thin slice of the base with the standoffs and the bottom of each port opening. Board clones and other revisions vary. Files are made in your browser and are laid out for printing (lid upside down). Screws: the board's own size into the standoffs, M3 thread-forming for the lid.</p>
     </section>
   </main>
@@ -317,7 +322,7 @@ const PRO_FEATURES = Object.freeze([
   { key: 'label', title: 'Label on the lid', text: 'Engraved text on the lid, sized to fit.' },
   { key: 'ears', title: 'Wall-mount ears', text: 'Two screw tabs on the base for mounting on a wall or panel.' }
 ]);
-const FREE_EXPORTS = Object.freeze(['base', 'lid', 'fit']);
+const FREE_EXPORTS = Object.freeze(['base', 'lid', 'fit', 'step-base', 'step-lid']);
 const FREE_DATA = Object.freeze(['projects']);
 
 function canUse(featureKey, pro) {
@@ -617,7 +622,7 @@ async function rebuild() {
   showNotes(result.notes);
   const hr = ui('p-headroom');
   if (hr && document.activeElement !== hr) { hr.value = result.params.headroom; hr.min = minHeadroom(board, result.params.portMargin); }
-  for (const id of ['dl-base', 'dl-lid', 'dl-fit', 'dl-3mf']) if (ui(id)) ui(id).disabled = false;
+  for (const id of ['dl-base', 'dl-lid', 'dl-fit', 'dl-3mf', 'dl-step-base', 'dl-step-lid']) if (ui(id)) ui(id).disabled = false;
   updateView();
   document.documentElement.dataset.build = String(buildCount);
   document.documentElement.dataset.ready = 'true';
@@ -640,6 +645,18 @@ async function download(kind) {
     const slug = (board.id || 'custom').replace(/[^a-z0-9-]/gi, '-').toLowerCase();
     const name = kind === '3mf' ? `boardbox-${slug}.3mf` : `boardbox-${slug}-${kind === 'fit' ? 'fit-test' : kind}.stl`;
     saveBytes(result.bytes, name, kind === '3mf' ? 'model/3mf' : 'model/stl');
+  } finally { if (button) button.disabled = false; }
+}
+async function downloadStep(part) {
+  const board = currentBoard();
+  const button = ui(`dl-step-${part}`);
+  if (button) button.disabled = true;
+  try {
+    const result = await ask({ type: 'step', board, params: effectiveParams({ ...params }, isPro()), part });
+    if (!result.ok) { showNotes([result.error], true); return; }
+    const slug = (board.id || 'custom').replace(/[^a-z0-9-]/gi, '-').toLowerCase();
+    saveBytes(result.bytes, `boardbox-${slug}-${part}.step`, 'model/step');
+    showNotes([`${part === 'base' ? 'Base' : 'Lid'} STEP: ${result.stats.faces} exact faces (${result.stats.planes} flat, ${result.stats.cylinders} round).${result.labelLeftOut ? ' The engraved label is left out of the STEP; the lid STL has it.' : ''}`]);
   } finally { if (button) button.disabled = false; }
 }
 function saveBytes(bytes, name, type) {
@@ -707,6 +724,7 @@ function syncInputs() {
 }
 const actions = {
   'dl-base': () => download('base'), 'dl-lid': () => download('lid'), 'dl-fit': () => download('fit'), 'dl-3mf': () => download('3mf'),
+  'dl-step-base': () => downloadStep('base'), 'dl-step-lid': () => downloadStep('lid'),
   'reset-view': () => viewer.reset(),
   'open-pro': () => openPro(),
   'close-pro': () => ui('pro-dialog').close(),

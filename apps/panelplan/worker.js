@@ -419,6 +419,521 @@ function findFreeSpot(panelInput, items, parts, partId, rot = 0) {
 }
 
 
+// ---- step.mjs
+// STEP AP214 (ISO 10303-214, AUTOMOTIVE_DESIGN) writer for straight extrusions of closed 2D loops, written by our
+// own code for Hawkridge apps (ToothRun first; BoardBox / PanelPlan later). Exact faces only:
+//   line segment  -> PLANE side face
+//   arc           -> CYLINDRICAL_SURFACE side face (CIRCLE edges)
+//   curve         -> SURFACE_OF_LINEAR_EXTRUSION of a cubic B_SPLINE_CURVE_WITH_KNOTS interpolated through the
+//                    curve's points (global interpolation, chord-length parameters, averaged knots)
+// plus a bottom (z = 0) and a top (z = height) PLANE face bounded by the same loops. One MANIFOLD_SOLID_BREP.
+// Loops: outer counter-clockwise, holes clockwise, as { t: 'line', a, b } | { t: 'arc', c, r, a0, a1 } |
+// { t: 'curve', pts }. Units mm.
+
+// ---- B-spline interpolation (Piegl & Tiller, The NURBS Book, A9.1 with eq. 9.5 and 9.8) -------------------------
+function stepBasis(span, u, p, U) {
+  const N = [1], left = [], right = [];
+  for (let j = 1; j <= p; j++) {
+    left[j] = u - U[span + 1 - j]; right[j] = U[span + j] - u;
+    let saved = 0;
+    for (let r = 0; r < j; r++) { const tmp = N[r] / (right[r + 1] + left[j - r]); N[r] = saved + right[r + 1] * tmp; saved = left[j - r] * tmp; }
+    N[j] = saved;
+  }
+  return N;
+}
+function stepSpan(n, p, u, U) {
+  if (u >= U[n + 1]) return n;
+  let lo = p, hi = n + 1, mid = (lo + hi) >> 1;
+  while (u < U[mid] || u >= U[mid + 1]) { if (u < U[mid]) hi = mid; else lo = mid; mid = (lo + hi) >> 1; }
+  return mid;
+}
+function interpolateBSpline(pts, degree = 3) {
+  const n = pts.length - 1, p = Math.min(degree, n);
+  const d = []; let total = 0;
+  for (let i = 1; i <= n; i++) { d.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); total += d.at(-1); }
+  const ub = [0]; for (let i = 1; i < n; i++) ub.push(ub[i - 1] + d[i - 1] / total); ub.push(1);
+  const U = [...Array(p + 1).fill(0)];
+  for (let j = 1; j <= n - p; j++) { let s = 0; for (let i = j; i <= j + p - 1; i++) s += ub[i]; U.push(s / p); }
+  U.push(...Array(p + 1).fill(1));
+  // Solve A P = Q (dense Gaussian elimination with partial pivoting; n is at most a few dozen).
+  const A = Array.from({ length: n + 1 }, () => new Float64Array(n + 1));
+  for (let i = 0; i <= n; i++) { const span = stepSpan(n, p, ub[i], U); const N = stepBasis(span, ub[i], p, U); for (let k = 0; k <= p; k++) A[i][span - p + k] = N[k]; }
+  const X = pts.map(q => q[0]), Y = pts.map(q => q[1]);
+  for (let c = 0; c <= n; c++) {
+    let piv = c; for (let r = c + 1; r <= n; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+    [A[c], A[piv]] = [A[piv], A[c]]; [X[c], X[piv]] = [X[piv], X[c]]; [Y[c], Y[piv]] = [Y[piv], Y[c]];
+    for (let r = c + 1; r <= n; r++) { const f = A[r][c] / A[c][c]; if (!f) continue; for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k]; X[r] -= f * X[c]; Y[r] -= f * Y[c]; }
+  }
+  const P = Array(n + 1);
+  for (let r = n; r >= 0; r--) { let x = X[r], y = Y[r]; for (let k = r + 1; k <= n; k++) { x -= A[r][k] * P[k][0]; y -= A[r][k] * P[k][1]; } P[r] = [x / A[r][r], y / A[r][r]]; }
+  P[0] = pts[0].slice(); P[n] = pts[n].slice();
+  return { degree: p, control: P, knots: U };
+}
+function evalBSpline({ degree: p, control: P, knots: U }, u) {
+  const n = P.length - 1, span = stepSpan(n, p, u, U), N = stepBasis(span, u, p, U);
+  let x = 0, y = 0; for (let k = 0; k <= p; k++) { x += N[k] * P[span - p + k][0]; y += N[k] * P[span - p + k][1]; }
+  return [x, y];
+}
+
+// ---- writer --------------------------------------------------------------------------------------------------
+const stepNum = v => { if (!Number.isFinite(v)) throw new Error('STEP: a number is not finite.'); let s = (Math.abs(v) < 1e-12 ? 0 : v).toPrecision(15); if (!/[.eE]/.test(s)) s += '.'; s = s.replace(/(\.\d*?)0+($|e)/, '$1$2').replace(/\.e/, '.0e'); return s.replace('e', 'E'); };
+const stepStr = s => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "''").replace(/[^\x20-\x7e]/g, '?')}'`;
+function stepExtrusion(loops, height, { name = 'part', app = 'Hawkridge apps', date = new Date() } = {}) {
+  const ents = [];
+  const add = text => { ents.push(text); return `#${ents.length}`; };
+  const pts = new Map();
+  const cp = (x, y, z) => add(`CARTESIAN_POINT('',(${stepNum(x)},${stepNum(y)},${stepNum(z)}))`);
+  const dir = (x, y, z) => add(`DIRECTION('',(${stepNum(x)},${stepNum(y)},${stepNum(z)}))`);
+  const dz = dir(0, 0, 1), dx = dir(1, 0, 0);
+  const axis = (o, ax = dz, ref = dx) => add(`AXIS2_PLACEMENT_3D('',${o},${ax},${ref})`);
+  const vertexAt = (x, y, z) => { const k = `${x.toFixed(9)},${y.toFixed(9)},${z}`; if (!pts.has(k)) pts.set(k, add(`VERTEX_POINT('',${cp(x, y, z)})`)); return pts.get(k); };
+  const segEndPts = s => s.t === 'line' ? [s.a, s.b] : s.t === 'arc' ? [[s.c[0] + s.r * Math.cos(s.a0), s.c[1] + s.r * Math.sin(s.a0)], [s.c[0] + s.r * Math.cos(s.a1), s.c[1] + s.r * Math.sin(s.a1)]] : [s.pts[0], s.pts.at(-1)];
+  // Snap each segment's start to the previous segment's end so shared vertices are one entity.
+  const clean = loops.map(loop => {
+    const segs = loop.filter(s => { const [p0, p1] = segEndPts(s); return Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 1e-9 || (s.t === 'arc' && Math.abs(s.a1 - s.a0) > 1e-9); });
+    return segs.map((s, i) => ({ s, p0: segEndPts(segs[(i - 1 + segs.length) % segs.length])[1], p1: segEndPts(s)[1] }));
+  });
+  const curve2d = (s, z) => {
+    if (s.t === 'line') { const len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]); return add(`LINE('',${cp(s.a[0], s.a[1], z)},${add(`VECTOR('',${dir((s.b[0] - s.a[0]) / len, (s.b[1] - s.a[1]) / len, 0)},${stepNum(len)})`)})`); }
+    if (s.t === 'arc') return add(`CIRCLE('',${axis(cp(s.c[0], s.c[1], z))},${stepNum(s.r)})`);
+    const bs = s.bs;
+    const n = bs.control.length - 1, p = bs.degree;
+    const ks = [], ms = []; for (const k of bs.knots) { if (ks.length && Math.abs(ks.at(-1) - k) < 1e-15) ms[ms.length - 1]++; else { ks.push(k); ms.push(1); } }
+    return add(`B_SPLINE_CURVE_WITH_KNOTS('',${p},(${bs.control.map(q => cp(q[0], q[1], z)).join(',')}),.UNSPECIFIED.,.F.,.F.,(${ms.join(',')}),(${ks.map(stepNum).join(',')}),.UNSPECIFIED.)`);
+  };
+  const faces = [];
+  const sameSense = s => s.t !== 'arc' || s.a1 > s.a0;
+  const bottomEdges = [], topEdges = [];
+  for (const loop of clean) {
+    const vb = loop.map(e => vertexAt(e.p0[0], e.p0[1], 0)), vt = loop.map(e => vertexAt(e.p0[0], e.p0[1], height));
+    const verticals = loop.map((e, i) => add(`EDGE_CURVE('',${vb[i]},${vt[i]},${add(`LINE('',${cp(e.p0[0], e.p0[1], 0)},${add(`VECTOR('',${dz},${stepNum(height)})`)})`)},.T.)`));
+    const be = [], te = [];
+    loop.forEach((e, i) => {
+      const j = (i + 1) % loop.length;
+      if (e.s.t === 'curve') e.s.bs = interpolateBSpline(e.s.pts);
+      be.push(add(`EDGE_CURVE('',${vb[i]},${vb[j]},${curve2d(e.s, 0)},${sameSense(e.s) ? '.T.' : '.F.'})`));
+      te.push(add(`EDGE_CURVE('',${vt[i]},${vt[j]},${curve2d(e.s, height)},${sameSense(e.s) ? '.T.' : '.F.'})`));
+    });
+    bottomEdges.push(be); topEdges.push(te);
+    loop.forEach((e, i) => {
+      const j = (i + 1) % loop.length, s = e.s;
+      const oe = (edge, sense) => add(`ORIENTED_EDGE('',*,*,${edge},${sense ? '.T.' : '.F.'})`);
+      const bound = add(`FACE_OUTER_BOUND('',${add(`EDGE_LOOP('',(${[oe(be[i], true), oe(verticals[j], true), oe(te[i], false), oe(verticals[i], false)].join(',')}))`)},.T.)`);
+      let surf, sense = '.T.';
+      if (s.t === 'line') {
+        const tx = s.b[0] - s.a[0], ty = s.b[1] - s.a[1], len = Math.hypot(tx, ty);
+        surf = add(`PLANE('',${axis(cp(s.a[0], s.a[1], 0), dir(ty / len, -tx / len, 0), dir(tx / len, ty / len, 0))})`);
+      } else if (s.t === 'arc') { surf = add(`CYLINDRICAL_SURFACE('',${axis(cp(s.c[0], s.c[1], 0))},${stepNum(s.r)})`); sense = sameSense(s) ? '.T.' : '.F.'; }
+      else surf = add(`SURFACE_OF_LINEAR_EXTRUSION('',${curve2d(s, 0)},${add(`VECTOR('',${dz},${stepNum(height)})`)})`);
+      faces.push(add(`ADVANCED_FACE('',(${bound}),${surf},${sense})`));
+    });
+  }
+  const capFace = (edgesPerLoop, z, up) => {
+    const bounds = edgesPerLoop.map((edges, li) => {
+      const list = up ? edges.map(e => add(`ORIENTED_EDGE('',*,*,${e},.T.)`)) : edges.slice().reverse().map(e => add(`ORIENTED_EDGE('',*,*,${e},.F.)`));
+      return add(`${li === 0 ? 'FACE_OUTER_BOUND' : 'FACE_BOUND'}('',${add(`EDGE_LOOP('',(${list.join(',')}))`)},.T.)`);
+    });
+    const plane = add(`PLANE('',${axis(cp(0, 0, z), up ? dz : dir(0, 0, -1), dx)})`);
+    return add(`ADVANCED_FACE('',(${bounds.join(',')}),${plane},.T.)`);
+  };
+  faces.push(capFace(bottomEdges, 0, false), capFace(topEdges, height, true));
+  const shell = add(`CLOSED_SHELL('',(${faces.join(',')}))`);
+  const brep = add(`MANIFOLD_SOLID_BREP(${stepStr(name)},${shell})`);
+  // Context, units, product.
+  const lenU = add('(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.))');
+  const angU = add('(NAMED_UNIT(*)PLANE_ANGLE_UNIT()SI_UNIT($,.RADIAN.))');
+  const solU = add('(NAMED_UNIT(*)SI_UNIT($,.STERADIAN.)SOLID_ANGLE_UNIT())');
+  const unc = add(`UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-06),${lenU},'distance_accuracy_value','confusion accuracy')`);
+  const ctx = add(`(GEOMETRIC_REPRESENTATION_CONTEXT(3)GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((${unc}))GLOBAL_UNIT_ASSIGNED_CONTEXT((${lenU},${angU},${solU}))REPRESENTATION_CONTEXT('Context #1','3D Context with UNIT and UNCERTAINTY'))`);
+  const origin = axis(cp(0, 0, 0));
+  const rep = add(`ADVANCED_BREP_SHAPE_REPRESENTATION(${stepStr(name)},(${origin},${brep}),${ctx})`);
+  const appCtx = add("APPLICATION_CONTEXT('automotive design')");
+  add(`APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,${appCtx})`);
+  const prodCtx = add(`PRODUCT_CONTEXT('',${appCtx},'mechanical')`);
+  const product = add(`PRODUCT(${stepStr(name)},${stepStr(name)},'',(${prodCtx}))`);
+  const form = add(`PRODUCT_DEFINITION_FORMATION('','',${product})`);
+  const defCtx = add(`PRODUCT_DEFINITION_CONTEXT('part definition',${appCtx},'design')`);
+  const def = add(`PRODUCT_DEFINITION('design','',${form},${defCtx})`);
+  const shape = add(`PRODUCT_DEFINITION_SHAPE('','',${def})`);
+  add(`SHAPE_DEFINITION_REPRESENTATION(${shape},${rep})`);
+  add(`PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,(${product}))`);
+  const stamp = date.toISOString().slice(0, 19);
+  const head = `ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('${String(app).replace(/'/g, '')} extruded part'),'2;1');\nFILE_NAME(${stepStr(`${name}.step`)},'${stamp}',(''),(''),${stepStr(app)},${stepStr(app)},'');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));\nENDSEC;\nDATA;\n`;
+  return `${head}${ents.map((e, i) => `#${i + 1}=${e};`).join('\n')}\nENDSEC;\nEND-ISO-10303-21;\n`;
+}
+
+// ---- brep.mjs
+// Exact STEP AP214 (ISO 10303-214) of a solid built with manifold-3d from boxes, cylinders and straight extrusions,
+// written by our own code for Hawkridge apps (BoardBox and PanelPlan, batch 7 U2). It shares the number and string
+// format of the extrusion writer (apps/shared/step.mjs) and the same header and product structure.
+//
+// How it works. Every primitive that goes into the solid is passed through `brepTracker().track(manifold, circles)`,
+// which marks it as an original (manifold-3d keeps the original's ID on every output triangle) and records the
+// exact circles its curved sides were faceted from. After the booleans, `brepStep()` reads the mesh with those IDs,
+// gives every triangle its exact surface (an axis-aligned plane, or an axis-parallel cylinder recognised from the
+// recorded circle by the facet's exact distance r*cos(pi/n) from the centre), joins neighbouring triangles on the same
+// surface into faces, and takes the topology (loops, edges, vertices) from the mesh. Geometry is then recomputed
+// exactly: each vertex is solved from the surfaces that meet there, each edge is the exact intersection of its two
+// surfaces (LINE or CIRCLE), each face is a PLANE or CYLINDRICAL_SURFACE. Cylinders are split into quarter faces at
+// 0, 90, 180 and 270 degrees, so no face needs a seam edge. Nothing faceted reaches the file: when a face, edge or
+// vertex is not one of these exact cases, brepStep throws and the caller says STEP is not available for that part.
+
+const BREP_CROSS = [[1, 2], [2, 0], [0, 1]]; // coordinates across axis k, with e_i x e_j = e_k
+
+function brepTracker() {
+  const kinds = new Map();
+  return {
+    kinds,
+    // `manifold` is a primitive already in its final position. `circles` lists the exact circles its curved sides
+    // were faceted from: { k: axis 0|1|2, c: [ci, cj] centre across the axis, r, n: segments of the full circle }.
+    // Returns the tracked copy; the caller still owns (and deletes) both objects.
+    track(manifold, circles = []) {
+      const o = manifold.asOriginal();
+      kinds.set(o.originalID(), circles.map(q => ({ ...q, cosHalf: Math.cos(Math.PI / q.n) })));
+      return o;
+    }
+  };
+}
+
+// Canonical numbers: values that differ by less than 2e-6 mm are the same plane offset, centre or radius.
+function brepCanon() {
+  const m = new Map();
+  return v => {
+    const b = Math.round(v * 1e5);
+    for (const k of [b, b - 1, b + 1]) { const u = m.get(k); if (u !== undefined && Math.abs(u - v) < 2e-6) return u; }
+    m.set(b, v); return v;
+  };
+}
+
+class BrepUnsupported extends Error {}
+
+// Build the exact B-rep of `manifold` (all primitives tracked by `tracker`) and write it as STEP.
+// place: { R: 3x3 matrix with entries -1|0|1 (a rotation), t: [x, y, z] } applied to the written geometry.
+function brepStep(manifold, tracker, { name = 'part', app = 'Hawkridge apps', date = new Date(), place = null } = {}) {
+  const model = brepModel(manifold, tracker);
+  return { text: brepWrite(model, { name, app, date, place }), stats: model.stats };
+}
+
+function brepModel(manifold, tracker) {
+  const mesh = manifold.getMesh64();
+  const nv = mesh.numVert, nt = mesh.numTri;
+  const P = i => [mesh.vertProperties[i * mesh.numProp], mesh.vertProperties[i * mesh.numProp + 1], mesh.vertProperties[i * mesh.numProp + 2]];
+  const pos = Array.from({ length: nv }, (_, i) => P(i));
+  // Weld vertices the mesh splits along property seams (none are expected with three properties).
+  const root = Int32Array.from({ length: nv }, (_, i) => i);
+  for (let i = 0; i < mesh.mergeFromVert.length; i++) root[mesh.mergeFromVert[i]] = mesh.mergeToVert[i];
+  const tv = Uint32Array.from(mesh.triVerts, v => root[v]);
+  const runOf = new Int32Array(nt);
+  for (let r = 0; r < mesh.runOriginalID.length; r++) for (let t = mesh.runIndex[r] / 3; t < mesh.runIndex[r + 1] / 3; t++) runOf[t] = r;
+
+  // ---- half-edges ----------------------------------------------------------------------------------------------
+  const he = new Map();
+  for (let h = 0; h < 3 * nt; h++) { const a = tv[h], b = tv[3 * Math.floor(h / 3) + (h % 3 + 1) % 3]; he.set(a * nv + b, h); }
+  const from = h => tv[h], to = h => tv[3 * Math.floor(h / 3) + (h % 3 + 1) % 3];
+  const twin = new Int32Array(3 * nt);
+  for (let h = 0; h < 3 * nt; h++) { const t = he.get(to(h) * nv + from(h)); if (t === undefined) throw new BrepUnsupported('The mesh is not closed.'); twin[h] = t; }
+
+  // ---- exact surface of every triangle ---------------------------------------------------------------------------
+  const canon = brepCanon();
+  const surfOf = new Array(nt);
+  for (let t = 0; t < nt; t++) {
+    const [A, B, C] = [0, 1, 2].map(e => pos[tv[3 * t + e]]);
+    const u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const len = Math.hypot(...n);
+    if (len < 1e-12) { surfOf[t] = null; continue; }
+    for (let k = 0; k < 3; k++) n[k] /= len;
+    const circles = tracker.kinds.get(mesh.runOriginalID[runOf[t]]);
+    if (!circles) throw new BrepUnsupported('A part of the solid was not tracked.');
+    const k = [0, 1, 2].reduce((a, b) => (Math.abs(n[b]) > Math.abs(n[a]) ? b : a), 0);
+    if (Math.abs(n[k]) > 1 - 1e-9) {
+      const d = canon((A[k] + B[k] + C[k]) / 3);
+      if ([A, B, C].some(p => Math.abs(p[k] - d) > 1e-6)) throw new BrepUnsupported('A flat face is not flat.');
+      surfOf[t] = { type: 'P', k, s: Math.sign(n[k]), d };
+      continue;
+    }
+    let hit = null;
+    for (const q of circles) {
+      if (Math.abs(n[q.k]) > 1e-6) continue;
+      const [i, j] = BREP_CROSS[q.k];
+      const nn = Math.hypot(n[i], n[j]), ni = n[i] / nn, nj = n[j] / nn;
+      const off = ni * (A[i] - q.c[0]) + nj * (A[j] - q.c[1]);
+      if (Math.abs(Math.abs(off) - q.r * q.cosHalf) > 1e-6 * Math.max(1, q.r)) continue;
+      const gi = (A[i] + B[i] + C[i]) / 3 - q.c[0], gj = (A[j] + B[j] + C[j]) / 3 - q.c[1];
+      if (Math.hypot(gi, gj) > q.r + 1e-6) continue;
+      const ang = (Math.atan2(gj, gi) + 2 * Math.PI) % (2 * Math.PI);
+      hit = { type: 'C', k: q.k, c: [canon(q.c[0]), canon(q.c[1])], r: canon(q.r), convex: off > 0, q: Math.min(3, Math.floor(ang / (Math.PI / 2))) };
+      break;
+    }
+    if (!hit) throw new BrepUnsupported('A face is neither an axis-aligned plane nor a known cylinder.');
+    surfOf[t] = hit;
+  }
+  const keyOf = s => (s.type === 'P' ? `P${s.k}${s.s}:${s.d}` : `C${s.k}:${s.c[0]},${s.c[1]},${s.r}:${s.convex}:${s.q}`);
+  // A zero-area triangle takes the surface of the neighbour across its longest edge.
+  for (let pass = 0; pass < 3 && surfOf.some(s => s === null); pass++) {
+    for (let t = 0; t < nt; t++) {
+      if (surfOf[t]) continue;
+      const e = [0, 1, 2].reduce((a, b) => { const l = h => { const p = pos[from(3 * t + h)], q = pos[to(3 * t + h)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }; return l(b) > l(a) ? b : a; }, 0);
+      const s = surfOf[Math.floor(twin[3 * t + e] / 3)];
+      if (s) surfOf[t] = s;
+    }
+  }
+  if (surfOf.some(s => s === null)) throw new BrepUnsupported('A face has no area.');
+
+  // ---- faces: connected triangles on the same surface ---------------------------------------------------------
+  const parent = Int32Array.from({ length: nt }, (_, i) => i);
+  const find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+  for (let h = 0; h < 3 * nt; h++) {
+    const a = Math.floor(h / 3), b = Math.floor(twin[h] / 3);
+    if (keyOf(surfOf[a]) === keyOf(surfOf[b])) { const ra = find(a), rb = find(b); if (ra !== rb) parent[ra] = rb; }
+  }
+  const faceIndex = new Map(), faceOfTri = new Int32Array(nt), faces = [];
+  for (let t = 0; t < nt; t++) {
+    const r = find(t);
+    if (!faceIndex.has(r)) { faceIndex.set(r, faces.length); faces.push({ surf: surfOf[t], loops: [] }); }
+    faceOfTri[t] = faceIndex.get(r);
+  }
+  const faceOf = h => faceOfTri[Math.floor(h / 3)];
+  const boundary = h => faceOf(h) !== faceOf(twin[h]);
+
+  // ---- topological vertices ---------------------------------------------------------------------------------------
+  const facesAt = Array.from({ length: nv }, () => new Set());
+  const outBoundary = new Int32Array(nv);
+  for (let h = 0; h < 3 * nt; h++) { facesAt[from(h)].add(faceOf(h)); if (boundary(h)) outBoundary[from(h)]++; }
+  const isTopo = v => facesAt[v].size >= 3 || outBoundary[v] > 2;
+
+  // ---- loops of each face --------------------------------------------------------------------------------------
+  const nextBoundary = h => {
+    // Turn around the end vertex inside the face until the next boundary half-edge.
+    let e = 3 * Math.floor(h / 3) + (h % 3 + 1) % 3;
+    for (let guard = 0; !boundary(e); guard++) { if (guard > 10000) throw new BrepUnsupported('A face boundary does not close.'); const tw = twin[e]; e = 3 * Math.floor(tw / 3) + (tw % 3 + 1) % 3; }
+    return e;
+  };
+  const seen = new Uint8Array(3 * nt);
+  for (let h0 = 0; h0 < 3 * nt; h0++) {
+    if (seen[h0] || !boundary(h0)) continue;
+    const loop = [];
+    for (let h = h0; !seen[h]; h = nextBoundary(h)) { seen[h] = 1; loop.push(h); }
+    if (loop[0] !== h0 || nextBoundary(loop.at(-1)) !== h0) throw new BrepUnsupported('A face boundary does not close.');
+    faces[faceOf(h0)].loops.push(loop);
+  }
+
+  // ---- exact vertices ---------------------------------------------------------------------------------------------
+  const vertexPos = new Map();
+  const solveVertex = v => {
+    if (vertexPos.has(v)) return vertexPos.get(v);
+    const m = pos[v], fix = [null, null, null], cyls = new Map();
+    const setFix = (k, d) => { if (fix[k] !== null && Math.abs(fix[k] - d) > 1e-6) throw new BrepUnsupported('Two faces meet at a point that is not on both.'); fix[k] = d; };
+    for (const f of facesAt[v]) {
+      const s = faces[f].surf;
+      if (s.type === 'P') setFix(s.k, s.d);
+      else { const key = `${s.k}:${s.c}:${s.r}`; if (!cyls.has(key)) cyls.set(key, { s, qs: new Set() }); cyls.get(key).qs.add(s.q); }
+    }
+    for (const { s, qs } of cyls.values()) {
+      if (qs.size < 2) continue;
+      // On the seam between two quarters: angle 0 or 180 fixes j, 90 or 270 fixes i.
+      const [i, j] = BREP_CROSS[s.k];
+      const ang = Math.atan2(m[j] - s.c[1], m[i] - s.c[0]), quarter = Math.round(ang / (Math.PI / 2));
+      if (Math.abs(ang - quarter * Math.PI / 2) > 0.2) throw new BrepUnsupported('A cylinder seam is out of place.');
+      if (quarter % 2 === 0) setFix(j, s.c[1]); else setFix(i, s.c[0]);
+    }
+    const list = [...cyls.values()].map(x => x.s);
+    for (let guard = 0; guard < 6 && fix.some(x => x === null); guard++) {
+      let progress = false;
+      for (const s of list) {
+        const [i, j] = BREP_CROSS[s.k];
+        for (const [a, b, ca, cb] of [[i, j, s.c[0], s.c[1]], [j, i, s.c[1], s.c[0]]]) {
+          if (fix[a] !== null && fix[b] === null) {
+            const disc = s.r * s.r - (fix[a] - ca) ** 2;
+            if (disc < -1e-6) throw new BrepUnsupported('A vertex is off a cylinder.');
+            const w = Math.sqrt(Math.max(0, disc));
+            fix[b] = Math.abs(cb + w - m[b]) <= Math.abs(cb - w - m[b]) ? cb + w : cb - w;
+            progress = true;
+          }
+        }
+      }
+      if (progress) continue;
+      // Two parallel cylinders and the plane across them: circle-circle intersection.
+      const free = [0, 1, 2].filter(k => fix[k] === null);
+      if (free.length === 2) {
+        const k = [0, 1, 2].find(x => fix[x] !== null), pair = list.filter(s => s.k === k);
+        if (pair.length >= 2) {
+          const [i, j] = BREP_CROSS[k], [a, b] = pair;
+          const dx = b.c[0] - a.c[0], dy = b.c[1] - a.c[1], d = Math.hypot(dx, dy);
+          if (d > 1e-9) {
+            const l = (a.r * a.r - b.r * b.r + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, a.r * a.r - l * l));
+            const px = a.c[0] + l * dx / d, py = a.c[1] + l * dy / d;
+            const c1 = [px - hh * dy / d, py + hh * dx / d], c2 = [px + hh * dy / d, py - hh * dx / d];
+            const pick = Math.hypot(c1[0] - m[i], c1[1] - m[j]) <= Math.hypot(c2[0] - m[i], c2[1] - m[j]) ? c1 : c2;
+            fix[i] = pick[0]; fix[j] = pick[1];
+            continue;
+          }
+        }
+      }
+      break;
+    }
+    if (fix.some(x => x === null)) throw new BrepUnsupported('A corner cannot be solved exactly.');
+    for (const s of list) {
+      const [i, j] = BREP_CROSS[s.k];
+      if (Math.abs(Math.hypot(fix[i] - s.c[0], fix[j] - s.c[1]) - s.r) > 1e-6) throw new BrepUnsupported('A corner is off a cylinder.');
+    }
+    if (Math.hypot(fix[0] - m[0], fix[1] - m[1], fix[2] - m[2]) > 0.5) throw new BrepUnsupported('A corner moved too far from the mesh.');
+    vertexPos.set(v, fix);
+    return fix;
+  };
+
+  // ---- edges ------------------------------------------------------------------------------------------------------
+  const edges = [], edgeOf = new Map();
+  const distLine = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), w = [p[0] - a[0], p[1] - a[1], p[2] - a[2]]; const x = [w[1] * d[2] - w[2] * d[1], w[2] * d[0] - w[0] * d[2], w[0] * d[1] - w[1] * d[0]]; return Math.hypot(...x) / l; };
+  const makeEdge = (hs, fa, fb) => {
+    const v1 = from(hs[0]), v2 = to(hs.at(-1));
+    const a = solveVertex(v1), b = solveVertex(v2);
+    const A = faces[fa].surf, B = faces[fb].surf;
+    const chain = [pos[v1], ...hs.map(h => pos[to(h)])];
+    let curve;
+    const P = A.type === 'P' ? A : B.type === 'P' ? B : null, C = A.type === 'C' ? A : B.type === 'C' ? B : null;
+    if (A.type === 'P' && B.type === 'P') curve = { type: 'line' };
+    else if (P && C) curve = P.k === C.k ? { type: 'circle', k: C.k, c: C.c, r: C.r, d: P.d } : { type: 'line', along: C.k };
+    else if (A.k === B.k) curve = { type: 'line', along: A.k };
+    else throw new BrepUnsupported('Two crossing cylinders meet: their edge is not a line or a circle.');
+    if (curve.type === 'line') {
+      if (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) < 1e-7) throw new BrepUnsupported('An edge has no length.');
+      if (curve.along !== undefined) for (const k of BREP_CROSS[curve.along]) if (Math.abs(a[k] - b[k]) > 1e-6) throw new BrepUnsupported('An edge along a cylinder is not straight.');
+      for (const p of chain) if (distLine(p, a, b) > 0.1) throw new BrepUnsupported('An edge is not a straight line.');
+    } else {
+      const [i, j] = BREP_CROSS[curve.k];
+      for (const p of chain) if (Math.abs(p[curve.k] - curve.d) > 1e-5 || Math.abs(Math.hypot(p[i] - curve.c[0], p[j] - curve.c[1]) - curve.r) > 0.1) throw new BrepUnsupported('An edge is not on its circle.');
+      let turn = 0;
+      for (let n = 1; n < chain.length; n++) {
+        const p = chain[n - 1], q = chain[n];
+        turn += Math.atan2((p[i] - curve.c[0]) * (q[j] - curve.c[1]) - (p[j] - curve.c[1]) * (q[i] - curve.c[0]), (p[i] - curve.c[0]) * (q[i] - curve.c[0]) + (p[j] - curve.c[1]) * (q[j] - curve.c[1]));
+      }
+      if (Math.abs(turn) > Math.PI / 2 + 0.05 || Math.abs(turn) < 1e-9) throw new BrepUnsupported('An arc is longer than a quarter circle.');
+      curve.ccw = turn > 0;
+    }
+    const id = edges.length;
+    edges.push({ v1, v2, curve });
+    for (const h of hs) { edgeOf.set(h, { id, fwd: true }); edgeOf.set(twin[h], { id, fwd: false }); }
+    return id;
+  };
+
+  let loopCount = 0;
+  for (let f = 0; f < faces.length; f++) {
+    faces[f].loops = faces[f].loops.map(loop => {
+      loopCount++;
+      const start = loop.findIndex(h => isTopo(from(h)));
+      if (start < 0) throw new BrepUnsupported('A face boundary has no corner.');
+      const ring = [...loop.slice(start), ...loop.slice(0, start)], out = [];
+      let seg = [];
+      ring.forEach((h, n) => {
+        seg.push(h);
+        const end = n === ring.length - 1 || isTopo(to(h));
+        if (!end) { if (faceOf(twin[h]) !== faceOf(twin[ring[n + 1]])) throw new BrepUnsupported('A face changes neighbour without a corner.'); return; }
+        const known = edgeOf.get(seg[0]);
+        if (known) out.push(known);
+        else { const id = makeEdge(seg, f, faceOf(twin[seg[0]])); out.push({ id, fwd: true }); }
+        seg = [];
+      });
+      return out;
+    });
+  }
+
+  // ---- checks ------------------------------------------------------------------------------------------------------
+  const verts = new Set(edges.flatMap(e => [e.v1, e.v2]));
+  const chiBrep = verts.size - edges.length + 2 * faces.length - loopCount;
+  const meshEdges = 3 * nt / 2;
+  const meshVerts = new Set(tv).size;
+  const chiMesh = meshVerts - meshEdges + nt;
+  if (chiBrep !== chiMesh) throw new BrepUnsupported(`Topology check failed (Euler ${chiBrep} vs ${chiMesh}).`);
+  const uses = new Int32Array(edges.length);
+  for (const f of faces) for (const o of f.loops.flat()) uses[o.id] += o.fwd ? 1 : 16;
+  if (uses.some(u => u !== 17)) throw new BrepUnsupported('An edge is not shared by exactly two faces.');
+  // One closed shell: every face reachable from the first.
+  const adj = Array.from({ length: faces.length }, () => new Set());
+  for (let h = 0; h < 3 * nt; h++) if (boundary(h)) adj[faceOf(h)].add(faceOf(twin[h]));
+  const reach = new Set([0]), stack = [0];
+  while (stack.length) for (const g of adj[stack.pop()]) if (!reach.has(g)) { reach.add(g); stack.push(g); }
+  if (reach.size !== faces.length) throw new BrepUnsupported('The solid has more than one shell.');
+
+  const stats = {
+    faces: faces.length, planes: faces.filter(f => f.surf.type === 'P').length, cylinders: faces.filter(f => f.surf.type === 'C').length,
+    edges: edges.length, lines: edges.filter(e => e.curve.type === 'line').length, circles: edges.filter(e => e.curve.type === 'circle').length,
+    vertices: verts.size, loops: loopCount, euler: chiBrep
+  };
+  return { faces, edges, vertexPos, stats };
+}
+
+function brepWrite({ faces, edges, vertexPos }, { name = 'part', app = 'Hawkridge apps', date = new Date(), place = null } = {}) {
+  const R = place?.R || [[1, 0, 0], [0, 1, 0], [0, 0, 1]], T = place?.t || [0, 0, 0];
+  const xp = p => [0, 1, 2].map(r => R[r][0] * p[0] + R[r][1] * p[1] + R[r][2] * p[2] + T[r]);
+  const xd = d => [0, 1, 2].map(r => R[r][0] * d[0] + R[r][1] * d[1] + R[r][2] * d[2]);
+  const ents = [];
+  const add = text => { ents.push(text); return `#${ents.length}`; };
+  const cp = p => { const q = xp(p); return add(`CARTESIAN_POINT('',(${q.map(stepNum).join(',')}))`); };
+  const dir = d => { const q = xd(d); return add(`DIRECTION('',(${q.map(stepNum).join(',')}))`); };
+  const unit = k => [0, 1, 2].map(x => (x === k ? 1 : 0));
+  const axis = (o, k, sign = 1) => { const [i] = BREP_CROSS[k]; return add(`AXIS2_PLACEMENT_3D('',${cp(o)},${dir(unit(k).map(x => x * sign))},${dir(unit(i))})`); };
+  const vIds = new Map();
+  const vertex = v => { if (!vIds.has(v)) vIds.set(v, add(`VERTEX_POINT('',${cp(vertexPos.get(v))})`)); return vIds.get(v); };
+  const edgeIds = edges.map(e => {
+    const a = vertexPos.get(e.v1), b = vertexPos.get(e.v2), c = e.curve;
+    let curve, sense = '.T.';
+    if (c.type === 'line') {
+      const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d);
+      curve = add(`LINE('',${cp(a)},${add(`VECTOR('',${dir(d.map(x => x / l))},${stepNum(l)})`)})`);
+    } else {
+      const [i, j] = BREP_CROSS[c.k], o = [0, 0, 0]; o[i] = c.c[0]; o[j] = c.c[1]; o[c.k] = c.d;
+      curve = add(`CIRCLE('',${axis(o, c.k)},${stepNum(c.r)})`);
+      sense = c.ccw ? '.T.' : '.F.';
+    }
+    return add(`EDGE_CURVE('',${vertex(e.v1)},${vertex(e.v2)},${curve},${sense})`);
+  });
+  const faceIds = faces.map(f => {
+    const s = f.surf;
+    let surface, sense = '.T.';
+    if (s.type === 'P') { const o = [0, 0, 0]; o[s.k] = s.d; surface = add(`PLANE('',${axis(o, s.k, s.s)})`); }
+    else { const [i, j] = BREP_CROSS[s.k], o = [0, 0, 0]; o[i] = s.c[0]; o[j] = s.c[1]; surface = add(`CYLINDRICAL_SURFACE('',${axis(o, s.k)},${stepNum(s.r)})`); sense = s.convex ? '.T.' : '.F.'; }
+    // Outer bound of a plane: the loop with the largest area turning with the face normal.
+    let outer = f.loops.length === 1 ? 0 : -1;
+    if (s.type === 'P' && f.loops.length > 1) {
+      const [i, j] = BREP_CROSS[s.k];
+      let best = -Infinity;
+      f.loops.forEach((loop, n) => {
+        const pts = loop.map(o => vertexPos.get(o.fwd ? edges[o.id].v1 : edges[o.id].v2));
+        let area = 0; pts.forEach((p, m) => { const q = pts[(m + 1) % pts.length]; area += p[i] * q[j] - q[i] * p[j]; });
+        area *= s.s;
+        if (area > best) { best = area; outer = n; }
+      });
+    }
+    const bounds = f.loops.map((loop, n) => add(`${n === outer ? 'FACE_OUTER_BOUND' : 'FACE_BOUND'}('',${add(`EDGE_LOOP('',(${loop.map(o => add(`ORIENTED_EDGE('',*,*,${edgeIds[o.id]},${o.fwd ? '.T.' : '.F.'})`)).join(',')}))`)},.T.)`));
+    return add(`ADVANCED_FACE('',(${bounds.join(',')}),${surface},${sense})`);
+  });
+  const shell = add(`CLOSED_SHELL('',(${faceIds.join(',')}))`);
+  const brep = add(`MANIFOLD_SOLID_BREP(${stepStr(name)},${shell})`);
+  const lenU = add('(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.))');
+  const angU = add('(NAMED_UNIT(*)PLANE_ANGLE_UNIT()SI_UNIT($,.RADIAN.))');
+  const solU = add('(NAMED_UNIT(*)SI_UNIT($,.STERADIAN.)SOLID_ANGLE_UNIT())');
+  const unc = add(`UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-06),${lenU},'distance_accuracy_value','confusion accuracy')`);
+  const ctx = add(`(GEOMETRIC_REPRESENTATION_CONTEXT(3)GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((${unc}))GLOBAL_UNIT_ASSIGNED_CONTEXT((${lenU},${angU},${solU}))REPRESENTATION_CONTEXT('Context #1','3D Context with UNIT and UNCERTAINTY'))`);
+  const origin = add(`AXIS2_PLACEMENT_3D('',${add("CARTESIAN_POINT('',(0.,0.,0.))")},${add("DIRECTION('',(0.,0.,1.))")},${add("DIRECTION('',(1.,0.,0.))")})`);
+  const rep = add(`ADVANCED_BREP_SHAPE_REPRESENTATION(${stepStr(name)},(${origin},${brep}),${ctx})`);
+  const appCtx = add("APPLICATION_CONTEXT('automotive design')");
+  add(`APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,${appCtx})`);
+  const prodCtx = add(`PRODUCT_CONTEXT('',${appCtx},'mechanical')`);
+  const product = add(`PRODUCT(${stepStr(name)},${stepStr(name)},'',(${prodCtx}))`);
+  const form = add(`PRODUCT_DEFINITION_FORMATION('','',${product})`);
+  const defCtx = add(`PRODUCT_DEFINITION_CONTEXT('part definition',${appCtx},'design')`);
+  const def = add(`PRODUCT_DEFINITION('design','',${form},${defCtx})`);
+  const shape = add(`PRODUCT_DEFINITION_SHAPE('','',${def})`);
+  add(`SHAPE_DEFINITION_REPRESENTATION(${shape},${rep})`);
+  add(`PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,(${product}))`);
+  const stamp = date.toISOString().slice(0, 19);
+  const head = `ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('${String(app).replace(/'/g, '')} part, exact faces'),'2;1');\nFILE_NAME(${stepStr(`${name}.step`)},'${stamp}',(''),(''),${stepStr(app)},${stepStr(app)},'');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));\nENDSEC;\nDATA;\n`;
+  return `${head}${ents.map((e, i) => `#${i + 1}=${e};`).join('\n')}\nENDSEC;\nEND-ISO-10303-21;\n`;
+}
+
+function isBrepUnsupported(error) { return error instanceof BrepUnsupported; }
+
 // ---- geometry.mjs
 // PanelPlan geometry: the panel (and the label inlay) built with manifold-3d.
 // `M` is an initialised manifold-3d module (setup() already called). Input is
@@ -429,7 +944,17 @@ const INLAY_DEPTH = 0.6;
 const LABEL_FUSE = 0.02;
 const FIT_MARGIN = 4;
 
-function buildPanel(M, layout, { want = ['panel'], fitUid = null } = {}) {
+// The exact circles a shape's round sides are faceted from (same segment counts as core.mjs), for the STEP export.
+const cornerCircles = (x0, y0, x1, y1, r) => (r > 1e-9 ? [[x1 - r, y0 + r], [x1 - r, y1 - r], [x0 + r, y1 - r], [x0 + r, y0 + r]].map(c => ({ k: 2, c, r, n: 4 * Math.max(2, circleSegments(r) / 4) })) : []);
+function shapeCircles(s) {
+  if (s.shape === 'circle' || s.shape === 'dcircle') return [{ k: 2, c: [s.x, s.y], r: s.d / 2, n: circleSegments(s.d / 2) }];
+  if (s.shape === 'rect') return cornerCircles(s.x - s.w / 2, s.y - s.h / 2, s.x + s.w / 2, s.y + s.h / 2, s.r || 0);
+  return [];
+}
+
+// `exact` (a tracker from apps/shared/brep.mjs) marks the panel for the exact STEP export and leaves the label
+// inlay out (STEP has no labels; the STL and 3MF keep them). Without it nothing changes.
+function buildPanel(M, layout, { want = ['panel'], fitUid = null, exact = null } = {}) {
   const { CrossSection } = M;
   const bag = [];
   const k = obj => { bag.push(obj); return obj; };
@@ -442,7 +967,11 @@ function buildPanel(M, layout, { want = ['panel'], fitUid = null } = {}) {
     let section = k(new CrossSection([panelPolygon(panel)]));
     if (holes) section = k(section.subtract(holes));
     let solid = k(section.extrude(panel.t));
-    const rects = layout.items.flatMap(e => (e.label ? e.label.rects : []));
+    if (exact) {
+      const r = panel.shape === 'rect' ? 0 : panel.r;
+      solid = k(exact.track(solid, [...cornerCircles(0, 0, panel.w, panel.h, r), ...holeShapes.flatMap(shapeCircles)]));
+    }
+    const rects = exact ? [] : layout.items.flatMap(e => (e.label ? e.label.rects : []));
     if (rects.length) {
       const depth = Math.min(INLAY_DEPTH, panel.t / 2);
       // Pixel squares grown by 0.02 mm so diagonal neighbours overlap instead
@@ -481,6 +1010,18 @@ function meshOf(manifold) {
   const positions = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) positions[i * 3 + j] = mesh.vertProperties[i * mesh.numProp + j];
   return { positions, indices: new Uint32Array(mesh.triVerts) };
+}
+
+// Exact STEP (apps/shared/brep.mjs) of the panel, front face up as in the STL. Label inlays are left out of the
+// STEP; `labelsLeftOut` says when that happened. Throws the brep module's "unsupported" error when a face or edge
+// cannot be written exactly (for example a D-hole flat at an angle that is not a multiple of 90 degrees).
+function stepPanel(M, layout, { date = new Date() } = {}) {
+  const tracker = brepTracker();
+  const built = buildPanel(M, layout, { want: ['panel'], exact: tracker });
+  try {
+    const { text, stats } = brepStep(built.panel, tracker, { name: 'panelplan-panel', app: 'PanelPlan (Hawkridge apps)', date });
+    return { text, stats, volume: built.panel.volume(), labelsLeftOut: layout.items.some(e => e.label) };
+  } finally { built.dispose(); }
 }
 
 // ---- export.mjs
@@ -640,7 +1181,7 @@ function threeMF(objects, { title = 'BoardBox', app = 'BoardBox' } = {}) {
 // PanelPlan geometry worker. The build prepends the manifold-3d import, so
 // this file only uses the bundled modules and `ManifoldModule`.
 // Messages in:  {id, type: 'build', layout}
-//               {id, type: 'export', layout, kind: 'stl'|'fit'|'3mf', fitUid, title}
+//               {id, type: 'export', layout, kind: 'stl'|'fit'|'3mf'|'step', fitUid, title}
 // Messages out: {type: 'ready'} once, then {id, ok, ...} per request.
 const panelManifold = ManifoldModule().then(m => { m.setup(); return m; });
 panelManifold.then(() => self.postMessage({ type: 'ready' }), error => self.postMessage({ type: 'fatal', error: String(error?.message || error) }));
@@ -664,6 +1205,14 @@ self.onmessage = async ({ data }) => {
         built = buildPanel(M, data.layout, { want: ['panel', 'label'] });
         if (!built.label) throw new Error('Add a label to at least one part first.');
         bytes = threeMF([{ name: 'panel', mesh: meshOf(built.panel), color: '#E8E4DA' }, { name: 'labels', mesh: meshOf(built.label), color: '#2A241F' }], { title: data.title || 'PanelPlan', app: 'PanelPlan' });
+      } else if (data.kind === 'step') {
+        // Exact STEP of the panel (apps/shared/brep.mjs); never a faceted fallback.
+        let out;
+        try { out = stepPanel(M, data.layout); } catch (error) {
+          if (!isBrepUnsupported(error)) throw error;
+          throw new Error(`STEP could not be written with exact faces for this panel (${error.message}) The STL download is complete.`);
+        }
+        bytes = new TextEncoder().encode(out.text);
       } else if (data.kind === 'stl') {
         built = buildPanel(M, data.layout, { want: ['panel'] });
         bytes = stlBinary(meshOf(built.panel), 'panel', 'PanelPlan');

@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src about:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="PaintSlot: paint colour regions on an STL or 3MF and export a multi-colour 3MF with each colour on its filament slot, for AMS and MMU printers. Runs in your browser; the model is never uploaded.">
+  <title>PaintSlot — colour regions to a multi-colour 3MF · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+.pro-badge{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.8px;border:1px solid var(--accent);color:var(--accent);padding:1px 4px;line-height:1.3;border-radius:var(--radius);vertical-align:1px}
+button.pro-lock{background:transparent;border:1px dashed var(--border);color:var(--muted);font-weight:500;text-align:left;display:inline-flex;gap:8px;align-items:center;min-height:34px}
+button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+.pro-features{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.pro-features li{border:1px solid var(--border);padding:10px 12px;display:grid;gap:2px;background:var(--surface)}
+.pro-features li.focus{border-color:var(--accent);background:var(--accent-soft)}
+.pro-features strong{font-size:13px}
+.pro-features span{font-size:12px;color:var(--muted);line-height:1.6}
+.pro-key-form{display:grid;gap:8px;margin:12px 0}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+.pro-key-form textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;min-height:64px}
+.pass-message{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pass-message:empty{display:none}
+.pass-message[data-state=ok]{color:var(--green);border-left:2px solid var(--green);padding-left:8px}
+.pass-message[data-state=error]{color:var(--red);border-left:2px solid var(--red);padding-left:8px}
+.pro-notice{margin:0;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--accent-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pro-notice[hidden]{display:none}
+
+.ps { margin: 0; }
+.ps-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--border, #d4ccc0); }
+.ps-brand { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ps-brand h1 { margin: 0; font-size: 1.3rem; }
+.ps-header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ps-intro { max-width: 70ch; margin: 12px 20px; }
+.ps-main { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; padding: 0 20px 20px; }
+.ps-main > .controls { grid-row: span 2; }
+.ps-main > .exports, .ps-main > .files, .ps-main > .about { grid-column: 2; }
+.panel { min-width: 0; }
+.group { min-width: 0; margin: 0 0 12px; }
+.radio-col { display: flex; flex-direction: column; gap: 4px; }
+.radio-col label { display: flex; gap: 6px; align-items: baseline; }
+.dims { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 8px 0; }
+.palette { display: flex; flex-direction: column; gap: 6px; }
+.slot-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.slot-row input[type=color] { width: 40px; height: 30px; padding: 0; border: 1px solid var(--border, #d4ccc0); background: none; }
+.slot-row input[type=text] { min-width: 0; width: 100%; box-sizing: border-box; }
+.slot-row label.pick { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+.bodies { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-height: 260px; overflow-y: auto; }
+.body-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.body-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.body-row select { max-width: 130px; }
+.preview canvas { display: block; width: 100%; height: min(60vh, 520px); border: 1px solid var(--border, #d4ccc0); background: #fbfaf6; touch-action: none; }
+.preview-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.parts table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.parts th, .parts td { border-bottom: 1px solid var(--border, #d4ccc0); padding: 4px 6px; text-align: left; overflow-wrap: anywhere; }
+.swatch { display: inline-block; width: 12px; height: 12px; border: 1px solid #0003; vertical-align: -1px; margin-right: 4px; }
+.open-part { color: var(--red, #a33); }
+.batch { margin-top: 12px; border-top: 1px solid var(--border, #d4ccc0); padding-top: 8px; }
+.tight { margin: 4px 0; }
+.ps-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid var(--border, #d4ccc0); font-size: 0.85rem; }
+@media (max-width: 820px) {
+  .ps-main { grid-template-columns: minmax(0, 1fr); padding: 0 12px 16px; }
+  .ps-main > .controls { grid-row: auto; }
+  .ps-main > .exports, .ps-main > .files, .ps-main > .about { grid-column: auto; }
+  .ps-intro { margin: 12px; }
+  .ps-header { padding: 10px 12px; }
+}
+</style>
+</head>
+<body class="ps">
+  <a class="skip-link" href="#controls">Skip to settings</a>
+  <header class="ps-header">
+    <div class="ps-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>PaintSlot</h1></div>
+    <div class="ps-header-right"><span id="edition" class="mono"></span><button id="open-pro" type="button" class="quiet">What Pro adds</button></div>
+  </header>
+  <p id="pro-notice" class="pro-notice" role="status" hidden></p>
+  <p class="ps-intro">Paint colour regions on a model and download a 3MF in which each colour is a part on its own filament slot, ready for an AMS, MMU or tool-changer printer. Your model is opened in this browser and never sent anywhere.</p>
+  <main class="ps-main">
+    <section id="controls" class="panel controls" aria-label="Model and paint" tabindex="-1">
+      <fieldset class="group"><legend>Model</legend>
+        <div class="button-row"><button type="button" id="open-model">Open STL or 3MF</button><button type="button" id="use-sample" class="quiet">Use the sample badge</button><input type="file" id="model-file" accept=".stl,.3mf" hidden aria-label="Model file"></div>
+        <p id="model-line" class="mono tight"></p>
+      </fieldset>
+      <fieldset class="group"><legend>Filament slots</legend>
+        <div id="palette" class="palette"></div>
+        <div class="button-row"><button type="button" id="add-slot" class="quiet">Add a slot</button><button type="button" id="remove-slot" class="quiet">Remove the last slot</button></div>
+        <div id="palette-pro" class="pro-controls"></div>
+      </fieldset>
+      <fieldset class="group"><legend>Paint with the chosen slot</legend>
+        <div class="radio-col" role="radiogroup" aria-label="Tool">
+          <label for="tool-turn"><input type="radio" name="tool" id="tool-turn" value="turn" checked> Turn the view (drag)</label>
+          <label for="tool-brush"><input type="radio" name="tool" id="tool-brush" value="brush"> Brush (drag over the surface)</label>
+          <label for="tool-fill"><input type="radio" name="tool" id="tool-fill" value="fill"> Fill: spreads until an edge sharper than the angle</label>
+          <label for="tool-plane"><input type="radio" name="tool" id="tool-plane" value="plane"> Fill by plane: every face in the clicked face’s plane</label>
+          <label for="tool-body"><input type="radio" name="tool" id="tool-body" value="body"> Whole body: the connected piece you click</label>
+        </div>
+        <div class="dims">
+          <label class="field" for="p-angle"><span>Fill stops at an edge sharper than (°)</span><input id="p-angle" type="number" min="1" max="90" step="1" value="30" inputmode="decimal"></label>
+          <label class="field" for="p-radius"><span>Brush radius (mm)</span><input id="p-radius" type="number" min="0.2" max="100" step="0.1" value="3" inputmode="decimal"></label>
+        </div>
+        <div class="button-row"><button type="button" id="undo" class="quiet" disabled>Undo</button><button type="button" id="per-body" class="quiet">A slot for each body</button></div>
+        <div id="bodies" class="bodies"></div>
+      </fieldset>
+    </section>
+    <section class="panel preview" aria-label="Preview">
+      <div class="preview-bar"><button id="reset-view" type="button" class="quiet">Reset view</button><span id="size-line" class="mono"></span></div>
+      <canvas id="view" tabindex="0" aria-label="3D preview of the model in its slot colours. Arrow keys turn it, plus and minus zoom. Painting needs a pointer; the body list beside it sets a slot per body from the keyboard."></canvas>
+      <p id="status" class="status mono" aria-live="polite">Loading…</p>
+    </section>
+    <section class="panel exports" aria-labelledby="h-export">
+      <h2 id="h-export">Export</h2>
+      <div id="parts" class="parts"></div>
+      <p id="allowance" class="mono tight"></p>
+      <div class="button-row"><button id="export" type="button" class="primary">Download multi-colour 3MF</button></div>
+      <p id="export-msg" class="micro" role="status" aria-live="polite"></p>
+      <p class="micro">One part per colour, each on its filament slot for Bambu Studio and OrcaSlicer (one object with parts) and PrusaSlicer (one object per colour, in place), plus plain 3MF colours for other slicers. The parts keep exactly your model’s triangles; nothing is remeshed. A colour painted on part of one surface gives a part that is <strong>open</strong> along its border, and a slicer may repair, refuse or misprint an open part. A colour made of whole bodies gives a closed part.</p>
+      <div id="batch-panel" class="batch"><h3>Several models, one palette</h3><div id="batch-controls"></div></div>
+    </section>
+    <section class="panel files" aria-labelledby="h-files">
+      <h2 id="h-files">Project file</h2>
+      <p class="micro tight">The project file holds the model, your painting and the palette. Saving and opening it are free and never counted.</p>
+      <div class="button-row"><button type="button" id="save-project" class="quiet">Save project file</button><button type="button" id="open-project" class="quiet">Open project file</button><input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file"></div>
+      <p id="files-msg" class="micro" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel about" aria-labelledby="h-about">
+      <h2 id="h-about">What this is based on, and what is not checked</h2>
+      <ul class="advice">
+        <li>The file layout follows the 3MF Core Specification 1.3.0 and what Bambu Studio, OrcaSlicer and PrusaSlicer read from a 3MF (their own source code, read for the format only).</li>
+        <li>Free painters and splitters exist elsewhere. PaintSlot’s angle: no upload, no account, the parts keep your exact triangles, and the page tells you which parts are open.</li>
+        <li>Not checked: no slicer was run on these files, and no part was printed. Try one small model in your slicer first.</li>
+      </ul>
+    </section>
+  </main>
+  <dialog id="pro-dialog" aria-labelledby="pro-title">
+    <h2 id="pro-title">What Pro adds</h2>
+    <p id="pro-status" class="micro"></p>
+    <ul id="pro-features" class="pro-features"></ul>
+    
+    <div class="button-row"><button id="close-pro" type="button">Close</button></div>
+  </dialog>
+  <footer class="ps-footer"><span>PaintSlot · Hawkridge apps</span><span>Runs in your browser · models are never uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"paintslot","edition":"freemium"});
+// ---- unzip.mjs
+// ZIP reader for files the user opens (3MF and the like): stored and deflated entries, read through the
+// central directory at the end of the file. Inflating uses the browser's (and Node's)
+// DecompressionStream('deflate-raw'); no dependency. Shared, additive: no other app imports it yet.
+//
+//   const entries = await readZipEntries(bytes, { only: name => name.endsWith('.model') });
+//   entries.get('3D/3dmodel.model') -> Uint8Array
+const ZIP_ENTRY_LIMIT = 512 * 1024 * 1024;
+
+class ZipReadError extends Error {
+  constructor(message) { super(message); this.name = 'ZipReadError'; }
+}
+
+async function inflateRawBytes(bytes, limit = ZIP_ENTRY_LIMIT) {
+  if (typeof DecompressionStream !== 'function') throw new ZipReadError('This browser cannot unpack compressed files (no DecompressionStream). Use a current browser.');
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const reader = stream.getReader(), chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) { await reader.cancel(); throw new ZipReadError(`An entry unpacks to more than ${Math.round(limit / 1048576)} MB.`); }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let p = 0;
+  for (const c of chunks) { out.set(c, p); p += c.length; }
+  return out;
+}
+
+// Lists the entries without unpacking them: [{ name, method, compressedSize, size, offset }].
+function listZipEntries(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.length < 22) throw new ZipReadError('Not a ZIP file: too short.');
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 65535); i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new ZipReadError('Not a ZIP file: no end of central directory.');
+  const count = view.getUint16(eocd + 10, true);
+  let p = view.getUint32(eocd + 16, true);
+  if (count === 0xffff || p === 0xffffffff) throw new ZipReadError('ZIP64 files are not read.');
+  const out = [];
+  for (let n = 0; n < count; n++) {
+    if (p + 46 > bytes.length || view.getUint32(p, true) !== 0x02014b50) throw new ZipReadError('The ZIP central directory is damaged.');
+    const method = view.getUint16(p + 10, true), compressedSize = view.getUint32(p + 20, true), size = view.getUint32(p + 24, true);
+    const nameLen = view.getUint16(p + 28, true), extra = view.getUint16(p + 30, true), comment = view.getUint16(p + 32, true);
+    const offset = view.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    out.push({ name, method, compressedSize, size, offset });
+    p += 46 + nameLen + extra + comment;
+  }
+  return out;
+}
+
+// Unpacks the entries `only(name)` accepts (all by default). Returns Map name -> Uint8Array.
+async function readZipEntries(bytes, { only = () => true, inflateRaw = inflateRawBytes, limit = ZIP_ENTRY_LIMIT } = {}) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const out = new Map();
+  for (const e of listZipEntries(bytes)) {
+    if (!only(e.name) || e.name.endsWith('/')) continue;
+    if (e.offset + 30 > bytes.length || view.getUint32(e.offset, true) !== 0x04034b50) throw new ZipReadError(`The ZIP entry ${e.name} is damaged.`);
+    const start = e.offset + 30 + view.getUint16(e.offset + 26, true) + view.getUint16(e.offset + 28, true);
+    if (start + e.compressedSize > bytes.length) throw new ZipReadError(`The ZIP entry ${e.name} is cut off.`);
+    const raw = bytes.subarray(start, start + e.compressedSize);
+    if (e.method === 0) { if (raw.length > limit) throw new ZipReadError(`${e.name} is larger than ${Math.round(limit / 1048576)} MB.`); out.set(e.name, raw); }
+    else if (e.method === 8) out.set(e.name, await inflateRaw(raw, limit));
+    else throw new ZipReadError(`The ZIP entry ${e.name} uses a compression this page does not read (method ${e.method}).`);
+  }
+  return out;
+}
+
+// ---- export.mjs
+// Exports: binary STL, 3MF (zip, stored), and the readers the tests and the
+// app use to check what they wrote. No dependencies.
+
+function meshBounds({ positions }) {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < positions.length; i += 3) for (let j = 0; j < 3; j++) {
+    const v = positions[i + j];
+    if (v < min[j]) min[j] = v;
+    if (v > max[j]) max[j] = v;
+  }
+  return { min, max };
+}
+
+function stlBinary({ positions, indices }, name = 'boardbox', app = 'BoardBox') {
+  const count = indices.length / 3;
+  const buf = new ArrayBuffer(84 + count * 50);
+  const view = new DataView(buf);
+  const header = `Hawkridge ${app} ${name}`.slice(0, 79);
+  for (let i = 0; i < header.length; i++) view.setUint8(i, header.charCodeAt(i) & 0x7f);
+  view.setUint32(80, count, true);
+  let o = 84;
+  for (let t = 0; t < count; t++) {
+    const a = indices[t * 3] * 3, b = indices[t * 3 + 1] * 3, c = indices[t * 3 + 2] * 3;
+    const ux = positions[b] - positions[a], uy = positions[b + 1] - positions[a + 1], uz = positions[b + 2] - positions[a + 2];
+    const vx = positions[c] - positions[a], vy = positions[c + 1] - positions[a + 1], vz = positions[c + 2] - positions[a + 2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    for (const v of [nx, ny, nz]) { view.setFloat32(o, v, true); o += 4; }
+    for (const idx of [a, b, c]) for (let j = 0; j < 3; j++) { view.setFloat32(o, positions[idx + j], true); o += 4; }
+    view.setUint16(o, 0, true); o += 2;
+  }
+  return new Uint8Array(buf);
+}
+
+function parseStlBinary(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.byteLength < 84) throw new Error('STL too short.');
+  const count = view.getUint32(80, true);
+  if (bytes.byteLength !== 84 + count * 50) throw new Error(`STL size ${bytes.byteLength} does not match ${count} triangles.`);
+  const positions = new Float32Array(count * 9);
+  for (let t = 0; t < count; t++) for (let j = 0; j < 9; j++) positions[t * 9 + j] = view.getFloat32(84 + t * 50 + 12 + j * 4, true);
+  const indices = Uint32Array.from({ length: count * 3 }, (_, i) => i);
+  return { count, positions, indices, bounds: meshBounds({ positions }) };
+}
+
+// ---- zip (method 0, stored) -------------------------------------------------
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; }
+  return table;
+})();
+function crc32(data) {
+  let c = 0xffffffff;
+  for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+const utf8 = s => new TextEncoder().encode(s);
+
+function zipStore(files) {
+  const chunks = [], central = [];
+  let offset = 0;
+  const DOS_TIME = 0, DOS_DATE = (2026 - 1980) << 9 | 1 << 5 | 1; // fixed date: reproducible output
+  for (const { name, data } of files) {
+    const nameBytes = utf8(name), crc = crc32(data);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true); local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true); local.setUint16(10, DOS_TIME, true); local.setUint16(12, DOS_DATE, true);
+    local.setUint32(14, crc, true); local.setUint32(18, data.length, true); local.setUint32(22, data.length, true);
+    local.setUint16(26, nameBytes.length, true); local.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x0800, true);
+    cd.setUint16(10, 0, true); cd.setUint16(12, DOS_TIME, true); cd.setUint16(14, DOS_DATE, true);
+    cd.setUint32(16, crc, true); cd.setUint32(20, data.length, true); cd.setUint32(24, data.length, true);
+    cd.setUint16(28, nameBytes.length, true); cd.setUint32(42, offset, true);
+    central.push(new Uint8Array(cd.buffer), nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  }
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  const all = [...chunks, ...central, new Uint8Array(end.buffer)];
+  const out = new Uint8Array(all.reduce((s, c) => s + c.length, 0));
+  let p = 0;
+  for (const c of all) { out.set(c, p); p += c.length; }
+  return out;
+}
+
+// Reads a zip through its central directory (stored entries only).
+function unzipStore(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= 0; i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('Not a zip: no end of central directory.');
+  const count = view.getUint16(eocd + 10, true);
+  let p = view.getUint32(eocd + 16, true);
+  const files = {};
+  for (let n = 0; n < count; n++) {
+    if (view.getUint32(p, true) !== 0x02014b50) throw new Error('Bad central directory entry.');
+    const method = view.getUint16(p + 10, true), crc = view.getUint32(p + 16, true), size = view.getUint32(p + 20, true);
+    const nameLen = view.getUint16(p + 28, true), extra = view.getUint16(p + 30, true), comment = view.getUint16(p + 32, true);
+    const local = view.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    if (method !== 0) throw new Error(`Entry ${name} is compressed (method ${method}).`);
+    if (view.getUint32(local, true) !== 0x04034b50) throw new Error(`Bad local header for ${name}.`);
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+    const data = bytes.subarray(start, start + size);
+    if (crc32(data) !== crc) throw new Error(`CRC mismatch in ${name}.`);
+    files[name] = data;
+    p += 46 + nameLen + extra + comment;
+  }
+  return files;
+}
+
+// ---- 3MF --------------------------------------------------------------------
+const fmt = v => {
+  const s = (Math.round(v * 1e5) / 1e5).toString();
+  return s === '-0' ? '0' : s;
+};
+const xmlEsc = s => String(s).replace(/[<>&"']/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[ch]);
+
+// objects: [{name, mesh, offset:[x,y,z], color?:'#RRGGBB'}] -> one 3MF with one
+// object per entry. When any object has a colour, a core-spec <basematerials>
+// group is written and every object references its own material.
+function threeMF(objects, { title = 'BoardBox', app = 'BoardBox' } = {}) {
+  const parts = [];
+  const colored = objects.some(o => o.color);
+  const matId = objects.length + 1;
+  objects.forEach(({ name, mesh }, i) => {
+    const v = [], t = [];
+    for (let j = 0; j < mesh.positions.length; j += 3) v.push(`<vertex x="${fmt(mesh.positions[j])}" y="${fmt(mesh.positions[j + 1])}" z="${fmt(mesh.positions[j + 2])}"/>`);
+    for (let j = 0; j < mesh.indices.length; j += 3) t.push(`<triangle v1="${mesh.indices[j]}" v2="${mesh.indices[j + 1]}" v3="${mesh.indices[j + 2]}"/>`);
+    const mat = colored ? ` pid="${matId}" pindex="${i}"` : '';
+    parts.push(`<object id="${i + 1}" type="model" name="${xmlEsc(name)}"${mat}><mesh><vertices>${v.join('')}</vertices><triangles>${t.join('')}</triangles></mesh></object>`);
+  });
+  if (colored) parts.unshift(`<basematerials id="${matId}">${objects.map(o => `<base name="${xmlEsc(o.name)}" displaycolor="${/^#[0-9A-Fa-f]{6}$/.test(o.color || '') ? o.color.toUpperCase() : '#808080'}"/>`).join('')}</basematerials>`);
+  const items = objects.map((o, i) => {
+    const [x, y, z] = o.offset || [0, 0, 0];
+    return `<item objectid="${i + 1}" transform="1 0 0 0 1 0 0 0 1 ${fmt(x)} ${fmt(y)} ${fmt(z)}"/>`;
+  }).join('');
+  const model = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">${xmlEsc(title)}</metadata><metadata name="Application">Hawkridge ${xmlEsc(app)}</metadata><resources>${parts.join('')}</resources><build>${items}</build></model>\n`;
+  const types = '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>\n';
+  const rels = '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>\n';
+  return zipStore([
+    { name: '[Content_Types].xml', data: utf8(types) },
+    { name: '_rels/.rels', data: utf8(rels) },
+    { name: '3D/3dmodel.model', data: utf8(model) }
+  ]);
+}
+
+// ---- mesh.mjs
+// PaintSlot: reading the user's model (STL, 3MF) into one indexed mesh made of bodies.
+// No DOM (runs in Node for the tests). Vertices are welded by exact position within each body.
+
+const MAX_TRIANGLES = 600000;
+const ACCEPT_MODEL = '.stl,.3mf';
+
+class ModelReadError extends Error {
+  constructor(message) { super(message); this.name = 'ModelReadError'; }
+}
+
+// ---- STL ---------------------------------------------------------------------------------------
+// Returns a triangle soup: Float32Array of 9 numbers per triangle.
+function readStlSoup(bytes) {
+  if (bytes.length >= 84) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const count = view.getUint32(80, true);
+    if (bytes.length === 84 + count * 50) {
+      if (count > MAX_TRIANGLES) throw new ModelReadError(`The STL has ${count.toLocaleString('en')} triangles; this page takes up to ${MAX_TRIANGLES.toLocaleString('en')}.`);
+      const soup = new Float32Array(count * 9);
+      for (let t = 0; t < count; t++) for (let j = 0; j < 9; j++) soup[t * 9 + j] = view.getFloat32(84 + t * 50 + 12 + j * 4, true);
+      return soup;
+    }
+  }
+  const head = new TextDecoder().decode(bytes.subarray(0, Math.min(bytes.length, 1024)));
+  if (!/^\s*solid\b/.test(head)) throw new ModelReadError('This is not an STL file: its size does not match a binary STL and it does not start with "solid".');
+  const text = new TextDecoder().decode(bytes);
+  const out = [];
+  const re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const v = [Number(m[1]), Number(m[2]), Number(m[3])];
+    if (!v.every(Number.isFinite)) throw new ModelReadError('The ASCII STL has a vertex that is not a number.');
+    out.push(...v);
+    if (out.length > MAX_TRIANGLES * 9) throw new ModelReadError(`The STL has more than ${MAX_TRIANGLES.toLocaleString('en')} triangles.`);
+  }
+  if (!out.length || out.length % 9) throw new ModelReadError('The ASCII STL holds no complete triangles.');
+  return Float32Array.from(out);
+}
+
+// ---- small XML tag scanner (no DOM in a worker or in Node) ---------------------------------------
+const ATTR_RE = /([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const xmlUnescape = s => s.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, (_, e) => (e[0] === '#' ? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENT[e]));
+function attrs(text) {
+  const out = {};
+  for (const m of text.matchAll(ATTR_RE)) out[m[1]] = xmlUnescape(m[2] ?? m[3]);
+  return out;
+}
+// Calls visit(name, attributes, closing, selfClosing) for every tag, in order. Text content is
+// passed to visit('#text', text) only when wantText is set.
+function scanTags(text, visit, wantText = false) {
+  const re = /<(\/?)([A-Za-z_][\w:.-]*)((?:\s+[^>]*?)?)(\/?)>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>/g;
+  let m, last = 0;
+  while ((m = re.exec(text))) {
+    if (wantText && m.index > last) visit('#text', xmlUnescape(text.slice(last, m.index)));
+    last = re.lastIndex;
+    if (!m[2]) continue;
+    visit(m[2], m[3] ? attrs(m[3]) : {}, m[1] === '/', m[4] === '/');
+  }
+}
+
+// ---- 3MF ---------------------------------------------------------------------------------------
+const IDENTITY = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+// 3MF matrices are 12 numbers m00 m01 m02 m10 m11 m12 m20 m21 m22 m30 m31 m32 (row vectors).
+function parseTransform(text) {
+  if (!text) return IDENTITY;
+  const v = text.trim().split(/\s+/).map(Number);
+  if (v.length !== 12 || !v.every(Number.isFinite)) throw new ModelReadError(`A 3MF transform is not 12 numbers: ${text.slice(0, 60)}`);
+  return v;
+}
+function mulTransform(a, b) { // a applied first, then b
+  const r = new Array(12);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
+    let s = i === 3 ? b[9 + j] : 0;
+    for (let k = 0; k < 3; k++) s += a[i * 3 + k] * b[k * 3 + j];
+    r[i * 3 + j] = s;
+  }
+  return r;
+}
+const applyTransform = (m, x, y, z) => [x * m[0] + y * m[3] + z * m[6] + m[9], x * m[1] + y * m[4] + z * m[7] + m[10], x * m[2] + y * m[5] + z * m[8] + m[11]];
+
+// One model file -> Map id -> { id, name, type, pid, pindex, vertices: Float64Array, triangles: Uint32Array, components: [] }
+function parseModelFile(text) {
+  const objects = new Map(), build = [], materials = new Map();
+  let obj = null, verts = null, tris = null, group = null;
+  let unit = 'millimeter';
+  scanTags(text, (name, a, closing) => {
+    const local = name.replace(/^.*:/, '');
+    if (closing) {
+      if (local === 'object' && obj) { obj.vertices = Float64Array.from(verts); obj.triangles = Uint32Array.from(tris); objects.set(obj.id, obj); obj = null; }
+      else if (local === 'basematerials') group = null;
+      return;
+    }
+    if (local === 'model' && a.unit) unit = a.unit;
+    else if (local === 'object') { obj = { id: a.id, name: a.name || '', type: a.type || 'model', pid: a.pid, pindex: a.pindex, components: [] }; verts = []; tris = []; }
+    else if (local === 'vertex' && obj) verts.push(Number(a.x), Number(a.y), Number(a.z));
+    else if (local === 'triangle' && obj) tris.push(Number(a.v1), Number(a.v2), Number(a.v3));
+    else if (local === 'component' && obj) obj.components.push({ objectid: a.objectid, path: a['p:path'] || a.path || '', transform: parseTransform(a.transform) });
+    else if (local === 'item') build.push({ objectid: a.objectid, path: a['p:path'] || '', transform: parseTransform(a.transform) });
+    else if (local === 'basematerials') { group = []; materials.set(a.id, group); }
+    else if (local === 'base' && group) group.push({ name: a.name || '', color: a.displaycolor || '' });
+  });
+  const scale = { micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 }[unit];
+  if (!scale) throw new ModelReadError(`The 3MF uses an unknown unit: ${unit}.`);
+  return { objects, build, materials, scale };
+}
+
+// Bambu Studio / OrcaSlicer Metadata/model_settings.config -> Map objectId -> { name, extruder, parts: Map partId -> {name, extruder} }
+function parseBambuConfig(text) {
+  const out = new Map();
+  let obj = null, part = null;
+  scanTags(text, (name, a, closing, self) => {
+    if (closing) { if (name === 'part') part = null; else if (name === 'object') obj = null; return; }
+    if (name === 'object') { obj = { id: a.id, name: '', extruder: null, parts: new Map() }; out.set(a.id, obj); if (self) obj = null; }
+    else if (name === 'part' && obj) { part = { id: a.id, subtype: a.subtype || '', name: '', extruder: null }; obj.parts.set(a.id, part); if (self) part = null; }
+    else if (name === 'metadata' && obj && a.key) {
+      const target = part || obj;
+      if (a.key === 'name') target.name = a.value ?? '';
+      else if (a.key === 'extruder') target.extruder = Number(a.value);
+    }
+  });
+  return out;
+}
+// PrusaSlicer Metadata/Slic3r_PE_model.config -> Map objectId -> { name, extruder, volumes: [{firstid, lastid, name, type, extruder}] }
+function parsePrusaConfig(text) {
+  const out = new Map();
+  let obj = null, vol = null;
+  scanTags(text, (name, a, closing) => {
+    if (closing) { if (name === 'volume') vol = null; else if (name === 'object') obj = null; return; }
+    if (name === 'object') { obj = { id: a.id, name: '', extruder: null, volumes: [] }; out.set(a.id, obj); }
+    else if (name === 'volume' && obj) { vol = { firstid: Number(a.firstid), lastid: Number(a.lastid), name: '', type: '', extruder: null }; obj.volumes.push(vol); }
+    else if (name === 'metadata' && obj && a.key) {
+      const target = a.type === 'volume' && vol ? vol : obj;
+      if (a.key === 'name') target.name = a.value ?? '';
+      else if (a.key === 'extruder') target.extruder = Number(a.value);
+      else if (a.key === 'volume_type') target.type = a.value ?? '';
+    }
+  });
+  return out;
+}
+
+const MODEL_REL = 'http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel';
+const norm3mfPath = p => p.replace(/^\/+/, '');
+
+// Reads a 3MF into bodies: [{ name, soup: Float32Array, slot: number|null, objectId, partId }].
+// `entries` (optional) receives the unpacked files, for the readers of the slicer configs.
+async function read3mfBodies(bytes, { inflateRaw, entries = null } = {}) {
+  let files;
+  try {
+    files = await readZipEntries(bytes, { only: n => /\.model$/i.test(n) || /\.rels$/i.test(n) || /^Metadata\/(model_settings|Slic3r_PE_model)\.config$/i.test(n), ...(inflateRaw ? { inflateRaw } : {}) });
+  } catch (e) {
+    if (e instanceof ZipReadError) throw new ModelReadError(`This 3MF could not be opened: ${e.message}`);
+    throw e;
+  }
+  if (entries) for (const [k, v] of files) entries.set(k, v);
+  const dec = new TextDecoder();
+  let root = '3D/3dmodel.model';
+  const rels = files.get('_rels/.rels');
+  if (rels) scanTags(dec.decode(rels), (name, a) => { if (name === 'Relationship' && a.Type === MODEL_REL && a.Target) root = norm3mfPath(a.Target); });
+  const models = new Map();
+  const model = path => {
+    const key = norm3mfPath(path || root);
+    if (!models.has(key)) {
+      const data = files.get(key) || [...files.entries()].find(([k]) => k.toLowerCase() === key.toLowerCase())?.[1];
+      if (!data) throw new ModelReadError(`The 3MF has no model part ${key}.`);
+      models.set(key, parseModelFile(dec.decode(data)));
+    }
+    return models.get(key);
+  };
+  const main = model(root);
+  const bambu = files.has('Metadata/model_settings.config') ? parseBambuConfig(dec.decode(files.get('Metadata/model_settings.config'))) : new Map();
+  const bodies = [];
+  let total = 0;
+  const visit = (path, id, transform, depth, top, label) => {
+    if (depth > 16) throw new ModelReadError('The 3MF nests components too deeply.');
+    const file = model(path), o = file.objects.get(id);
+    if (!o) throw new ModelReadError(`The 3MF refers to an object ${id} that it does not define.`);
+    if (o.type === 'other' || o.type === 'support') return;
+    if (o.components.length) { for (const c of o.components) visit(c.path || path, c.objectid, mulTransform(c.transform, transform), depth + 1, top, label); return; }
+    const n = o.triangles.length / 3;
+    total += n;
+    if (total > MAX_TRIANGLES) throw new ModelReadError(`The 3MF has more than ${MAX_TRIANGLES.toLocaleString('en')} triangles; this page takes up to that many.`);
+    const soup = new Float32Array(n * 9), V = o.vertices, s = file.scale;
+    for (let t = 0; t < n * 3; t++) {
+      const vi = o.triangles[t];
+      if (vi * 3 + 2 >= V.length) throw new ModelReadError(`A triangle in object ${id} refers to a vertex that does not exist.`);
+      const p = applyTransform(transform, V[vi * 3] * s, V[vi * 3 + 1] * s, V[vi * 3 + 2] * s);
+      soup[t * 3] = p[0]; soup[t * 3 + 1] = p[1]; soup[t * 3 + 2] = p[2];
+    }
+    const cfg = bambu.get(top);
+    const part = cfg?.parts.get(id);
+    const slot = part?.extruder ?? (cfg && cfg.parts.size <= 1 ? cfg.extruder : null) ?? null;
+    const name = part?.name || o.name || label || `Body ${bodies.length + 1}`;
+    bodies.push({ name, soup, slot: Number.isInteger(slot) && slot >= 1 ? slot : null, objectId: top, partId: id });
+  };
+  if (!main.build.length) throw new ModelReadError('The 3MF has nothing to print: its build list is empty.');
+  for (const item of main.build) {
+    const top = main.objects.get(item.objectid);
+    visit(item.path || root, item.objectid, item.transform, 0, item.objectid, top?.name || '');
+  }
+  if (!bodies.length) throw new ModelReadError('The 3MF holds no mesh to paint.');
+  return bodies;
+}
+
+// ---- the model PaintSlot works on ----------------------------------------------------------------
+// bodies [{name, soup, slot}] -> { positions: Float32Array, indices: Uint32Array, faceBody: Uint16Array, bodies: [{name, slot, faces}] }
+// Vertices are welded by exact position within each body (never across bodies).
+function buildModel(bodies) {
+  let tris = 0;
+  for (const b of bodies) tris += b.soup.length / 9;
+  if (!tris) throw new ModelReadError('The model has no triangles.');
+  if (tris > MAX_TRIANGLES) throw new ModelReadError(`The model has ${tris.toLocaleString('en')} triangles; this page takes up to ${MAX_TRIANGLES.toLocaleString('en')}.`);
+  if (bodies.length > 65535) throw new ModelReadError('The model has more than 65 535 bodies.');
+  const pos = [], indices = new Uint32Array(tris * 3), faceBody = new Uint16Array(tris);
+  let f = 0;
+  const outBodies = bodies.map((b, bi) => {
+    const map = new Map();
+    const first = f;
+    for (let t = 0; t < b.soup.length; t += 9) {
+      for (let k = 0; k < 3; k++) {
+        const x = b.soup[t + k * 3], y = b.soup[t + k * 3 + 1], z = b.soup[t + k * 3 + 2];
+        if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) throw new ModelReadError(`Body "${b.name}" has a vertex that is not a number.`);
+        const key = `${x},${y},${z}`;
+        let v = map.get(key);
+        if (v === undefined) { v = pos.length / 3; map.set(key, v); pos.push(x, y, z); }
+        indices[f * 3 + k] = v;
+      }
+      faceBody[f++] = bi;
+    }
+    return { name: String(b.name || `Body ${bi + 1}`).slice(0, 80), slot: b.slot ?? null, firstFace: first, faces: f - first };
+  });
+  return { positions: Float32Array.from(pos), indices, faceBody, bodies: outBodies };
+}
+
+async function readModelFile(name, bytes, options = {}) {
+  const lower = String(name).toLowerCase();
+  const zip = bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 3 && bytes[3] === 4;
+  if (lower.endsWith('.3mf') || zip) {
+    if (!zip) throw new ModelReadError('This .3mf is not a ZIP file, so it is not a 3MF.');
+    return buildModel(await read3mfBodies(bytes, options));
+  }
+  if (lower.endsWith('.stl') || !zip) {
+    const base = String(name).replace(/\.[^.]*$/, '') || 'Model';
+    return buildModel([{ name: base, soup: readStlSoup(bytes), slot: null }]);
+  }
+  throw new ModelReadError('Open an STL or a 3MF file.');
+}
+
+// ---- core.mjs
+// PaintSlot core: faces of the model, how they are painted, and how the paint becomes parts.
+// No DOM. A model is { positions, indices, faceBody, bodies } (see mesh.mjs); the paint is one slot
+// number (1..MAX_SLOTS) per face in a Uint8Array.
+const PS_VERSION = '1.0.0';
+const MAX_SLOTS = 16;
+const RANGES = Object.freeze({
+  angle: { min: 1, max: 90, step: 1, def: 30, label: 'Fill stops at an edge sharper than (°)' },
+  radius: { min: 0.2, max: 100, step: 0.1, def: 3, label: 'Brush radius (mm)' }
+});
+const DEFAULT_PALETTE = Object.freeze([
+  { color: '#F2F0EB', name: 'White' },
+  { color: '#2B2B2B', name: 'Black' },
+  { color: '#C8102E', name: 'Red' },
+  { color: '#1F5FA8', name: 'Blue' }
+]);
+
+// ---- palette ------------------------------------------------------------------------------------
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+function normalizePalette(list) {
+  const src = Array.isArray(list) && list.length ? list : DEFAULT_PALETTE;
+  return src.slice(0, MAX_SLOTS).map((s, i) => ({
+    color: HEX.test(s?.color || '') ? s.color.toUpperCase() : (DEFAULT_PALETTE[i]?.color ?? '#808080'),
+    name: String(s?.name ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40) || `Filament ${i + 1}`
+  }));
+}
+const clampNumber = (key, v) => { const r = RANGES[key]; const n = Number(v); return Number.isFinite(n) ? Math.min(r.max, Math.max(r.min, n)) : r.def; };
+
+// ---- topology -----------------------------------------------------------------------------------
+// neighbours[f*3+e] = the face across edge e (vertices e, e+1) of face f, or -1 when that edge is an open
+// edge or is shared by more than two faces (then fills do not cross it).
+function buildTopology(model) {
+  const { positions: P, indices: I } = model;
+  const F = I.length / 3, nV = P.length / 3;
+  const normals = new Float32Array(F * 3), centroids = new Float32Array(F * 3), areas = new Float64Array(F);
+  for (let f = 0; f < F; f++) {
+    const a = I[f * 3] * 3, b = I[f * 3 + 1] * 3, c = I[f * 3 + 2] * 3;
+    const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
+    const vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz);
+    areas[f] = len / 2;
+    if (len > 0) { nx /= len; ny /= len; nz /= len; }
+    normals[f * 3] = nx; normals[f * 3 + 1] = ny; normals[f * 3 + 2] = nz;
+    for (let j = 0; j < 3; j++) centroids[f * 3 + j] = (P[a + j] + P[b + j] + P[c + j]) / 3;
+  }
+  const edges = new Map();
+  for (let f = 0; f < F; f++) for (let e = 0; e < 3; e++) {
+    const a = I[f * 3 + e], b = I[f * 3 + (e + 1) % 3];
+    const key = a < b ? a * nV + b : b * nV + a;
+    const list = edges.get(key);
+    if (list) list.push(f * 3 + e); else edges.set(key, [f * 3 + e]);
+  }
+  const neighbours = new Int32Array(F * 3).fill(-1);
+  let open = 0, nonManifold = 0;
+  for (const list of edges.values()) {
+    if (list.length === 1) { open++; continue; }
+    if (list.length > 2) { nonManifold++; continue; }
+    neighbours[list[0]] = (list[1] / 3) | 0;
+    neighbours[list[1]] = (list[0] / 3) | 0;
+  }
+  return { faces: F, normals, centroids, areas, neighbours, openEdges: open, nonManifoldEdges: nonManifold };
+}
+
+const dot = (N, f, g) => N[f * 3] * N[g * 3] + N[f * 3 + 1] * N[g * 3 + 1] + N[f * 3 + 2] * N[g * 3 + 2];
+function flood(topo, seed, accept) {
+  const seen = new Uint8Array(topo.faces), out = [seed], stack = [seed];
+  seen[seed] = 1;
+  while (stack.length) {
+    const f = stack.pop();
+    for (let e = 0; e < 3; e++) {
+      const g = topo.neighbours[f * 3 + e];
+      if (g < 0 || seen[g] || !accept(f, g)) continue;
+      seen[g] = 1; out.push(g); stack.push(g);
+    }
+  }
+  return out;
+}
+
+// Fill: every face reached from the seed across edges where the two faces' normals differ by at most
+// maxDeg degrees (the edge is not sharper than maxDeg).
+function fillByAngle(topo, seed, maxDeg) {
+  const c = Math.cos(maxDeg * Math.PI / 180) - 1e-9;
+  return flood(topo, seed, (f, g) => dot(topo.normals, f, g) >= c);
+}
+// Every face reached from the seed (the whole connected body piece).
+function fillConnected(topo, seed) { return flood(topo, seed, () => true); }
+
+// Fill by plane: every face of the model that lies in the seed face's plane (normal within tolDeg,
+// all three corners within tolMm of the plane), connected or not.
+function fillByPlane(model, topo, seed, { tolDeg = 0.5, tolMm = 0.01 } = {}) {
+  const N = topo.normals, P = model.positions, I = model.indices;
+  const nx = N[seed * 3], ny = N[seed * 3 + 1], nz = N[seed * 3 + 2];
+  const a = I[seed * 3] * 3, d = nx * P[a] + ny * P[a + 1] + nz * P[a + 2];
+  const c = Math.cos(tolDeg * Math.PI / 180);
+  const out = [];
+  for (let f = 0; f < topo.faces; f++) {
+    if (nx * N[f * 3] + ny * N[f * 3 + 1] + nz * N[f * 3 + 2] < c) continue;
+    let ok = true;
+    for (let k = 0; k < 3 && ok; k++) { const v = I[f * 3 + k] * 3; ok = Math.abs(nx * P[v] + ny * P[v + 1] + nz * P[v + 2] - d) <= tolMm; }
+    if (ok) out.push(f);
+  }
+  return out;
+}
+
+// Distance from point p to triangle f (closest point on the triangle).
+function pointTriangleDistance(model, f, p) {
+  const P = model.positions, I = model.indices;
+  const A = [P[I[f * 3] * 3], P[I[f * 3] * 3 + 1], P[I[f * 3] * 3 + 2]];
+  const B = [P[I[f * 3 + 1] * 3], P[I[f * 3 + 1] * 3 + 1], P[I[f * 3 + 1] * 3 + 2]];
+  const C = [P[I[f * 3 + 2] * 3], P[I[f * 3 + 2] * 3 + 1], P[I[f * 3 + 2] * 3 + 2]];
+  const sub = (u, v) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]], dt = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  const ab = sub(B, A), ac = sub(C, A), ap = sub(p, A);
+  const d1 = dt(ab, ap), d2 = dt(ac, ap);
+  let q;
+  if (d1 <= 0 && d2 <= 0) q = A;
+  else {
+    const bp = sub(p, B), d3 = dt(ab, bp), d4 = dt(ac, bp);
+    if (d3 >= 0 && d4 <= d3) q = B;
+    else {
+      const vc = d1 * d4 - d3 * d2;
+      if (vc <= 0 && d1 >= 0 && d3 <= 0) { const v = d1 / (d1 - d3); q = [A[0] + v * ab[0], A[1] + v * ab[1], A[2] + v * ab[2]]; }
+      else {
+        const cp = sub(p, C), d5 = dt(ab, cp), d6 = dt(ac, cp);
+        if (d6 >= 0 && d5 <= d6) q = C;
+        else {
+          const vb = d5 * d2 - d1 * d6;
+          if (vb <= 0 && d2 >= 0 && d6 <= 0) { const w = d2 / (d2 - d6); q = [A[0] + w * ac[0], A[1] + w * ac[1], A[2] + w * ac[2]]; }
+          else {
+            const va = d3 * d6 - d5 * d4;
+            if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const w = (d4 - d3) / ((d4 - d3) + (d5 - d6)); q = [B[0] + w * (C[0] - B[0]), B[1] + w * (C[1] - B[1]), B[2] + w * (C[2] - B[2])]; }
+            else { const den = 1 / (va + vb + vc), v = vb * den, w = vc * den; q = [A[0] + ab[0] * v + ac[0] * w, A[1] + ab[1] * v + ac[1] * w, A[2] + ab[2] * v + ac[2] * w]; }
+          }
+        }
+      }
+    }
+  }
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
+
+// Brush: the faces within `radius` of the hit point that are reached from the hit face across shared
+// edges without leaving the sphere (so the brush does not paint through a thin wall).
+function brushFaces(model, topo, seed, point, radius) {
+  return flood(topo, seed, (f, g) => pointTriangleDistance(model, g, point) <= radius);
+}
+
+// ---- paint --------------------------------------------------------------------------------------
+// The starting paint: each body's slot from its file (a 3MF part's filament), else slot 1.
+function initialSlots(model, paletteSize = MAX_SLOTS) {
+  const slots = new Uint8Array(model.indices.length / 3).fill(1);
+  for (const b of model.bodies) if (b.slot && b.slot <= paletteSize) slots.fill(b.slot, b.firstFace, b.firstFace + b.faces);
+  return slots;
+}
+// One slot per body, in order (1, 2, …, wrapping at the palette size): "a colour for each body".
+function slotPerBody(model, paletteSize) {
+  const slots = new Uint8Array(model.indices.length / 3);
+  model.bodies.forEach((b, i) => slots.fill((i % paletteSize) + 1, b.firstFace, b.firstFace + b.faces));
+  return slots;
+}
+function paintFaces(slots, faces, slot) {
+  let changed = 0;
+  for (const f of faces) if (slots[f] !== slot) { slots[f] = slot; changed++; }
+  return changed;
+}
+function slotCounts(slots) {
+  const counts = new Map();
+  for (const s of slots) counts.set(s, (counts.get(s) || 0) + 1);
+  return counts;
+}
+
+// ---- closed check -------------------------------------------------------------------------------
+// Welded by exact position: every edge used exactly once in each direction (closed and consistently
+// oriented). Returns { ok, openEdges, badEdges }.
+function closedCheck(positions, indices) {
+  const map = new Map(), id = new Uint32Array(positions.length / 3);
+  for (let v = 0; v < id.length; v++) {
+    const key = `${positions[v * 3]},${positions[v * 3 + 1]},${positions[v * 3 + 2]}`;
+    let k = map.get(key);
+    if (k === undefined) { k = map.size; map.set(key, k); }
+    id[v] = k;
+  }
+  const n = map.size, directed = new Map();
+  for (let t = 0; t < indices.length; t += 3) for (let e = 0; e < 3; e++) {
+    const a = id[indices[t + e]], b = id[indices[t + (e + 1) % 3]];
+    const key = a * n + b;
+    directed.set(key, (directed.get(key) || 0) + 1);
+  }
+  let openEdges = 0, badEdges = 0;
+  for (const [key, count] of directed) {
+    const a = Math.floor(key / n), b = key % n;
+    const back = directed.get(b * n + a) || 0;
+    if (count > 1 || back > 1) badEdges++;
+    else if (back === 0) openEdges++;
+  }
+  return { ok: openEdges === 0 && badEdges === 0, openEdges, badEdges };
+}
+
+// ---- split --------------------------------------------------------------------------------------
+// One part per slot in use, in slot order. Each part keeps exactly the model's triangles that carry its
+// slot (no remeshing), with its own vertex block indexed from 0.
+function splitBySlot(model, slots) {
+  const P = model.positions, I = model.indices, F = I.length / 3;
+  const bySlot = new Map();
+  for (let f = 0; f < F; f++) { const s = slots[f]; if (!bySlot.has(s)) bySlot.set(s, []); bySlot.get(s).push(f); }
+  return [...bySlot.keys()].sort((a, b) => a - b).map(slot => {
+    const faces = bySlot.get(slot), remap = new Map(), pos = [], idx = new Uint32Array(faces.length * 3);
+    faces.forEach((f, i) => {
+      for (let k = 0; k < 3; k++) {
+        const v = I[f * 3 + k];
+        let w = remap.get(v);
+        if (w === undefined) { w = pos.length / 3; remap.set(v, w); pos.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); }
+        idx[i * 3 + k] = w;
+      }
+    });
+    const positions = Float32Array.from(pos);
+    return { slot, faces, positions, indices: idx, triangles: faces.length, closed: closedCheck(positions, idx) };
+  });
+}
+
+function bounds(positions) {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < positions.length; i += 3) for (let j = 0; j < 3; j++) { const v = positions[i + j]; if (v < min[j]) min[j] = v; if (v > max[j]) max[j] = v; }
+  return { min, max, size: max.map((v, j) => v - min[j]) };
+}
+
+// A triangle as a sortable key of its corner positions (rotation of the corners kept apart from
+// reflection), for checking that the parts hold exactly the model's triangles.
+function triangleKeys(positions, indices) {
+  const keys = [];
+  for (let t = 0; t < indices.length; t += 3) {
+    const c = [0, 1, 2].map(k => { const v = indices[t + k] * 3; return `${positions[v]},${positions[v + 1]},${positions[v + 2]}`; });
+    let best = null;
+    for (let r = 0; r < 3; r++) { const key = `${c[r]}|${c[(r + 1) % 3]}|${c[(r + 2) % 3]}`; if (best === null || key < best) best = key; }
+    keys.push(best);
+  }
+  return keys.sort();
+}
+
+// ---- threemf.mjs
+// PaintSlot export: one 3MF per export, one part per colour region (all faces of one slot), each part
+// on its filament slot in Bambu Studio / OrcaSlicer (Metadata/model_settings.config) and PrusaSlicer
+// (Metadata/Slic3r_PE_model.config) terms, plus plain 3MF core with display colours. What each line is
+// based on: docs/paintslot-format.md.
+
+const enc = s => new TextEncoder().encode(s);
+const esc3 = s => String(s).replace(/[<>&"']/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[ch]);
+// Coordinates as the shortest text that reads back to the same 32-bit float: the triangles written are
+// exactly the model's triangles.
+const num32 = v => { if (Object.is(v, -0) || v === 0) return '0'; for (let p = 6; p <= 9; p++) { const s = Number(v.toPrecision(p)).toString(); if (Math.fround(Number(s)) === v) return s; } return String(v); };
+
+const partName = (slot, palette) => `Slot ${slot} · ${palette[slot - 1]?.name ?? `Filament ${slot}`}`;
+
+// parts: from splitBySlot. Returns { bytes, objects: [{ id, slot, name, triangles, closed }], assemblyId }.
+function writePaintedThreeMF(parts, palette, { name = 'PaintSlot model', version = '' } = {}) {
+  if (!parts.length) throw new Error('Nothing to export.');
+  const MAT = 1, first = 2, assemblyId = first + parts.length;
+  const objects = parts.map((p, i) => ({ id: first + i, slot: p.slot, name: partName(p.slot, palette), triangles: p.triangles, closed: p.closed.ok }));
+  const out = [];
+  out.push(`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n`);
+  out.push(` <metadata name="Title">${esc3(name)}</metadata>\n <metadata name="Application">Hawkridge PaintSlot${version ? ` ${esc3(version)}` : ''}</metadata>\n <resources>\n`);
+  out.push(`  <basematerials id="${MAT}">\n${parts.map(p => `   <base name="${esc3(partName(p.slot, palette))}" displaycolor="${palette[p.slot - 1]?.color ?? '#808080'}"/>\n`).join('')}  </basematerials>\n`);
+  parts.forEach((p, i) => {
+    out.push(`  <object id="${first + i}" type="model" name="${esc3(objects[i].name)}" pid="${MAT}" pindex="${i}">\n   <mesh>\n    <vertices>\n`);
+    const P = p.positions, chunk = [];
+    for (let v = 0; v < P.length; v += 3) chunk.push(`     <vertex x="${num32(P[v])}" y="${num32(P[v + 1])}" z="${num32(P[v + 2])}"/>\n`);
+    out.push(chunk.join(''));
+    out.push('    </vertices>\n    <triangles>\n');
+    const I = p.indices, tri = [];
+    for (let t = 0; t < I.length; t += 3) tri.push(`     <triangle v1="${I[t]}" v2="${I[t + 1]}" v3="${I[t + 2]}"/>\n`);
+    out.push(tri.join(''));
+    out.push('    </triangles>\n   </mesh>\n  </object>\n');
+  });
+  out.push(`  <object id="${assemblyId}" type="model" name="${esc3(name)}">\n   <components>\n${objects.map(o => `    <component objectid="${o.id}"/>\n`).join('')}   </components>\n  </object>\n`);
+  out.push(` </resources>\n <build>\n  <item objectid="${assemblyId}"/>\n </build>\n</model>\n`);
+  const model = out.join('');
+
+  const bambu = `<?xml version="1.0" encoding="UTF-8"?>\n<config>\n  <object id="${assemblyId}">\n    <metadata key="name" value="${esc3(name)}"/>\n    <metadata key="extruder" value="${parts[0].slot}"/>\n`
+    + objects.map(o => `    <part id="${o.id}" subtype="normal_part">\n      <metadata key="name" value="${esc3(o.name)}"/>\n      <metadata key="extruder" value="${o.slot}"/>\n    </part>\n`).join('')
+    + '  </object>\n</config>\n';
+  const prusa = '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n'
+    + objects.map(o => ` <object id="${o.id}" instances_count="1">\n  <metadata type="object" key="name" value="${esc3(o.name)}"/>\n  <metadata type="object" key="extruder" value="${o.slot}"/>\n  <volume firstid="0" lastid="${o.triangles - 1}">\n   <metadata type="volume" key="name" value="${esc3(o.name)}"/>\n   <metadata type="volume" key="volume_type" value="ModelPart"/>\n   <metadata type="volume" key="extruder" value="${o.slot}"/>\n  </volume>\n </object>\n`).join('')
+    + '</config>\n';
+  const types = '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/></Types>\n';
+  const rels = '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>\n';
+  const bytes = zipStore([
+    { name: '[Content_Types].xml', data: enc(types) },
+    { name: '_rels/.rels', data: enc(rels) },
+    { name: '3D/3dmodel.model', data: enc(model) },
+    { name: 'Metadata/model_settings.config', data: enc(bambu) },
+    { name: 'Metadata/Slic3r_PE_model.config', data: enc(prusa) }
+  ]);
+  return { bytes, objects, assemblyId };
+}
+
+// Our own reader of an exported file: every part with its triangles and the slot each of the three
+// descriptions gives it (core display colour index, Bambu part extruder, PrusaSlicer object/volume extruder).
+async function readPaintedThreeMF(bytes) {
+  const files = await readZipEntries(bytes);
+  const dec = new TextDecoder();
+  const need = ['[Content_Types].xml', '_rels/.rels', '3D/3dmodel.model', 'Metadata/model_settings.config', 'Metadata/Slic3r_PE_model.config'];
+  for (const n of need) if (!files.has(n)) throw new Error(`The export has no ${n}.`);
+  let relTarget = '';
+  scanTags(dec.decode(files.get('_rels/.rels')), (name, a) => { if (name === 'Relationship') relTarget = a.Target; });
+  const model = parseModelFile(dec.decode(files.get('3D/3dmodel.model')));
+  const bambu = parseBambuConfig(dec.decode(files.get('Metadata/model_settings.config')));
+  const prusa = parsePrusaConfig(dec.decode(files.get('Metadata/Slic3r_PE_model.config')));
+  if (model.build.length !== 1) throw new Error(`The export has ${model.build.length} build items, not one.`);
+  const assembly = model.objects.get(model.build[0].objectid);
+  const mats = model.materials;
+  const cfg = bambu.get(assembly.id);
+  const parts = assembly.components.map(c => {
+    const o = model.objects.get(c.objectid);
+    const base = mats.get(o.pid)?.[Number(o.pindex)];
+    const pr = prusa.get(o.id);
+    return {
+      id: o.id, name: o.name, vertices: o.vertices, triangles: o.triangles,
+      coreColor: base?.color ?? null, coreName: base?.name ?? null,
+      bambuSlot: cfg?.parts.get(o.id)?.extruder ?? null,
+      prusaSlot: pr?.extruder ?? null, prusaVolumeSlot: pr?.volumes[0]?.extruder ?? null,
+      prusaRange: pr?.volumes[0] ? [pr.volumes[0].firstid, pr.volumes[0].lastid] : null
+    };
+  });
+  return { relTarget, assemblyId: assembly.id, assemblyName: assembly.name, bambuObjectSlot: cfg?.extruder ?? null, parts, files: [...files.keys()] };
+}
+
+// ---- project.mjs
+// PaintSlot project file: the model, its paint and the palette, as one JSON file the user keeps.
+// Saving and opening it are free in every edition and never consult the export allowance.
+
+const PROJECT_KIND = 'hawkridge-paintslot-project';
+const PROJECT_VERSION = 1;
+
+const toB64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
+const fromB64 = text => { const bin = atob(text); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; };
+// Little-endian bytes of a typed array (every browser and Node here is little-endian; checked below).
+const LE = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+const bytesOf = arr => { if (!LE) throw new Error('This computer stores numbers big-endian; project files are not supported here.'); return new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength); };
+const typed = (Type, b64, what) => { const b = fromB64(b64); if (b.length % Type.BYTES_PER_ELEMENT) throw new ModelReadError(`The project file's ${what} is damaged.`); return new Type(b.buffer, b.byteOffset, b.length / Type.BYTES_PER_ELEMENT); };
+
+function exportProject({ name, model, slots, palette }) {
+  return JSON.stringify({
+    kind: PROJECT_KIND, version: PROJECT_VERSION, name: String(name || 'model'),
+    palette: normalizePalette(palette),
+    bodies: model.bodies.map(b => ({ name: b.name, faces: b.faces })),
+    positions: toB64(bytesOf(model.positions)), indices: toB64(bytesOf(model.indices)),
+    faceBody: toB64(bytesOf(model.faceBody)), slots: toB64(bytesOf(slots))
+  });
+}
+
+function importProject(text) {
+  let d;
+  try { d = JSON.parse(text); } catch { throw new ModelReadError('This is not a PaintSlot project file (it is not JSON).'); }
+  if (!d || d.kind !== PROJECT_KIND) throw new ModelReadError('This is not a PaintSlot project file.');
+  if (d.version !== PROJECT_VERSION) throw new ModelReadError(`This project file is version ${d.version}; this page reads version ${PROJECT_VERSION}.`);
+  const positions = typed(Float32Array, d.positions, 'vertex list'), indices = typed(Uint32Array, d.indices, 'triangle list');
+  const faceBody = typed(Uint16Array, d.faceBody, 'body list'), slots = Uint8Array.from(fromB64(d.slots));
+  const F = indices.length / 3;
+  if (!Number.isInteger(F) || F < 1 || F > MAX_TRIANGLES || faceBody.length !== F || slots.length !== F) throw new ModelReadError('The project file is damaged: its lists do not match.');
+  const nV = positions.length / 3;
+  for (const v of indices) if (v >= nV) throw new ModelReadError('The project file is damaged: a triangle refers to a missing vertex.');
+  for (const v of positions) if (!Number.isFinite(v)) throw new ModelReadError('The project file is damaged: a vertex is not a number.');
+  const palette = normalizePalette(d.palette);
+  for (const s of slots) if (s < 1 || s > Math.min(MAX_SLOTS, palette.length)) throw new ModelReadError('The project file is damaged: a face is painted with a slot it has no filament for.');
+  if (!Array.isArray(d.bodies) || !d.bodies.length) throw new ModelReadError('The project file is damaged: it lists no bodies.');
+  let first = 0;
+  const bodies = d.bodies.map((b, i) => { const faces = Number(b?.faces); const out = { name: String(b?.name ?? `Body ${i + 1}`).slice(0, 80), slot: null, firstFace: first, faces }; first += faces; return out; });
+  if (first !== F || bodies.some((b, i) => !Number.isInteger(b.faces) || b.faces < 1 || faceBody[b.firstFace] !== i)) throw new ModelReadError('The project file is damaged: the bodies do not match the triangles.');
+  return { name: String(d.name || 'model').slice(0, 80), palette, model: { positions: Float32Array.from(positions), indices: Uint32Array.from(indices), faceBody: Uint16Array.from(faceBody), bodies }, slots };
+}
+
+// ---- sample.mjs
+// PaintSlot sample model, drawn by this page's own code: a badge of three closed bodies (a rounded base,
+// a star and a ring on top of it), so the page has something to paint before a file is opened.
+
+function prismSoup(outline, z0, z1, centre) {
+  // outline: counter-clockwise [[x,y],...] seen from +z, star-shaped around `centre`.
+  const t = [], n = outline.length, [cx, cy] = centre;
+  const tri = (a, b, c) => t.push(...a, ...b, ...c);
+  for (let i = 0; i < n; i++) {
+    const [ax, ay] = outline[i], [bx, by] = outline[(i + 1) % n];
+    tri([cx, cy, z1], [ax, ay, z1], [bx, by, z1]);
+    tri([cx, cy, z0], [bx, by, z0], [ax, ay, z0]);
+    tri([ax, ay, z0], [bx, by, z0], [bx, by, z1]);
+    tri([ax, ay, z0], [bx, by, z1], [ax, ay, z1]);
+  }
+  return Float32Array.from(t);
+}
+function ringSoup(cx, cy, r0, r1, segs, z0, z1) {
+  const t = [], tri = (a, b, c) => t.push(...a, ...b, ...c);
+  const at = (r, i, z) => { const a = 2 * Math.PI * (i % segs) / segs; return [cx + r * Math.cos(a), cy + r * Math.sin(a), z]; };
+  for (let i = 0; i < segs; i++) {
+    tri(at(r0, i, z1), at(r1, i, z1), at(r1, i + 1, z1)); tri(at(r0, i, z1), at(r1, i + 1, z1), at(r0, i + 1, z1));
+    tri(at(r0, i, z0), at(r1, i + 1, z0), at(r1, i, z0)); tri(at(r0, i, z0), at(r0, i + 1, z0), at(r1, i + 1, z0));
+    tri(at(r1, i, z0), at(r1, i + 1, z0), at(r1, i + 1, z1)); tri(at(r1, i, z0), at(r1, i + 1, z1), at(r1, i, z1));
+    tri(at(r0, i + 1, z0), at(r0, i, z0), at(r0, i, z1)); tri(at(r0, i + 1, z0), at(r0, i, z1), at(r0, i + 1, z1));
+  }
+  return Float32Array.from(t);
+}
+function roundedRect(w, h, r, segs) {
+  const out = [];
+  const corners = [[w / 2 - r, h / 2 - r, 0], [-w / 2 + r, h / 2 - r, 90], [-w / 2 + r, -h / 2 + r, 180], [w / 2 - r, -h / 2 + r, 270]];
+  for (const [cx, cy, a0] of corners) for (let i = 0; i <= segs; i++) { const a = (a0 + 90 * i / segs) * Math.PI / 180; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return out;
+}
+function star(cx, cy, rOut, rIn, points) {
+  const out = [];
+  for (let i = 0; i < points * 2; i++) { const a = Math.PI / 2 + Math.PI * i / points, r = i % 2 ? rIn : rOut; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return out;
+}
+const SAMPLE_NAME = 'PaintSlot sample badge';
+function sampleBodies() {
+  return [
+    { name: 'Base', soup: prismSoup(roundedRect(64, 40, 6, 8), 0, 3, [0, 0]), slot: 1 },
+    { name: 'Star', soup: prismSoup(star(-14, 0, 12, 5, 5), 3, 5, [-14, 0]), slot: 3 },
+    { name: 'Ring', soup: ringSoup(16, 0, 7, 11, 48, 3, 5), slot: 4 }
+  ];
+}
+const sampleModel = () => buildModel(sampleBodies());
+
+// ---- plan.mjs
+// PaintSlot free / Pro split, the monthly export allowance and the saved palettes in this browser.
+//
+// Free: open any STL or 3MF, paint (brush, fill, fill by plane, a colour per body), the preview, undo,
+//       the project file (save and open, never limited), and 1 export a calendar month, counted in this
+//       browser. The count says how many are left; it never blocks saving or opening a project.
+// Pro:  unlimited exports, palettes saved in the browser (your filament shelf), and several models
+//       exported with one palette in one ZIP.
+
+const FREE_EXPORTS_PER_MONTH = 1;
+const EXPORTS_KEY = 'hawkridge.paintslot.exports.v1';
+const PALETTES_KEY = 'hawkridge.paintslot.palettes.v1';
+const MAX_SAVED_PALETTES = 100;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const PS_PRO_FEATURES = Object.freeze([
+  { key: 'exports', title: 'Unlimited exports', text: `Free makes ${FREE_EXPORTS_PER_MONTH} export a calendar month, counted in this browser. Pro removes the limit. Saving and opening the project file are never limited.` },
+  { key: 'palettes', title: 'Your filament shelf', text: 'Save palettes in this browser, each slot with its colour and filament name, and load one into any model.' },
+  { key: 'batch', title: 'Several models, one palette', text: 'Open several PaintSlot project files and export them all with the current palette, one 3MF each, in one ZIP.' }
+]);
+// Always free in every mode; never consult the plan.
+const PS_ALWAYS_FREE = Object.freeze(['open', 'paint', 'preview', 'saveProject', 'openProject', 'editPalette', 'undo']);
+
+function canUsePs(key, pro) {
+  if (PS_ALWAYS_FREE.includes(key)) return true;
+  if (!PS_PRO_FEATURES.some(f => f.key === key)) throw new Error(`Unknown feature: ${key}`);
+  return pro === true;
+}
+
+// The calendar month in the browser's own time zone, "YYYY-MM".
+const monthKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+const nextMonthText = (date = new Date()) => { const d = new Date(date.getFullYear(), date.getMonth() + 1, 1); return `1 ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+
+function readCount(storage, date) {
+  try {
+    const raw = storage?.getItem(EXPORTS_KEY);
+    const data = raw ? JSON.parse(raw) : null;
+    if (!data || data.month !== monthKey(date) || !Number.isInteger(data.count) || data.count < 0) return 0;
+    return data.count;
+  } catch { return 0; }
+}
+// { allowed, left, used, limit, reason }. Pro: always allowed, left = Infinity.
+function exportAllowance(storage, pro, date = new Date()) {
+  if (pro === true) return { allowed: true, left: Infinity, used: readCount(storage, date), limit: Infinity, reason: '' };
+  const used = readCount(storage, date), left = Math.max(0, FREE_EXPORTS_PER_MONTH - used);
+  return {
+    allowed: left > 0, left, used, limit: FREE_EXPORTS_PER_MONTH,
+    reason: left > 0 ? '' : `This month's free export is used. The next one is free from ${nextMonthText(date)}. Your painting is kept: save the project file and export it then.`
+  };
+}
+// Counts one export (after the file was made). Pro exports are not counted.
+function recordExport(storage, pro, date = new Date()) {
+  if (pro === true) return;
+  const used = readCount(storage, date);
+  try { storage?.setItem(EXPORTS_KEY, JSON.stringify({ month: monthKey(date), count: used + 1 })); } catch { /* storage blocked: nothing counted */ }
+}
+function allowanceText(a, pro) {
+  if (pro) return 'Pro: unlimited exports.';
+  const n = a.left;
+  return `${n} of ${a.limit} free export${a.limit === 1 ? '' : 's'} left this month.`;
+}
+
+// ---- saved palettes (Pro) -------------------------------------------------------------------------
+function readPalettes(storage) {
+  try {
+    const raw = storage?.getItem(PALETTES_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(list)) return [];
+    return list.filter(p => p && typeof p.name === 'string' && p.name.trim() && Array.isArray(p.slots)).slice(0, MAX_SAVED_PALETTES)
+      .map(p => ({ name: p.name.trim().slice(0, 60), slots: normalizePalette(p.slots) }));
+  } catch { return []; }
+}
+function savePalette(storage, name, slots, pro) {
+  if (pro !== true) { const e = new Error('Saved palettes are part of Pro.'); e.locked = true; throw e; }
+  const clean = String(name ?? '').trim().slice(0, 60);
+  if (!clean) throw new Error('Give the palette a name.');
+  const list = readPalettes(storage).filter(p => p.name !== clean);
+  if (list.length >= MAX_SAVED_PALETTES) throw new Error(`At most ${MAX_SAVED_PALETTES} saved palettes; delete one first.`);
+  list.push({ name: clean, slots: normalizePalette(slots) });
+  list.sort((a, b) => a.name.localeCompare(b.name));
+  storage.setItem(PALETTES_KEY, JSON.stringify(list));
+  return list;
+}
+function deletePalette(storage, name) {
+  const list = readPalettes(storage).filter(p => p.name !== name);
+  storage?.setItem(PALETTES_KEY, JSON.stringify(list));
+  return list;
+}
+
+// ---- pro.js
+// Hawkridge Pro entitlement, shared by every Hawkridge app.
+//
+// Client-side gating only: anyone who reads this code can bypass it, which is
+// accepted at this price level. No secret is ever placed in the client.
+// One key unlocks Pro in every Hawkridge app (one shared storage key).
+//
+// Adapter interface: { name, acceptsKeys, verifyOnLoad?, normalize?(key), texts?,
+//                      validate(key) -> {valid, reason, ...} | Promise<same> }
+//   none: Pro cannot be obtained yet; every key is refused (the public default).
+//   dev:  test-only. The build strips the dev-only block from every dist/ build
+//         and fails if any trace of it remains.
+// Marked blocks below stay in the source but are stripped from builds
+// that use the none adapter (see scripts/build.mjs).
+const PRO_STORAGE_KEY = 'hawkridge.pro.v1';
+const PRO_MODES = Object.freeze(['hidden', 'locked']);
+
+// Messages an adapter may override with its own `texts`.
+const GENERIC_TEXTS = Object.freeze({
+  empty: 'Enter a licence key.',
+  malformed: 'Enter a licence key.',
+  storedUnchecked: 'The stored key could not be checked.',
+  storedInvalid: 'The stored key is not valid.',
+  activeStatus: 'Pro is active in this browser.',
+  freeStatus: '',
+  noticeTail: 'Open Pro to enter a current key or remove the old one.',
+  removed: 'Key removed. Pro is off in this browser.',
+  activated: 'Pro is on.',
+  removeConfirm: 'Remove the key from this browser? Pro turns off; your work and backups are kept.',
+  expired: null
+});
+
+
+const noneAdapter = Object.freeze({
+  name: 'none',
+  acceptsKeys: false,
+  validate() { return { valid: false, reason: 'Pro licences are not on sale yet.' }; }
+});
+
+
+const proAdapters = {
+  none: () => noneAdapter,
+};
+
+function adapterFor(name) {
+  if (!Object.hasOwn(proAdapters, name)) throw new Error(`Unknown Pro adapter: ${name}`);
+  return proAdapters[name]();
+}
+
+function proRead(storage) {
+  try {
+    const raw = storage?.getItem(PRO_STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data.adapter !== 'string' || typeof data.key !== 'string') return null;
+    return data;
+  } catch { return null; }
+}
+
+function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = () => Date.now() } = {}) {
+  if (!PRO_MODES.includes(mode)) throw new Error(`PRO_MODE must be one of: ${PRO_MODES.join(', ')}.`);
+  if (!adapter || typeof adapter.name !== 'string' || typeof adapter.validate !== 'function') throw new Error('Invalid Pro adapter.');
+  const verifyOnLoad = adapter.verifyOnLoad === true;
+  const T = Object.freeze({ ...GENERIC_TEXTS, ...(adapter.texts || {}) });
+  // Result of the last check of the stored key (verifyOnLoad adapters only).
+  let checked = null;
+  const stored = () => { const s = proRead(storage); return s && s.adapter === adapter.name ? s : null; };
+  const isPro = () => {
+    if (adapter.name === 'none') return false;
+    const state = stored();
+    if (!state) return false;
+    if (!verifyOnLoad) return true;
+    return checked !== null && checked.key === state.key && checked.valid && (checked.expiresAt === undefined || now() < checked.expiresAt);
+  };
+  const remember = (key, result) => { checked = { key, valid: result.valid === true, expired: result.expired === true, month: result.month, expiresAt: result.expiresAt, reason: typeof result.reason === 'string' ? result.reason : '' }; };
+  return Object.freeze({
+    mode,
+    adapterName: adapter.name,
+    texts: T,
+    acceptsKeys: adapter.acceptsKeys === true,
+    isPro,
+    // 'on' when Pro is active; otherwise 'locked' (shown with a lock) or 'hidden'.
+    feature() { return isPro() ? 'on' : mode; },
+    // Re-checks the stored key (signature and expiry). Call on every page load.
+    // Never throws. Returns { active, stored, expired, reason }; reason says why a stored key is off.
+    async refresh() {
+      const state = stored();
+      if (!state) { checked = null; return { active: false, stored: false, expired: false, reason: '' }; }
+      if (!verifyOnLoad) return { active: isPro(), stored: true, expired: false, reason: '' };
+      let result;
+      try { result = await adapter.validate(state.key); } catch { result = null; }
+      remember(state.key, result || { valid: false, reason: T.storedUnchecked });
+      const active = isPro();
+      return { active, stored: true, expired: result?.expired === true, reason: active ? '' : `Pro is off. ${checked.reason || T.storedInvalid}` };
+    },
+    // Why a stored key is not active (empty when Pro is on or nothing is stored).
+    storedProblem() {
+      const state = stored();
+      if (!state || !verifyOnLoad || isPro() || !checked || checked.key !== state.key) return '';
+      if ((checked.valid || checked.expired) && checked.expiresAt !== undefined && T.expired) return T.expired(checked);
+      return checked.reason;
+    },
+    hasStoredKey() { return stored() !== null; },
+    async activate(key) {
+      const empty = T.empty;
+      if (typeof key !== 'string') return { valid: false, reason: empty };
+      const trimmed = typeof adapter.normalize === 'function' ? adapter.normalize(key) : key.trim();
+      if (!trimmed) return { valid: false, reason: empty };
+      if (trimmed.length > 600 || /[^\x21-\x7e]/.test(trimmed)) return { valid: false, reason: T.malformed };
+      let result;
+      try { result = await adapter.validate(trimmed); } catch { result = null; }
+      const valid = result?.valid === true;
+      const reason = typeof result?.reason === 'string' ? result.reason : '';
+      if (!valid) return { valid: false, reason: reason || 'That licence key is not valid.' };
+      try {
+        storage.setItem(PRO_STORAGE_KEY, JSON.stringify({ adapter: adapter.name, key: trimmed }));
+        if (verifyOnLoad) remember(trimmed, result);
+        if (!isPro()) throw new Error('readback');
+      } catch { checked = null; return { valid: false, reason: 'The key is valid, but this browser blocked storing it.' }; }
+      return { valid: true, reason };
+    },
+    deactivate() {
+      try { storage?.removeItem(PRO_STORAGE_KEY); } catch { /* storage blocked: nothing stored */ }
+      checked = null;
+      return !isPro();
+    }
+  });
+}
+
+// Fills the shared parts of the Pro panel (status line, key form, remove
+// button). `ui` looks an element up by id; missing elements are skipped.
+function renderProPanel(entitlement, ui) {
+  const pro = entitlement.isPro();
+  const set = (id, fn) => { const el = ui(id); if (el) fn(el); };
+  set('pro-status', el => { el.textContent = proStatusText(entitlement); });
+  set('pro-key-form', el => { el.hidden = pro || !entitlement.acceptsKeys; });
+  set('pro-deactivate', el => { el.hidden = !entitlement.hasStoredKey(); });
+  // Plain, persistent line while a stored key is expired or invalid; never blocks anything.
+  set('pro-notice', el => {
+    const problem = pro ? '' : entitlement.storedProblem();
+    el.hidden = !problem;
+    el.textContent = problem ? `Pro is off. ${problem} Everything you made stays available: viewing, editing, downloads, backup and restore all still work. ${entitlement.texts.noticeTail}` : '';
+  });
+}
+// Shows a key check result under the field.
+function showPassMessage(el, result) {
+  if (!el) return;
+  el.textContent = result.reason;
+  el.dataset.state = result.valid ? 'ok' : 'error';
+}
+
+// Edition line in the app header and data-edition on <html>, shared by every app.
+// (Free apps are built with site/free.js, which has its own showEdition.)
+function showEdition(entitlement, version, el) {
+  const pro = entitlement.isPro();
+  document.documentElement.dataset.edition = pro ? 'pro' : 'free';
+  if (el) el.textContent = `${pro ? 'PRO' : 'FREE'} EDITION · V${version}`;
+}
+
+// Text for the Pro panel status line, shared by every app.
+function proStatusText(entitlement) {
+  if (entitlement.isPro()) return entitlement.texts.activeStatus;
+  const problem = entitlement.storedProblem();
+  if (problem) return `Free edition. ${problem} Everything you made stays available.`;
+  if (entitlement.texts.freeStatus) return entitlement.texts.freeStatus;
+  return entitlement.acceptsKeys ? 'Free edition. Enter a licence key to turn on Pro.' : 'Free edition. Pro is not available to buy yet; everything in the free edition works without it.';
+}
+
+// ---- viewer.mjs
+// BoardBox preview: a small software renderer with a depth buffer (flat
+// shading, 2x supersampling on 1x screens, orbit by drag/keys, wheel zoom).
+// No WebGL, no dependencies, no network.
+function boxMesh(x0, y0, z0, x1, y1, z1) {
+  const p = [x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1];
+  const f = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
+  return { positions: new Float32Array(p), indices: new Uint32Array(f) };
+}
+
+const DEFAULT_VIEW = Object.freeze({ yaw: -0.65, pitch: 0.62, zoom: 1 });
+const BG = [251, 250, 246];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+
+// Renders items ({positions, indices, color:[r,g,b], offset?}) into RGBA pixels
+// of size W x H. Orthographic view; every pixel keeps the nearest surface
+// (z-buffer), so nothing shows through a closed wall.
+function rasterize(items, view, W, H, ss = 1) {
+  const w = W * ss, h = H * ss;
+  const color = new Uint8ClampedArray(w * h * 3);
+  for (let i = 0; i < w * h; i++) { color[i * 3] = BG[0]; color[i * 3 + 1] = BG[1]; color[i * 3 + 2] = BG[2]; }
+  const depth = new Float32Array(w * h).fill(Infinity);
+  if (items.length) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const it of items) for (let i = 0; i < it.positions.length; i += 3) for (let j = 0; j < 3; j++) {
+      const v = it.positions[i + j] + (it.offset?.[j] || 0);
+      if (v < min[j]) min[j] = v; if (v > max[j]) max[j] = v;
+    }
+    const c = min.map((v, j) => (v + max[j]) / 2);
+    const R = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 || 1;
+    const scale = (Math.min(w, h) * 0.9) / (2 * R) * view.zoom;
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const light = norm([-0.35, -0.55, 0.75]);
+    for (const it of items) {
+      const P = it.positions, I = it.indices, o = it.offset || [0, 0, 0];
+      const n = P.length / 3, sx = new Float32Array(n), syy = new Float32Array(n), dz = new Float32Array(n), wx = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const x = P[i * 3] + o[0] - c[0], y = P[i * 3 + 1] + o[1] - c[1], z = P[i * 3 + 2] + o[2] - c[2];
+        const X = cy * x - sy * y, Y = sy * x + cy * y;
+        wx[i * 3] = X; wx[i * 3 + 1] = Y; wx[i * 3 + 2] = z;
+        sx[i] = w / 2 + X * scale; syy[i] = h / 2 - (Y * sp + z * cp) * scale; dz[i] = Y * cp - z * sp;
+      }
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t], b = I[t + 1], d = I[t + 2];
+        const ux = wx[b * 3] - wx[a * 3], uy = wx[b * 3 + 1] - wx[a * 3 + 1], uz = wx[b * 3 + 2] - wx[a * 3 + 2];
+        const vx = wx[d * 3] - wx[a * 3], vy = wx[d * 3 + 1] - wx[a * 3 + 1], vz = wx[d * 3 + 2] - wx[a * 3 + 2];
+        const nn = norm([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]);
+        if (nn[1] * cp - nn[2] * sp > 1e-6) continue; // facing away
+        const k = 0.42 + 0.58 * Math.max(0, nn[0] * light[0] + nn[1] * light[1] + nn[2] * light[2]);
+        const cr = it.color[0] * k, cg = it.color[1] * k, cb = it.color[2] * k;
+        const x0 = sx[a], y0 = syy[a], x1 = sx[b], y1 = syy[b], x2 = sx[d], y2 = syy[d];
+        const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+        if (Math.abs(area) < 1e-9) continue;
+        const bx0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), bx1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const by0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), by1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const inv = 1 / area, z0 = dz[a], z1 = dz[b], z2 = dz[d], eps = -1e-6;
+        for (let py = by0; py <= by1; py++) {
+          const cyp = py + 0.5;
+          for (let px = bx0; px <= bx1; px++) {
+            const cxp = px + 0.5;
+            const w0 = ((x1 - cxp) * (y2 - cyp) - (x2 - cxp) * (y1 - cyp)) * inv;
+            const w1 = ((x2 - cxp) * (y0 - cyp) - (x0 - cxp) * (y2 - cyp)) * inv;
+            const w2 = 1 - w0 - w1;
+            if (w0 < eps || w1 < eps || w2 < eps) continue;
+            const zz = w0 * z0 + w1 * z1 + w2 * z2, idx = py * w + px;
+            if (zz >= depth[idx]) continue;
+            depth[idx] = zz; color[idx * 3] = cr; color[idx * 3 + 1] = cg; color[idx * 3 + 2] = cb;
+          }
+        }
+      }
+    }
+  }
+  // Downsample (box filter) to W x H RGBA.
+  const out = new Uint8ClampedArray(W * H * 4), n2 = ss * ss;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, g = 0, b = 0;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) { const q = ((y * ss + j) * w + x * ss + i) * 3; r += color[q]; g += color[q + 1]; b += color[q + 2]; }
+    const o = (y * W + x) * 4; out[o] = r / n2; out[o + 1] = g / n2; out[o + 2] = b / n2; out[o + 3] = 255;
+  }
+  return out;
+}
+
+function createViewer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const view = { ...DEFAULT_VIEW };
+  let items = [];
+
+  function draw() {
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200, dpr = globalThis.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const px = rasterize(items, view, W, H, dpr < 1.5 ? 2 : 1);
+    ctx.putImageData(new ImageData(px, W, H), 0, 0);
+  }
+
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    view.yaw += (e.clientX - drag.x) * 0.01; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY }; draw();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.min(4, Math.max(0.4, view.zoom * (e.deltaY > 0 ? 0.9 : 1.1))); draw(); }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const step = { ArrowLeft: ['yaw', -0.1], ArrowRight: ['yaw', 0.1], ArrowUp: ['pitch', -0.1], ArrowDown: ['pitch', 0.1] }[e.key];
+    if (step) { e.preventDefault(); view[step[0]] += step[1]; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch)); draw(); }
+    if (e.key === '+' || e.key === '=') { view.zoom = Math.min(4, view.zoom * 1.1); draw(); }
+    if (e.key === '-') { view.zoom = Math.max(0.4, view.zoom / 1.1); draw(); }
+  });
+  if (globalThis.ResizeObserver) new ResizeObserver(() => draw()).observe(canvas);
+  return {
+    set(list) { items = list; draw(); },
+    reset() { Object.assign(view, DEFAULT_VIEW); draw(); },
+    draw
+  };
+}
+
+// ---- view.mjs
+// PaintSlot preview: BoardBox's depth-buffer renderer (rasterize) drawing one item per filament slot, plus
+// picking: the face under the pointer, found with the same orthographic projection the renderer uses.
+
+const hexRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+
+// Same view maths as rasterize(): centre and radius of the model, then yaw, pitch and zoom.
+function projector(positions, view, w, h) {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < positions.length; i += 3) for (let j = 0; j < 3; j++) { const v = positions[i + j]; if (v < min[j]) min[j] = v; if (v > max[j]) max[j] = v; }
+  const c = min.map((v, j) => (v + max[j]) / 2);
+  const R = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 || 1;
+  const scale = (Math.min(w, h) * 0.9) / (2 * R) * view.zoom;
+  const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+  return { c, scale, cy, sy, cp, sp, w, h };
+}
+
+// The face whose projection covers screen point (px, py) nearest to the viewer, or null.
+// Returns { face, point: [x, y, z] } with the point on that face in model coordinates.
+function pickFace(model, view, w, h, px, py) {
+  const P = model.positions, I = model.indices, n = P.length / 3;
+  const pr = projector(P, view, w, h);
+  const sx = new Float64Array(n), syy = new Float64Array(n), dz = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = P[i * 3] - pr.c[0], y = P[i * 3 + 1] - pr.c[1], z = P[i * 3 + 2] - pr.c[2];
+    const X = pr.cy * x - pr.sy * y, Y = pr.sy * x + pr.cy * y;
+    sx[i] = w / 2 + X * pr.scale; syy[i] = h / 2 - (Y * pr.sp + z * pr.cp) * pr.scale; dz[i] = Y * pr.cp - z * pr.sp;
+  }
+  let best = null, bestZ = Infinity;
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t], b = I[t + 1], d = I[t + 2];
+    const x0 = sx[a], y0 = syy[a], x1 = sx[b], y1 = syy[b], x2 = sx[d], y2 = syy[d];
+    if (px < Math.min(x0, x1, x2) || px > Math.max(x0, x1, x2) || py < Math.min(y0, y1, y2) || py > Math.max(y0, y1, y2)) continue;
+    const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+    if (Math.abs(area) < 1e-12) continue;
+    // front faces only, as drawn: the renderer skips faces turned away from the viewer (same test)
+    const ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2];
+    const vx = P[d * 3] - P[a * 3], vy = P[d * 3 + 1] - P[a * 3 + 1], vz = P[d * 3 + 2] - P[a * 3 + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    if ((pr.sy * nx + pr.cy * ny) * pr.cp - nz * pr.sp > 1e-6 * Math.hypot(nx, ny, nz)) continue;
+    const w0 = ((x1 - px) * (y2 - py) - (x2 - px) * (y1 - py)) / area;
+    const w1 = ((x2 - px) * (y0 - py) - (x0 - px) * (y2 - py)) / area;
+    const w2 = 1 - w0 - w1;
+    if (w0 < -1e-9 || w1 < -1e-9 || w2 < -1e-9) continue;
+    const z = w0 * dz[a] + w1 * dz[b] + w2 * dz[d];
+    if (z >= bestZ) continue;
+    bestZ = z;
+    best = { face: t / 3, point: [0, 1, 2].map(j => w0 * P[a * 3 + j] + w1 * P[b * 3 + j] + w2 * P[d * 3 + j]) };
+  }
+  return best;
+}
+
+// Items for rasterize(): one per slot in use, sharing the model's positions.
+function slotItems(model, slots, palette) {
+  const lists = new Map();
+  const I = model.indices;
+  for (let f = 0; f < slots.length; f++) { const s = slots[f]; let l = lists.get(s); if (!l) { l = []; lists.set(s, l); } l.push(I[f * 3], I[f * 3 + 1], I[f * 3 + 2]); }
+  return [...lists].map(([s, l]) => ({ positions: model.positions, indices: Uint32Array.from(l), color: hexRgb(palette[s - 1]?.color ?? '#808080') }));
+}
+
+function createPaintView(canvas, { onPaint = () => {}, onPaintEnd = () => {} } = {}) {
+  const ctx = canvas.getContext('2d');
+  const view = { ...DEFAULT_VIEW };
+  let model = null, items = [], mode = 'turn', drag = null, painting = false, frame = 0;
+  function draw() {
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200, dpr = globalThis.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    ctx.putImageData(new ImageData(rasterize(items, view, W, H, dpr < 1.5 ? 2 : 1), W, H), 0, 0);
+  }
+  const later = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); }); };
+  const pick = e => {
+    if (!model) return null;
+    const r = canvas.getBoundingClientRect();
+    return pickFace(model, view, canvas.clientWidth || r.width, canvas.clientHeight || r.height, e.clientX - r.left, e.clientY - r.top);
+  };
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    if (mode === 'turn' || e.button === 2) { drag = { x: e.clientX, y: e.clientY }; return; }
+    painting = true;
+    const hit = pick(e);
+    if (hit) onPaint(hit, 'down');
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (drag) {
+      view.yaw += (e.clientX - drag.x) * 0.01; view.pitch = Math.min(1.5, Math.max(-1.5, view.pitch + (e.clientY - drag.y) * 0.01));
+      drag = { x: e.clientX, y: e.clientY }; later(); return;
+    }
+    if (painting) { const hit = pick(e); if (hit) onPaint(hit, 'move'); }
+  });
+  const end = () => { drag = null; if (painting) { painting = false; onPaintEnd(); } };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.min(8, Math.max(0.4, view.zoom * (e.deltaY > 0 ? 0.9 : 1.1))); later(); }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const step = { ArrowLeft: ['yaw', -0.1], ArrowRight: ['yaw', 0.1], ArrowUp: ['pitch', -0.1], ArrowDown: ['pitch', 0.1] }[e.key];
+    if (step) { e.preventDefault(); view[step[0]] += step[1]; view.pitch = Math.min(1.5, Math.max(-1.5, view.pitch)); draw(); }
+    if (e.key === '+' || e.key === '=') { view.zoom = Math.min(8, view.zoom * 1.1); draw(); }
+    if (e.key === '-') { view.zoom = Math.max(0.4, view.zoom / 1.1); draw(); }
+  });
+  if (globalThis.ResizeObserver) new ResizeObserver(() => later()).observe(canvas);
+  return {
+    set(m, slots, palette) { model = m; items = m ? slotItems(m, slots, palette) : []; later(); },
+    setMode(m) { mode = m; canvas.style.cursor = m === 'turn' ? 'grab' : 'crosshair'; },
+    reset() { Object.assign(view, DEFAULT_VIEW); draw(); },
+    view, draw
+  };
+}
+
+// ---- app.mjs
+// PaintSlot UI: the model, the painting, the palette, the export with its monthly allowance, the
+// project file and the free / Pro gating. Geometry is small enough to run on the page (no worker).
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+const lockTag = key => `<button type="button" class="pro-lock" data-pro="${key}"><span class="pro-badge">PRO</span> ${esc(PS_PRO_FEATURES.find(f => f.key === key).title)}</button>`;
+
+let model = null, topo = null, slots = null, name = '', palette = normalizePalette(DEFAULT_PALETTE), active = 1, tool = 'turn', builds = 0;
+let undoStack = [], strokeSaved = false;
+let batchFiles = []; // Pro: [{name, file}]
+const view = createPaintView(ui('view'), { onPaint: paintAt, onPaintEnd: () => { strokeSaved = false; renderParts(); } });
+
+function bump() { builds++; document.documentElement.dataset.build = String(builds); document.documentElement.dataset.ready = 'true'; }
+const status = text => { ui('status').textContent = text; };
+const msg = (id, text, warn = false) => { ui(id).textContent = text; ui(id).style.color = warn ? 'var(--red, #a33)' : ''; };
+
+// ---- model -----------------------------------------------------------------------------------
+function setModel(m, s, n, pal = null) {
+  model = m; topo = buildTopology(m); name = n; undoStack = []; ui('undo').disabled = true;
+  if (pal) palette = normalizePalette(pal);
+  const need = Math.max(...m.bodies.map(b => b.slot || 1), ...(s ? s : [1]));
+  while (palette.length < Math.min(MAX_SLOTS, need)) palette.push({ color: '#808080', name: `Filament ${palette.length + 1}` });
+  slots = s || initialSlots(m, palette.length);
+  if (active > palette.length) active = 1;
+  const b = bounds(m.positions);
+  ui('model-line').textContent = `${n} · ${(m.indices.length / 3).toLocaleString('en')} triangles · ${m.bodies.length} bod${m.bodies.length === 1 ? 'y' : 'ies'}`;
+  ui('size-line').textContent = `${b.size.map(v => v.toFixed(1)).join(' × ')} mm`;
+  status(topo.openEdges || topo.nonManifoldEdges ? `The model itself has ${topo.openEdges} open edges and ${topo.nonManifoldEdges} edges shared by more than two faces; fills stop at them.` : 'The model is closed. Pick a slot and a tool, then click or drag on the model.');
+  renderAll(); bump();
+}
+async function openModel(file) {
+  status(`Reading ${file.name}…`);
+  try {
+    const m = await readModelFile(file.name, new Uint8Array(await file.arrayBuffer()));
+    setModel(m, null, file.name.replace(/\.[^.]*$/, '') || 'model');
+  } catch (e) { status(e instanceof ModelReadError ? e.message : `Could not read ${file.name}: ${e.message}`); bump(); }
+}
+const useSample = () => setModel(sampleModel(), null, SAMPLE_NAME, DEFAULT_PALETTE);
+
+// ---- painting --------------------------------------------------------------------------------
+function remember() { undoStack.push(slots.slice()); if (undoStack.length > 30) undoStack.shift(); ui('undo').disabled = false; }
+function paintAt(hit, phase) {
+  if (!model || tool === 'turn') return;
+  if (phase === 'move' && tool !== 'brush') return;
+  let faces;
+  if (tool === 'brush') faces = brushFaces(model, topo, hit.face, hit.point, clampNumber('radius', ui('p-radius').value));
+  else if (tool === 'fill') faces = fillByAngle(topo, hit.face, clampNumber('angle', ui('p-angle').value));
+  else if (tool === 'plane') faces = fillByPlane(model, topo, hit.face);
+  else faces = fillConnected(topo, hit.face);
+  if (!strokeSaved) { remember(); strokeSaved = true; }
+  if (paintFaces(slots, faces, active)) { view.set(model, slots, palette); bump(); }
+  if (tool !== 'brush') { strokeSaved = false; renderParts(); }
+}
+
+// ---- rendering -------------------------------------------------------------------------------
+function renderPalette() {
+  ui('palette').innerHTML = palette.map((s, i) => `<div class="slot-row"><label class="pick" for="slot-pick-${i + 1}"><input type="radio" name="active-slot" id="slot-pick-${i + 1}" value="${i + 1}"${active === i + 1 ? ' checked' : ''}> ${i + 1}</label><input type="color" id="slot-color-${i + 1}" data-slot-color="${i + 1}" value="${s.color.toLowerCase()}" aria-label="Colour of slot ${i + 1}"><input type="text" id="slot-name-${i + 1}" data-slot-name="${i + 1}" maxlength="40" value="${esc(s.name)}" aria-label="Filament in slot ${i + 1}"></div>`).join('');
+  ui('add-slot').disabled = palette.length >= MAX_SLOTS;
+  ui('remove-slot').disabled = palette.length <= 1 || (slots && slots.some(v => v === palette.length));
+}
+function renderBodies() {
+  if (!model) { ui('bodies').innerHTML = ''; return; }
+  const list = model.bodies.slice(0, 200);
+  ui('bodies').innerHTML = `<p class="micro tight">Bodies (a slot for the whole body):</p>` + list.map((b, i) => {
+    const s = slots[b.firstFace], mixed = slots.subarray(b.firstFace, b.firstFace + b.faces).some(v => v !== s);
+    return `<div class="body-row"><span title="${esc(b.name)}">${esc(b.name)}</span><select id="body-${i}" data-body="${i}" aria-label="Slot for ${esc(b.name)}">${mixed ? '<option value="">mixed</option>' : ''}${palette.map((p, k) => `<option value="${k + 1}"${!mixed && s === k + 1 ? ' selected' : ''}>Slot ${k + 1}</option>`).join('')}</select></div>`;
+  }).join('') + (model.bodies.length > 200 ? `<p class="micro tight">${model.bodies.length - 200} more bodies are not listed.</p>` : '');
+}
+function renderParts() {
+  if (!model) return;
+  const parts = splitBySlot(model, slots);
+  ui('parts').innerHTML = `<table><thead><tr><th>Part</th><th>Triangles</th><th>Closed?</th></tr></thead><tbody>${parts.map(p => `<tr><td><span class="swatch" style="background:${esc(palette[p.slot - 1].color)}"></span>${esc(partName(p.slot, palette))}</td><td>${p.triangles.toLocaleString('en')}</td><td${p.closed.ok ? '' : ' class="open-part"'}>${p.closed.ok ? 'closed' : `open (${p.closed.openEdges + p.closed.badEdges} edges)`}</td></tr>`).join('')}</tbody></table>`;
+  renderBodies();
+  return parts;
+}
+function renderAllowance() {
+  const a = exportAllowance(storage, isPro());
+  ui('allowance').textContent = allowanceText(a, isPro());
+  ui('export').disabled = !model;
+  return a;
+}
+function renderPalettePro() {
+  const state = entitlement.feature(), box = ui('palette-pro');
+  if (state === 'hidden') { box.innerHTML = ''; return; }
+  if (state === 'locked') { box.innerHTML = `<div class="button-row">${lockTag('palettes')}</div><p class="micro tight">Pro cannot be bought yet.</p>`; return; }
+  const saved = readPalettes(storage);
+  box.innerHTML = `<div class="dims"><label class="field" for="palette-name"><span>Palette name</span><input id="palette-name" type="text" maxlength="60" autocomplete="off"></label><label class="field" for="palette-list"><span>Saved palettes</span><select id="palette-list">${saved.length ? saved.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('') : '<option value="">(none yet)</option>'}</select></label></div><div class="button-row"><button type="button" id="palette-save" class="quiet">Save palette</button><button type="button" id="palette-load" class="quiet">Load</button><button type="button" id="palette-delete" class="quiet">Delete</button></div>`;
+}
+function renderBatch() {
+  const box = ui('batch-controls');
+  if (!box) return;
+  const state = entitlement.feature();
+  if (state === 'locked') { box.innerHTML = `<div class="button-row">${lockTag('batch')}</div><p class="micro tight">Pro cannot be bought yet.</p>`; return; }
+  box.innerHTML = `<div class="button-row"><button type="button" id="batch-open" class="quiet">Open project files (several)</button><input type="file" id="batch-files" multiple accept="application/json,.json" hidden aria-label="Project files for the batch"><button type="button" id="batch-go">Export all with this palette (ZIP)</button></div><p id="batch-line" class="micro tight">${batchFiles.length} project file${batchFiles.length === 1 ? '' : 's'} chosen.</p>`;
+}
+function renderPro() {
+  showEdition(entitlement, PS_VERSION, ui('edition'));
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = PS_PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+function renderAll() { renderPro(); renderPalette(); renderPalettePro(); renderBatch(); renderAllowance(); if (model) { view.set(model, slots, palette); renderParts(); } }
+
+// ---- files -----------------------------------------------------------------------------------
+function saveBytes(bytes, fileName, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = fileName; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const safeName = n => String(n).replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'model';
+function doExport() {
+  if (!model) return;
+  const a = renderAllowance();
+  if (!a.allowed) { msg('export-msg', a.reason, true); if (appBuild.proMode === 'locked') openPro('exports'); return; } // the project file stays free
+  const parts = splitBySlot(model, slots);
+  const out = writePaintedThreeMF(parts, palette, { name, version: PS_VERSION });
+  saveBytes(out.bytes, `paintslot-${safeName(name)}.3mf`, 'model/3mf');
+  recordExport(storage, isPro());
+  const open = out.objects.filter(o => !o.closed).map(o => o.name);
+  msg('export-msg', `Exported ${out.objects.length} part${out.objects.length === 1 ? '' : 's'}.${open.length ? ` Open part${open.length === 1 ? '' : 's'}: ${open.join(', ')} (painted on part of a surface; check in your slicer).` : ' Every part is closed.'}`, open.length > 0);
+  renderAllowance();
+}
+
+async function batchExport() {
+  if (!canUsePs('batch', isPro())) return openPro('batch');
+  if (!batchFiles.length) { ui('batch-line').textContent = 'Choose at least one project file.'; return; }
+  const files = [], left = [];
+  for (const f of batchFiles) {
+    try {
+      const p = importProject(await f.text());
+      if (Math.max(...p.slots) > palette.length) throw new Error(`it uses slot ${Math.max(...p.slots)}; the palette has ${palette.length}`);
+      files.push({ name: `paintslot-${safeName(p.name)}-${files.length + 1}.3mf`, data: writePaintedThreeMF(splitBySlot(p.model, p.slots), palette, { name: p.name, version: PS_VERSION }).bytes });
+    } catch (e) { left.push(`${f.name}: ${e.message}`); }
+  }
+  if (files.length) saveBytes(zipStore(files), 'paintslot-batch.zip', 'application/zip');
+  ui('batch-line').textContent = `${files.length} exported in paintslot-batch.zip${left.length ? `; left out: ${left.join('; ')}` : ''}.`;
+}
+
+// ---- events ----------------------------------------------------------------------------------
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.slotColor) { palette[Number(el.dataset.slotColor) - 1].color = el.value.toUpperCase(); palette = normalizePalette(palette); if (model) { view.set(model, slots, palette); renderParts(); } }
+  else if (el.dataset.slotName) { palette[Number(el.dataset.slotName) - 1].name = el.value; }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.name === 'tool') { tool = el.value; view.setMode(tool === 'turn' ? 'turn' : 'paint'); }
+  else if (el.name === 'active-slot') active = Number(el.value);
+  else if (el.dataset.slotName) { palette = normalizePalette(palette); renderPalette(); if (model) renderParts(); }
+  else if (el.dataset.body && el.value) { const b = model.bodies[Number(el.dataset.body)]; remember(); slots.fill(Number(el.value), b.firstFace, b.firstFace + b.faces); view.set(model, slots, palette); renderParts(); bump(); }
+  else if (el.id === 'p-angle' || el.id === 'p-radius') el.value = clampNumber(el.id.slice(2), el.value);
+  else if (el.id === 'model-file' && el.files[0]) openModel(el.files[0]).finally(() => { el.value = ''; });
+  else if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => { const p = importProject(text); setModel(p.model, p.slots, p.name, p.palette); msg('files-msg', 'Project file opened.'); })
+      .catch(error => msg('files-msg', error.message, true)).finally(() => { el.value = ''; });
+  }
+  else if (el.id === 'batch-files' && el.files.length) { batchFiles = [...el.files]; el.value = ''; renderBatch(); }
+});
+const actions = {
+  'open-model': () => ui('model-file').click(), 'use-sample': () => useSample(),
+  'reset-view': () => view.reset(), 'export': () => doExport(),
+  'undo': () => { if (!undoStack.length) return; slots = undoStack.pop(); ui('undo').disabled = !undoStack.length; view.set(model, slots, palette); renderParts(); bump(); },
+  'per-body': () => { if (!model) return; remember(); slots = slotPerBody(model, palette.length); view.set(model, slots, palette); renderParts(); bump(); },
+  'add-slot': () => { if (palette.length < MAX_SLOTS) { palette.push({ color: '#808080', name: `Filament ${palette.length + 1}` }); renderPalette(); renderBodies(); } },
+  'remove-slot': () => { if (palette.length > 1 && !slots?.some(v => v === palette.length)) { palette.pop(); if (active > palette.length) active = palette.length; renderPalette(); renderBodies(); } },
+  // The project file is the user's own data: saving and opening never consult the plan or the allowance.
+  'save-project': () => { if (!model) return; saveBytes(new TextEncoder().encode(exportProject({ name, model, slots, palette })), `paintslot-project-${safeName(name)}.json`, 'application/json'); msg('files-msg', 'Project file saved.'); },
+  'open-project': () => ui('project-file').click(),
+  'open-pro': () => openPro(), 'close-pro': () => ui('pro-dialog').close(),
+  'palette-save': () => { try { savePalette(storage, ui('palette-name').value, palette, isPro()); renderPalettePro(); } catch (e) { if (e.locked) openPro('palettes'); } },
+  'palette-load': () => { const p = readPalettes(storage).find(x => x.name === ui('palette-list').value); if (!p) return; const used = slots ? Math.max(...slots) : 1; palette = normalizePalette(p.slots); while (palette.length < used) palette.push({ color: '#808080', name: `Filament ${palette.length + 1}` }); renderAll(); },
+  'palette-delete': () => { deletePalette(storage, ui('palette-list').value); renderPalettePro(); },
+  'batch-open': () => ui('batch-files').click(), 'batch-go': () => batchExport(),
+  'pro-deactivate': () => { entitlement.deactivate(); renderAll(); },
+  'pro-activate': async () => { const r = await entitlement.activate(ui('pro-key').value); showPassMessage(ui('pro-key-message'), r); if (r.valid) { ui('pro-key').value = ''; renderAll(); } }
+};
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+const drop = ui('view');
+drop.addEventListener('dragover', e => e.preventDefault());
+drop.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer?.files?.[0]; if (f) openModel(f); });
+
+view.setMode('turn');
+renderAll();
+entitlement.refresh().then(() => { renderAll(); useSample(); }).catch(error => { status(error.message); bump(); });
+status(`Up to ${MAX_TRIANGLES.toLocaleString('en')} triangles.`);
+</script>
+</body>
+</html>

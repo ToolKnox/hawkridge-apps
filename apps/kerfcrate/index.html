@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src about:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="KerfCrate: laser-cut boxes with finger joints, with your laser's kerf and the fit you want built into the drawing. Closed or open boxes, dividers, a fit test, SVG and DXF. Runs in your browser; nothing is uploaded.">
+  <title>KerfCrate — laser-cut finger-joint boxes · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+.pro-badge{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.8px;border:1px solid var(--accent);color:var(--accent);padding:1px 4px;line-height:1.3;border-radius:var(--radius);vertical-align:1px}
+button.pro-lock{background:transparent;border:1px dashed var(--border);color:var(--muted);font-weight:500;text-align:left;display:inline-flex;gap:8px;align-items:center;min-height:34px}
+button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+.pro-features{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.pro-features li{border:1px solid var(--border);padding:10px 12px;display:grid;gap:2px;background:var(--surface)}
+.pro-features li.focus{border-color:var(--accent);background:var(--accent-soft)}
+.pro-features strong{font-size:13px}
+.pro-features span{font-size:12px;color:var(--muted);line-height:1.6}
+.pro-key-form{display:grid;gap:8px;margin:12px 0}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+.pro-key-form textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;min-height:64px}
+.pass-message{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pass-message:empty{display:none}
+.pass-message[data-state=ok]{color:var(--green);border-left:2px solid var(--green);padding-left:8px}
+.pass-message[data-state=error]{color:var(--red);border-left:2px solid var(--red);padding-left:8px}
+.pro-notice{margin:0;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--accent-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pro-notice[hidden]{display:none}
+
+.kc { margin: 0; background: var(--bg, #f7f5f0); color: var(--text, #2a241f); font: 15px/1.55 var(--sans, system-ui, sans-serif); }
+.kc-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--border, #d4ccc0); }
+.kc-brand { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.kc-brand h1 { margin: 0; font-size: 1.3rem; }
+.kc-header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.kc-intro { max-width: 80ch; margin: 12px 20px; }
+.kc-main { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; padding: 0 20px 20px; }
+.kc-main > .controls { grid-row: span 7; }
+.kc-main > section:not(.controls) { grid-column: 2; }
+.panel { min-width: 0; }
+.group { min-width: 0; margin: 0 0 12px; }
+.dims { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px 10px; }
+.field { display: grid; gap: 2px; margin: 0 0 6px; min-width: 0; }
+.field select, .field input { min-width: 0; width: 100%; box-sizing: border-box; }
+.radio-row, .radio-col { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; font-size: 0.92rem; }
+.radio-col label { display: inline-flex; gap: 6px; align-items: center; }
+.radio-col .pro-lock { min-height: 28px; padding: 2px 8px; }
+.sheet-box { border: 1px solid var(--border, #d4ccc0); background: #fff; overflow: auto; max-height: 70vh; }
+.sheet-box svg { display: block; width: 100%; height: auto; }
+.findings { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.findings li { border-left: 3px solid var(--border, #d4ccc0); padding: 4px 8px; background: var(--surface, #fffef9); overflow-wrap: anywhere; font-size: 0.9rem; }
+.findings li.error { border-left-color: var(--red, #9b4034); }
+.findings li.warn { border-left-color: #b07a1a; }
+.findings .lvl { font-family: var(--mono, monospace); font-size: 0.72rem; letter-spacing: 0.06em; margin-right: 6px; }
+.findings .src { display: block; color: var(--muted, #746b61); font-size: 0.78rem; }
+.table-wrap { overflow-x: auto; }
+.kc table { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin-top: 6px; }
+.kc th, .kc td { border-bottom: 1px solid var(--border, #d4ccc0); padding: 3px 6px; text-align: left; overflow-wrap: anywhere; vertical-align: top; }
+#parts td:not(:first-child) { font-family: var(--mono, monospace); }
+textarea { width: 100%; box-sizing: border-box; font: 13px var(--mono, monospace); }
+.advice { padding-left: 18px; font-size: 0.88rem; }
+.tight { margin: 4px 0; }
+.kc-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid var(--border, #d4ccc0); font-size: 0.85rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kc h2 { font-size: 1.15rem; margin: 0 0 8px; letter-spacing: -0.2px; }
+.kc .mono, .kc #edition { font-family: var(--mono, monospace); font-size: 0.78rem; letter-spacing: 0.04em; }
+.kc .micro { font-size: 0.82rem; color: var(--muted, #746b61); }
+.kc fieldset { border: 1px solid var(--border, #d4ccc0); border-radius: var(--radius, 2px); background: var(--surface, #fffef9); }
+.kc legend { font-family: var(--mono, monospace); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted, #746b61); padding: 0 4px; }
+.kc .field > span { font-size: 0.82rem; color: var(--muted, #746b61); }
+.kc input[type=number], .kc input[type=text], .kc select { font: 14px var(--sans, system-ui, sans-serif); color: var(--text, #2a241f); background: #fff; border: 1px solid var(--border, #d4ccc0); border-radius: var(--radius, 2px); padding: 4px 6px; min-height: 30px; }
+.kc button { font: 12px var(--mono, monospace); border: 1px solid var(--accent, #3a5a7a); background: var(--surface, #fffef9); color: var(--accent, #3a5a7a); border-radius: var(--radius, 2px); padding: 6px 10px; min-height: 32px; cursor: pointer; }
+.kc button:hover { background: var(--accent-soft, #edf2f5); }
+.kc button:disabled { opacity: 0.5; cursor: default; }
+.kc button.quiet { border-color: var(--border, #d4ccc0); color: var(--text, #2a241f); }
+.kc .button-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.kc :focus-visible { outline: 2px solid var(--accent, #3a5a7a); outline-offset: 1px; }
+.kc .skip-link { position: absolute; left: -999px; }
+.kc .skip-link:focus { left: 8px; top: 8px; background: var(--surface, #fffef9); padding: 4px 8px; z-index: 5; }
+.kc a { color: var(--accent, #3a5a7a); }
+.kc .panel:not(.controls) { border-top: 1px solid var(--border, #d4ccc0); padding-top: 10px; }
+@media (max-width: 860px) {
+  .kc-main { grid-template-columns: minmax(0, 1fr); padding: 0 12px 16px; }
+  .kc-main > .controls { grid-row: auto; }
+  .kc-main > section:not(.controls) { grid-column: auto; }
+  .kc-intro { margin: 12px; }
+  .kc-header { padding: 10px 12px; }
+}
+</style>
+</head>
+<body class="kc">
+  <a class="skip-link" href="#controls">Skip to settings</a>
+  <header class="kc-header">
+    <div class="kc-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>KerfCrate</h1></div>
+    <div class="kc-header-right"><span id="edition" class="mono"></span><button id="open-pro" type="button" class="quiet">What Pro adds</button></div>
+  </header>
+  <p id="pro-notice" class="pro-notice" role="status" hidden></p>
+  <p class="kc-intro">A box for the laser cutter: set its size and your sheet, measure your laser's kerf once, and every finger, slot and mortise comes out at the fit you choose. The kerf is already in the drawing, so the laser software's own kerf offset stays at 0.</p>
+  <main class="kc-main">
+    <section id="controls" class="panel controls" aria-label="Settings" tabindex="-1">
+      <fieldset class="group"><legend>Box</legend>
+        <div id="shape-row" class="radio-col" role="radiogroup" aria-label="Corners"></div>
+        <div id="lid-row" class="radio-col" role="radiogroup" aria-label="Top"></div>
+        <div class="radio-row" role="radiogroup" aria-label="Size measured">
+          <label for="dims-outside"><input type="radio" name="dims" id="dims-outside" value="outside" checked> Outside size</label>
+          <label for="dims-inside"><input type="radio" name="dims" id="dims-inside" value="inside"> Inside size</label>
+        </div>
+        <div class="dims">
+          <label class="field" for="p-width"><span>Width (mm)</span><input id="p-width" data-key="width" type="number" inputmode="decimal" step="0.1"></label>
+          <label class="field" for="p-depth"><span>Depth (mm)</span><input id="p-depth" data-key="depth" type="number" inputmode="decimal" step="0.1"></label>
+          <label class="field" for="p-height"><span>Height (mm)</span><input id="p-height" data-key="height" type="number" inputmode="decimal" step="0.1"></label>
+        </div>
+      </fieldset>
+      <fieldset class="group"><legend>Sheet and laser</legend>
+        <div class="dims">
+          <label class="field" for="p-thickness"><span>Sheet, measured (mm)</span><input id="p-thickness" data-key="thickness" type="number" inputmode="decimal" step="0.01"></label>
+          <label class="field" for="p-kerf"><span>Kerf, full cut width (mm)</span><input id="p-kerf" data-key="kerf" type="number" inputmode="decimal" step="0.005"></label>
+          <label class="field" for="p-play"><span>Play per joint (mm)</span><input id="p-play" data-key="play" type="number" inputmode="decimal" step="0.01"></label>
+          <label class="field" for="p-finger"><span>Finger width about (mm)</span><input id="p-finger" data-key="finger" type="number" inputmode="decimal" step="0.5"></label>
+        </div>
+        <p class="micro tight">Play: how much wider each slot is than the finger in it after cutting, half at each side. 0 is an exact fit; a little below 0 presses wood together.</p>
+      </fieldset>
+      <fieldset class="group" id="grp-dividers"><legend>Dividers</legend>
+        <div class="dims">
+          <label class="field" for="p-dividersX"><span>Across (parallel to the front)</span><input id="p-dividersX" data-key="dividersX" type="number" inputmode="numeric" step="1" min="0" max="12"></label>
+          <label class="field" for="p-dividersY"><span>Along (parallel to the sides)</span><input id="p-dividersY" data-key="dividersY" type="number" inputmode="numeric" step="1" min="0" max="12"></label>
+        </div>
+        <p id="div-note" class="micro tight">Dividers stand on tabs in the bottom and in the walls, and cross each other with half-laps.</p>
+      </fieldset>
+      <fieldset class="group" id="grp-hinge" hidden><legend>Living hinge</legend>
+        <div class="dims">
+          <label class="field" for="p-radius"><span>Inside corner radius (mm)</span><input id="p-radius" data-key="radius" type="number" inputmode="decimal" step="0.5"></label>
+          <label class="field" for="p-pitch"><span>Line spacing (mm)</span><input id="p-pitch" data-key="pitch" type="number" inputmode="decimal" step="0.05"></label>
+          <label class="field" for="p-cut"><span>Cut length (mm)</span><input id="p-cut" data-key="cut" type="number" inputmode="decimal" step="0.5"></label>
+          <label class="field" for="p-bridge"><span>Bridge (mm)</span><input id="p-bridge" data-key="bridge" type="number" inputmode="decimal" step="0.5"></label>
+        </div>
+        <p id="hinge-note" class="micro tight"></p>
+      </fieldset>
+      <fieldset class="group"><legend>Laser bed</legend>
+        <div class="dims">
+          <label class="field" for="p-sheetW"><span>Sheet width (mm)</span><input id="p-sheetW" data-key="sheetW" type="number" inputmode="decimal" step="1"></label>
+          <label class="field" for="p-sheetH"><span>Sheet height (mm)</span><input id="p-sheetH" data-key="sheetH" type="number" inputmode="decimal" step="1"></label>
+          <label class="field" for="p-spacing"><span>Space between parts (mm)</span><input id="p-spacing" data-key="spacing" type="number" inputmode="decimal" step="0.5"></label>
+        </div>
+      </fieldset>
+    </section>
+    <section class="panel preview" aria-labelledby="h-preview">
+      <h2 id="h-preview">Cut sheet</h2>
+      <p id="size-line" class="mono tight" role="status" aria-live="polite"></p>
+      <div id="sheet" class="sheet-box" role="img" aria-label="The parts laid out on the laser bed"></div>
+      <ul id="findings" class="findings"></ul>
+    </section>
+    <section class="panel downloads" aria-labelledby="h-downloads">
+      <h2 id="h-downloads">Download</h2>
+      <div class="button-row"><button type="button" id="dl-svg">Cut file (SVG)</button><button type="button" id="dl-dxf">Cut file (DXF)</button></div>
+      <div id="dl-lock" class="pro-controls"></div>
+      <p class="micro tight">Millimetres, every cut on one red layer (DXF: layer CUT, R12 lines and arcs). Set the laser software's kerf offset to 0: the kerf is in the drawing.</p>
+      <p id="dl-msg" class="micro" role="status" aria-live="polite"></p>
+      <div class="table-wrap"><table id="parts"><caption class="sr-only">Parts</caption><thead><tr><th scope="col">Part</th><th scope="col">Drawn size (mm)</th><th scope="col">Holes</th><th scope="col">Sheet</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="panel fit" aria-labelledby="h-fit">
+      <h2 id="h-fit">Fit test and kerf</h2>
+      <p class="micro tight">Cut this small sheet first on the same material. The 20 mm square is drawn without kerf: measure it, and the kerf is 20 minus what you measure. Then push the key into the comb's five slots (one to five notches under each) and pick the fit you like.</p>
+      <div class="button-row"><button type="button" id="dl-fit-svg" class="quiet">Fit test (SVG)</button><button type="button" id="dl-fit-dxf" class="quiet">Fit test (DXF)</button></div>
+      <div class="dims">
+        <label class="field" for="k-square"><span>Square measured (mm)</span><input id="k-square" type="number" inputmode="decimal" step="0.01" placeholder="19.85"></label>
+        <label class="field" for="k-vernier"><span>Or LightBurn Vernier D.E</span><input id="k-vernier" type="number" inputmode="decimal" step="0.1" placeholder="2.3"></label>
+        <label class="field" for="k-slot"><span>Best slot (notches)</span><select id="k-slot"><option value="">-</option><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option></select></label>
+      </div>
+      <p id="k-result" class="mono tight" role="status" aria-live="polite"></p>
+      <div class="button-row"><button type="button" id="k-use" class="quiet" disabled>Use these values</button></div>
+    </section>
+    <section id="batch-panel" class="panel batch" aria-labelledby="h-batch">
+      <h2 id="h-batch">Several sizes</h2>
+      <div id="batch-controls"></div>
+    </section>
+    <section class="panel files" aria-labelledby="h-files">
+      <h2 id="h-files">Project</h2>
+      <p class="micro tight">The project file holds every setting on this page. Saving and opening it are free and never limited; it stays on your device.</p>
+      <div class="button-row"><button type="button" id="save-file" class="quiet">Save project file</button><button type="button" id="open-file" class="quiet">Open project file</button><input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file"></div>
+      <p id="files-msg" class="micro" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel sources" aria-labelledby="h-sources">
+      <h2 id="h-sources">What this rests on, and what is not checked</h2>
+      <div class="table-wrap"><table class="src-table"><caption class="sr-only">Figures and the pages they come from</caption><thead><tr><th scope="col">Figure</th><th scope="col">How it is used</th><th scope="col">Source</th></tr></thead><tbody id="src-rows"></tbody></table></div>
+      <ul class="advice">
+        <li>The fingers, slots and mortises are computed so that mating parts leave exactly the play you set once your kerf is burned away, and the page checks that no two parts of the assembled box overlap. Nothing here was cut on a laser: your sheet's real thickness and your measured kerf decide the fit, so cut the fit test first.</li>
+        <li>Sheets sold as 3 mm are often not 3.00 mm. Measure yours in a few places.</li>
+        <li>Free box makers exist, several in the Printables catalogue. KerfCrate's angle: kerf and play are in the drawing and checked, with a fit test that tells you which numbers to use.</li>
+      </ul>
+    </section>
+  </main>
+  <dialog id="pro-dialog" aria-labelledby="pro-title">
+    <h2 id="pro-title">What Pro adds</h2>
+    <p id="pro-status" class="micro"></p>
+    <ul id="pro-features" class="pro-features"></ul>
+    
+    <div class="button-row"><button id="close-pro" type="button">Close</button></div>
+  </dialog>
+  <footer class="kc-footer"><span>KerfCrate · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"kerfcrate","edition":"freemium"});
+// ---- figures.gen.mjs
+// Generated by scripts/gen-kerfcrate-data.mjs from data/kerfcrate/figures.json. Do not edit.
+const KC_SOURCES = Object.freeze({
+ "xtool": {
+  "title": "xTool Support Center, \"How to Set Kerf Offset\" (updated Sep 4, 2025)",
+  "url": "https://support.xtool.com/article/2426",
+  "sha256": "94bf1399b8189968c16d250ba48d84df1d92cbe285e87b0cfec8a7d61871d9c4"
+ },
+ "lbtest": {
+  "title": "LightBurn Documentation, \"Kerf – What It Is and How to Compensate\" (Guides / Test-KerfOffset)",
+  "url": "https://docs.lightburnsoftware.com/latest/Guides/Test-KerfOffset/",
+  "sha256": "9c01757c85af9b63131564aa68dd88302d9a2ebaa00c3456d4335b1d7eed8655"
+ },
+ "lbline": {
+  "title": "LightBurn Documentation, Cut Settings Editor, \"Line Mode\", Kerf Offset",
+  "url": "https://docs.lightburnsoftware.com/latest/Reference/CutSettingsEditor/LineMode/",
+  "sha256": "0c19948341b1b04a0520c904b8bee4a20a725fe44693decb6e63df172e1a207d"
+ },
+ "epilog": {
+  "title": "Epilog Laser support, \"Focus Lens 101\"",
+  "url": "https://support.epiloglaser.com/laser-machine/fusion-pro/usage-and-operation/faq/focus-lens-101/",
+  "sha256": "7c4fb69b866f5ccf538a3397635be43c885a78261f7148da571605dd93161eda"
+ },
+ "trotec": {
+  "title": "Trotec Laser Help Center, Materials, Application techniques, \"Bending Technique\"",
+  "url": "https://www.troteclaser.com/en-za/helpcenter/materials/application-techniques/bending-technique",
+  "sha256": "7871e95d1400bc6a6f11bc80794daa83c186f0befccf2e21988d5c289396254e"
+ },
+ "glowforge": {
+  "title": "Glowforge Owners Forum, \"Measuring Kerf with the Kerfometer\" (Glowforge's founder, Aug 15, 2025; glowforge.com/kerf links here)",
+  "url": "https://community.glowforge.com/t/measuring-kerf-with-the-kerfometer/140342",
+  "sha256": "4bfabff0969bf3ea80835caf490915d8abae66947c016612dc631e64220c8556"
+ }
+});
+const KC_FIGURES = Object.freeze([
+ {
+  "id": "spot",
+  "label": "Spot of a standard 2-inch lens",
+  "value": [
+   0.1016,
+   0.1778
+  ],
+  "unit": "mm",
+  "src": "epilog",
+  "where": "2-inch lens: \"Produces spot size of 0.004 to 0.007 inches in diameter\" (converted, 1 in = 25.4 mm)",
+  "use": "The default kerf of 0.15 mm lies inside this range; the page warns below 0.05 mm and above 0.5 mm."
+ },
+ {
+  "id": "half",
+  "label": "Offset per side is half the kerf",
+  "value": 0.5,
+  "unit": "x kerf",
+  "src": "xtool",
+  "where": "\"Theoretically, the compensated width is supposed to be 0.5 × diameter of the laser spot\"",
+  "use": "Every cut line is drawn half a kerf outside the part (and inside a hole), so the part comes out at its drawn size."
+ },
+ {
+  "id": "vernier",
+  "label": "Vernier test reading to offset",
+  "value": 40,
+  "unit": "divisor",
+  "src": "lbtest",
+  "where": "Worked example \"D . E / 40 = 2 . 3 / 40 = 0.0575 mm\" (the result is the offset, half the kerf)",
+  "use": "The kerf helper: kerf = 2 × D.E / 40, or kerf = drawn size − measured size of a test square."
+ },
+ {
+  "id": "closed",
+  "label": "Software offsets act on closed shapes only",
+  "value": 0.05,
+  "unit": "mm",
+  "src": "xtool",
+  "where": "\"available only for closed shapes ... the distance between the start and end points of any line is less than 0.05 mm\"; LightBurn Line Mode: \"This feature only works with shapes that are closed\"",
+  "use": "Every outline in the files is closed exactly. The kerf is already in the drawing, so the laser software's Kerf Offset must stay 0."
+ },
+ {
+  "id": "direction",
+  "label": "Positive offset moves the cut outward; holes are inverted",
+  "value": null,
+  "unit": "",
+  "src": "lbline",
+  "where": "Kerf Offset: \"offsetting the path of the laser to the outside of closed shapes (for positive values) or the inside (for negative values)\"; Test-KerfOffset: \"Shapes that lie within other shapes on the same layer will have the offset direction inverted, to ensure that holes become the correct size\"",
+  "use": "The same rule is applied here: outlines grow by half a kerf, holes shrink by half a kerf."
+ },
+ {
+  "id": "varies",
+  "label": "Kerf differs by material, laser and settings",
+  "value": null,
+  "unit": "",
+  "src": "glowforge",
+  "where": "\"It is different with every material, with every laser, and with every choice of settings.\"",
+  "use": "The page asks for the kerf measured on the user's own sheet and offers a fit test."
+ },
+ {
+  "id": "hinge-lines",
+  "label": "Living hinge: line spacing sets the radius",
+  "value": null,
+  "unit": "",
+  "src": "trotec",
+  "where": "Kerf 1, straight cut lines: \"The more distance inbetween the individual cutting lines are, the larger the bending radius.\" The article covers 3 to 5 mm wood and acrylic.",
+  "use": "Line spacing, cut length and bridge are settings; closer lines bend tighter. The defaults are starting points, not a maker's figure."
+ },
+ {
+  "id": "hinge-acrylic",
+  "label": "Living hinge in acrylic: line distance",
+  "value": [
+   1,
+   1.5
+  ],
+  "unit": "mm",
+  "src": "trotec",
+  "where": "Cutting techniques on acrylic: \"We recommend a cutting distance of approx. 1 to 1.5 mm\"; \"Use at least a 2\\\" lens for the bending cuts\"; acrylic suits rigid bends only",
+  "use": "Shown with the hinge settings; the default line spacing of 1.5 mm is at the top of this range."
+ },
+ {
+  "id": "grain",
+  "label": "Living hinge in wood: cut along the grain",
+  "value": null,
+  "unit": "",
+  "src": "trotec",
+  "where": "Solid wood: \"Remember to always cut towards the grain to avoid breakage.\"",
+  "use": "Shown with the hinge settings."
+ }
+].map(x => Object.freeze(x)));
+
+// ---- core.mjs
+// KerfCrate core: the settings, the parts of a laser-cut box, kerf and play built into the cut lines, the sheet
+// layout, the checks and the assembly check.
+//
+// Units are millimetres. Each part is drawn in its own frame (u to the right, v up). A part is a set of closed loops
+// (the outline and its holes) and, on a living-hinge strip, open slit lines.
+//
+// Square box: six panels (or five, or the walls of a lift-off or sliding lid box) joined by finger joints. Each joint
+// is a "column" (the prism where two panels would overlap) split into intervals owned by one panel or the other. The
+// front and back own the eight corner cubes. A panel's material is its rectangle minus, along each joined edge, the
+// intervals it does not own (depth: the sheet thickness), minus holes and notches.
+// Play p: the as-cut slot is p wider than the finger in it, p/2 at each side (negative p: press fit). Every boundary
+// between two panels' intervals moves by p/4 into the finger on each side. The same rule holds for tabs and mortises
+// and half-laps. Kerf k: every cut line is drawn k/2 outside the part and k/2 inside each hole, so the laser's burn
+// leaves the part at its drawn size; the laser software's own kerf offset must stay 0.
+
+const KC_VERSION = '1.0.0';
+const KC_SHAPES = Object.freeze(['square', 'rounded']);
+const KC_LIDS = Object.freeze(['closed', 'open', 'liftoff', 'sliding']);
+const KC_LIMITS = Object.freeze({
+  width: [20, 1000], depth: [20, 1000], height: [10, 600], thickness: [1, 12], kerf: [0, 0.6], play: [-0.2, 0.5],
+  finger: [2, 100], dividersX: [0, 12], dividersY: [0, 12], radius: [2, 200], pitch: [0.5, 10], cut: [3, 100],
+  bridge: [1, 20], sheetW: [50, 3000], sheetH: [50, 3000], spacing: [1, 50]
+});
+const KC_DEFAULTS = Object.freeze({
+  shape: 'square', lid: 'closed', dims: 'outside', width: 120, depth: 80, height: 60, thickness: 3, kerf: 0.15, play: 0,
+  finger: 10, dividersX: 0, dividersY: 0, radius: 15, pitch: 1.5, cut: 20, bridge: 3, sheetW: 400, sheetH: 300, spacing: 3
+});
+const KC_STEP = { kerf: 0.001, play: 0.001, pitch: 0.01 };
+const kcFigure = id => KC_FIGURES.find(f => f.id === id);
+
+function normalizeSettings(raw = {}) {
+  const notes = [];
+  const s = {};
+  s.shape = KC_SHAPES.includes(raw.shape) ? raw.shape : KC_DEFAULTS.shape;
+  s.lid = KC_LIDS.includes(raw.lid) ? raw.lid : KC_DEFAULTS.lid;
+  if (s.shape === 'rounded' && s.lid === 'sliding') { s.lid = 'closed'; notes.push('A sliding lid needs square corners; the closed top is used.'); }
+  s.dims = raw.dims === 'inside' ? 'inside' : 'outside';
+  for (const [key, [lo, hi]] of Object.entries(KC_LIMITS)) {
+    let v = Number(raw[key]);
+    if (raw[key] === undefined || raw[key] === null || raw[key] === '' || !Number.isFinite(v)) v = KC_DEFAULTS[key];
+    const step = KC_STEP[key] ?? (key.startsWith('dividers') ? 1 : 0.01);
+    let c = Math.min(hi, Math.max(lo, Math.round(v / step) * step));
+    c = Number(c.toFixed(step === 1 ? 0 : step === 0.01 ? 2 : 3));
+    if (c !== v) notes.push(`${key} ${v} is outside ${lo} to ${hi} or finer than ${step}; ${c} is used.`);
+    s[key] = c;
+  }
+  return { settings: s, notes };
+}
+
+// ---- outer size -------------------------------------------------------------------------------------------
+// Rounded boxes: the top and bottom plates stand out by one sheet thickness all round (margin m = t).
+const kcMargin = s => s.thickness;
+// Height of the part of a sliding-lid side wall above the slot.
+const kcStrip = s => 2 * s.thickness;
+function outerSize(s) {
+  const t = s.thickness;
+  if (s.dims === 'outside') return { W: s.width, D: s.depth, H: s.height };
+  if (s.shape === 'rounded') {
+    const m = kcMargin(s);
+    return { W: s.width + 2 * m + 2 * t, D: s.depth + 2 * m + 2 * t, H: s.height + t + (s.lid === 'closed' ? t : 0) };
+  }
+  const top = s.lid === 'closed' ? t : s.lid === 'sliding' ? t + s.play + kcStrip(s) : 0;
+  return { W: s.width + 2 * t, D: s.depth + 2 * t, H: s.height + t + top };
+}
+function insideSize(s) {
+  const { W, D, H } = outerSize(s), t = s.thickness;
+  if (s.shape === 'rounded') { const m = kcMargin(s); return { W: W - 2 * m - 2 * t, D: D - 2 * m - 2 * t, H: H - t - (s.lid === 'closed' ? t : 0) }; }
+  const top = s.lid === 'closed' ? t : s.lid === 'sliding' ? t + s.play + kcStrip(s) : 0;
+  return { W: W - 2 * t, D: D - 2 * t, H: H - t - top };
+}
+
+// ---- finger pattern -----------------------------------------------------------------------------------------
+// An odd number of equal fingers over [a, b], the first and last owned by `first`, alternating with `other`.
+function fingerCount(len, target) {
+  if (!(len > 0)) return 0;
+  let n = Math.max(1, Math.round(len / target));
+  if (n % 2 === 0) n = Math.abs(len / (n - 1) - target) <= Math.abs(len / (n + 1) - target) ? n - 1 : n + 1;
+  return Math.max(1, n);
+}
+function pattern(a, b, target, first, other, endWith = first) {
+  let n = fingerCount(b - a, target);
+  // An even count ends with the other panel (used where that panel must own the last finger).
+  if (endWith !== first) n = Math.max(2, n + (Math.abs((b - a) / (n + 1) - target) < Math.abs((b - a) / Math.max(1, n - 1) - target) || n === 1 ? 1 : -1));
+  const out = [];
+  for (let i = 0; i < n; i++) out.push({ a: a + (b - a) * i / n, b: a + (b - a) * (i + 1) / n, owner: i % 2 === 0 ? first : other });
+  return out;
+}
+
+// ---- cells and outlines -------------------------------------------------------------------------------------
+const EPS = 1e-9;
+const uniqSorted = list => { const s = [...list].sort((x, y) => x - y), out = []; for (const v of s) if (!out.length || v - out[out.length - 1] > EPS) out.push(v); return out; };
+// Owned intervals of panel P along a column, with each P|Q boundary moved by p/4 into P's interval.
+function ownedIntervals(column, P, p) {
+  const out = [];
+  column.forEach((iv, i) => {
+    if (iv.owner !== P) return;
+    const prev = column[i - 1], next = column[i + 1];
+    const a = iv.a + (prev && prev.owner !== P && prev.owner !== 'none' ? p / 4 : 0);
+    const b = iv.b - (next && next.owner !== P && next.owner !== 'none' ? p / 4 : 0);
+    out.push([a, b]);
+  });
+  return out;
+}
+const inAny = (list, x) => list.some(([a, b]) => x > a + EPS && x < b - EPS);
+// A panel from its frame, its edge columns, notches and holes. edges: { bottom, top, left, right } each
+// { owned: [[a,b]...] | null (plain edge), depth }. Holes and notches are rectangles [u0, v0, u1, v1] removed.
+function panelCells(Lu, Lv, edges, removals = []) {
+  const us = [0, Lu], vs = [0, Lv];
+  for (const [side, e] of Object.entries(edges)) {
+    if (!e) continue;
+    const along = side === 'bottom' || side === 'top' ? us : vs, across = side === 'bottom' || side === 'top' ? vs : us;
+    across.push(side === 'bottom' ? e.depth : side === 'top' ? Lv - e.depth : side === 'left' ? e.depth : Lu - e.depth);
+    if (e.owned) for (const [a, b] of e.owned) along.push(a, b);
+  }
+  for (const [u0, v0, u1, v1] of removals) { us.push(u0, u1); vs.push(v0, v1); }
+  const U = uniqSorted(us.filter(x => x >= -EPS && x <= Lu + EPS)), V = uniqSorted(vs.filter(x => x >= -EPS && x <= Lv + EPS));
+  const filled = [];
+  for (let j = 0; j < V.length - 1; j++) {
+    const row = [];
+    for (let i = 0; i < U.length - 1; i++) {
+      const cu = (U[i] + U[i + 1]) / 2, cv = (V[j] + V[j + 1]) / 2;
+      let on = true;
+      const e = edges;
+      if (e.bottom && cv < e.bottom.depth && e.bottom.owned && !inAny(e.bottom.owned, cu)) on = false;
+      if (e.top && cv > Lv - e.top.depth && e.top.owned && !inAny(e.top.owned, cu)) on = false;
+      if (e.left && cu < e.left.depth && e.left.owned && !inAny(e.left.owned, cv)) on = false;
+      if (e.right && cu > Lu - e.right.depth && e.right.owned && !inAny(e.right.owned, cv)) on = false;
+      if (on) for (const [u0, v0, u1, v1] of removals) if (cu > u0 && cu < u1 && cv > v0 && cv < v1) { on = false; break; }
+      row.push(on);
+    }
+    filled.push(row);
+  }
+  return { U, V, filled };
+}
+// Boundary loops of the filled cells, material on the left: the outline counter-clockwise, holes clockwise.
+function traceCells({ U, V, filled }) {
+  const at = (i, j) => j >= 0 && j < filled.length && i >= 0 && i < filled[0].length && filled[j][i];
+  const edges = new Map();
+  const key = (i, j) => `${i},${j}`;
+  const add = (a, b) => { const k = key(...a); if (edges.has(k)) throw new Error('Two parts of this panel touch only at a corner.'); edges.set(k, b); };
+  for (let j = 0; j < filled.length; j++) for (let i = 0; i < filled[0].length; i++) {
+    if (!filled[j][i]) continue;
+    if (!at(i, j - 1)) add([i, j], [i + 1, j]);
+    if (!at(i + 1, j)) add([i + 1, j], [i + 1, j + 1]);
+    if (!at(i, j + 1)) add([i + 1, j + 1], [i, j + 1]);
+    if (!at(i - 1, j)) add([i, j + 1], [i, j]);
+  }
+  const loops = [];
+  while (edges.size) {
+    const [startKey] = edges.keys();
+    const pts = [];
+    let k = startKey;
+    while (edges.has(k)) {
+      const [i, j] = k.split(',').map(Number);
+      pts.push([i, j]);
+      const next = edges.get(k);
+      edges.delete(k);
+      k = key(...next);
+    }
+    // merge collinear points
+    const out = pts.filter((pt, n) => {
+      const a = pts[(n - 1 + pts.length) % pts.length], b = pts[(n + 1) % pts.length];
+      return !((a[0] === pt[0] && pt[0] === b[0]) || (a[1] === pt[1] && pt[1] === b[1]));
+    }).map(([i, j]) => [U[i], V[j]]);
+    loops.push({ kind: 'poly', pts: out, hole: signedArea(out) < 0 });
+  }
+  return loops;
+}
+function signedArea(pts) { let a = 0; for (let i = 0; i < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length]; a += x0 * y1 - x1 * y0; } return a / 2; }
+
+// ---- kerf ---------------------------------------------------------------------------------------------------
+// Moves every edge of a right-angled loop by d to its right (away from the material): outlines grow, holes shrink.
+function offsetPoly(pts, d) {
+  const n = pts.length, out = [];
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+    const n1 = rightNormal(p0, p1), n2 = rightNormal(p1, p2);
+    out.push([p1[0] + d * (n1[0] + n2[0]), p1[1] + d * (n1[1] + n2[1])]);
+  }
+  return out;
+}
+function rightNormal(a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [dy / l, -dx / l]; }
+// A loop as cut: the drawn line, k/2 outside the part. rrect loops are outlines (they grow).
+function cutLoop(loop, k) {
+  const d = k / 2;
+  if (loop.kind === 'rrect') return { ...loop, x: loop.x - d, y: loop.y - d, w: loop.w + 2 * d, h: loop.h + 2 * d, r: loop.r > 0 ? loop.r + d : 0 };
+  return { ...loop, pts: offsetPoly(loop.pts, d) };
+}
+// The part a cut line leaves: the line moved k/2 back into the material.
+function asCut(loop, k) { return cutLoop(loop, -k); }
+
+// ---- square box ---------------------------------------------------------------------------------------------
+function dividerLayout(s) {
+  const t = s.thickness, { W, D } = outerSize(s);
+  const place = (n, inner) => { const c = (inner - n * t) / (n + 1); return { cell: c, at: Array.from({ length: n }, (_, i) => t + (i + 1) * c + i * t) }; };
+  return { x: place(s.dividersY, W - 2 * t), y: place(s.dividersX, D - 2 * t) };
+}
+// Tabs along [a, b] split by crossings (each [c0, c1] to keep clear): one tab centred in each free stretch long
+// enough for it (length min(finger, stretch / 2), at least 2 t).
+function tabsBetween(a, b, crossings, s) {
+  const t = s.thickness, cuts = [...crossings].sort((x, y) => x[0] - y[0]);
+  const free = [];
+  let x = a;
+  for (const [c0, c1] of cuts) { if (c0 > x) free.push([x, c0]); x = Math.max(x, c1); }
+  if (b > x) free.push([x, b]);
+  const out = [];
+  for (const [f0, f1] of free) {
+    const len = Math.min(s.finger, (f1 - f0) / 2);
+    if (len >= 2 * t - EPS) { const c = (f0 + f1) / 2; out.push([c - len / 2, c + len / 2]); }
+  }
+  return out;
+}
+
+function squareModel(s) {
+  const t = s.thickness, p = s.play, f = s.finger, { W, D, H } = outerSize(s);
+  const lid = s.lid;
+  const closed = lid === 'closed', sliding = lid === 'sliding';
+  const zs = sliding ? H - kcStrip(s) - t - p : null; // bottom of the slot in the side walls
+  const hasTop = closed;
+  // Columns. Owners: panel names or 'none' (a third panel owns that stretch).
+  const cols = {};
+  // The panel that owns a corner also owns the first and last finger next to it, so the corner stays joined to it.
+  for (const P of ['bottom', ...(hasTop ? ['top'] : [])]) {
+    for (const wall of ['front', 'back']) cols[`${P}|${wall}`] = [{ a: 0, b: t, owner: wall }, ...pattern(t, W - t, f, wall, P), { a: W - t, b: W, owner: wall }];
+    for (const side of ['left', 'right']) cols[`${P}|${side}`] = [{ a: 0, b: t, owner: 'none' }, ...pattern(t, D - t, f, P, side), { a: D - t, b: D, owner: 'none' }];
+  }
+  const vertical = (wall, side) => {
+    const out = [{ a: 0, b: t, owner: wall }];
+    const top = sliding ? zs : closed ? H - t : H;
+    // Sliding lid: the side owns the last finger under the slot at the front, so the strip above the slot stays
+    // joined to the rest of the side wall.
+    out.push(...pattern(t, top, f, wall, side, sliding && wall === 'front' ? side : wall));
+    if (closed) out.push({ a: H - t, b: H, owner: wall });
+    if (sliding) out.push({ a: zs, b: H, owner: side });
+    return out;
+  };
+  for (const wall of ['front', 'back']) for (const side of ['left', 'right']) cols[`${wall}|${side}`] = vertical(wall, side);
+  const col = (A, B) => cols[`${A}|${B}`] || cols[`${B}|${A}`];
+  const own = (A, B) => ownedIntervals(col(A, B), A, p);
+  const edge = (A, B) => ({ owned: own(A, B), depth: t });
+  const plain = null;
+
+  // Dividers: X-dividers run along x (parallel to the front) at y; Y-dividers run along y at x.
+  const dl = dividerLayout(s);
+  // Divider height: up to the top, the slot, or one thickness below the wall top where a lift-off lid's lip sits.
+  const hd = (sliding ? zs : closed || lid === 'liftoff' ? H - t : H) - t;
+  const removals = { bottom: [], top: [], front: [], back: [], left: [], right: [] };
+  const dividers = [];
+  const halfLap = t + hd / 2;
+  const holeAlong = ([a, b], c0, horizontalSlot) => (horizontalSlot ? [a - p / 4, c0 - p / 2, b + p / 4, c0 + t + p / 2] : [c0 - p / 2, a - p / 4, c0 + t + p / 2, b + p / 4]);
+  for (const [i, y0] of dl.y.at.entries()) {
+    const crossings = dl.x.at.map(x0 => [x0 - t, x0 + 2 * t]);
+    const bottomTabs = tabsBetween(t, W - t, crossings, s);
+    const endTab = [t + hd / 3, t + 2 * hd / 3];
+    for (const tb of bottomTabs) removals.bottom.push(holeAlong(tb, y0, true)); // bottom frame u=x, v=y
+    for (const w of ['left', 'right']) removals[w].push(holeAlong(endTab, y0, false)); // wall frame u=y, v=z
+    const notches = dl.x.at.map(x0 => [x0 - p / 2, halfLap, x0 + t + p / 2, t + hd + 1]);
+    dividers.push({ name: `Divider across ${i + 1}`, axis: 'x', at: y0, Lu: W, Lv: t + hd, bottomTabs, endTab, notches });
+  }
+  for (const [i, x0] of dl.x.at.entries()) {
+    const crossings = dl.y.at.map(y0 => [y0 - t, y0 + 2 * t]);
+    const bottomTabs = tabsBetween(t, D - t, crossings, s);
+    const endTab = [t + hd / 3, t + 2 * hd / 3];
+    for (const tb of bottomTabs) removals.bottom.push([x0 - p / 2, tb[0] - p / 4, x0 + t + p / 2, tb[1] + p / 4]);
+    for (const w of ['front', 'back']) removals[w].push(holeAlong(endTab, x0, false));
+    const notches = dl.y.at.map(y0 => [y0 - p / 2, -1, y0 + t + p / 2, halfLap]);
+    dividers.push({ name: `Divider along ${i + 1}`, axis: 'y', at: x0, Lu: D, Lv: t + hd, bottomTabs, endTab, notches });
+  }
+  // Sliding lid: a slot open at the back of each side wall; the back wall stops under it.
+  if (sliding) for (const w of ['left', 'right']) removals[w].push([t, zs, D + 1, zs + t + p]);
+
+  const panels = [];
+  const add = (name, role, Lu, Lv, edges, place) => panels.push({ name, role, Lu, Lv, edges, removals: removals[role] || [], place });
+  add('Bottom', 'bottom', W, D, { bottom: edge('bottom', 'front'), top: edge('bottom', 'back'), left: edge('bottom', 'left'), right: edge('bottom', 'right') }, { o: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] });
+  if (hasTop) add('Top', 'top', W, D, { bottom: edge('top', 'front'), top: edge('top', 'back'), left: edge('top', 'left'), right: edge('top', 'right') }, { o: [0, 0, H - t], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] });
+  const wallTop = role => (hasTop ? edge(role, 'top') : plain);
+  add('Front', 'front', W, H, { bottom: edge('front', 'bottom'), top: wallTop('front'), left: edge('front', 'left'), right: edge('front', 'right') }, { o: [0, 0, 0], u: [1, 0, 0], v: [0, 0, 1], w: [0, 1, 0] });
+  const Hb = sliding ? zs : H;
+  add('Back', 'back', W, Hb, { bottom: edge('back', 'bottom'), top: wallTop('back'), left: edge('back', 'left'), right: edge('back', 'right') }, { o: [0, D - t, 0], u: [1, 0, 0], v: [0, 0, 1], w: [0, 1, 0] });
+  for (const [name, role, x] of [['Left side', 'left', 0], ['Right side', 'right', W - t]]) {
+    add(name, role, D, H, { bottom: edge(role, 'bottom'), top: wallTop(role), left: edge(role, 'front'), right: edge(role, 'back') }, { o: [x, 0, 0], u: [0, 1, 0], v: [0, 0, 1], w: [1, 0, 0] });
+  }
+  for (const d of dividers) {
+    const shrink = ([a, b]) => [a + p / 4, b - p / 4];
+    const edges = { bottom: { owned: d.bottomTabs.map(shrink), depth: t }, top: plain, left: { owned: [shrink(d.endTab)], depth: t }, right: { owned: [shrink(d.endTab)], depth: t } };
+    const place = d.axis === 'x' ? { o: [0, d.at, 0], u: [1, 0, 0], v: [0, 0, 1], w: [0, 1, 0] } : { o: [d.at, 0, 0], u: [0, 1, 0], v: [0, 0, 1], w: [1, 0, 0] };
+    panels.push({ name: d.name, role: 'divider', Lu: d.Lu, Lv: d.Lv, edges, removals: d.notches, place });
+  }
+  const flatPlace = (x, y, z) => ({ o: [x, y, z], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] });
+  if (lid === 'liftoff') {
+    add('Lid', 'lid', W, D, {}, flatPlace(0, 0, H));
+    add('Lid lip (glue under the lid, centred)', 'lip', W - 2 * t - p, D - 2 * t - p, {}, flatPlace(t + p / 2, t + p / 2, H - t));
+  }
+  if (sliding) add('Sliding lid', 'lid', W - p, D - t - p / 2, {}, flatPlace(p / 2, t + p / 2, zs + p / 2));
+  const parts = panels.map(pn => ({ name: pn.name, role: pn.role, w: pn.Lu, h: pn.Lv, loops: traceCells(panelCells(pn.Lu, pn.Lv, pn.edges, pn.removals)), slits: [], panel: pn }));
+  return { kind: 'square', W, D, H, t, p, zs, hd: dividers.length ? hd : null, columns: cols, parts };
+}
+const rectPart = (name, w, h, role) => ({ name, role, w, h, loops: [{ kind: 'poly', pts: [[0, 0], [w, 0], [w, h], [0, h]], hole: false }], slits: [] });
+
+// ---- rounded box with living-hinge corners --------------------------------------------------------------------
+function roundedModel(s) {
+  const t = s.thickness, p = s.play, f = s.finger, { W, D, H } = outerSize(s);
+  const m = kcMargin(s), Rin = s.radius, Ro = Rin + t, Rp = Ro + m;
+  const closed = s.lid === 'closed';
+  const hs = H - t - (closed ? t : 0); // strip height between the plates
+  const Wf = W - 2 * m - 2 * Ro, Df = D - 2 * m - 2 * Ro; // flats
+  const Lb = (Math.PI / 2) * (Rin + t / 2); // one corner band, at the middle of the sheet
+  // Strip runs from the middle of the back flat, towards the left (anticlockwise seen from above).
+  const segs = [];
+  let u = 0;
+  const flat = (name, len, map) => { segs.push({ type: 'flat', name, u0: u, u1: u + len, map }); u += len; };
+  const band = name => { segs.push({ type: 'band', name, u0: u, u1: u + Lb }); u += Lb; };
+  const x0 = m + Ro, x1 = W - m - Ro, y0 = m + Ro, y1 = D - m - Ro;
+  flat('back', Wf / 2, d => ({ side: 'back', along: W / 2 - d }));
+  band('back left');
+  flat('left', Df, d => ({ side: 'left', along: y1 - d }));
+  band('front left');
+  flat('front', Wf, d => ({ side: 'front', along: x0 + d }));
+  band('front right');
+  flat('right', Df, d => ({ side: 'right', along: y0 + d }));
+  band('back right');
+  flat('back', Wf / 2, d => ({ side: 'back', along: x1 - d }));
+  const L = u;
+  // Tabs on the flats, clear of the bands and the seam by one thickness.
+  const tabs = [];
+  for (const sg of segs.filter(x => x.type === 'flat')) {
+    const a = sg.u0 + t, b = sg.u1 - t, usable = b - a;
+    if (usable < 2 * t) continue;
+    const len = Math.min(f, usable);
+    const n = Math.max(1, Math.floor((usable + len) / (2 * len)));
+    const step = usable / n;
+    for (let i = 0; i < n; i++) { const c = a + step * (i + 0.5); tabs.push({ a: c - len / 2, b: c + len / 2, seg: sg }); }
+  }
+  // Strip outline: body v in [t, t + hs]; tabs below into the bottom plate and, when closed, above into the top.
+  const shrink = tb => [tb.a + p / 4, tb.b - p / 4];
+  const Lv = t + hs + (closed ? t : 0);
+  const stripEdges = { bottom: { owned: tabs.map(shrink), depth: t }, top: closed ? { owned: tabs.map(shrink), depth: t } : null, left: null, right: null };
+  const strip = { name: 'Wall strip (living hinge at the corners)', role: 'strip', w: L, h: Lv, loops: traceCells(panelCells(L, Lv, stripEdges, [])), slits: [] };
+  // Hinge slits in each band: columns of cuts with bridges, every other column offset by half a period.
+  const lo = t + s.bridge, hi = t + hs - s.bridge, period = s.cut + s.bridge;
+  for (const sg of segs.filter(x => x.type === 'band')) {
+    const ncol = Math.floor(Lb / s.pitch);
+    const first = sg.u0 + (Lb - (ncol - 1) * s.pitch) / 2;
+    for (let c = 0; c < ncol; c++) {
+      const uc = first + c * s.pitch;
+      for (let v = lo - (c % 2 ? period / 2 : 0); v < hi; v += period) {
+        const a = Math.max(lo, v), b = Math.min(hi, v + s.cut);
+        if (b - a >= 1) strip.slits.push([uc, a, uc, b]);
+      }
+    }
+  }
+  // Plates: outline W x D with corner radius Rp; a mortise under each tab, in the strip's band of the plate.
+  const mortises = tabs.map(tb => {
+    const a = tb.seg.map(tb.a - tb.seg.u0).along, b = tb.seg.map(tb.b - tb.seg.u0).along;
+    const lo2 = Math.min(a, b) - p / 4, hi2 = Math.max(a, b) + p / 4, side = tb.seg.map(0).side;
+    if (side === 'front') return [lo2, m - p / 2, hi2, m + t + p / 2];
+    if (side === 'back') return [lo2, D - m - t - p / 2, hi2, D - m + p / 2];
+    if (side === 'left') return [m - p / 2, lo2, m + t + p / 2, hi2];
+    return [W - m - t - p / 2, lo2, W - m + p / 2, hi2];
+  });
+  const holeLoop = ([u0, v0, u1, v1]) => ({ kind: 'poly', pts: [[u0, v0], [u0, v1], [u1, v1], [u1, v0]], hole: true });
+  const plate = name => ({ name, role: 'plate', w: W, h: D, loops: [{ kind: 'rrect', x: 0, y: 0, w: W, h: D, r: Rp, hole: false }, ...mortises.map(holeLoop)], slits: [] });
+  const parts = [plate('Bottom'), ...(closed ? [plate('Top')] : []), strip];
+  if (s.lid === 'liftoff') {
+    parts.push({ name: 'Lid', role: 'lid', w: W, h: D, loops: [{ kind: 'rrect', x: 0, y: 0, w: W, h: D, r: Rp, hole: false }], slits: [] });
+    const lw = W - 2 * m - 2 * t - p, lh = D - 2 * m - 2 * t - p, lr = Math.max(0, Rin - p / 2);
+    parts.push({ name: 'Lid lip (glue under the lid, centred)', role: 'lip', w: lw, h: lh, loops: [{ kind: 'rrect', x: 0, y: 0, w: lw, h: lh, r: lr, hole: false }], slits: [] });
+  }
+  return { kind: 'rounded', W, D, H, t, p, m, Rin, Ro, Rp, hs, Wf, Df, Lb, L, segs, tabs, mortises, parts };
+}
+
+function buildModel(s) { return s.shape === 'rounded' ? roundedModel(s) : squareModel(s); }
+
+// ---- fit test -----------------------------------------------------------------------------------------------
+// A comb with five slots at play p - 0.10 ... p + 0.10 (slot i has i notches under it), a key that fits them and a
+// 20 mm square drawn without kerf: kerf = 20 - its measured width.
+const KC_FIT_STEPS = Object.freeze([-0.1, -0.05, 0, 0.05, 0.1]);
+const KC_TEST_SQUARE = 20;
+function fitTestParts(s) {
+  const t = s.thickness, p = s.play, keyW = 20;
+  const pitch = Math.max(14, t + 12), w = 10 + KC_FIT_STEPS.length * pitch, h = keyW + 20;
+  const removals = [];
+  KC_FIT_STEPS.forEach((dlt, i) => {
+    const cx = 10 + pitch * (i + 0.5), sw = t + p + dlt;
+    removals.push([cx - sw / 2, 10 - p / 4, cx + sw / 2, 10 + keyW + p / 4]);
+    for (let n = 0; n <= i; n++) { const nx = cx - (i * 3) / 2 + n * 3; removals.push([nx - 0.75, -1, nx + 0.75, 1.5]); }
+  });
+  const comb = { name: 'Fit test comb', role: 'fit', w, h, loops: traceCells(panelCells(w, h, {}, removals)), slits: [] };
+  const key = rectPart('Fit test key', 40, keyW - p / 2, 'fit');
+  const square = { ...rectPart(`Kerf square (${KC_TEST_SQUARE} mm drawn, no kerf added)`, KC_TEST_SQUARE, KC_TEST_SQUARE, 'kerfsquare'), noKerf: true };
+  return [comb, key, square];
+}
+const kerfFromSquare = measured => KC_TEST_SQUARE - measured;
+// LightBurn's Vernier test: D.E / 40 is the offset (half the kerf).
+const kerfFromVernier = reading => 2 * reading / kcFigure('vernier').value;
+
+// ---- layout -------------------------------------------------------------------------------------------------
+const bboxOf = loops => {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const l of loops) {
+    const pts = l.kind === 'rrect' ? [[l.x, l.y], [l.x + l.w, l.y + l.h]] : l.pts;
+    for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  }
+  return { x0, y0, x1, y1 };
+};
+// Cut geometry of a part (kerf added unless the part is the kerf square), moved so its box starts at (0, 0).
+function cutPart(part, k) {
+  const kk = part.noKerf ? 0 : k;
+  const loops = part.loops.map(l => cutLoop(l, kk));
+  const bb = bboxOf(loops);
+  const mv = l => (l.kind === 'rrect' ? { ...l, x: l.x - bb.x0, y: l.y - bb.y0 } : { ...l, pts: l.pts.map(([x, y]) => [x - bb.x0, y - bb.y0]) });
+  return { name: part.name, role: part.role, w: bb.x1 - bb.x0, h: bb.y1 - bb.y0, shift: [-bb.x0, -bb.y0], loops: loops.map(mv), slits: part.slits.map(([a, b, c, d]) => [a - bb.x0, b - bb.y0, c - bb.x0, d - bb.y0]) };
+}
+const rot = cp => {
+  // 90 degrees anticlockwise about the origin, then moved back into the first quadrant: (x, y) -> (h - y, x).
+  const h = cp.h, f = ([x, y]) => [h - y, x];
+  const loops = cp.loops.map(l => (l.kind === 'rrect' ? { ...l, x: h - l.y - l.h, y: l.x, w: l.h, h: l.w } : { ...l, pts: l.pts.map(f) }));
+  return { ...cp, w: cp.h, h: cp.w, rotated: true, loops, slits: cp.slits.map(([a, b, c, d]) => [...f([a, b]), ...f([c, d])]) };
+};
+// Shelf layout on sheets of sheetW x sheetH (parts sorted by height), spacing between parts and from the edge.
+function layoutParts(parts, s) {
+  const gap = s.spacing;
+  let cps = parts.map(pt => cutPart(pt, s.kerf)).map(cp => (cp.w + 2 * gap > s.sheetW && cp.h + 2 * gap <= s.sheetW ? rot(cp) : cp));
+  cps = cps.map((cp, i) => ({ ...cp, order: i })).sort((a, b) => b.h - a.h || a.order - b.order);
+  const sheets = [];
+  let sheet = null, x = 0, y = 0, rowH = 0;
+  const tooBig = [];
+  const newSheet = () => { sheet = { items: [] }; sheets.push(sheet); x = gap; y = gap; rowH = 0; };
+  for (const cp of cps) {
+    if (cp.w + 2 * gap > s.sheetW || cp.h + 2 * gap > s.sheetH) tooBig.push(cp.name);
+    if (!sheet) newSheet();
+    if (x + cp.w + gap > s.sheetW && x > gap) { x = gap; y += rowH + gap; rowH = 0; }
+    if (y + cp.h + gap > s.sheetH && y > gap) { newSheet(); }
+    sheet.items.push({ ...cp, at: [x, y] });
+    x += cp.w + gap; rowH = Math.max(rowH, cp.h);
+  }
+  const used = sheets.map(sh => ({ w: Math.max(...sh.items.map(it => it.at[0] + it.w)) + gap, h: Math.max(...sh.items.map(it => it.at[1] + it.h)) + gap }));
+  return { sheets, used, tooBig };
+}
+
+// ---- checks -------------------------------------------------------------------------------------------------
+function checks(s, model) {
+  const out = [];
+  const add = (level, code, text, fig = null) => out.push({ level, code, text, fig });
+  const t = s.thickness, inside = insideSize(s);
+  if (inside.W < 2 * t || inside.D < 2 * t || inside.H < 2 * t) add('error', 'small', `The inside (${kcFmt(inside.W)} × ${kcFmt(inside.D)} × ${kcFmt(inside.H)} mm) is smaller than two sheet thicknesses in some direction. Make the box bigger or the sheet thinner.`);
+  if (s.finger < t) add('error', 'finger', `Fingers of ${kcFmt(s.finger)} mm are narrower than the ${kcFmt(t)} mm sheet; they would break off. Use at least ${kcFmt(t)} mm.`);
+  const spot = kcFigure('spot').value;
+  if (s.kerf > 0 && s.kerf < 0.05) add('warn', 'kerf-low', `A kerf of ${kcFmt(s.kerf, 3)} mm is less than half the smallest spot of a standard 2-inch lens (${kcFmt(spot[0], 2)} to ${kcFmt(spot[1], 2)} mm). Measure it with the kerf square.`, 'spot');
+  if (s.kerf === 0) add('warn', 'kerf-zero', 'Kerf 0: the parts come out smaller than drawn by your laser\'s kerf, and the joints are loose. Measure it with the kerf square.', 'varies');
+  if (s.kerf > 0.5) add('warn', 'kerf-high', `A kerf of ${kcFmt(s.kerf, 3)} mm is wide for a laser; check the measurement.`, 'varies');
+  if (s.play < 0) add('info', 'press', `Play ${kcFmt(s.play, 3)} mm: every finger is ${kcFmt(-s.play, 3)} mm wider than its slot (a press fit). Wood compresses; acrylic does not and may crack.`);
+  if (model.kind === 'square') {
+    const dl = dividerLayout(s);
+    if (s.dividersY && dl.x.cell < t) add('error', 'div-x', `${s.dividersY} dividers along leave compartments of ${kcFmt(dl.x.cell)} mm; at least ${kcFmt(t)} mm is needed.`);
+    if (s.dividersX && dl.y.cell < t) add('error', 'div-y', `${s.dividersX} dividers across leave compartments of ${kcFmt(dl.y.cell)} mm; at least ${kcFmt(t)} mm is needed.`);
+    if (s.lid === 'sliding' && model.zs - t < 2 * t) add('error', 'slide', 'The box is too low for a sliding lid: the back wall would be shorter than two sheet thicknesses.');
+    for (const pt of model.parts.filter(x => x.role === 'divider')) if (!pt.panel.edges.bottom.owned.length) add('warn', 'div-tabs', `${pt.name} has no room for a tab into the bottom between the crossings; it is held by its ends only.`);
+  } else {
+    if (model.Wf < 0 || model.Df < 0) add('error', 'radius', `A corner radius of ${kcFmt(s.radius)} mm does not fit: the box needs to be at least ${kcFmt(2 * (model.Ro + model.m))} mm wide and deep.`);
+    const sides = new Set(model.tabs.map(tb => tb.seg.name));
+    if (model.Wf >= 0 && model.Df >= 0 && sides.size < 4) add('error', 'tabs', 'Some flat sides are too short for a tab; make the corner radius smaller or the box bigger.');
+    if (s.pitch - s.kerf <= 0.2) add('error', 'pitch', `Hinge lines ${kcFmt(s.pitch)} mm apart leave ribs of ${kcFmt(s.pitch - s.kerf, 3)} mm after the kerf; they burn through. Space the lines wider.`, 'hinge-lines');
+    if (s.cut > model.hs - 2 * s.bridge) add('warn', 'cut', `Hinge cuts of ${kcFmt(s.cut)} mm are longer than the wall between the bridges (${kcFmt(model.hs - 2 * s.bridge)} mm); they are shortened.`, 'hinge-lines');
+    add('info', 'hinge', `Each corner bends over ${kcFmt(model.Lb)} mm of strip with ${Math.floor(model.Lb / s.pitch)} lines of cuts. Cut a test strip first: wood breaks across the grain, and acrylic suits a bend that is rarely moved.`, 'hinge-lines');
+  }
+  return out;
+}
+const kcFmt = (v, d = 1) => { const r = Number(v).toFixed(d); return r === `-${(0).toFixed(d)}` ? (0).toFixed(d) : r; };
+function errorsIn(list) { return list.filter(c => c.level === 'error').length; }
+
+// ---- assembly (square box): 3D boxes of each panel's material, pairwise overlap volume ------------------------
+function panelBoxes(panel, t) {
+  const { U, V, filled } = panelCells(panel.Lu, panel.Lv, panel.edges, panel.removals);
+  const boxes = [];
+  for (let j = 0; j < filled.length; j++) {
+    let i = 0;
+    while (i < filled[j].length) {
+      if (!filled[j][i]) { i++; continue; }
+      let k = i;
+      while (k < filled[j].length && filled[j][k]) k++;
+      boxes.push([U[i], V[j], U[k], V[j + 1]]);
+      i = k;
+    }
+  }
+  return boxes.map(b => to3d(panel.place, b, t));
+}
+function to3d(pl, [u0, v0, u1, v1], th) {
+  const pts = [];
+  for (const u of [u0, u1]) for (const v of [v0, v1]) for (const w of [0, th]) pts.push([0, 1, 2].map(i => pl.o[i] + pl.u[i] * u + pl.v[i] * v + pl.w[i] * w));
+  const lo = [0, 1, 2].map(i => Math.min(...pts.map(q => q[i]))), hi = [0, 1, 2].map(i => Math.max(...pts.map(q => q[i])));
+  return [lo, hi];
+}
+function overlapReport(model) {
+  const t = model.t;
+  const panels = model.parts.filter(pt => pt.panel).map(pt => ({ name: pt.name, boxes: panelBoxes(pt.panel, t) }));
+  const pairs = [];
+  for (let a = 0; a < panels.length; a++) for (let b = a + 1; b < panels.length; b++) {
+    let vol = 0;
+    for (const [l1, h1] of panels[a].boxes) for (const [l2, h2] of panels[b].boxes) {
+      const d = [0, 1, 2].map(i => Math.min(h1[i], h2[i]) - Math.max(l1[i], l2[i]));
+      if (d.every(x => x > EPS)) vol += d[0] * d[1] * d[2];
+    }
+    if (vol > 1e-9) pairs.push({ a: panels[a].name, b: panels[b].name, volume: vol });
+  }
+  return pairs;
+}
+// Material of each panel along a line through the middle of a joint column: returns gaps between the two
+// panels' intervals (a negative gap is an overlap).
+function jointGaps(model, A, B) {
+  const t = model.t, pa = model.parts.find(x => x.role === A)?.panel, pb = model.parts.find(x => x.role === B)?.panel;
+  if (!pa || !pb) return null;
+  const boxA = panelBoxes(pa, t), boxB = panelBoxes(pb, t);
+  // The column: intersection of the two slabs' full extents.
+  const ext = bs => [0, 1, 2].map(i => [Math.min(...bs.map(b => b[0][i])), Math.max(...bs.map(b => b[1][i]))]);
+  const ea = ext(boxA), eb = ext(boxB);
+  const inter = [0, 1, 2].map(i => [Math.max(ea[i][0], eb[i][0]), Math.min(ea[i][1], eb[i][1])]);
+  const axis = inter.map(([a, b]) => b - a).indexOf(Math.max(...inter.map(([a, b]) => b - a)));
+  const mid = inter.map(([a, b]) => (a + b) / 2);
+  const along = bs => bs.filter(([lo, hi]) => [0, 1, 2].every(i => i === axis || (mid[i] > lo[i] && mid[i] < hi[i])))
+    .map(([lo, hi]) => [Math.max(lo[axis], inter[axis][0]), Math.min(hi[axis], inter[axis][1])]).filter(([a, b]) => b > a + EPS);
+  const merge = list => { const s = list.sort((x, y) => x[0] - y[0]), out = []; for (const iv of s) { if (out.length && iv[0] <= out[out.length - 1][1] + EPS) out[out.length - 1][1] = Math.max(out[out.length - 1][1], iv[1]); else out.push([...iv]); } return out; };
+  const ia = merge(along(boxA)), ib = merge(along(boxB));
+  const all = [...ia.map(([a, b]) => ({ a, b, who: A })), ...ib.map(([a, b]) => ({ a, b, who: B }))].sort((x, y) => x.a - y.a);
+  const gaps = [];
+  for (let i = 1; i < all.length; i++) if (all[i].who !== all[i - 1].who) gaps.push(all[i].a - all[i - 1].b);
+  return { axis, range: inter[axis], a: ia, b: ib, gaps };
+}
+
+// ---- files.mjs
+// KerfCrate files: the cut sheet as SVG (millimetres) and DXF (R12: LINE and ARC on layer CUT), and our own
+// readers for both, used by the tests to read every export back.
+//
+// World coordinates are y-up millimetres. Sheets are stacked from the top of the drawing down with 10 mm between
+// them. The SVG is the same picture with y flipped (SVG's y runs down); the DXF keeps y up.
+
+const KC_SHEET_GAP = 10;
+const n4 = v => { const r = (Math.round(v * 1e4) / 1e4).toFixed(4).replace(/\.?0+$/, ''); return r === '-0' ? '0' : r; };
+
+// Every loop and slit of a layout in world coordinates. Loops: { closed: true, segs: [{ type: 'L', p0, p1 } |
+// { type: 'A', p0, p1, c, r, ccw }] }; slits: { closed: false, segs: [...] }.
+function worldGeometry(layout) {
+  const sheetH = layout.used.map(u => u.h), sheetW = layout.used.map(u => u.w);
+  const totalH = sheetH.reduce((a, b) => a + b, 0) + KC_SHEET_GAP * (sheetH.length - 1);
+  const totalW = Math.max(...sheetW);
+  const paths = [];
+  let top = 0;
+  layout.sheets.forEach((sheet, si) => {
+    const base = totalH - top - sheetH[si]; // world y of this sheet's bottom edge
+    for (const it of sheet.items) {
+      const ox = it.at[0], oy = base + it.at[1];
+      const P = ([x, y]) => [ox + x, oy + y];
+      for (const l of it.loops) paths.push({ part: it.name, sheet: si, hole: !!l.hole, closed: true, segs: loopSegs(l, P) });
+      for (const [a, b, c, d] of it.slits) paths.push({ part: it.name, sheet: si, slit: true, closed: false, segs: [{ type: 'L', p0: P([a, b]), p1: P([c, d]) }] });
+    }
+    top += sheetH[si] + KC_SHEET_GAP;
+  });
+  return { width: totalW, height: totalH, paths };
+}
+function loopSegs(l, P) {
+  if (l.kind === 'poly' || !(l.r > 0)) {
+    const pts = l.kind === 'poly' ? l.pts : [[l.x, l.y], [l.x + l.w, l.y], [l.x + l.w, l.y + l.h], [l.x, l.y + l.h]];
+    return pts.map((p, i) => ({ type: 'L', p0: P(p), p1: P(pts[(i + 1) % pts.length]) }));
+  }
+  const { x, y, w, h, r } = l, segs = [];
+  const L = (a, b) => segs.push({ type: 'L', p0: P(a), p1: P(b) });
+  const A = (a, b, c) => segs.push({ type: 'A', p0: P(a), p1: P(b), c: P(c), r, ccw: true });
+  L([x + r, y], [x + w - r, y]); A([x + w - r, y], [x + w, y + r], [x + w - r, y + r]);
+  L([x + w, y + r], [x + w, y + h - r]); A([x + w, y + h - r], [x + w - r, y + h], [x + w - r, y + h - r]);
+  L([x + w - r, y + h], [x + r, y + h]); A([x + r, y + h], [x, y + h - r], [x + r, y + h - r]);
+  L([x, y + h - r], [x, y + r]); A([x, y + r], [x + r, y], [x + r, y + r]);
+  return segs.filter(sg => sg.type === 'A' || Math.hypot(sg.p1[0] - sg.p0[0], sg.p1[1] - sg.p0[1]) > 1e-9);
+}
+
+const xmlEscape = s => String(s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[c]);
+// SVG path data of one world path, for a drawing of height H (y flipped).
+function svgPathD(path, H) {
+  const Y = y => n4(H - y), X = n4;
+  let s = `M${X(path.segs[0].p0[0])} ${Y(path.segs[0].p0[1])}`;
+  for (const sg of path.segs) {
+    // A counter-clockwise arc with y up is drawn with sweep-flag 0 once y runs down.
+    s += sg.type === 'L' ? ` L${X(sg.p1[0])} ${Y(sg.p1[1])}` : ` A${n4(sg.r)} ${n4(sg.r)} 0 0 ${sg.ccw ? 0 : 1} ${X(sg.p1[0])} ${Y(sg.p1[1])}`;
+  }
+  return path.closed ? `${s} Z` : s;
+}
+function toSvg(world, { title = 'KerfCrate', note = '' } = {}) {
+  const H = world.height;
+  const d = path => svgPathD(path, H);
+  const byPart = new Map();
+  for (const p of world.paths) { const k = `${p.sheet}|${p.part}`; if (!byPart.has(k)) byPart.set(k, []); byPart.get(k).push(p); }
+  const groups = [...byPart.entries()].map(([k, ps]) => `  <g><title>${xmlEscape(k.split('|').slice(1).join('|'))}</title>\n${ps.map(p => `   <path d="${d(p)}"/>`).join('\n')}\n  </g>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${n4(world.width)}mm" height="${n4(H)}mm" viewBox="0 0 ${n4(world.width)} ${n4(H)}">\n <title>${xmlEscape(title)}</title>\n <desc>${xmlEscape(note)}</desc>\n <g id="cut" fill="none" stroke="#ff0000" stroke-width="0.1">\n${groups}\n </g>\n</svg>\n`;
+}
+function toDxf(world) {
+  const out = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC',
+    '0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LAYER', '70', '1', '0', 'LAYER', '2', 'CUT', '70', '0', '62', '1', '6', 'CONTINUOUS', '0', 'ENDTAB', '0', 'ENDSEC',
+    '0', 'SECTION', '2', 'ENTITIES'];
+  const deg = (c, p) => { let a = Math.atan2(p[1] - c[1], p[0] - c[0]) * 180 / Math.PI; if (a < 0) a += 360; return n4(a); };
+  for (const path of world.paths) for (const sg of path.segs) {
+    if (sg.type === 'L') out.push('0', 'LINE', '8', 'CUT', '10', n4(sg.p0[0]), '20', n4(sg.p0[1]), '30', '0', '11', n4(sg.p1[0]), '21', n4(sg.p1[1]), '31', '0');
+    else {
+      // DXF arcs run counter-clockwise from the start angle to the end angle.
+      const [a, b] = sg.ccw ? [sg.p0, sg.p1] : [sg.p1, sg.p0];
+      out.push('0', 'ARC', '8', 'CUT', '10', n4(sg.c[0]), '20', n4(sg.c[1]), '30', '0', '40', n4(sg.r), '50', deg(sg.c, a), '51', deg(sg.c, b));
+    }
+  }
+  out.push('0', 'ENDSEC', '0', 'EOF');
+  return `${out.join('\r\n')}\r\n`;
+}
+
+// ---- readers ------------------------------------------------------------------------------------------------
+class KcFileError extends Error {}
+// SVG: every <path d> with M, L, H, V, A, Z (absolute), returned in world coordinates (y up).
+function readSvg(text) {
+  const vb = text.match(/viewBox="([^"]+)"/);
+  if (!vb) throw new KcFileError('No viewBox.');
+  const [, , vw, vh] = vb[1].trim().split(/[\s,]+/).map(Number);
+  const wmm = Number(text.match(/<svg[^>]*\swidth="([\d.]+)mm"/)?.[1]), hmm = Number(text.match(/<svg[^>]*\sheight="([\d.]+)mm"/)?.[1]);
+  if (!(Math.abs(wmm - vw) < 1e-6 && Math.abs(hmm - vh) < 1e-6)) throw new KcFileError('The SVG is not drawn 1:1 in millimetres.');
+  const paths = [];
+  for (const m of text.matchAll(/<path d="([^"]+)"/g)) {
+    const tok = m[1].match(/[A-Za-z]|-?[\d.]+(?:e-?\d+)?/g);
+    let i = 0, cur = null, start = null;
+    const segs = [];
+    let closed = false;
+    const num = () => Number(tok[i++]);
+    const W = (x, y) => [x, vh - y];
+    while (i < tok.length) {
+      const c = tok[i++];
+      if (c === 'M') { cur = W(num(), num()); start = cur; }
+      else if (c === 'L') { const p = W(num(), num()); segs.push({ type: 'L', p0: cur, p1: p }); cur = p; }
+      else if (c === 'H') { const p = [num(), cur[1]]; segs.push({ type: 'L', p0: cur, p1: p }); cur = p; }
+      else if (c === 'V') { const p = [cur[0], vh - num()]; segs.push({ type: 'L', p0: cur, p1: p }); cur = p; }
+      else if (c === 'A') {
+        const rx = num(), ry = num(); num(); const large = num(), sweep = num(); const p = W(num(), num());
+        if (Math.abs(rx - ry) > 1e-9) throw new KcFileError('Only circular arcs are expected.');
+        const ccw = sweep === 0; // y flipped: sweep 0 on the page is anticlockwise with y up
+        segs.push({ type: 'A', p0: cur, p1: p, r: rx, ccw, c: arcCentre(cur, p, rx, ccw, large === 1) }); cur = p;
+      } else if (c === 'Z' || c === 'z') { closed = true; if (Math.hypot(cur[0] - start[0], cur[1] - start[1]) > 1e-9) segs.push({ type: 'L', p0: cur, p1: start }); cur = start; }
+      else throw new KcFileError(`Path command ${c} is not one this reader takes.`);
+    }
+    paths.push({ closed, segs });
+  }
+  return { width: vw, height: vh, paths };
+}
+function arcCentre(p0, p1, r, ccw, large) {
+  const mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2, dx = p1[0] - p0[0], dy = p1[1] - p0[1], q = Math.hypot(dx, dy);
+  const h = Math.sqrt(Math.max(0, r * r - (q / 2) ** 2));
+  // Centre to the left of p0->p1 for a short anticlockwise arc.
+  const s = (ccw !== large) ? 1 : -1;
+  return [mx - s * h * dy / q, my + s * h * dx / q];
+}
+// DXF: LINE and ARC entities, joined end to end into paths.
+function readDxf(text) {
+  const lines = text.split(/\r?\n/);
+  const pairs = [];
+  for (let i = 0; i + 1 < lines.length; i += 2) pairs.push([lines[i].trim(), lines[i + 1].trim()]);
+  const ents = [];
+  let inEnt = false, cur = null;
+  for (const [code, val] of pairs) {
+    if (code === '2' && val === 'ENTITIES') { inEnt = true; continue; }
+    if (!inEnt) continue;
+    if (code === '0') { if (cur) ents.push(cur); cur = val === 'LINE' || val === 'ARC' ? { type: val, g: {} } : null; if (val === 'ENDSEC') inEnt = false; continue; }
+    if (cur) cur.g[code] = Number(val);
+  }
+  if (cur) ents.push(cur);
+  const segs = ents.map(e => {
+    if (e.type === 'LINE') return { type: 'L', p0: [e.g[10], e.g[20]], p1: [e.g[11], e.g[21]] };
+    const c = [e.g[10], e.g[20]], r = e.g[40], a0 = e.g[50] * Math.PI / 180, a1 = e.g[51] * Math.PI / 180;
+    return { type: 'A', c, r, ccw: true, p0: [c[0] + r * Math.cos(a0), c[1] + r * Math.sin(a0)], p1: [c[0] + r * Math.cos(a1), c[1] + r * Math.sin(a1)] };
+  });
+  // Chain by matching end points (either direction).
+  const key = p => `${Math.round(p[0] * 1000)},${Math.round(p[1] * 1000)}`;
+  const at = new Map();
+  segs.forEach((s, i) => { for (const p of [s.p0, s.p1]) { const k = key(p); if (!at.has(k)) at.set(k, []); at.get(k).push(i); } });
+  const used = new Set(), paths = [];
+  const flip = s => (s.type === 'L' ? { ...s, p0: s.p1, p1: s.p0 } : { ...s, p0: s.p1, p1: s.p0, ccw: !s.ccw });
+  for (let i = 0; i < segs.length; i++) {
+    if (used.has(i)) continue;
+    used.add(i);
+    const chain = [segs[i]];
+    for (let guard = 0; guard < segs.length; guard++) {
+      const end = chain[chain.length - 1].p1;
+      const next = (at.get(key(end)) || []).find(j => !used.has(j));
+      if (next === undefined) break;
+      used.add(next);
+      chain.push(key(segs[next].p0) === key(end) ? segs[next] : flip(segs[next]));
+    }
+    // An open chain may continue backwards from its start.
+    for (let guard = 0; guard < segs.length; guard++) {
+      const startP = chain[0].p0;
+      if (key(startP) === key(chain[chain.length - 1].p1)) break;
+      const prev = (at.get(key(startP)) || []).find(j => !used.has(j));
+      if (prev === undefined) break;
+      used.add(prev);
+      chain.unshift(key(segs[prev].p1) === key(startP) ? segs[prev] : flip(segs[prev]));
+    }
+    const closed = chain.length > 1 && key(chain[0].p0) === key(chain[chain.length - 1].p1);
+    paths.push({ closed, segs: chain });
+  }
+  return { paths };
+}
+
+// Shape signature of a path for comparing two files: rounded vertices sorted, plus arcs by centre and radius.
+function pathSignature(path) {
+  // to the file's 0.0001 mm first, then to 0.001 mm, so a value and its rounded copy in a file agree
+  const r = v => (Math.round(Math.round(v * 1e4) / 10) / 1000).toFixed(3);
+  const pts = path.segs.map(s => `${r(s.p0[0])},${r(s.p0[1])}`).sort();
+  const span = s => { let a = (Math.atan2(s.p1[1] - s.c[1], s.p1[0] - s.c[0]) - Math.atan2(s.p0[1] - s.c[1], s.p0[0] - s.c[0])) * 180 / Math.PI; if (!s.ccw) a = -a; return (((a % 360) + 360) % 360).toFixed(1); };
+  const arcs = path.segs.filter(s => s.type === 'A').map(s => `${r(s.c[0])},${r(s.c[1])},${r(s.r)},${span(s)}`).sort();
+  return `${path.closed ? 'C' : 'O'}|${pts.join(';')}|${arcs.join(';')}`;
+}
+
+// ---- what the page downloads ----------------------------------------------------------------------------------
+function boxFiles(s, { title = 'KerfCrate box' } = {}) {
+  const model = buildModel(s);
+  const layout = layoutParts(model.parts, s);
+  const world = worldGeometry(layout);
+  const inside = insideSize(s);
+  const note = `KerfCrate ${KC_VERSION}. Outside ${n4(model.W)} x ${n4(model.D)} x ${n4(model.H)} mm, inside ${n4(inside.W)} x ${n4(inside.D)} x ${n4(inside.H)} mm, sheet ${n4(s.thickness)} mm, kerf ${n4(s.kerf)} mm and play ${n4(s.play)} mm are in the drawing: set the laser software's kerf offset to 0. ${layout.sheets.length} sheet${layout.sheets.length === 1 ? '' : 's'} of ${n4(s.sheetW)} x ${n4(s.sheetH)} mm, stacked with ${KC_SHEET_GAP} mm between them.`;
+  return { model, layout, world, checks: checks(s, model), svg: toSvg(world, { title, note }), dxf: toDxf(world), note };
+}
+function fitFiles(s) {
+  const layout = layoutParts(fitTestParts(s), s);
+  const world = worldGeometry(layout);
+  const note = `KerfCrate fit test for a ${n4(s.thickness)} mm sheet, kerf ${n4(s.kerf)} mm, play ${n4(s.play)} mm. The 20 mm square has no kerf added: measure it, kerf = 20 - measured. The comb's slots (1 to 5 notches) are play - 0.1, - 0.05, +0, + 0.05 and + 0.1 mm.`;
+  return { layout, world, svg: toSvg(world, { title: 'KerfCrate fit test', note }), dxf: toDxf(world), note };
+}
+// Several sizes with the same settings: an SVG and a DXF per size and sizes.txt. A size whose checks find an error
+// is left out and listed with the reason.
+function batchFiles(s, sizes) {
+  const enc = t => new TextEncoder().encode(t);
+  const files = [], lines = [];
+  for (const sz of sizes) {
+    const { settings } = normalizeSettings({ ...s, width: sz.width, depth: sz.depth, height: sz.height });
+    const tag = `${n4(settings.width)}x${n4(settings.depth)}x${n4(settings.height)}`;
+    const f = boxFiles(settings, { title: `KerfCrate box ${tag}` });
+    const errs = f.checks.filter(c => c.level === 'error');
+    if (errs.length) { lines.push(`${tag}: left out. ${errs.map(e => e.text).join(' ')}`); continue; }
+    files.push({ name: `kerfcrate-${tag}.svg`, data: enc(f.svg) }, { name: `kerfcrate-${tag}.dxf`, data: enc(f.dxf) });
+    lines.push(`${tag}: ${f.model.parts.length} parts on ${f.layout.sheets.length} sheet${f.layout.sheets.length === 1 ? '' : 's'}. ${settings.dims === 'inside' ? 'Inside' : 'Outside'} size as listed.`);
+  }
+  files.push({ name: 'sizes.txt', data: enc(`KerfCrate ${KC_VERSION}: ${sizes.length} size${sizes.length === 1 ? '' : 's'}, sheet ${n4(s.thickness)} mm, kerf ${n4(s.kerf)} mm, play ${n4(s.play)} mm (already in the drawings: set the laser software's kerf offset to 0).\n${lines.join('\n')}\n`) });
+  return files;
+}
+
+// ---- plan.mjs
+// KerfCrate free / Pro split and the project file.
+//
+// Free: the square box with finger joints, closed or open top, dividers, kerf and play, the fit test, SVG and DXF of
+//       every part, and the project file (save and open, never limited).
+// Pro:  rounded corners with living-hinge bands, the lift-off and sliding lids, and several sizes in one ZIP.
+// Opening a project never consults the plan: a project made with a Pro option opens with its settings kept, and the
+// page says which download needs Pro.
+
+const KC_PRO_FEATURES = Object.freeze([
+  { key: 'rounded', title: 'Rounded corners with a living hinge', text: 'One wall strip that bends round the four corners on rows of hinge cuts, held by tabs in the top and bottom plates. Corner radius, line spacing, cut length and bridge are yours to set.' },
+  { key: 'lids', title: 'Lift-off and sliding lids', text: 'A lid with a lip that drops into the box, or a lid that slides in through slots in the side walls over a lower back wall.' },
+  { key: 'batch', title: 'Several sizes in one ZIP', text: 'A list of sizes (for example 80 x 60 x 40, 120 x 80 x 60) with the same sheet, kerf and joints: an SVG and a DXF for each size and a list of what is in the ZIP.' }
+]);
+const KC_ALWAYS_FREE = Object.freeze(['square', 'closed', 'open', 'dividers', 'svg', 'dxf', 'fittest', 'saveFile', 'openFile']);
+function canUseKc(key, pro) {
+  if (KC_ALWAYS_FREE.includes(key)) return true;
+  if (!KC_PRO_FEATURES.some(f => f.key === key)) throw new Error(`Unknown feature: ${key}`);
+  return pro === true;
+}
+// The Pro feature a set of settings needs for its download, or '' when the free edition makes it.
+function proNeeded(s) {
+  if (s.shape === 'rounded') return 'rounded';
+  if (s.lid === 'liftoff' || s.lid === 'sliding') return 'lids';
+  return '';
+}
+
+// ---- project file -------------------------------------------------------------------------------------------
+const KC_PROJECT_KIND = 'hawkridge-kerfcrate-project';
+const KC_PROJECT_VERSION = 1;
+class KcProjectError extends Error {}
+function projectFile(settings, sizes = '') {
+  return `${JSON.stringify({ kind: KC_PROJECT_KIND, version: KC_PROJECT_VERSION, settings: normalizeSettings(settings).settings, sizes: String(sizes).slice(0, 4000) }, null, 1)}\n`;
+}
+function readProjectFile(text) {
+  let raw;
+  try { raw = JSON.parse(text); } catch { throw new KcProjectError('This is not a KerfCrate project file (it is not JSON).'); }
+  if (!raw || raw.kind !== KC_PROJECT_KIND) throw new KcProjectError('This is not a KerfCrate project file.');
+  if (raw.version !== KC_PROJECT_VERSION) throw new KcProjectError(`Project file version ${raw.version} is not one this page reads.`);
+  const { settings, notes } = normalizeSettings(raw.settings || {});
+  return { settings, notes, sizes: typeof raw.sizes === 'string' ? raw.sizes.slice(0, 4000) : '' };
+}
+
+// ---- several sizes --------------------------------------------------------------------------------------------
+const KC_MAX_SIZES = 50;
+// One size per line: "W x D x H" in mm (x, X, × or * between, commas or spaces allowed). Returns sizes and the
+// lines that could not be read, with why.
+function parseSizes(text) {
+  const sizes = [], skipped = [];
+  String(text).split(/\r?\n/).forEach((line, i) => {
+    const l = line.trim();
+    if (!l || l.startsWith('#')) return;
+    const m = l.match(/^(\d+(?:[.,]\d+)?)\s*[x×X*]\s*(\d+(?:[.,]\d+)?)\s*[x×X*]\s*(\d+(?:[.,]\d+)?)\s*(?:mm)?$/);
+    if (!m) { skipped.push({ line: i + 1, text: l.slice(0, 60), why: 'not width x depth x height' }); return; }
+    if (sizes.length >= KC_MAX_SIZES) { skipped.push({ line: i + 1, text: l.slice(0, 60), why: `more than ${KC_MAX_SIZES} sizes` }); return; }
+    const [w, d, h] = m.slice(1, 4).map(v => Number(v.replace(',', '.')));
+    sizes.push({ width: w, depth: d, height: h, line: i + 1 });
+  });
+  return { sizes, skipped };
+}
+
+// ---- pro.js
+// Hawkridge Pro entitlement, shared by every Hawkridge app.
+//
+// Client-side gating only: anyone who reads this code can bypass it, which is
+// accepted at this price level. No secret is ever placed in the client.
+// One key unlocks Pro in every Hawkridge app (one shared storage key).
+//
+// Adapter interface: { name, acceptsKeys, verifyOnLoad?, normalize?(key), texts?,
+//                      validate(key) -> {valid, reason, ...} | Promise<same> }
+//   none: Pro cannot be obtained yet; every key is refused (the public default).
+//   dev:  test-only. The build strips the dev-only block from every dist/ build
+//         and fails if any trace of it remains.
+// Marked blocks below stay in the source but are stripped from builds
+// that use the none adapter (see scripts/build.mjs).
+const PRO_STORAGE_KEY = 'hawkridge.pro.v1';
+const PRO_MODES = Object.freeze(['hidden', 'locked']);
+
+// Messages an adapter may override with its own `texts`.
+const GENERIC_TEXTS = Object.freeze({
+  empty: 'Enter a licence key.',
+  malformed: 'Enter a licence key.',
+  storedUnchecked: 'The stored key could not be checked.',
+  storedInvalid: 'The stored key is not valid.',
+  activeStatus: 'Pro is active in this browser.',
+  freeStatus: '',
+  noticeTail: 'Open Pro to enter a current key or remove the old one.',
+  removed: 'Key removed. Pro is off in this browser.',
+  activated: 'Pro is on.',
+  removeConfirm: 'Remove the key from this browser? Pro turns off; your work and backups are kept.',
+  expired: null
+});
+
+
+const noneAdapter = Object.freeze({
+  name: 'none',
+  acceptsKeys: false,
+  validate() { return { valid: false, reason: 'Pro licences are not on sale yet.' }; }
+});
+
+
+const proAdapters = {
+  none: () => noneAdapter,
+};
+
+function adapterFor(name) {
+  if (!Object.hasOwn(proAdapters, name)) throw new Error(`Unknown Pro adapter: ${name}`);
+  return proAdapters[name]();
+}
+
+function proRead(storage) {
+  try {
+    const raw = storage?.getItem(PRO_STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data.adapter !== 'string' || typeof data.key !== 'string') return null;
+    return data;
+  } catch { return null; }
+}
+
+function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = () => Date.now() } = {}) {
+  if (!PRO_MODES.includes(mode)) throw new Error(`PRO_MODE must be one of: ${PRO_MODES.join(', ')}.`);
+  if (!adapter || typeof adapter.name !== 'string' || typeof adapter.validate !== 'function') throw new Error('Invalid Pro adapter.');
+  const verifyOnLoad = adapter.verifyOnLoad === true;
+  const T = Object.freeze({ ...GENERIC_TEXTS, ...(adapter.texts || {}) });
+  // Result of the last check of the stored key (verifyOnLoad adapters only).
+  let checked = null;
+  const stored = () => { const s = proRead(storage); return s && s.adapter === adapter.name ? s : null; };
+  const isPro = () => {
+    if (adapter.name === 'none') return false;
+    const state = stored();
+    if (!state) return false;
+    if (!verifyOnLoad) return true;
+    return checked !== null && checked.key === state.key && checked.valid && (checked.expiresAt === undefined || now() < checked.expiresAt);
+  };
+  const remember = (key, result) => { checked = { key, valid: result.valid === true, expired: result.expired === true, month: result.month, expiresAt: result.expiresAt, reason: typeof result.reason === 'string' ? result.reason : '' }; };
+  return Object.freeze({
+    mode,
+    adapterName: adapter.name,
+    texts: T,
+    acceptsKeys: adapter.acceptsKeys === true,
+    isPro,
+    // 'on' when Pro is active; otherwise 'locked' (shown with a lock) or 'hidden'.
+    feature() { return isPro() ? 'on' : mode; },
+    // Re-checks the stored key (signature and expiry). Call on every page load.
+    // Never throws. Returns { active, stored, expired, reason }; reason says why a stored key is off.
+    async refresh() {
+      const state = stored();
+      if (!state) { checked = null; return { active: false, stored: false, expired: false, reason: '' }; }
+      if (!verifyOnLoad) return { active: isPro(), stored: true, expired: false, reason: '' };
+      let result;
+      try { result = await adapter.validate(state.key); } catch { result = null; }
+      remember(state.key, result || { valid: false, reason: T.storedUnchecked });
+      const active = isPro();
+      return { active, stored: true, expired: result?.expired === true, reason: active ? '' : `Pro is off. ${checked.reason || T.storedInvalid}` };
+    },
+    // Why a stored key is not active (empty when Pro is on or nothing is stored).
+    storedProblem() {
+      const state = stored();
+      if (!state || !verifyOnLoad || isPro() || !checked || checked.key !== state.key) return '';
+      if ((checked.valid || checked.expired) && checked.expiresAt !== undefined && T.expired) return T.expired(checked);
+      return checked.reason;
+    },
+    hasStoredKey() { return stored() !== null; },
+    async activate(key) {
+      const empty = T.empty;
+      if (typeof key !== 'string') return { valid: false, reason: empty };
+      const trimmed = typeof adapter.normalize === 'function' ? adapter.normalize(key) : key.trim();
+      if (!trimmed) return { valid: false, reason: empty };
+      if (trimmed.length > 600 || /[^\x21-\x7e]/.test(trimmed)) return { valid: false, reason: T.malformed };
+      let result;
+      try { result = await adapter.validate(trimmed); } catch { result = null; }
+      const valid = result?.valid === true;
+      const reason = typeof result?.reason === 'string' ? result.reason : '';
+      if (!valid) return { valid: false, reason: reason || 'That licence key is not valid.' };
+      try {
+        storage.setItem(PRO_STORAGE_KEY, JSON.stringify({ adapter: adapter.name, key: trimmed }));
+        if (verifyOnLoad) remember(trimmed, result);
+        if (!isPro()) throw new Error('readback');
+      } catch { checked = null; return { valid: false, reason: 'The key is valid, but this browser blocked storing it.' }; }
+      return { valid: true, reason };
+    },
+    deactivate() {
+      try { storage?.removeItem(PRO_STORAGE_KEY); } catch { /* storage blocked: nothing stored */ }
+      checked = null;
+      return !isPro();
+    }
+  });
+}
+
+// Fills the shared parts of the Pro panel (status line, key form, remove
+// button). `ui` looks an element up by id; missing elements are skipped.
+function renderProPanel(entitlement, ui) {
+  const pro = entitlement.isPro();
+  const set = (id, fn) => { const el = ui(id); if (el) fn(el); };
+  set('pro-status', el => { el.textContent = proStatusText(entitlement); });
+  set('pro-key-form', el => { el.hidden = pro || !entitlement.acceptsKeys; });
+  set('pro-deactivate', el => { el.hidden = !entitlement.hasStoredKey(); });
+  // Plain, persistent line while a stored key is expired or invalid; never blocks anything.
+  set('pro-notice', el => {
+    const problem = pro ? '' : entitlement.storedProblem();
+    el.hidden = !problem;
+    el.textContent = problem ? `Pro is off. ${problem} Everything you made stays available: viewing, editing, downloads, backup and restore all still work. ${entitlement.texts.noticeTail}` : '';
+  });
+}
+// Shows a key check result under the field.
+function showPassMessage(el, result) {
+  if (!el) return;
+  el.textContent = result.reason;
+  el.dataset.state = result.valid ? 'ok' : 'error';
+}
+
+// Edition line in the app header and data-edition on <html>, shared by every app.
+// (Free apps are built with site/free.js, which has its own showEdition.)
+function showEdition(entitlement, version, el) {
+  const pro = entitlement.isPro();
+  document.documentElement.dataset.edition = pro ? 'pro' : 'free';
+  if (el) el.textContent = `${pro ? 'PRO' : 'FREE'} EDITION · V${version}`;
+}
+
+// Text for the Pro panel status line, shared by every app.
+function proStatusText(entitlement) {
+  if (entitlement.isPro()) return entitlement.texts.activeStatus;
+  const problem = entitlement.storedProblem();
+  if (problem) return `Free edition. ${problem} Everything you made stays available.`;
+  if (entitlement.texts.freeStatus) return entitlement.texts.freeStatus;
+  return entitlement.acceptsKeys ? 'Free edition. Enter a licence key to turn on Pro.' : 'Free edition. Pro is not available to buy yet; everything in the free edition works without it.';
+}
+
+// ---- export.mjs
+// Exports: binary STL, 3MF (zip, stored), and the readers the tests and the
+// app use to check what they wrote. No dependencies.
+
+function meshBounds({ positions }) {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < positions.length; i += 3) for (let j = 0; j < 3; j++) {
+    const v = positions[i + j];
+    if (v < min[j]) min[j] = v;
+    if (v > max[j]) max[j] = v;
+  }
+  return { min, max };
+}
+
+function stlBinary({ positions, indices }, name = 'boardbox', app = 'BoardBox') {
+  const count = indices.length / 3;
+  const buf = new ArrayBuffer(84 + count * 50);
+  const view = new DataView(buf);
+  const header = `Hawkridge ${app} ${name}`.slice(0, 79);
+  for (let i = 0; i < header.length; i++) view.setUint8(i, header.charCodeAt(i) & 0x7f);
+  view.setUint32(80, count, true);
+  let o = 84;
+  for (let t = 0; t < count; t++) {
+    const a = indices[t * 3] * 3, b = indices[t * 3 + 1] * 3, c = indices[t * 3 + 2] * 3;
+    const ux = positions[b] - positions[a], uy = positions[b + 1] - positions[a + 1], uz = positions[b + 2] - positions[a + 2];
+    const vx = positions[c] - positions[a], vy = positions[c + 1] - positions[a + 1], vz = positions[c + 2] - positions[a + 2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    for (const v of [nx, ny, nz]) { view.setFloat32(o, v, true); o += 4; }
+    for (const idx of [a, b, c]) for (let j = 0; j < 3; j++) { view.setFloat32(o, positions[idx + j], true); o += 4; }
+    view.setUint16(o, 0, true); o += 2;
+  }
+  return new Uint8Array(buf);
+}
+
+function parseStlBinary(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.byteLength < 84) throw new Error('STL too short.');
+  const count = view.getUint32(80, true);
+  if (bytes.byteLength !== 84 + count * 50) throw new Error(`STL size ${bytes.byteLength} does not match ${count} triangles.`);
+  const positions = new Float32Array(count * 9);
+  for (let t = 0; t < count; t++) for (let j = 0; j < 9; j++) positions[t * 9 + j] = view.getFloat32(84 + t * 50 + 12 + j * 4, true);
+  const indices = Uint32Array.from({ length: count * 3 }, (_, i) => i);
+  return { count, positions, indices, bounds: meshBounds({ positions }) };
+}
+
+// ---- zip (method 0, stored) -------------------------------------------------
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; }
+  return table;
+})();
+function crc32(data) {
+  let c = 0xffffffff;
+  for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+const utf8 = s => new TextEncoder().encode(s);
+
+function zipStore(files) {
+  const chunks = [], central = [];
+  let offset = 0;
+  const DOS_TIME = 0, DOS_DATE = (2026 - 1980) << 9 | 1 << 5 | 1; // fixed date: reproducible output
+  for (const { name, data } of files) {
+    const nameBytes = utf8(name), crc = crc32(data);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true); local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true); local.setUint16(10, DOS_TIME, true); local.setUint16(12, DOS_DATE, true);
+    local.setUint32(14, crc, true); local.setUint32(18, data.length, true); local.setUint32(22, data.length, true);
+    local.setUint16(26, nameBytes.length, true); local.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x0800, true);
+    cd.setUint16(10, 0, true); cd.setUint16(12, DOS_TIME, true); cd.setUint16(14, DOS_DATE, true);
+    cd.setUint32(16, crc, true); cd.setUint32(20, data.length, true); cd.setUint32(24, data.length, true);
+    cd.setUint16(28, nameBytes.length, true); cd.setUint32(42, offset, true);
+    central.push(new Uint8Array(cd.buffer), nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  }
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  const all = [...chunks, ...central, new Uint8Array(end.buffer)];
+  const out = new Uint8Array(all.reduce((s, c) => s + c.length, 0));
+  let p = 0;
+  for (const c of all) { out.set(c, p); p += c.length; }
+  return out;
+}
+
+// Reads a zip through its central directory (stored entries only).
+function unzipStore(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= 0; i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('Not a zip: no end of central directory.');
+  const count = view.getUint16(eocd + 10, true);
+  let p = view.getUint32(eocd + 16, true);
+  const files = {};
+  for (let n = 0; n < count; n++) {
+    if (view.getUint32(p, true) !== 0x02014b50) throw new Error('Bad central directory entry.');
+    const method = view.getUint16(p + 10, true), crc = view.getUint32(p + 16, true), size = view.getUint32(p + 20, true);
+    const nameLen = view.getUint16(p + 28, true), extra = view.getUint16(p + 30, true), comment = view.getUint16(p + 32, true);
+    const local = view.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    if (method !== 0) throw new Error(`Entry ${name} is compressed (method ${method}).`);
+    if (view.getUint32(local, true) !== 0x04034b50) throw new Error(`Bad local header for ${name}.`);
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+    const data = bytes.subarray(start, start + size);
+    if (crc32(data) !== crc) throw new Error(`CRC mismatch in ${name}.`);
+    files[name] = data;
+    p += 46 + nameLen + extra + comment;
+  }
+  return files;
+}
+
+// ---- 3MF --------------------------------------------------------------------
+const fmt = v => {
+  const s = (Math.round(v * 1e5) / 1e5).toString();
+  return s === '-0' ? '0' : s;
+};
+const xmlEsc = s => String(s).replace(/[<>&"']/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[ch]);
+
+// objects: [{name, mesh, offset:[x,y,z], color?:'#RRGGBB'}] -> one 3MF with one
+// object per entry. When any object has a colour, a core-spec <basematerials>
+// group is written and every object references its own material.
+function threeMF(objects, { title = 'BoardBox', app = 'BoardBox' } = {}) {
+  const parts = [];
+  const colored = objects.some(o => o.color);
+  const matId = objects.length + 1;
+  objects.forEach(({ name, mesh }, i) => {
+    const v = [], t = [];
+    for (let j = 0; j < mesh.positions.length; j += 3) v.push(`<vertex x="${fmt(mesh.positions[j])}" y="${fmt(mesh.positions[j + 1])}" z="${fmt(mesh.positions[j + 2])}"/>`);
+    for (let j = 0; j < mesh.indices.length; j += 3) t.push(`<triangle v1="${mesh.indices[j]}" v2="${mesh.indices[j + 1]}" v3="${mesh.indices[j + 2]}"/>`);
+    const mat = colored ? ` pid="${matId}" pindex="${i}"` : '';
+    parts.push(`<object id="${i + 1}" type="model" name="${xmlEsc(name)}"${mat}><mesh><vertices>${v.join('')}</vertices><triangles>${t.join('')}</triangles></mesh></object>`);
+  });
+  if (colored) parts.unshift(`<basematerials id="${matId}">${objects.map(o => `<base name="${xmlEsc(o.name)}" displaycolor="${/^#[0-9A-Fa-f]{6}$/.test(o.color || '') ? o.color.toUpperCase() : '#808080'}"/>`).join('')}</basematerials>`);
+  const items = objects.map((o, i) => {
+    const [x, y, z] = o.offset || [0, 0, 0];
+    return `<item objectid="${i + 1}" transform="1 0 0 0 1 0 0 0 1 ${fmt(x)} ${fmt(y)} ${fmt(z)}"/>`;
+  }).join('');
+  const model = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">${xmlEsc(title)}</metadata><metadata name="Application">Hawkridge ${xmlEsc(app)}</metadata><resources>${parts.join('')}</resources><build>${items}</build></model>\n`;
+  const types = '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>\n';
+  const rels = '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>\n';
+  return zipStore([
+    { name: '[Content_Types].xml', data: utf8(types) },
+    { name: '_rels/.rels', data: utf8(rels) },
+    { name: '3D/3dmodel.model', data: utf8(model) }
+  ]);
+}
+
+// ---- app.mjs
+// KerfCrate UI: settings, the cut sheet preview, checks, downloads, the fit test and kerf helper, the project file
+// and the free / Pro gating. Everything is computed on the page.
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+const lockTag = key => `<button type="button" class="pro-lock" data-pro="${key}"><span class="pro-badge">PRO</span> ${esc(KC_PRO_FEATURES.find(f => f.key === key).title)}</button>`;
+
+let settings = normalizeSettings({}).settings;
+let current = null;
+let builds = 0;
+function bump() { builds++; document.documentElement.dataset.build = String(builds); document.documentElement.dataset.ready = 'true'; }
+const msg = (id, text, warn = false) => { const el = ui(id); if (!el) return; el.textContent = text; el.style.color = warn ? 'var(--red, #9b4034)' : ''; };
+
+// ---- options (Pro options locked or hidden by PRO_MODE) ------------------------------------------------------------
+const SHAPES = [{ v: 'square', t: 'Square corners, finger joints' }, { v: 'rounded', t: 'Rounded corners, living hinge', pro: 'rounded' }];
+const LIDS = [{ v: 'closed', t: 'Closed top' }, { v: 'open', t: 'Open top' }, { v: 'liftoff', t: 'Lift-off lid', pro: 'lids' }, { v: 'sliding', t: 'Sliding lid', pro: 'lids' }];
+function radios(name, list, chosen) {
+  const state = entitlement.feature();
+  return list.filter(o => !o.pro || state !== 'hidden').map(o => {
+    if (o.pro && state === 'locked' && o.v !== chosen) return `<label for="${name}-${o.v}"><input type="radio" name="${name}" id="${name}-${o.v}" value="${o.v}" data-pro-opt="${o.pro}"> ${esc(o.t)} <span class="pro-badge">PRO</span></label>`;
+    return `<label for="${name}-${o.v}"><input type="radio" name="${name}" id="${name}-${o.v}" value="${o.v}"${o.v === chosen ? ' checked' : ''}> ${esc(o.t)}</label>`;
+  }).join('');
+}
+function renderOptions() {
+  ui('shape-row').innerHTML = radios('shape', SHAPES, settings.shape);
+  ui('lid-row').innerHTML = radios('lid', settings.shape === 'rounded' ? LIDS.filter(l => l.v !== 'sliding') : LIDS, settings.lid);
+  ui(`dims-${settings.dims}`).checked = true;
+  for (const el of document.querySelectorAll('input[data-key]')) el.value = settings[el.dataset.key];
+  const rounded = settings.shape === 'rounded';
+  if (ui('grp-hinge')) ui('grp-hinge').hidden = !rounded;
+  for (const id of ['p-dividersX', 'p-dividersY']) ui(id).disabled = rounded;
+  ui('div-note').textContent = rounded ? 'Dividers are for square boxes.' : 'Dividers stand on tabs in the bottom and in the walls, and cross each other with half-laps.';
+}
+
+// ---- rendering --------------------------------------------------------------------------------------------------
+function previewSvg(f) {
+  const { world, layout } = f, H = world.height;
+  let top = 0;
+  const sheets = layout.used.map((u, i) => { const r = `<rect x="0" y="${top}" width="${settings.sheetW}" height="${Math.min(settings.sheetH, u.h)}" fill="#f3efe6" stroke="#b9b0a3" stroke-width="0.6" stroke-dasharray="4 3"/>`; top += layout.used[i].h + 10; return r; }).join('');
+  const paths = world.paths.map(p => `<path d="${svgPathD(p, H)}" fill="${p.closed && !p.hole ? '#fffef9' : 'none'}" stroke="${p.slit ? '#3a5a7a' : '#c0392b'}" stroke-width="${p.slit ? 0.35 : 0.5}"/>`).join('');
+  const w = Math.max(world.width, settings.sheetW), h = Math.max(H, top - 10);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${w + 4} ${h + 4}" aria-hidden="true">${sheets}${paths}</svg>`;
+}
+const WORD = { error: 'ERROR', warn: 'CHECK', info: 'NOTE' };
+function render() {
+  current = boxFiles(settings);
+  const m = current.model, inside = insideSize(settings);
+  ui('size-line').textContent = `Outside ${kcFmt(m.W)} × ${kcFmt(m.D)} × ${kcFmt(m.H)} mm · inside ${kcFmt(inside.W)} × ${kcFmt(inside.D)} × ${kcFmt(inside.H)} mm · ${m.parts.length} parts on ${current.layout.sheets.length} sheet${current.layout.sheets.length === 1 ? '' : 's'}`;
+  ui('sheet').innerHTML = previewSvg(current);
+  const extra = current.layout.tooBig.length ? [{ level: 'error', code: 'sheet', text: `Bigger than the laser bed: ${current.layout.tooBig.join(', ')}. Make the box smaller or the sheet bigger.` }] : [];
+  ui('findings').innerHTML = [...extra, ...current.checks].map(c => { const f = c.fig && KC_FIGURES.find(x => x.id === c.fig); return `<li class="${c.level}" data-code="${c.code}"><span class="lvl">${WORD[c.level]}</span>${esc(c.text)}${f ? `<span class="src">Source: ${esc(KC_SOURCES[f.src].title)}</span>` : ''}</li>`; }).join('');
+  const sheetOf = new Map(current.layout.sheets.flatMap((sh, i) => sh.items.map(it => [it.name, i + 1])));
+  ui('parts').tBodies[0].innerHTML = m.parts.map(p => `<tr><td>${esc(p.name)}</td><td>${kcFmt(p.w, 2)} × ${kcFmt(p.h, 2)}</td><td>${p.loops.filter(l => l.hole).length || '-'}</td><td>${sheetOf.get(p.name) ?? '-'}</td></tr>`).join('');
+  const need = proNeeded(settings), blocked = (need && !canUseKc(need, isPro())) || current.checks.some(c => c.level === 'error') || extra.length > 0;
+  ui('dl-svg').disabled = blocked; ui('dl-dxf').disabled = blocked;
+  ui('dl-lock').innerHTML = need && !canUseKc(need, isPro()) ? `<div class="button-row">${lockTag(need)}</div><p class="micro tight">This project uses a Pro option. Pro cannot be bought yet; the project file keeps it.</p>` : '';
+  if (ui('hinge-note')) ui('hinge-note').textContent = `Closer lines bend tighter and break sooner (Trotec). For acrylic Trotec gives about 1 to 1.5 mm. Each corner bends over ${kcFmt(m.Lb ?? 0)} mm of strip.`;
+  bump();
+}
+function renderSources() {
+  ui('src-rows').innerHTML = KC_FIGURES.map(f => `<tr><td>${esc(f.label)}</td><td>${esc(f.use)}</td><td><a href="${esc(KC_SOURCES[f.src].url)}" rel="noopener" target="_blank">${esc(KC_SOURCES[f.src].title)}</a>: ${esc(f.where)}</td></tr>`).join('');
+}
+function renderBatch() {
+  const box = ui('batch-controls');
+  if (!box) return;
+  if (entitlement.feature() === 'locked') { box.innerHTML = `<div class="button-row">${lockTag('batch')}</div><p class="micro tight">The same box in several sizes, as one ZIP. Pro cannot be bought yet.</p>`; return; }
+  box.innerHTML = `<label class="field" for="batch-sizes"><span>Sizes, one per line: width x depth x height (mm)</span><textarea id="batch-sizes" rows="5" spellcheck="false">80 x 60 x 40\n120 x 80 x 60</textarea></label><div class="button-row"><button type="button" id="batch-go">Make the ZIP</button></div><p id="batch-msg" class="micro" role="status" aria-live="polite"></p>`;
+}
+function renderPro() {
+  showEdition(entitlement, KC_VERSION, ui('edition'));
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = KC_PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+function renderAll() { renderPro(); renderOptions(); renderBatch(); render(); }
+function setSettings(raw, note = '') {
+  const r = normalizeSettings(raw);
+  settings = r.settings;
+  // Without a Pro tier on the page, a project's Pro options fall back to the free ones (the file is unchanged).
+  if (entitlement.feature() === 'hidden' && proNeeded(settings)) { settings = normalizeSettings({ ...settings, shape: 'square', lid: settings.lid === 'open' ? 'open' : 'closed' }).settings; note = `${note} This page makes square boxes with a closed or open top; those are used. The file is unchanged.`.trim(); }
+  renderOptions(); render();
+  if (note) msg('files-msg', note);
+}
+
+// ---- files ---------------------------------------------------------------------------------------------------
+function saveBytes(bytes, fileName, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = fileName; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const enc = text => new TextEncoder().encode(text);
+const base = () => `kerfcrate-${kcFmt(settings.width, 0)}x${kcFmt(settings.depth, 0)}x${kcFmt(settings.height, 0)}`;
+let kerfSuggestion = null;
+function updateHelper() {
+  const sq = Number(ui('k-square').value), vr = Number(ui('k-vernier').value), slot = ui('k-slot').value;
+  const out = [];
+  kerfSuggestion = {};
+  if (ui('k-square').value && sq > 0) { kerfSuggestion.kerf = kerfFromSquare(sq); out.push(`kerf ${kcFmt(kerfSuggestion.kerf, 3)} mm (20 − ${kcFmt(sq, 2)})`); }
+  else if (ui('k-vernier').value && vr > 0) { kerfSuggestion.kerf = kerfFromVernier(vr); out.push(`kerf ${kcFmt(kerfSuggestion.kerf, 3)} mm (2 × ${kcFmt(vr, 1)} / 40)`); }
+  if (slot !== '') { kerfSuggestion.play = settings.play + KC_FIT_STEPS[Number(slot)]; out.push(`play ${kcFmt(kerfSuggestion.play, 3)} mm`); }
+  ui('k-result').textContent = out.length ? `Use ${out.join(' and ')}.` : '';
+  ui('k-use').disabled = !out.length;
+}
+
+// ---- events ------------------------------------------------------------------------------------------------------
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.name === 'shape' || el.name === 'lid') {
+    if (el.dataset.proOpt && !canUseKc(el.dataset.proOpt, isPro())) { openPro(el.dataset.proOpt); renderOptions(); return; }
+    setSettings({ ...settings, [el.name]: el.value });
+    return;
+  }
+  if (el.name === 'dims') { setSettings({ ...settings, dims: el.value }); return; }
+  if (el.dataset.key) { setSettings({ ...settings, [el.dataset.key]: el.value }); return; }
+  if (el.id === 'k-square' || el.id === 'k-vernier' || el.id === 'k-slot') { updateHelper(); return; }
+  if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => { const r = readProjectFile(text); setSettings(r.settings, `Project file opened.${r.notes.length ? ` ${r.notes.join(' ')}` : ''}`); if (r.sizes && ui('batch-sizes')) ui('batch-sizes').value = r.sizes; })
+      .catch(error => msg('files-msg', error.message, true)).finally(() => { el.value = ''; });
+  }
+});
+const actions = {
+  'dl-svg': () => { saveBytes(enc(current.svg), `${base()}.svg`, 'image/svg+xml'); msg('dl-msg', 'SVG downloaded.'); },
+  'dl-dxf': () => { saveBytes(enc(current.dxf), `${base()}.dxf`, 'application/dxf'); msg('dl-msg', 'DXF downloaded.'); },
+  'dl-fit-svg': () => { saveBytes(enc(fitFiles(settings).svg), `kerfcrate-fit-test-${kcFmt(settings.thickness, 2)}mm.svg`, 'image/svg+xml'); msg('k-result', 'Fit test SVG downloaded.'); },
+  'dl-fit-dxf': () => { saveBytes(enc(fitFiles(settings).dxf), `kerfcrate-fit-test-${kcFmt(settings.thickness, 2)}mm.dxf`, 'application/dxf'); msg('k-result', 'Fit test DXF downloaded.'); },
+  'k-use': () => { if (kerfSuggestion) setSettings({ ...settings, ...kerfSuggestion }, ''); for (const id of ['k-square', 'k-vernier']) ui(id).value = ''; ui('k-slot').value = ''; updateHelper(); msg('k-result', `Kerf ${kcFmt(settings.kerf, 3)} mm and play ${kcFmt(settings.play, 3)} mm are now in the drawing.`); },
+  // The project file is the user's own data: saving and opening never consult the plan.
+  'save-file': () => { saveBytes(enc(projectFile(settings, ui('batch-sizes')?.value || '')), `${base()}.kerfcrate.json`, 'application/json'); msg('files-msg', 'Project file saved.'); },
+  'open-file': () => ui('project-file').click(),
+  'open-pro': () => openPro(), 'close-pro': () => ui('pro-dialog').close(),
+  'batch-go': () => {
+    if (!canUseKc('batch', isPro())) { openPro('batch'); return; }
+    const { sizes, skipped } = parseSizes(ui('batch-sizes').value);
+    if (!sizes.length) { msg('batch-msg', 'No size could be read. Write one per line, for example 80 x 60 x 40.', true); return; }
+    saveBytes(zipStore(batchFiles(settings, sizes)), `kerfcrate-${sizes.length}-sizes.zip`, 'application/zip');
+    msg('batch-msg', `ZIP with ${sizes.length} size${sizes.length === 1 ? '' : 's'} downloaded.${skipped.length ? ` Not read: ${skipped.map(s => `line ${s.line} (${s.why})`).join(', ')}.` : ''}`);
+  },
+  'pro-deactivate': () => { entitlement.deactivate(); renderAll(); },
+  'pro-activate': async () => { const r = await entitlement.activate(ui('pro-key').value); showPassMessage(ui('pro-key-message'), r); if (r.valid) { ui('pro-key').value = ''; renderAll(); } }
+};
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+
+renderSources();
+renderAll();
+entitlement.refresh().then(() => renderAll()).catch(error => { msg('files-msg', error.message, true); bump(); });
+</script>
+</body>
+</html>

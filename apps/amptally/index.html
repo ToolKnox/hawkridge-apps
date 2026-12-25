@@ -1,0 +1,2458 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src about:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="AmpTally: battery life and power supply budget for a build. Modes in one repeating cycle, a current for every part in every mode, regulator losses on each rail, sourced datasheet figures, checks with the figure they rest on, and a budget sheet as PDF, CSV or Markdown. Runs in your browser.">
+  <title>AmpTally — battery life and power budget for a build · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+
+/* AmpTally: light engineer look (paper background, sans text, mono labels, thin rectangular controls). */
+.at { margin: 0; background: var(--bg, #f7f5f0); color: var(--text, #2a241f); font: 15px/1.55 var(--sans, system-ui, sans-serif); }
+.at * { box-sizing: border-box; }
+.at-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--border, #d4ccc0); background: var(--surface, #fffef9); }
+.at-brand { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.at-brand h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.3px; }
+.at-header-right { display: flex; align-items: center; gap: 10px; }
+.at-intro { max-width: 82ch; margin: 12px 20px; }
+.at-main { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 16px 20px; padding: 0 20px 20px; align-items: start; }
+.at-side { grid-row: span 6; display: grid; gap: 16px; min-width: 0; }
+.at-main > section { grid-column: 2; min-width: 0; }
+.at h2 { font-size: 1.15rem; margin: 0 0 8px; letter-spacing: -0.2px; }
+.at .panel { border-top: 1px solid var(--border, #d4ccc0); padding-top: 10px; min-width: 0; }
+.at .mono, .at #edition { font-family: var(--mono, monospace); font-size: 0.78rem; letter-spacing: 0.06em; }
+.at .micro { font-size: 0.82rem; color: var(--muted, #746b61); }
+.at .tight { margin: 4px 0; }
+.at fieldset { border: 1px solid var(--border, #d4ccc0); border-radius: var(--radius, 2px); background: var(--surface, #fffef9); margin: 0 0 10px; min-width: 0; padding: 8px 10px; }
+.at legend { font-family: var(--mono, monospace); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted, #746b61); padding: 0 4px; max-width: 100%; overflow-wrap: anywhere; }
+.at .field { display: grid; gap: 2px; margin: 0 0 8px; min-width: 0; }
+.at .field > span { font-size: 0.82rem; color: var(--muted, #746b61); }
+.at .field select, .at .field input { min-width: 0; width: 100%; }
+.at .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; }
+.at .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+.at .check { display: flex; gap: 6px; align-items: baseline; margin: 0 0 6px; }
+.at input[type=text], .at select { font: 14px var(--sans, system-ui, sans-serif); color: var(--text, #2a241f); background: #fff; border: 1px solid var(--border, #d4ccc0); border-radius: var(--radius, 2px); padding: 4px 6px; min-height: 32px; }
+.at input[type=file] { font: 13px var(--sans, system-ui, sans-serif); max-width: 100%; min-width: 0; }
+.at button { font: 12px var(--mono, monospace); border: 1px solid var(--accent, #3a5a7a); background: var(--surface, #fffef9); color: var(--accent, #3a5a7a); border-radius: var(--radius, 2px); padding: 6px 10px; min-height: 32px; cursor: pointer; }
+.at button:hover:not(:disabled) { background: var(--accent-soft, #edf2f5); }
+.at button:disabled { opacity: 0.4; cursor: default; }
+.at button.quiet { border-color: var(--border, #d4ccc0); color: var(--text, #2a241f); }
+.at button.small { min-height: 28px; padding: 3px 8px; }
+.at .button-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
+.at :focus-visible { outline: 2px solid var(--accent, #3a5a7a); outline-offset: 1px; }
+.at .skip-link { position: absolute; left: -999px; }
+.at .skip-link:focus { left: 8px; top: 8px; background: var(--surface, #fffef9); padding: 4px 8px; z-index: 5; }
+.at a { color: var(--accent, #3a5a7a); }
+.at [hidden] { display: none !important; }
+.at .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.at .warn { color: var(--red, #9b4034); }
+.at .c-link a { font: 12px var(--mono, monospace); }
+
+/* editable rows: modes and rails */
+.at .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.at .rows li { border: 1px solid var(--border, #d4ccc0); background: var(--surface, #fffef9); padding: 6px 8px; display: grid; gap: 0 8px; min-width: 0; }
+.at .rows .field { margin: 0 0 4px; }
+.at .mode-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.7fr) auto; align-items: end; }
+.at .mode-row button { margin-bottom: 4px; }
+.at .mode-row .share { grid-column: 1 / -1; font: 11px var(--mono, monospace); color: var(--muted, #746b61); }
+.at .rail-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+.at .rail-row .wide { grid-column: 1 / -1; }
+.at .rail-row .rail-info { grid-column: 1 / -1; margin: 0 0 4px; }
+.at .rail-row .rail-act { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.at .states { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+
+/* totals and checks */
+.totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.total-card { border: 1px solid var(--border, #d4ccc0); background: var(--surface, #fffef9); padding: 8px 10px; display: grid; gap: 2px; min-width: 0; align-content: start; }
+.total-card .t-label { font: 11px var(--mono, monospace); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted, #746b61); }
+.total-card .t-value { font: 600 1.2rem var(--mono, monospace); overflow-wrap: anywhere; }
+.total-card .t-sub { font-size: 0.78rem; color: var(--muted, #746b61); }
+.checks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.86rem; }
+.checks li { border-left: 3px solid var(--border, #d4ccc0); padding: 2px 8px; overflow-wrap: anywhere; }
+.checks li .lvl { font: 10px var(--mono, monospace); letter-spacing: 0.06em; text-transform: uppercase; margin-right: 6px; }
+.checks li.error { border-color: var(--red, #9b4034); }
+.checks li.error .lvl { color: var(--red, #9b4034); }
+.checks li.warn { border-color: #b07d1e; }
+.checks li.warn .lvl { color: #8a5d0f; }
+.checks li.info .lvl { color: var(--muted, #746b61); }
+.checks li.missing { border-color: #b07d1e; color: #8a5d0f; }
+
+/* tables */
+.at .table-wrap { overflow-x: auto; position: relative; }
+.at-table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.at-table th, .at-table td { border-bottom: 1px solid var(--border, #d4ccc0); padding: 4px 6px; text-align: left; vertical-align: top; }
+.at-table th { font: 11px var(--mono, monospace); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted, #746b61); }
+.at-table td { overflow-wrap: break-word; }
+.at-table td.num, .at-table th.num { font-family: var(--mono, monospace); white-space: nowrap; text-align: right; }
+.at-table td.num { font-size: 0.82rem; }
+.at-table td.act { white-space: nowrap; text-align: right; }
+.at-table td.none { color: var(--muted, #746b61); }
+.at-table .part-name { font-weight: 600; }
+.at-table .sub { display: block; color: var(--muted, #746b61); font-size: 0.74rem; font-family: var(--sans, system-ui, sans-serif); white-space: normal; }
+.at-table .unknown { color: #8a5d0f; }
+.at-table td.cur { min-width: 92px; }
+.at-table td.cur input { width: 100%; min-width: 72px; font-family: var(--mono, monospace); font-size: 13px; text-align: right; }
+.at-table td.cur input.blank { border-color: #b07d1e; background: #fdf8ec; }
+.at-table td.load select { width: 100%; min-width: 110px; margin-top: 3px; }
+.at-table tr.sum td { font-weight: 600; border-top: 2px solid var(--border, #d4ccc0); }
+.loads .at-table { min-width: 560px; }
+.loads .at-table td:first-child { min-width: 170px; }
+.rail-results .at-table { min-width: 620px; }
+
+.figures-list { display: grid; gap: 10px; font-size: 0.86rem; }
+.figures-list h3 { font: 11px var(--mono, monospace); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted, #746b61); margin: 6px 0 2px; }
+.figures-list ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.figures-list li { overflow-wrap: anywhere; }
+.figures-list .src { display: block; font-size: 0.78rem; color: var(--muted, #746b61); }
+.figures-list .src a { font: 11px var(--mono, monospace); }
+
+.how-list { padding-left: 18px; font-size: 0.88rem; display: grid; gap: 6px; max-width: 90ch; }
+.keep-status { font-size: 0.85rem; margin: 4px 0; }
+.keep-status[data-state=saved] { color: var(--green, #35624f); }
+.keep-status[data-state=error] { color: var(--red, #9b4034); }
+.at-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid var(--border, #d4ccc0); font-size: 0.85rem; }
+@media (max-width: 1100px) { .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .at-main { grid-template-columns: minmax(0, 1fr); padding: 0 12px 16px; }
+  .at-side { display: contents; }
+  .project { order: 1; } .summary { order: 2; } .power { order: 3; } .modes { order: 4; } .rails { order: 5; } .add-load { order: 6; } .loads { order: 7; } .rail-results { order: 8; } .files { order: 9; } .figures { order: 10; } .how { order: 11; }
+  .at-main > section { grid-column: auto; }
+  .at-intro { margin: 12px; }
+  .at-header { padding: 10px 12px; }
+}
+@media (max-width: 480px) {
+  .at .row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .at .mode-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .at .mode-row .field:first-child { grid-column: 1 / -1; }
+  .at .rail-row { grid-template-columns: minmax(0, 1fr); }
+  .totals { grid-template-columns: minmax(0, 1fr); }
+}
+.at-table th .sub { text-transform: none; letter-spacing: 0; }
+.at .add-load select { font-size: 13px; }
+</style>
+</head>
+<body class="at">
+  <a class="skip-link" href="#summary">Skip to the result</a>
+  <header class="at-header">
+    <div class="at-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>AmpTally</h1></div>
+    <div class="at-header-right"><span id="edition" class="mono"></span></div>
+  </header>
+  <p class="at-intro">How long a build runs on its battery, or whether its power supply is big enough. Split the time into modes (asleep, measuring, sending), give every part its current in each mode, and put each part on the rail that feeds it, through the regulator you use. Currents for common chips, modules, cells and regulators come from their datasheets, with the page they are on. Everything stays in this browser.</p>
+  <main class="at-main">
+    <div class="at-side">
+      <section class="panel project" aria-labelledby="h-project">
+        <h2 id="h-project">Project</h2>
+        <label class="field" for="p-name"><span>Name</span><input id="p-name" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Garden sensor node"></label>
+        <label class="field" for="p-target"><span>Run time you want (hours, optional)</span><input id="p-target" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 2160 for 90 days"></label>
+        <p id="project-msg" class="micro tight" role="status" aria-live="polite"></p>
+        <div class="button-row"><button type="button" id="load-example" class="quiet">Load the example project</button><button type="button" id="new-project" class="quiet">Start a new project</button></div>
+      </section>
+
+      <section class="panel power" aria-labelledby="h-power">
+        <h2 id="h-power">Power</h2>
+        <label class="field" for="s-kind"><span>Powered by</span><select id="s-kind"><option value="battery">A battery</option><option value="supply">A power supply</option></select></label>
+        <fieldset class="group" id="s-battery"><legend>Battery</legend>
+          <label class="field" for="s-cell"><span>Cell</span><select id="s-cell"></select></label>
+          <p id="s-info" class="micro tight"></p>
+          <div class="row3">
+            <label class="field" for="s-series"><span>In series</span><input id="s-series" type="text" inputmode="numeric" autocomplete="off"></label>
+            <label class="field" for="s-parallel"><span>In parallel</span><input id="s-parallel" type="text" inputmode="numeric" autocomplete="off"></label>
+            <label class="field" for="s-usable"><span>Usable (%)</span><input id="s-usable" type="text" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div id="s-custom" class="custom" hidden>
+            <label class="field" for="c-name"><span>Battery name</span><input id="c-name" type="text" maxlength="80" autocomplete="off"></label>
+            <div class="row2">
+              <label class="field" for="c-nominal"><span>Nominal voltage (V)</span><input id="c-nominal" type="text" inputmode="decimal" autocomplete="off"></label>
+              <label class="field" for="c-cutoff"><span>Cut-off voltage (V)</span><input id="c-cutoff" type="text" inputmode="decimal" autocomplete="off"></label>
+              <label class="field" for="c-capacity"><span>Capacity (mAh)</span><input id="c-capacity" type="text" inputmode="decimal" autocomplete="off"></label>
+              <label class="field" for="c-self"><span>Self-discharge (% a year)</span><input id="c-self" type="text" inputmode="decimal" autocomplete="off" placeholder="optional"></label>
+            </div>
+          </div>
+          <p class="micro tight">Usable share: how much of the capacity the build really gets, after the cut-off of your regulator or brown-out, ageing and cold. 80 % is a careful start.</p>
+        </fieldset>
+        <fieldset class="group" id="s-supply" hidden><legend>Power supply</legend>
+          <div class="row2">
+            <label class="field" for="s-volts"><span>Voltage (V)</span><input id="s-volts" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label class="field" for="s-rating"><span>Rated current (mA)</span><input id="s-rating" type="text" inputmode="decimal" autocomplete="off"></label>
+          </div>
+        </fieldset>
+        <p id="power-msg" class="micro tight" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel modes" aria-labelledby="h-modes">
+        <h2 id="h-modes">Modes (one repeating cycle)</h2>
+        <ul id="modes" class="rows"></ul>
+        <div class="button-row"><button type="button" id="add-mode" class="quiet">Add a mode</button></div>
+        <p id="modes-msg" class="micro tight" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel rails" aria-labelledby="h-rails">
+        <h2 id="h-rails">Rails</h2>
+        <p class="micro tight">A rail is a supply line: straight from the battery, or made by a regulator from the battery or from another rail.</p>
+        <ul id="rails" class="rows"></ul>
+        <div class="button-row"><button type="button" id="add-rail" class="quiet">Add a rail</button></div>
+        <p id="rails-msg" class="micro tight" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel add-load" aria-labelledby="h-add">
+        <h2 id="h-add">Add a part</h2>
+        <fieldset class="group"><legend>From the datasheet list</legend>
+          <label class="field" for="l-part"><span>Part</span><select id="l-part"></select></label>
+          <label class="field" for="l-rail"><span>On rail</span><select id="l-rail"></select></label>
+          <div id="l-states" class="states"></div>
+          <p id="l-info" class="micro tight"></p>
+          <div class="button-row"><button type="button" id="add-library">Add the part</button></div>
+        </fieldset>
+        <fieldset class="group"><legend>Your own part</legend>
+          <div class="row2">
+            <label class="field" for="o-name"><span>Part</span><input id="o-name" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Status LED"></label>
+            <label class="field" for="o-rail"><span>On rail</span><select id="o-rail"></select></label>
+          </div>
+          <div class="button-row"><button type="button" id="add-own">Add the part</button></div>
+          <p class="micro tight">Then type its current in each mode in the table: 12, 12 mA, 7 µA (or 7 uA) or 0.3 A. Leave a cell blank when you do not know it; 0 means off.</p>
+        </fieldset>
+        <p id="load-msg" class="micro" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <section id="summary" class="panel summary" aria-labelledby="h-summary" tabindex="-1">
+      <h2 id="h-summary">Result</h2>
+      <div id="totals" class="totals"></div>
+      <ul id="checks" class="checks"></ul>
+    </section>
+
+    <section class="panel loads" aria-labelledby="h-loads">
+      <h2 id="h-loads">Currents by mode</h2>
+      <div class="table-wrap"><table id="loads-table" class="at-table"><caption class="sr-only">Every part's current in each mode, in mA</caption><thead></thead><tbody></tbody></table></div>
+      <p id="loads-msg" class="micro tight" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel rail-results" aria-labelledby="h-rail-results">
+      <h2 id="h-rail-results">Rails and regulators</h2>
+      <div class="table-wrap"><table id="rails-table" class="at-table"><caption class="sr-only">Each rail's output and the current it draws from what feeds it</caption><thead><tr><th scope="col">Rail</th><th scope="col">Regulator</th><th scope="col">Fed from</th><th scope="col">Out avg</th><th scope="col">Out peak</th><th scope="col">In avg</th><th scope="col">In peak</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="panel files" aria-labelledby="h-files">
+      <h2 id="h-files">Your data</h2>
+      <label class="check" for="keep"><input id="keep" type="checkbox"> Keep the project in this browser</label>
+      <p id="keep-status" class="keep-status" role="status" aria-live="polite" data-state="memory"></p>
+      <div class="button-row"><button type="button" id="dl-damaged" class="quiet" hidden>Download the damaged copy</button><button type="button" id="forget" class="quiet" hidden>Forget the copy in this browser</button></div>
+      <p class="micro tight">The copy in this browser is not a backup: clearing browser data removes it. Save the project file now and then; you can open it again here.</p>
+      <div class="button-row">
+        <button type="button" id="dl-project">Save project (JSON)</button>
+        <button type="button" id="open-project" class="quiet">Open a project file</button>
+        <input type="file" id="open-file" accept="application/json,.json" hidden aria-label="Project file">
+      </div>
+      <div class="button-row">
+        <button type="button" id="dl-pdf">Budget sheet (PDF)</button>
+        <button type="button" id="dl-csv">Currents (CSV)</button>
+        <button type="button" id="dl-md">Summary (Markdown)</button>
+      </div>
+      <p class="micro tight">The PDF names the datasheet and page behind every figure from the list. The Markdown summary is ready for a model page or a README.</p>
+      <p id="files-msg" class="micro" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel figures" aria-labelledby="h-figures">
+      <h2 id="h-figures">Figures and sources</h2>
+      <p class="micro tight">Every figure in the lists is read from the maker's datasheet; the page and table are given. Where a sheet gives both a minimum and a typical figure, the note under it says which one is used.</p>
+      <div id="figures-list" class="figures-list"></div>
+    </section>
+
+    <section class="panel how" aria-labelledby="h-how">
+      <h2 id="h-how">How it counts</h2>
+      <ul class="how-list">
+        <li><strong>Modes.</strong> The modes repeat as one cycle. Each mode's share of the time is its duration over the cycle; the average current is each mode's current times its share, added up.</li>
+        <li><strong>Rails.</strong> A direct rail passes the current on. A linear regulator draws its output current plus its own quiescent current (I in = I out + Iq). A switching regulator draws I in = V out × I out ÷ (efficiency × V in) + Iq, with V in the nominal voltage feeding it.</li>
+        <li><strong>Battery.</strong> Capacity = one cell's capacity × cells in parallel; voltage = cell voltage × cells in series. Run time = capacity × usable share ÷ (average current + self-discharge). For the Energizer E91 the capacity is read off its datasheet chart at your drain per cell.</li>
+        <li><strong>Unknown is not zero.</strong> A blank current stops the run time and is named under the result. Enter 0 where a part is really off.</li>
+        <li><strong>Checks.</strong> Regulator overload, dropout before the battery is empty, input voltage range, heat in a linear regulator, cell pulse and drain limits and the supply rating: each check shows the figure it rests on.</li>
+        <li><strong>An estimate.</strong> Datasheet currents are typical figures at stated conditions; a board adds LEDs, dividers and leakage the chip sheet does not show. Measure the real build before you trust the months.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="at-footer"><span>AmpTally · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"amptally","edition":"free"});
+const MODULES = Object.freeze([
+  {
+    id: 'bme280', name: 'BME280 temperature, humidity and pressure', chip: 'Bosch Sensortec BME280',
+    group: 'sensor', bus: 'i2c', rail: '3V3',
+    supply: { min: 1.71, max: 3.6, where: 'p. 8, Table 1 (VDD)' },
+    currentMa: 0.714, currentText: '714 µA current during pressure measurement (max value at -40 °C)', currentWhere: 'p. 8, Table 1 (IDDP)',
+    perUnit: null,
+    i2c: { addrs: [0x76, 0x77], how: 'SDO to GND: 0x76; SDO to VDDIO: 0x77', where: 'p. 32, section 6.2' },
+    inMax: { vddPlus: 0.3, v: null, tolerant5v: false, where: 'p. 13, Table 5 (interface pins, VDDIO + 0.3 V)' },
+    vih: { frac: 0.8, v: null, where: 'p. 35, Table 32 (80 % VDDIO)' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }],
+    notes: ['I/O levels refer to VDDIO (1.2 to 3.6 V) (p. 8)'],
+    src: { title: 'Bosch Sensortec, BME280 data sheet, BST-BME280-DS001, rev 1.24', url: 'https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf', mirror: null, sha256: 'a2ccdb449fec94380742fe8eec851a11d9bd4142252d332b34682b4deecd7d89' }
+  },
+  {
+    id: 'bmp280', name: 'BMP280 pressure and temperature', chip: 'Bosch Sensortec BMP280',
+    group: 'sensor', bus: 'i2c', rail: '3V3',
+    supply: { min: 1.71, max: 3.6, where: 'p. 7, Table 2 (VDD)' },
+    currentMa: 0.72, currentText: 'typ. 720 µA peak current during pressure measurement', currentWhere: 'p. 7, Table 2 (Ipeak)',
+    perUnit: null,
+    i2c: { addrs: [0x76, 0x77], how: 'SDO to GND: 0x76; SDO to VDDIO: 0x77 (SDO must not float)', where: 'p. 28, section 5.2' },
+    inMax: { vddPlus: 0.3, v: null, tolerant5v: false, where: 'p. 9, Table 3 (interface pins, VDDIO + 0.3 V)' },
+    vih: { frac: 0.8, v: null, where: 'p. 31, Table 26 (0.8 × VDDIO)' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }],
+    notes: ['SDO cannot be left floating, or the I²C address is undefined (p. 28)'],
+    src: { title: 'Bosch Sensortec, BMP280 data sheet, BST-BMP280-DS001-26, rev 1.26', url: 'https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf', mirror: null, sha256: '473ff27d9df698b4757e36b36209f83b9f637b592c999d5fabe2a9453a488da6' }
+  },
+  {
+    id: 'aht20', name: 'AHT20 temperature and humidity', chip: 'Aosong (ASAIR) AHT20',
+    group: 'sensor', bus: 'i2c', rail: '3V3',
+    supply: { min: 2.2, max: 5.5, where: 'p. 3, Table 3 (Voltage)' },
+    currentMa: 0.98, currentText: 'typ. 980 µA while measuring', currentWhere: 'p. 3, Table 3 (Current, IDD, Measure)',
+    perUnit: null,
+    i2c: { addrs: [0x38], how: 'fixed address 0x38', where: 'p. 12, section 7.2' },
+    inMax: { vddPlus: 0.3, v: null, tolerant5v: false, where: 'p. 10, Table 6 (SDA, SCL: VCC + 0.3 V)' },
+    vih: { frac: 0.7, v: null, where: 'p. 10, Table 7' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }],
+    notes: ['SDA/SCL pull-ups must be powered from the sensor VDD (p. 9)'],
+    src: { title: 'Aosong, AHT20 data sheet, V1.0 (May 2021)', url: 'http://www.aosong.com/userfiles/files/media/Data%20Sheet%20AHT20.pdf', mirror: null, sha256: '1e460b777986e711f301eb468265603ea6242ab44735b2686801d78d9779079e' }
+  },
+  {
+    id: 'sht3x', name: 'SHT3x temperature and humidity', chip: 'Sensirion SHT3x-DIS',
+    group: 'sensor', bus: 'i2c', rail: '3V3',
+    supply: { min: 2.4, max: 5.5, where: 'p. 5, Table 3 (VDD)' },
+    currentMa: 0.8, currentText: 'typ. 800 µA while measuring', currentWhere: 'p. 5, Table 3 (IDD, Measuring)',
+    perUnit: null,
+    i2c: { addrs: [0x44, 0x45], how: 'ADDR to VSS: 0x44 (default); ADDR to VDD: 0x45', where: 'p. 8, Table 7' },
+    inMax: { vddPlus: 0.3, v: null, tolerant5v: false, where: 'p. 6, Table 5 (max voltage on pins)' },
+    vih: { frac: 0.7, v: null, where: 'p. 15, Table 20' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }, { name: 'ALERT', role: 'out', optional: true }, { name: 'nRESET', role: 'in', optional: true }],
+    notes: ['SCL and SDA are open-drain and need external pull-ups (p. 7)'],
+    src: { title: 'Sensirion, SHT3x-DIS datasheet, version 0.93 (May 2015)', url: 'https://cdn-shop.adafruit.com/product-files/2857/Sensirion_Humidity_SHT3x_Datasheet_digital-767294.pdf', mirror: 'Adafruit copy of the maker PDF', sha256: 'a5c96b72fd534ca2e6b85f0843e762ddee8bceee8177f509b8a00a74581538f8' }
+  },
+  {
+    id: 'mpu6050', name: 'MPU-6050 accelerometer and gyroscope', chip: 'InvenSense MPU-6050',
+    group: 'sensor', bus: 'i2c', rail: '3V3',
+    supply: null,
+    currentMa: null, currentText: null, currentWhere: null,
+    perUnit: null,
+    i2c: { addrs: [0x68, 0x69], how: 'upper six bits 110100; the last bit follows the AD0 pin (AD0 low 0x68, high 0x69)', where: 'p. 46, section 4.34 (WHO_AM_I)' },
+    inMax: null,
+    vih: null,
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }, { name: 'INT', role: 'out', optional: true }],
+    notes: ['Single VDD pin is both logic reference and analog supply (p. 5)'],
+    src: { title: 'InvenSense, MPU-6000/MPU-6050 Register Map and Descriptions, RM-MPU-6000A-00 rev 4.0', url: 'https://cdn.sparkfun.com/datasheets/Sensors/Accelerometers/RM-MPU-6000A.pdf', mirror: 'SparkFun copy of the maker PDF', sha256: 'ccaa6312b9d86a9da79e26e511101e1150dc85a48255600010a854369cf7c05d' }
+  },
+  {
+    id: 'ina219', name: 'INA219 current and power monitor', chip: 'Texas Instruments INA219',
+    group: 'power', bus: 'i2c', rail: '3V3',
+    supply: { min: 3, max: 5.5, where: 'p. 6, 7.5 Electrical Characteristics (operating supply range)' },
+    currentMa: 0.7, currentText: 'typ. 0.7 mA quiescent current', currentWhere: 'p. 6, 7.5 Electrical Characteristics',
+    perUnit: null,
+    i2c: { addrs: [0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47], how: 'A1/A0 each to GND, VS+, SDA or SCL: 16 addresses 0x40–0x4F', where: 'p. 14, Table 1' },
+    inMax: { vddPlus: 0.3, v: null, tolerant5v: false, where: 'p. 4, 7.1 Absolute Maximum Ratings (SCL: VS + 0.3 V; SDA: 6 V)' },
+    vih: { frac: 0.7, v: null, where: 'p. 5, 7.5 Electrical Characteristics (digital inputs)' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }],
+    notes: ['Shunt inputs IN+/IN– take –0.3 to 26 V common mode, independent of the supply (p. 4)'],
+    src: { title: 'Texas Instruments, INA219 datasheet, SBOS448G (Dec 2015)', url: 'https://www.ti.com/lit/ds/symlink/ina219.pdf', mirror: null, sha256: '58004eda854d07478e6fc6f4398c114f60a3bcf18d4877471c7c1a306d1fa1cb' }
+  },
+  {
+    id: 'ads1115', name: 'ADS1115 16-bit ADC', chip: 'Texas Instruments ADS1115',
+    group: 'io', bus: 'i2c', rail: '3V3',
+    supply: { min: 2, max: 5.5, where: 'p. 4, 5.3 Recommended Operating Conditions' },
+    currentMa: 0.15, currentText: 'typ. 150 µA supply current, operating, TA = 25 °C', currentWhere: 'p. 6, 5.5 Electrical Characteristics (IVDD)',
+    perUnit: null,
+    i2c: { addrs: [0x48, 0x49, 0x4a, 0x4b], how: 'ADDR to GND 0x48, VDD 0x49, SDA 0x4A, SCL 0x4B', where: 'p. 20, Table 7-2' },
+    inMax: { vddPlus: null, v: 5.5, tolerant5v: false, where: 'p. 4, 5.1 Absolute Maximum Ratings (SDA, SCL, ADDR, ALERT/RDY)' },
+    vih: { frac: 0.7, v: null, where: 'p. 5, 5.5 Electrical Characteristics' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }, { name: 'ALERT/RDY', role: 'out', drive: 'open-drain', optional: true }],
+    notes: ['Analog inputs must stay within GND – 0.3 V to VDD + 0.3 V (p. 4)'],
+    src: { title: 'Texas Instruments, ADS111x datasheet, SBAS444E (Dec 2024)', url: 'https://www.ti.com/lit/ds/symlink/ads1115.pdf', mirror: null, sha256: 'eefff4d412ce2dcd7e659f47238edc9b2fa02e5971f2625af730502033701834' }
+  },
+  {
+    id: 'pca9685', name: 'PCA9685 16-channel PWM driver', chip: 'NXP PCA9685',
+    group: 'io', bus: 'i2c', rail: '3V3',
+    supply: { min: 2.3, max: 5.5, where: 'p. 38, Table 14 (VDD)' },
+    currentMa: 6, currentText: 'typ. 6 mA supply current, operating mode, no load, fSCL = 1 MHz', currentWhere: 'p. 38, Table 14 (IDD)',
+    perUnit: null,
+    i2c: { addrs: [0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47], how: 'address 1 A5 A4 A3 A2 A1 A0 (0x40–0x7F); LED All Call (0x70 default) and Software Reset are unusable, leaving at most 62 addresses', where: 'p. 7–8, section 7.1, Fig 4' },
+    inMax: { vddPlus: null, v: 5.5, tolerant5v: true, where: 'p. 38, Table 13 (VI/O); 5.5 V tolerant inputs p. 3' },
+    vih: { frac: 0.7, v: null, where: 'p. 38, Table 14' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }, { name: 'OE', role: 'in', optional: true }],
+    notes: ['Address pins have no internal pull-ups and must be tied HIGH or LOW (p. 7)', 'LEDn outputs sink up to 25 mA each (p. 38)'],
+    src: { title: 'NXP, PCA9685 product data sheet, rev 4 (16 April 2015)', url: 'https://cdn-shop.adafruit.com/datasheets/PCA9685.pdf', mirror: 'Adafruit copy of the maker PDF', sha256: '237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585' }
+  },
+  {
+    id: 'ds3231', name: 'DS3231 real-time clock', chip: 'Maxim (Analog Devices) DS3231',
+    group: 'time', bus: 'i2c', rail: '3V3',
+    supply: { min: 2.3, max: 5.5, where: 'p. 2, Recommended Operating Conditions (VCC)' },
+    currentMa: 0.2, currentText: 'max. 200 µA active supply current at VCC = 3.63 V', currentWhere: 'p. 2, Electrical Characteristics (ICCA)',
+    perUnit: null,
+    i2c: { addrs: [0x68], how: 'fixed 7-bit address 1101000 (0x68)', where: 'p. 17, I2C Serial Data Bus' },
+    inMax: { vddPlus: null, v: 6, tolerant5v: false, where: 'p. 2, Absolute Maximum Ratings (any pin)' },
+    vih: { frac: 0.7, v: null, where: 'p. 2, Recommended Operating Conditions (SDA, SCL)' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }, { name: 'INT/SQW', role: 'out', drive: 'open-drain', optional: true }],
+    notes: ['INT/SQW is open-drain; pull it up to a supply of 5.5 V or less (p. 9)', 'VBAT backup input keeps time when VCC is off (p. 1)'],
+    src: { title: 'Maxim Integrated, DS3231 datasheet, 19-5170 rev 10', url: 'https://cdn-shop.adafruit.com/product-files/3013/DS3231.pdf', mirror: 'Adafruit copy of the maker PDF', sha256: '5ead8440e491059cf9fa20d0c1bd00793dcefef014d7cbdd55577417012d4c82' }
+  },
+  {
+    id: 'ssd1306', name: 'SSD1306 128×64 OLED display (I²C)', chip: 'Solomon Systech SSD1306',
+    group: 'display', bus: 'i2c', rail: '3V3',
+    supply: { min: 1.65, max: 3.3, where: 'p. 48, Table 12-1 (VDD logic supply)' },
+    currentMa: 0.05, currentText: 'typ. 50 µA VDD supply current, VDD = 2.8 V, VCC = 12 V, display ON, no loading', currentWhere: 'p. 48, Table 12-1 (IDD)',
+    perUnit: null,
+    i2c: { addrs: [0x3c, 0x3d], how: 'SA0 (D/C# pin) low: 0x3C; high: 0x3D', where: 'p. 19, section 8.1.5' },
+    inMax: { vddPlus: 0.3, v: null, tolerant5v: false, where: 'p. 47, Table 11-1 (Vin)' },
+    vih: { frac: 0.8, v: null, where: 'p. 48, Table 12-1' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }, { name: 'RES#', role: 'in', optional: true }],
+    notes: ['Panel supply VCC is 7–15 V, separate from logic VDD; typ. 430 µA VCC current with no panel (p. 48)'],
+    src: { title: 'Solomon Systech, SSD1306 datasheet, rev 1.1 (Apr 2008)', url: 'https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf', mirror: 'Adafruit copy of the maker PDF', sha256: 'd55f875357de96d8c0e92153a389acc57e8bab4db7a0687f2e0bd3362f0036f6' }
+  },
+  {
+    id: 'vl53l0x', name: 'VL53L0X time-of-flight distance sensor', chip: 'STMicroelectronics VL53L0X',
+    group: 'sensor', bus: 'i2c', rail: '3V3',
+    supply: { min: 2.6, max: 3.5, where: 'p. 19, Table 8 (AVDD)' },
+    currentMa: 19, currentText: 'typ. 19 mA active ranging average consumption (including VCSEL)', currentWhere: 'p. 20, Table 10',
+    perUnit: null,
+    i2c: { addrs: [0x29], how: 'default 0x29 (7-bit; the datasheet gives 0x52 write / 0x53 read); address is programmable', where: 'p. 15, section 2.10 / Figure 14' },
+    inMax: { vddPlus: null, v: 3.6, tolerant5v: false, where: 'p. 19, Table 7 (SCL, SDA, XSHUT, GPIO1)' },
+    vih: { frac: null, v: 1.12, where: 'p. 20, Table 11 (I²C SDA/SCL)' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }, { name: 'XSHUT', role: 'in', optional: true }, { name: 'GPIO1', role: 'out', drive: 'open-drain', optional: true }],
+    notes: ['Peak current including VCSEL can reach 40 mA (p. 20)', 'XSHUT must always be driven or pulled up (p. 5)'],
+    src: { title: 'STMicroelectronics, VL53L0X datasheet, DS11555 rev 6 (June 2024)', url: 'https://www.st.com/resource/en/datasheet/vl53l0x.pdf', mirror: null, sha256: 'f0ae51414474d311bc24c60cd77bfff968ea5c2b3765b2fb2a390b3078dd49be' }
+  },
+  {
+    id: 'mcp23017', name: 'MCP23017 16-bit I/O expander', chip: 'Microchip MCP23017',
+    group: 'io', bus: 'i2c', rail: '3V3',
+    supply: { min: 1.8, max: 5.5, where: 'p. 4, DC Characteristics D001' },
+    currentMa: 1, currentText: 'max. 1 mA supply current, SCL = 1 MHz', currentWhere: 'p. 4, DC Characteristics D004',
+    perUnit: null,
+    i2c: { addrs: [0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27], how: 'address 0100 A2 A1 A0 set by pins A2–A1–A0 (0x20–0x27)', where: 'p. 15, control byte figure' },
+    inMax: { vddPlus: 0.6, v: null, tolerant5v: false, where: 'p. 3, Absolute Maximum Ratings (all other pins)' },
+    vih: { frac: 0.8, v: null, where: 'p. 4, DC Characteristics D041 (SCL, SDA, GPIO, RESET)' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }, { name: 'RESET', role: 'in', optional: true }, { name: 'INTA', role: 'out', optional: true }],
+    notes: ['A0–A2 and RESET must be externally biased (p. 11)'],
+    src: { title: 'Microchip, MCP23017/MCP23S17 datasheet, DS20001952C', url: 'https://ww1.microchip.com/downloads/en/devicedoc/20001952c.pdf', mirror: null, sha256: '14159c6f5655e943e93ed1e34947e46844f114ec893f305a889898828e4055cb' }
+  },
+  {
+    id: 'pcf8574', name: 'PCF8574 8-bit I/O expander', chip: 'Texas Instruments PCF8574',
+    group: 'io', bus: 'i2c', rail: '3V3',
+    supply: { min: 2.5, max: 6, where: 'p. 4, Recommended Operating Conditions (VCC)' },
+    currentMa: 0.04, currentText: 'typ. 40 µA operating supply current, fSCL = 100 kHz, IO = 0', currentWhere: 'p. 5, Electrical Characteristics (ICC)',
+    perUnit: null,
+    i2c: { addrs: [0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27], how: 'address 0100 A2 A1 A0 (0x20–0x27)', where: 'p. 13–14, 7.3.3 Address Reference' },
+    inMax: { vddPlus: 0.5, v: null, tolerant5v: false, where: 'p. 4, Absolute Maximum Ratings (VI)' },
+    vih: { frac: 0.7, v: null, where: 'p. 4, Recommended Operating Conditions' },
+    signals: [{ name: 'SDA', role: 'i2c-sda' }, { name: 'SCL', role: 'i2c-scl' }, { name: 'INT', role: 'out', drive: 'open-drain', optional: true }],
+    notes: [],
+    src: { title: 'Texas Instruments, PCF8574 datasheet, SCPS068K (Sept 2024)', url: 'https://www.ti.com/lit/ds/symlink/pcf8574.pdf', mirror: null, sha256: '3a0159435486d682209efd2fa2c84731fb76e373c046eb8ad8c54645e590d8ce' }
+  },
+  {
+    id: 'nrf24l01p', name: 'nRF24L01+ 2.4 GHz radio', chip: 'Nordic Semiconductor nRF24L01+',
+    group: 'comms', bus: 'spi', rail: '3V3',
+    supply: { min: 1.9, max: 3.6, where: 'p. 13, Table 3 (VDD)' },
+    currentMa: 13.5, currentText: 'typ. 13.5 mA supply current in RX mode at 2 Mbps (TX at 0 dBm: 11.3 mA)', currentWhere: 'p. 14, Table 4',
+    perUnit: null,
+    i2c: null,
+    inMax: { vddPlus: null, v: 5.25, tolerant5v: true, where: 'p. 12, Table 2 (VI); 5 V tolerant inputs p. 1' },
+    vih: { frac: 0.7, v: null, where: 'p. 20, digital input levels' },
+    signals: [{ name: 'SCK', role: 'spi-sck' }, { name: 'MOSI', role: 'spi-mosi' }, { name: 'MISO', role: 'spi-miso' }, { name: 'CSN', role: 'spi-cs' }, { name: 'CE', role: 'in' }, { name: 'IRQ', role: 'out', optional: true }],
+    notes: ['With input signals above 3.6 V, keep VDD between 2.7 and 3.3 V (p. 13)'],
+    src: { title: 'Nordic Semiconductor, nRF24L01+ Preliminary Product Specification v1.0', url: 'https://www.sparkfun.com/datasheets/Components/SMD/nRF24L01Pluss_Preliminary_Product_Specification_v1_0.pdf', mirror: 'SparkFun copy of the maker PDF', sha256: '4dc3ed775dc49cd365ec95c677d1d010a43c8539614eb4b312211096ca0ddf7e' }
+  },
+  {
+    id: 'w5500', name: 'W5500 Ethernet controller', chip: 'WIZnet W5500',
+    group: 'comms', bus: 'spi', rail: '3V3',
+    supply: { min: 2.97, max: 3.63, where: 'p. 60, 5.3 DC Characteristics (VDD)' },
+    currentMa: 132, currentText: 'typ. 132 mA supply current, normal operation, VDD = 3.3 V, 25 °C', currentWhere: 'p. 60, 5.3 DC Characteristics (IDD1)',
+    perUnit: null,
+    i2c: null,
+    inMax: { vddPlus: null, v: 6, tolerant5v: true, where: 'p. 59, 5.1 Absolute Maximum Ratings (VIN); 5 V I/O tolerance p. 2' },
+    vih: { frac: null, v: 2.0, where: 'p. 60, 5.3 DC Characteristics' },
+    signals: [{ name: 'SCLK', role: 'spi-sck' }, { name: 'MOSI', role: 'spi-mosi' }, { name: 'MISO', role: 'spi-miso' }, { name: 'SCSn', role: 'spi-cs' }, { name: 'INTn', role: 'out', optional: true }, { name: 'RSTn', role: 'in', optional: true }],
+    notes: ['Typ. 128 mA with 100M link, 75 mA with 10M link (p. 61)'],
+    src: { title: 'WIZnet, W5500 datasheet, version 1.0.2 (Nov 2013)', url: 'https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/W5500_datasheet_v1.0.2_1.pdf', mirror: 'SparkFun copy of the maker PDF', sha256: '5a7f17199a0f9434f1e98a333aef36c5d5b2459f2462384dd7c560f1ce681655' }
+  },
+  {
+    id: 'max31855', name: 'MAX31855 thermocouple amplifier', chip: 'Maxim (Analog Devices) MAX31855',
+    group: 'sensor', bus: 'spi', rail: '3V3',
+    supply: { min: 3.0, max: 3.6, where: 'p. 2, Recommended Operating Conditions (VCC)' },
+    currentMa: 0.9, currentText: 'typ. 900 µA power-supply current', currentWhere: 'p. 2, DC Electrical Characteristics (ICC)',
+    perUnit: null,
+    i2c: null,
+    inMax: { vddPlus: 0.3, v: null, tolerant5v: false, where: 'p. 2, Absolute Maximum Ratings (all other pins)' },
+    vih: { frac: null, v: 2.1, where: 'p. 2, DC Electrical Characteristics' },
+    signals: [{ name: 'SCK', role: 'spi-sck' }, { name: 'SO', role: 'spi-miso' }, { name: 'CS', role: 'spi-cs' }],
+    notes: ['Read-only serial interface: no MOSI line (p. 7)'],
+    src: { title: 'Maxim Integrated, MAX31855 datasheet, 19-5793 rev 2', url: 'https://cdn-shop.adafruit.com/datasheets/MAX31855.pdf', mirror: 'Adafruit copy of the maker PDF', sha256: '45904b81e79c46af49fd5c880df7ec04678c8599be9df73cea8422d241ceb7a2' }
+  },
+  {
+    id: 'neo6', name: 'NEO-6 GPS receiver', chip: 'u-blox NEO-6Q/M',
+    group: 'comms', bus: 'uart', rail: '3V3',
+    supply: { min: 2.7, max: 3.6, where: 'p. 15, Table 10 (VCC, NEO-6Q/M)' },
+    currentMa: 67, currentText: 'max. 67 mA supply current (Iccp)', currentWhere: 'p. 15, Table 10 area',
+    perUnit: null,
+    i2c: null,
+    inMax: { vddPlus: null, v: 3.6, tolerant5v: false, where: 'p. 14, absolute maximum ratings (Vin)' },
+    vih: { frac: 0.7, v: null, where: 'p. 15, Table 10' },
+    signals: [{ name: 'TXD', role: 'uart-tx' }, { name: 'RXD', role: 'uart-rx' }],
+    notes: ['Default output is NMEA at 9600 baud (p. 11)', 'NEO-6G variant runs at 1.75–1.95 V instead (p. 15)'],
+    src: { title: 'u-blox, NEO-6 Data Sheet, GPS.G6-HW-09005-E', url: 'https://content.u-blox.com/sites/default/files/products/documents/NEO-6_DataSheet_(GPS.G6-HW-09005).pdf', mirror: null, sha256: '31b01f512296ff2a4a26dbdf496c1fe4554c757cb3bfc2b74b17981d6b8a3c34' }
+  },
+  {
+    id: 'ws2812b', name: 'WS2812B addressable RGB LED', chip: 'Worldsemi WS2812B',
+    group: 'led', bus: 'gpio', rail: '5V',
+    supply: { min: 3.5, max: 5.3, where: 'p. 2, limit parameters (VDD)' },
+    currentMa: null, currentText: null, currentWhere: null,
+    perUnit: 'LED',
+    i2c: null,
+    inMax: { vddPlus: 0.5, v: null, tolerant5v: false, where: 'p. 2, limit parameters (VI)' },
+    vih: { frac: 0.7, v: null, where: 'p. 3, electrical characteristics (DIN)' },
+    signals: [{ name: 'DIN', role: 'in' }],
+    notes: ['Electrical characteristics are given for VDD = 4.5–5.5 V (p. 2)'],
+    src: { title: 'Worldsemi, WS2812B datasheet', url: 'https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf', mirror: 'Adafruit copy of the maker PDF', sha256: '670517e400d01f76e91187e173c9bb105e5470741604f81243364c5f13d37448' }
+  },
+  {
+    id: 'hcsr04', name: 'HC-SR04 ultrasonic distance sensor', chip: 'HC-SR04 module',
+    group: 'sensor', bus: 'gpio', rail: '5V',
+    supply: { min: 5, max: 5, where: 'p. 1, Working Voltage DC 5 V' },
+    currentMa: 15, currentText: 'working current 15 mA', currentWhere: 'p. 1',
+    perUnit: null,
+    i2c: null,
+    inMax: null,
+    vih: null,
+    signals: [{ name: 'TRIG', role: 'in' }, { name: 'ECHO', role: 'out', drive: 'push-pull' }],
+    notes: ['Trigger with a high pulse of at least 10 µs (p. 1)', 'Echo is a TTL-level pulse; its width is the distance time (p. 1)'],
+    src: { title: 'HC-SR04 Ultrasonic Ranging Module spec sheet', url: 'https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf', mirror: 'SparkFun copy of the maker PDF', sha256: '4ebdc3e1f70d84a1ca856d8fcd7f8b1f9e548a94e4012cd86d14ca0b30543b06' }
+  },
+  {
+    id: 'tb6612fng', name: 'TB6612FNG dual DC motor driver', chip: 'Toshiba TB6612FNG',
+    group: 'motor', bus: 'gpio', rail: '3V3',
+    supply: { min: 2.7, max: 5.5, where: 'p. 3, Operating Range (Vcc)' },
+    currentMa: 1.1, currentText: 'typ. 1.1 mA logic supply current, STBY = Vcc = 3 V, VM = 5 V', currentWhere: 'p. 5, Electrical Characteristics (Icc(3V))',
+    perUnit: null,
+    i2c: null,
+    inMax: { vddPlus: null, v: 6, tolerant5v: false, where: 'p. 3, Absolute Maximum Ratings (IN1, IN2, STBY, PWM)' },
+    vih: null,
+    signals: [{ name: 'AIN1', role: 'in' }, { name: 'AIN2', role: 'in' }, { name: 'PWMA', role: 'pwm' }, { name: 'STBY', role: 'in' }, { name: 'BIN1', role: 'in', optional: true }, { name: 'BIN2', role: 'in', optional: true }, { name: 'PWMB', role: 'pwm', optional: true }],
+    notes: ['Motor supply VM (4.5–13.5 V) is separate from the logic rail (p. 3)', 'STBY low = standby; it has an internal 200 kΩ pull-down (p. 2)'],
+    src: { title: 'Toshiba, TB6612FNG datasheet', url: 'https://cdn.sparkfun.com/datasheets/Robotics/TB6612FNG.pdf', mirror: 'SparkFun copy of the maker PDF', sha256: '928865fade9c7c18bd11ae5c4d3ac68a56ead028239669d5e5e9d6b087f716de' }
+  },
+  {
+    id: 'a4988', name: 'A4988 stepper motor driver', chip: 'Allegro A4988',
+    group: 'motor', bus: 'gpio', rail: '3V3',
+    supply: { min: 3, max: 5.5, where: 'p. 4, Electrical Characteristics (VDD logic supply)' },
+    currentMa: 5, currentText: 'max. 5 mA logic supply current, outputs off', currentWhere: 'p. 4, Electrical Characteristics (IDD)',
+    perUnit: null,
+    i2c: null,
+    inMax: { vddPlus: null, v: 5.5, tolerant5v: false, where: 'p. 2, Absolute Maximum Ratings (logic input voltage)' },
+    vih: { frac: 0.7, v: null, where: 'p. 4, Electrical Characteristics (VIN(1))' },
+    signals: [{ name: 'STEP', role: 'in' }, { name: 'DIR', role: 'in' }, { name: 'ENABLE', role: 'in', optional: true }],
+    notes: ['Motor supply VBB (up to 35 V) is separate from the logic supply (p. 2)'],
+    src: { title: 'Allegro MicroSystems, A4988 datasheet, rev 8 (April 2022)', url: 'https://www.allegromicro.com/-/media/files/datasheets/a4988-datasheet.pdf', mirror: null, sha256: 'd1dfba3bb7be2cbf2b689f39424569fc78b1f4fd1f427648bbd8f291ebb933ea' }
+  },
+  {
+    id: 'tmc2209', name: 'TMC2209 V1.2 stepper driver module', chip: 'BIGTREETECH TMC2209 V1.2 (Trinamic TMC2209)',
+    group: 'motor', bus: 'gpio', rail: '3V3',
+    supply: null,
+    currentMa: null, currentText: null, currentWhere: null,
+    perUnit: null,
+    i2c: null,
+    inMax: null,
+    vih: null,
+    signals: [{ name: 'STEP', role: 'in' }, { name: 'DIR', role: 'in' }, { name: 'EN', role: 'in', optional: true }, { name: 'PDN_UART', role: 'uart-rx', optional: true }],
+    notes: ['Motor supply VM is 4.75–28 V DC, separate from VCC_IO logic (p. 3, p. 5)', 'Runs in STEP/DIR or single-wire UART mode on PDN (p. 3)'],
+    src: { title: 'BIGTREETECH, TMC2209 V1.2 module manual', url: 'https://github.com/bigtreetech/BIGTREETECH-TMC2209-V1.2/raw/master/manual/TMC2209-V1.2-manual.pdf', mirror: null, sha256: '9af7f5da34be6cde971e1608bf635f1979c4941687b833e954734e4b65784209' }
+  },
+  {
+    id: 'drv8825', name: 'DRV8825 stepper motor driver', chip: 'Texas Instruments DRV8825',
+    group: 'motor', bus: 'gpio', rail: '3V3',
+    supply: null,
+    currentMa: null, currentText: null, currentWhere: null,
+    perUnit: null,
+    i2c: null,
+    inMax: { vddPlus: null, v: 7, tolerant5v: false, where: 'p. 4, Absolute Maximum Ratings (digital pin voltage)' },
+    vih: { frac: null, v: 2.2, where: 'p. 6, Electrical Characteristics (logic inputs)' },
+    signals: [{ name: 'STEP', role: 'in' }, { name: 'DIR', role: 'in' }, { name: 'nENBL', role: 'in', optional: true }],
+    notes: ['No logic supply pin: logic runs from VM (8.2–45 V) via the internal 3.3 V V3P3OUT regulator (p. 4, p. 6)'],
+    src: { title: 'Texas Instruments, DRV8825 datasheet', url: 'https://www.ti.com/lit/ds/symlink/drv8825.pdf', mirror: null, sha256: '89082db6394fb0bc8115bfc7f2842c6cea83b2cd92fa297cfcefbda5da8d4179' }
+  },
+  {
+    id: 'l298', name: 'L298 dual full-bridge motor driver', chip: 'STMicroelectronics L298',
+    group: 'motor', bus: 'gpio', rail: '5V',
+    supply: { min: 4.5, max: 7, where: 'p. 5, Electrical Characteristics (VSS logic supply)' },
+    currentMa: 7, currentText: 'typ. 7 mA quiescent current from VSS, Ven = H, Vi = H, IL = 0', currentWhere: 'p. 5, Electrical Characteristics (ISS)',
+    perUnit: null,
+    i2c: null,
+    inMax: { vddPlus: null, v: 7, tolerant5v: false, where: 'p. 3, Absolute Maximum Ratings (VI, Ven)' },
+    vih: { frac: null, v: 2.3, where: 'p. 5, Electrical Characteristics (inputs)' },
+    signals: [{ name: 'IN1', role: 'in' }, { name: 'IN2', role: 'in' }, { name: 'ENA', role: 'pwm' }, { name: 'IN3', role: 'in', optional: true }, { name: 'IN4', role: 'in', optional: true }, { name: 'ENB', role: 'pwm', optional: true }],
+    notes: ['Motor supply VS is separate from the VSS logic supply (p. 5)'],
+    src: { title: 'STMicroelectronics, L298 datasheet', url: 'https://www.st.com/resource/en/datasheet/l298.pdf', mirror: null, sha256: 'd0fab11686343b5db91f84bd4b1dcb7b0c99d940672bc8ddd6fff4e340843551' }
+  },
+  {
+    id: 'am2302', name: 'AM2302 (DHT22) temperature and humidity', chip: 'Aosong AM2302',
+    group: 'sensor', bus: 'onewire', rail: '3V3',
+    supply: { min: 3.3, max: 5.5, where: 'p. 2, power supply 3.3–5.5 V DC' },
+    currentMa: 1.5, currentText: 'current supply while measuring: 1–1.5 mA (upper value)', currentWhere: 'p. 5, electrical characteristics',
+    perUnit: null,
+    i2c: null,
+    inMax: null,
+    vih: null,
+    signals: [{ name: 'SDA', role: 'onewire' }],
+    notes: ['Do not send commands right after power-up (p. 2)'],
+    src: { title: 'Aosong, AM2302 digital humidity and temperature sensor datasheet', url: 'https://cdn-shop.adafruit.com/datasheets/Digital+humidity+and+temperature+sensor+AM2302.pdf', mirror: 'Adafruit copy of the maker PDF', sha256: 'e2827d9b41ae5e3d578580bc4f9c13865169a2ea6336f5a85d8d13d0279b2b43' }
+  },
+  {
+    id: 'ds18b20', name: 'DS18B20 1-Wire temperature sensor', chip: 'Maxim (Analog Devices) DS18B20',
+    group: 'sensor', bus: 'onewire', rail: '3V3',
+    supply: { min: 3.0, max: 5.5, where: 'p. 24, DC Electrical Characteristics (VDD, local power)' },
+    currentMa: 1, currentText: '1 mA active current (conversion or EEPROM write), max 1.5 mA', currentWhere: 'p. 24, DC Electrical Characteristics (IDD)',
+    perUnit: null,
+    i2c: null,
+    inMax: null,
+    vih: { frac: null, v: 2.2, where: 'p. 24, DC Electrical Characteristics (input logic high, local power)' },
+    signals: [{ name: 'DQ', role: 'onewire' }],
+    notes: ['Several DS18B20s can share one 1-Wire bus (p. 3)'],
+    src: { title: 'Maxim Integrated, DS18B20 datasheet', url: 'https://cdn.sparkfun.com/datasheets/Sensors/Temp/DS18B20.pdf', mirror: 'SparkFun copy of the maker PDF', sha256: 'b4ecd22913b1670d467284f8de28069221ad0b60d9df6d3635903da5b7b61f86' }
+  },
+  {
+    id: 'fs90', name: 'FS90 micro servo', chip: 'FEETECH FS90',
+    group: 'motor', bus: 'gpio', rail: '5V',
+    supply: { min: 4.8, max: 6, where: 'p. 1, operating voltage range' },
+    currentMa: 100, currentText: 'running current at no load 100 mA (at 4.8 V)', currentWhere: 'p. 1, item 4-3',
+    perUnit: null,
+    i2c: null,
+    inMax: null,
+    vih: null,
+    signals: [{ name: 'SIG', role: 'pwm' }],
+    notes: ['Stall current 700 mA (4.8 V) / 800 mA (6 V) (p. 1)', 'Idle current 5–6 mA (p. 1)'],
+    src: { title: 'FEETECH, FS90 servo specification', url: 'https://www.pololu.com/file/0J1435/FS90-specs.pdf', mirror: 'Pololu copy of the maker PDF', sha256: '35410b5c4c28f5e4a766ed73465127f523fa057903a43d43562eb5656d2dd282' }
+  },
+  {
+    id: 'hx711', name: 'HX711 load-cell ADC', chip: 'Avia Semiconductor HX711',
+    group: 'sensor', bus: 'gpio', rail: '3V3',
+    supply: { min: 2.6, max: 5.5, where: 'p. 3, electrical characteristics (DVDD)' },
+    currentMa: 1.5, currentText: 'normal operation < 1.5 mA', currentWhere: 'p. 1, features',
+    perUnit: null,
+    i2c: null,
+    inMax: null,
+    vih: null,
+    signals: [{ name: 'DOUT', role: 'out' }, { name: 'PD_SCK', role: 'in' }],
+    notes: ['Power-down current < 1 µA (p. 1)'],
+    src: { title: 'Avia Semiconductor, HX711 datasheet (English)', url: 'https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf', mirror: 'SparkFun copy of the maker PDF', sha256: '6050e88a5e938ff9ac3292bfbc9fea2afa0ca73d1a649d5398ae8de5ab7c017e' }
+  },
+  {
+    id: 'acs712', name: 'ACS712 Hall-effect current sensor', chip: 'Allegro ACS712',
+    group: 'power', bus: 'analog', rail: '5V',
+    supply: { min: 4.5, max: 5.5, where: 'p. 5, Common Operating Characteristics (VCC)' },
+    currentMa: 10, currentText: 'typ. 10 mA supply current, VCC = 5.0 V, output open', currentWhere: 'p. 5, Common Operating Characteristics (ICC)',
+    perUnit: null,
+    i2c: null,
+    inMax: null,
+    vih: null,
+    signals: [{ name: 'VIOUT', role: 'analog' }],
+    notes: ['Output is ratiometric to the supply voltage (p. 1)'],
+    src: { title: 'Allegro MicroSystems, ACS712 datasheet, ACS712-DS rev 22 (Feb 2024)', url: 'https://www.allegromicro.com/-/media/files/datasheets/acs712-datasheet.pdf', mirror: null, sha256: '21b345f7a98d36947d5562218b0bc730b80609b614e9fc4374f56993011466b9' }
+  },
+  {
+    id: 'max98357', name: 'MAX98357A I²S class-D amplifier', chip: 'Maxim (Analog Devices) MAX98357A',
+    group: 'audio', bus: 'gpio', rail: '5V',
+    supply: { min: 2.5, max: 5.5, where: 'p. 4, Electrical Characteristics (VDD)' },
+    currentMa: 2.75, currentText: 'typ. 2.75 mA quiescent current, TA = 25 °C (2.4 mA at VDD = 3.7 V)', currentWhere: 'p. 4, Electrical Characteristics (IDD)',
+    perUnit: null,
+    i2c: null,
+    inMax: null,
+    vih: { frac: null, v: 1.3, where: 'p. 6, Electrical Characteristics (digital audio inputs)' },
+    signals: [{ name: 'BCLK', role: 'in' }, { name: 'LRCLK', role: 'in' }, { name: 'DIN', role: 'in' }],
+    notes: ['Needs an I²S (digital audio) peripheral on the MCU (p. 1)'],
+    src: { title: 'Maxim Integrated, MAX98357A/MAX98357B datasheet', url: 'https://cdn-shop.adafruit.com/product-files/3006/MAX98357A-MAX98357B.pdf', mirror: 'Adafruit copy of the maker PDF', sha256: 'abac92d3522a204f093c911257c0e0ffa958d8f8acc1da3103a291d0403e8cd9' }
+  },
+  {
+    id: 'max7219', name: 'MAX7219 8-digit LED display driver', chip: 'Maxim (Analog Devices) MAX7219',
+    group: 'display', bus: 'spi', rail: '5V',
+    supply: { min: 4.0, max: 5.5, where: 'p. 2, Electrical Characteristics (V+)' },
+    currentMa: 330, currentText: 'max. 330 mA operating supply current, all segments and decimal point on, ISEG = -40 mA', currentWhere: 'p. 2, Electrical Characteristics (I+)',
+    perUnit: null,
+    i2c: null,
+    inMax: { vddPlus: null, v: 6, tolerant5v: false, where: 'p. 2, Absolute Maximum Ratings (DIN, CLK, LOAD, CS)' },
+    vih: { frac: null, v: 3.5, where: 'p. 3, Electrical Characteristics (logic high input voltage)' },
+    signals: [{ name: 'DIN', role: 'spi-mosi' }, { name: 'CLK', role: 'spi-sck' }, { name: 'LOAD', role: 'spi-cs' }],
+    notes: ['Logic-high input is min. 3.5 V, above a 3.3 V MCU output (p. 3)'],
+    src: { title: 'Maxim Integrated, MAX7219/MAX7221 datasheet', url: 'https://cdn-shop.adafruit.com/datasheets/MAX7219.pdf', mirror: 'Adafruit copy of the maker PDF', sha256: '21b1655275dae6dd11596f4359dd789a7e328934fde793a597b6176e0fae9745' }
+  }
+]);
+const moduleById = id => MODULES.find(m => m.id === id) || null;
+
+const FIT_SOURCES = Object.freeze([{"id":"misumi","maker":"MISUMI","title":"MISUMI Technical Data: Basis of Fitting Selection / Dimensional Tolerances and Fitting (Drawing Manual in JIS series; excerpted and edited from JIS B 0401-2 (1998), the Japanese adoption of ISO 286-2)","url":"https://uk.misumi-ec.com/files/images/techblog/1_general-tolerances/tolerance-tables-according-to-ji.pdf","sha256":"0a207b330c4dc69f5b3723b5d0906b36782e51fca607366a32f0f19a1ac24c08","tables":[{"side":"shaft","page":2,"printedPages":"2","table":"Dimension Tolerance for Generally Used Hole Fits (Class of Tolerance Range for Shafts)"},{"side":"hole","page":2,"printedPages":"2","table":"Dimension Tolerance for Generally Used Shaft Fits (Class of Tolerance Range for Holes)"}]},{"id":"nsk","maker":"NSK","title":"NSK Fits and Clearances Pocket Guide (© NSK 2006; distributor-hosted copy of the NSK document)","url":"https://www.bearing.co.il/FITS06.pdf","sha256":"5f9106aaf61de0c27a113c69b5dbec8bc2f08c448f8c7225988f87fdc9d1435d","tables":[{"side":"shaft","page":6,"printedPages":"6-7","table":"Tolerances for Shaft Diameters"},{"side":"hole","page":7,"printedPages":"8-9","table":"Tolerances for Housing Bore Diameters"}]},{"id":"schaeffler","maker":"Schaeffler","title":"Schaeffler Technical Pocket Guide STT, 4th edition (STT 2025-03), chapter Tolerances and fits: ISO tolerances for shafts and ISO tolerances for holes (selection from ISO 286-2)","url":"https://www.schaeffler.com/remotemedien/media/_shared_media/08_media_library/01_publications/schaeffler_2/catalogue_1/downloads_6/stt_de_en.pdf","sha256":"ccf045993bce92f95a72ec7e8001d1e23663ed5dd48280d918dd2fbcaa01243f","tables":[{"side":"shaft","page":456,"printedPages":"438-441","table":"ISO tolerances for shafts"},{"side":"hole","page":460,"printedPages":"442-445","table":"ISO tolerances for holes"}]}]);
+const HOLE_DEVIATIONS = Object.freeze({"F6":[[3,6,18,10],[6,10,22,13],[10,14,27,16],[14,18,27,16],[18,24,33,20],[24,30,33,20],[30,40,41,25],[40,50,41,25],[50,65,49,30],[65,80,49,30],[80,100,58,36],[100,120,58,36],[120,140,68,43],[140,160,68,43],[160,180,68,43],[180,200,79,50],[200,225,79,50],[225,250,79,50],[250,280,88,56],[280,315,88,56],[315,355,98,62],[355,400,98,62],[400,450,108,68],[450,500,108,68]],"F7":[[3,6,22,10],[6,10,28,13],[10,14,34,16],[14,18,34,16],[18,24,41,20],[24,30,41,20],[30,40,50,25],[40,50,50,25],[50,65,60,30],[65,80,60,30],[80,100,71,36],[100,120,71,36],[120,140,83,43],[140,160,83,43],[160,180,83,43],[180,200,96,50],[200,225,96,50],[225,250,96,50],[250,280,108,56],[280,315,108,56],[315,355,119,62],[355,400,119,62],[400,450,131,68],[450,500,131,68]],"G6":[[3,6,12,4],[6,10,14,5],[10,14,17,6],[14,18,17,6],[18,24,20,7],[24,30,20,7],[30,40,25,9],[40,50,25,9],[50,65,29,10],[65,80,29,10],[80,100,34,12],[100,120,34,12],[120,140,39,14],[140,160,39,14],[160,180,39,14],[180,200,44,15],[200,225,44,15],[225,250,44,15],[250,280,49,17],[280,315,49,17],[315,355,54,18],[355,400,54,18],[400,450,60,20],[450,500,60,20]],"G7":[[3,6,16,4],[6,10,20,5],[10,14,24,6],[14,18,24,6],[18,24,28,7],[24,30,28,7],[30,40,34,9],[40,50,34,9],[50,65,40,10],[65,80,40,10],[80,100,47,12],[100,120,47,12],[120,140,54,14],[140,160,54,14],[160,180,54,14],[180,200,61,15],[200,225,61,15],[225,250,61,15],[250,280,69,17],[280,315,69,17],[315,355,75,18],[355,400,75,18],[400,450,83,20],[450,500,83,20]],"H6":[[3,6,8,0],[6,10,9,0],[10,14,11,0],[14,18,11,0],[18,24,13,0],[24,30,13,0],[30,40,16,0],[40,50,16,0],[50,65,19,0],[65,80,19,0],[80,100,22,0],[100,120,22,0],[120,140,25,0],[140,160,25,0],[160,180,25,0],[180,200,29,0],[200,225,29,0],[225,250,29,0],[250,280,32,0],[280,315,32,0],[315,355,36,0],[355,400,36,0],[400,450,40,0],[450,500,40,0]],"H7":[[3,6,12,0],[6,10,15,0],[10,14,18,0],[14,18,18,0],[18,24,21,0],[24,30,21,0],[30,40,25,0],[40,50,25,0],[50,65,30,0],[65,80,30,0],[80,100,35,0],[100,120,35,0],[120,140,40,0],[140,160,40,0],[160,180,40,0],[180,200,46,0],[200,225,46,0],[225,250,46,0],[250,280,52,0],[280,315,52,0],[315,355,57,0],[355,400,57,0],[400,450,63,0],[450,500,63,0]],"H8":[[3,6,18,0],[6,10,22,0],[10,14,27,0],[14,18,27,0],[18,24,33,0],[24,30,33,0],[30,40,39,0],[40,50,39,0],[50,65,46,0],[65,80,46,0],[80,100,54,0],[100,120,54,0],[120,140,63,0],[140,160,63,0],[160,180,63,0],[180,200,72,0],[200,225,72,0],[225,250,72,0],[250,280,81,0],[280,315,81,0],[315,355,89,0],[355,400,89,0],[400,450,97,0],[450,500,97,0]],"JS6":[[3,6,4,-4],[6,10,4.5,-4.5],[10,14,5.5,-5.5],[14,18,5.5,-5.5],[18,24,6.5,-6.5],[24,30,6.5,-6.5],[30,40,8,-8],[40,50,8,-8],[50,65,9.5,-9.5],[65,80,9.5,-9.5],[80,100,11,-11],[100,120,11,-11],[120,140,12.5,-12.5],[140,160,12.5,-12.5],[160,180,12.5,-12.5],[180,200,14.5,-14.5],[200,225,14.5,-14.5],[225,250,14.5,-14.5],[250,280,16,-16],[280,315,16,-16],[315,355,18,-18],[355,400,18,-18],[400,450,20,-20],[450,500,20,-20]],"JS7":[[3,6,6,-6],[6,10,7.5,-7.5],[10,14,9,-9],[14,18,9,-9],[18,24,10.5,-10.5],[24,30,10.5,-10.5],[30,40,12.5,-12.5],[40,50,12.5,-12.5],[50,65,15,-15],[65,80,15,-15],[80,100,17.5,-17.5],[100,120,17.5,-17.5],[120,140,20,-20],[140,160,20,-20],[160,180,20,-20],[180,200,23,-23],[200,225,23,-23],[225,250,23,-23],[250,280,26,-26],[280,315,26,-26],[315,355,28.5,-28.5],[355,400,28.5,-28.5],[400,450,31.5,-31.5],[450,500,31.5,-31.5]],"K6":[[3,6,2,-6],[6,10,2,-7],[10,14,2,-9],[14,18,2,-9],[18,24,2,-11],[24,30,2,-11],[30,40,3,-13],[40,50,3,-13],[50,65,4,-15],[65,80,4,-15],[80,100,4,-18],[100,120,4,-18],[120,140,4,-21],[140,160,4,-21],[160,180,4,-21],[180,200,5,-24],[200,225,5,-24],[225,250,5,-24],[250,280,5,-27],[280,315,5,-27],[315,355,7,-29],[355,400,7,-29],[400,450,8,-32],[450,500,8,-32]],"K7":[[3,6,3,-9],[6,10,5,-10],[10,14,6,-12],[14,18,6,-12],[18,24,6,-15],[24,30,6,-15],[30,40,7,-18],[40,50,7,-18],[50,65,9,-21],[65,80,9,-21],[80,100,10,-25],[100,120,10,-25],[120,140,12,-28],[140,160,12,-28],[160,180,12,-28],[180,200,13,-33],[200,225,13,-33],[225,250,13,-33],[250,280,16,-36],[280,315,16,-36],[315,355,17,-40],[355,400,17,-40],[400,450,18,-45],[450,500,18,-45]],"M6":[[3,6,-1,-9],[6,10,-3,-12],[10,14,-4,-15],[14,18,-4,-15],[18,24,-4,-17],[24,30,-4,-17],[30,40,-4,-20],[40,50,-4,-20],[50,65,-5,-24],[65,80,-5,-24],[80,100,-6,-28],[100,120,-6,-28],[120,140,-8,-33],[140,160,-8,-33],[160,180,-8,-33],[180,200,-8,-37],[200,225,-8,-37],[225,250,-8,-37],[250,280,-9,-41],[280,315,-9,-41],[315,355,-10,-46],[355,400,-10,-46],[400,450,-10,-50],[450,500,-10,-50]],"M7":[[3,6,0,-12],[6,10,0,-15],[10,14,0,-18],[14,18,0,-18],[18,24,0,-21],[24,30,0,-21],[30,40,0,-25],[40,50,0,-25],[50,65,0,-30],[65,80,0,-30],[80,100,0,-35],[100,120,0,-35],[120,140,0,-40],[140,160,0,-40],[160,180,0,-40],[180,200,0,-46],[200,225,0,-46],[225,250,0,-46],[250,280,0,-52],[280,315,0,-52],[315,355,0,-57],[355,400,0,-57],[400,450,0,-63],[450,500,0,-63]],"N6":[[3,6,-5,-13],[6,10,-7,-16],[10,14,-9,-20],[14,18,-9,-20],[18,24,-11,-24],[24,30,-11,-24],[30,40,-12,-28],[40,50,-12,-28],[50,65,-14,-33],[65,80,-14,-33],[80,100,-16,-38],[100,120,-16,-38],[120,140,-20,-45],[140,160,-20,-45],[160,180,-20,-45],[180,200,-22,-51],[200,225,-22,-51],[225,250,-22,-51],[250,280,-25,-57],[280,315,-25,-57],[315,355,-26,-62],[355,400,-26,-62],[400,450,-27,-67],[450,500,-27,-67]],"N7":[[3,6,-4,-16],[6,10,-4,-19],[10,14,-5,-23],[14,18,-5,-23],[18,24,-7,-28],[24,30,-7,-28],[30,40,-8,-33],[40,50,-8,-33],[50,65,-9,-39],[65,80,-9,-39],[80,100,-10,-45],[100,120,-10,-45],[120,140,-12,-52],[140,160,-12,-52],[160,180,-12,-52],[180,200,-14,-60],[200,225,-14,-60],[225,250,-14,-60],[250,280,-14,-66],[280,315,-14,-66],[315,355,-16,-73],[355,400,-16,-73],[400,450,-17,-80],[450,500,-17,-80]],"P6":[[3,6,-9,-17],[6,10,-12,-21],[10,14,-15,-26],[14,18,-15,-26],[18,24,-18,-31],[24,30,-18,-31],[30,40,-21,-37],[40,50,-21,-37],[50,65,-26,-45],[65,80,-26,-45],[80,100,-30,-52],[100,120,-30,-52],[120,140,-36,-61],[140,160,-36,-61],[160,180,-36,-61],[180,200,-41,-70],[200,225,-41,-70],[225,250,-41,-70],[250,280,-47,-79],[280,315,-47,-79],[315,355,-51,-87],[355,400,-51,-87],[400,450,-55,-95],[450,500,-55,-95]],"P7":[[3,6,-8,-20],[6,10,-9,-24],[10,14,-11,-29],[14,18,-11,-29],[18,24,-14,-35],[24,30,-14,-35],[30,40,-17,-42],[40,50,-17,-42],[50,65,-21,-51],[65,80,-21,-51],[80,100,-24,-59],[100,120,-24,-59],[120,140,-28,-68],[140,160,-28,-68],[160,180,-28,-68],[180,200,-33,-79],[200,225,-33,-79],[225,250,-33,-79],[250,280,-36,-88],[280,315,-36,-88],[315,355,-41,-98],[355,400,-41,-98],[400,450,-45,-108],[450,500,-45,-108]]});
+const SHAFT_DEVIATIONS = Object.freeze({"f6":[[1,3,-6,-12],[3,6,-10,-18],[6,10,-13,-22],[10,14,-16,-27],[14,18,-16,-27],[18,24,-20,-33],[24,30,-20,-33],[30,40,-25,-41],[40,50,-25,-41],[50,65,-30,-49],[65,80,-30,-49],[80,100,-36,-58],[100,120,-36,-58],[120,140,-43,-68],[140,160,-43,-68],[160,180,-43,-68],[180,200,-50,-79],[200,225,-50,-79],[225,250,-50,-79],[250,280,-56,-88],[280,315,-56,-88],[315,355,-62,-98],[355,400,-62,-98],[400,450,-68,-108],[450,500,-68,-108]],"g5":[[1,3,-2,-6],[3,6,-4,-9],[6,10,-5,-11],[10,14,-6,-14],[14,18,-6,-14],[18,24,-7,-16],[24,30,-7,-16],[30,40,-9,-20],[40,50,-9,-20],[50,65,-10,-23],[65,80,-10,-23],[80,100,-12,-27],[100,120,-12,-27],[120,140,-14,-32],[140,160,-14,-32],[160,180,-14,-32],[180,200,-15,-35],[200,225,-15,-35],[225,250,-15,-35],[250,280,-17,-40],[280,315,-17,-40],[315,355,-18,-43],[355,400,-18,-43],[400,450,-20,-47],[450,500,-20,-47]],"g6":[[1,3,-2,-8],[3,6,-4,-12],[6,10,-5,-14],[10,14,-6,-17],[14,18,-6,-17],[18,24,-7,-20],[24,30,-7,-20],[30,40,-9,-25],[40,50,-9,-25],[50,65,-10,-29],[65,80,-10,-29],[80,100,-12,-34],[100,120,-12,-34],[120,140,-14,-39],[140,160,-14,-39],[160,180,-14,-39],[180,200,-15,-44],[200,225,-15,-44],[225,250,-15,-44],[250,280,-17,-49],[280,315,-17,-49],[315,355,-18,-54],[355,400,-18,-54],[400,450,-20,-60],[450,500,-20,-60]],"h5":[[1,3,0,-4],[3,6,0,-5],[6,10,0,-6],[10,14,0,-8],[14,18,0,-8],[18,24,0,-9],[24,30,0,-9],[30,40,0,-11],[40,50,0,-11],[50,65,0,-13],[65,80,0,-13],[80,100,0,-15],[100,120,0,-15],[120,140,0,-18],[140,160,0,-18],[160,180,0,-18],[180,200,0,-20],[200,225,0,-20],[225,250,0,-20],[250,280,0,-23],[280,315,0,-23],[315,355,0,-25],[355,400,0,-25],[400,450,0,-27],[450,500,0,-27]],"h6":[[1,3,0,-6],[3,6,0,-8],[6,10,0,-9],[10,14,0,-11],[14,18,0,-11],[18,24,0,-13],[24,30,0,-13],[30,40,0,-16],[40,50,0,-16],[50,65,0,-19],[65,80,0,-19],[80,100,0,-22],[100,120,0,-22],[120,140,0,-25],[140,160,0,-25],[160,180,0,-25],[180,200,0,-29],[200,225,0,-29],[225,250,0,-29],[250,280,0,-32],[280,315,0,-32],[315,355,0,-36],[355,400,0,-36],[400,450,0,-40],[450,500,0,-40]],"h7":[[1,3,0,-10],[3,6,0,-12],[6,10,0,-15],[10,14,0,-18],[14,18,0,-18],[18,24,0,-21],[24,30,0,-21],[30,40,0,-25],[40,50,0,-25],[50,65,0,-30],[65,80,0,-30],[80,100,0,-35],[100,120,0,-35],[120,140,0,-40],[140,160,0,-40],[160,180,0,-40],[180,200,0,-46],[200,225,0,-46],[225,250,0,-46],[250,280,0,-52],[280,315,0,-52],[315,355,0,-57],[355,400,0,-57],[400,450,0,-63],[450,500,0,-63]],"h8":[[1,3,0,-14],[3,6,0,-18],[6,10,0,-22],[10,14,0,-27],[14,18,0,-27],[18,24,0,-33],[24,30,0,-33],[30,40,0,-39],[40,50,0,-39],[50,65,0,-46],[65,80,0,-46],[80,100,0,-54],[100,120,0,-54],[120,140,0,-63],[140,160,0,-63],[160,180,0,-63],[180,200,0,-72],[200,225,0,-72],[225,250,0,-72],[250,280,0,-81],[280,315,0,-81],[315,355,0,-89],[355,400,0,-89],[400,450,0,-97],[450,500,0,-97]],"h9":[[1,3,0,-25],[3,6,0,-30],[6,10,0,-36],[10,14,0,-43],[14,18,0,-43],[18,24,0,-52],[24,30,0,-52],[30,40,0,-62],[40,50,0,-62],[50,65,0,-74],[65,80,0,-74],[80,100,0,-87],[100,120,0,-87],[120,140,0,-100],[140,160,0,-100],[160,180,0,-100],[180,200,0,-115],[200,225,0,-115],[225,250,0,-115],[250,280,0,-130],[280,315,0,-130],[315,355,0,-140],[355,400,0,-140],[400,450,0,-155],[450,500,0,-155]],"js5":[[1,3,2,-2],[3,6,2.5,-2.5],[6,10,3,-3],[10,14,4,-4],[14,18,4,-4],[18,24,4.5,-4.5],[24,30,4.5,-4.5],[30,40,5.5,-5.5],[40,50,5.5,-5.5],[50,65,6.5,-6.5],[65,80,6.5,-6.5],[80,100,7.5,-7.5],[100,120,7.5,-7.5],[120,140,9,-9],[140,160,9,-9],[160,180,9,-9],[180,200,10,-10],[200,225,10,-10],[225,250,10,-10],[250,280,11.5,-11.5],[280,315,11.5,-11.5],[315,355,12.5,-12.5],[355,400,12.5,-12.5],[400,450,13.5,-13.5],[450,500,13.5,-13.5]],"js6":[[1,3,3,-3],[3,6,4,-4],[6,10,4.5,-4.5],[10,14,5.5,-5.5],[14,18,5.5,-5.5],[18,24,6.5,-6.5],[24,30,6.5,-6.5],[30,40,8,-8],[40,50,8,-8],[50,65,9.5,-9.5],[65,80,9.5,-9.5],[80,100,11,-11],[100,120,11,-11],[120,140,12.5,-12.5],[140,160,12.5,-12.5],[160,180,12.5,-12.5],[180,200,14.5,-14.5],[200,225,14.5,-14.5],[225,250,14.5,-14.5],[250,280,16,-16],[280,315,16,-16],[315,355,18,-18],[355,400,18,-18],[400,450,20,-20],[450,500,20,-20]],"k5":[[1,3,4,0],[3,6,6,1],[6,10,7,1],[10,14,9,1],[14,18,9,1],[18,24,11,2],[24,30,11,2],[30,40,13,2],[40,50,13,2],[50,65,15,2],[65,80,15,2],[80,100,18,3],[100,120,18,3],[120,140,21,3],[140,160,21,3],[160,180,21,3],[180,200,24,4],[200,225,24,4],[225,250,24,4],[250,280,27,4],[280,315,27,4],[315,355,29,4],[355,400,29,4],[400,450,32,5],[450,500,32,5]],"k6":[[1,3,6,0],[3,6,9,1],[6,10,10,1],[10,14,12,1],[14,18,12,1],[18,24,15,2],[24,30,15,2],[30,40,18,2],[40,50,18,2],[50,65,21,2],[65,80,21,2],[80,100,25,3],[100,120,25,3],[120,140,28,3],[140,160,28,3],[160,180,28,3],[180,200,33,4],[200,225,33,4],[225,250,33,4],[250,280,36,4],[280,315,36,4],[315,355,40,4],[355,400,40,4],[400,450,45,5],[450,500,45,5]],"m5":[[1,3,6,2],[3,6,9,4],[6,10,12,6],[10,14,15,7],[14,18,15,7],[18,24,17,8],[24,30,17,8],[30,40,20,9],[40,50,20,9],[50,65,24,11],[65,80,24,11],[80,100,28,13],[100,120,28,13],[120,140,33,15],[140,160,33,15],[160,180,33,15],[180,200,37,17],[200,225,37,17],[225,250,37,17],[250,280,43,20],[280,315,43,20],[315,355,46,21],[355,400,46,21],[400,450,50,23],[450,500,50,23]],"m6":[[1,3,8,2],[3,6,12,4],[6,10,15,6],[10,14,18,7],[14,18,18,7],[18,24,21,8],[24,30,21,8],[30,40,25,9],[40,50,25,9],[50,65,30,11],[65,80,30,11],[80,100,35,13],[100,120,35,13],[120,140,40,15],[140,160,40,15],[160,180,40,15],[180,200,46,17],[200,225,46,17],[225,250,46,17],[250,280,52,20],[280,315,52,20],[315,355,57,21],[355,400,57,21],[400,450,63,23],[450,500,63,23]],"n6":[[1,3,10,4],[3,6,16,8],[6,10,19,10],[10,14,23,12],[14,18,23,12],[18,24,28,15],[24,30,28,15],[30,40,33,17],[40,50,33,17],[50,65,39,20],[65,80,39,20],[80,100,45,23],[100,120,45,23],[120,140,52,27],[140,160,52,27],[160,180,52,27],[180,200,60,31],[200,225,60,31],[225,250,60,31],[250,280,66,34],[280,315,66,34],[315,355,73,37],[355,400,73,37],[400,450,80,40],[450,500,80,40]],"p6":[[1,3,12,6],[3,6,20,12],[6,10,24,15],[10,14,29,18],[14,18,29,18],[18,24,35,22],[24,30,35,22],[30,40,42,26],[40,50,42,26],[50,65,51,32],[65,80,51,32],[80,100,59,37],[100,120,59,37],[120,140,68,43],[140,160,68,43],[160,180,68,43],[180,200,79,50],[200,225,79,50],[225,250,79,50],[250,280,88,56],[280,315,88,56],[315,355,98,62],[355,400,98,62],[400,450,108,68],[450,500,108,68]],"r6":[[3,6,23,15],[6,10,28,19],[10,14,34,23],[14,18,34,23],[18,24,41,28],[24,30,41,28],[30,40,50,34],[40,50,50,34],[50,65,60,41],[65,80,62,43],[80,100,73,51],[100,120,76,54],[120,140,88,63],[140,160,90,65],[160,180,93,68],[180,200,106,77],[200,225,109,80],[225,250,113,84],[250,280,126,94],[280,315,130,98],[315,355,144,108],[355,400,150,114],[400,450,166,126],[450,500,172,132]]});
+const FIT_MISMATCHES = 0;
+
+
+const TOL_VERSION = '1.0.0';
+const TOL_DP = 3;
+const MAX_DIMS = 60;
+const MC_DEFAULT_SAMPLES = 100000;
+const MC_MAX_SAMPLES = 1000000;
+const MC_DEFAULT_SEED = 20261220;
+
+function readNumber(raw, label, { min = -1e6, max = 1e6, integer = false, blank = 'missing' } = {}) {
+  const text = raw === null || raw === undefined ? '' : String(raw).trim().replace(/^[\u2212\u2013]/, '-');
+  if (text === '') return blank === 'missing' ? { ok: false, error: `Enter the ${label}.` } : { ok: true, value: null };
+  const normal = /^[+-]?\d*,\d+$/.test(text) ? text.replace(',', '.') : text;
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(normal)) return { ok: false, error: `The ${label} must be a number.` };
+  const value = Number(normal);
+  if (!Number.isFinite(value)) return { ok: false, error: `The ${label} must be a number.` };
+  if (integer && !Number.isInteger(value)) return { ok: false, error: `The ${label} must be a whole number.` };
+  if (value < min || value > max) return { ok: false, error: `The ${label} must be between ${min} and ${max}.` };
+  return { ok: true, value: Object.is(value, -0) ? 0 : value };
+}
+function fmtMm(value, dp = TOL_DP) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '';
+  const s = value.toFixed(dp);
+  return /^-0\.?0*$/.test(s) ? s.slice(1) : s;
+}
+const fmtSigned = (value, dp = TOL_DP) => { const s = fmtMm(value, dp); return s && !s.startsWith('-') ? `+${s}` : s; };
+const fmtPct = (value, dp = 1) => fmtMm(value * 100, dp);
+const fmtUm = value => (value > 0 ? `+${value}` : String(value));
+
+const DIRECTIONS = Object.freeze(['+', '-']);
+function blankDimension(n = 1) { return { name: `Dimension ${n}`, nominal: '', plus: '', minus: '', dir: '+' }; }
+function defaultStack() {
+  return {
+    title: 'Shaft end play',
+    partNumber: '',
+    revision: '',
+    author: '',
+    date: '',
+    reqMin: '0.05',
+    reqMax: '0.5',
+    dims: [
+      { name: 'Housing bore depth', nominal: '40', plus: '0.1', minus: '0', dir: '+' },
+      { name: 'Bearing width', nominal: '12', plus: '0', minus: '0.12', dir: '-' },
+      { name: 'Spacer', nominal: '15.8', plus: '0.05', minus: '0.05', dir: '-' },
+      { name: 'Bearing width', nominal: '12', plus: '0', minus: '0.12', dir: '-' }
+    ]
+  };
+}
+
+function readDim(d, i) {
+  const label = d.name && String(d.name).trim() ? `"${String(d.name).trim()}"` : `dimension ${i + 1}`;
+  const errors = [];
+  const nominal = readNumber(d.nominal, `nominal of ${label}`, { min: -100000, max: 100000 });
+  const plus = readNumber(d.plus, `plus tolerance of ${label}`, { min: -10000, max: 10000 });
+  const minus = readNumber(d.minus, `minus tolerance of ${label}`, { min: -10000, max: 10000 });
+  for (const r of [nominal, plus, minus]) if (!r.ok) errors.push(r.error);
+  if (!DIRECTIONS.includes(d.dir)) errors.push(`Choose whether ${label} adds to or takes from the gap.`);
+  if (errors.length) return { errors };
+  if (plus.value + minus.value < 0) return { errors: [`The plus and minus tolerances of ${label} leave its largest size below its smallest.`] };
+  const name = String(d.name ?? '').trim() || `Dimension ${i + 1}`;
+  const s = d.dir === '+' ? 1 : -1;
+  const max = nominal.value + plus.value;
+  const min = nominal.value - minus.value;
+  const mean = (max + min) / 2;
+  const half = (max - min) / 2;
+  return { name, dir: d.dir, sign: s, nominal: nominal.value, plus: plus.value, minus: minus.value, max, min, mean, half };
+}
+
+function calcStack(stack) {
+  const dims = Array.isArray(stack?.dims) ? stack.dims : [];
+  if (!dims.length) return { ok: false, errors: ['Add at least one dimension.'] };
+  if (dims.length > MAX_DIMS) return { ok: false, errors: [`At most ${MAX_DIMS} dimensions in one stack.`] };
+  const errors = [];
+  const read = dims.map((d, i) => { const r = readDim(d, i); if (r.errors) errors.push(...r.errors); return r; });
+  const reqMin = readNumber(stack.reqMin, 'required minimum gap', { min: -100000, max: 100000, blank: 'none' });
+  const reqMax = readNumber(stack.reqMax, 'required maximum gap', { min: -100000, max: 100000, blank: 'none' });
+  for (const r of [reqMin, reqMax]) if (!r.ok) errors.push(r.error);
+  if (!errors.length && reqMin.value !== null && reqMax.value !== null && reqMin.value > reqMax.value) errors.push('The required minimum gap is larger than the required maximum.');
+  if (errors.length) return { ok: false, errors };
+  let nominal = 0, worstMin = 0, worstMax = 0, mean = 0, sumHalf = 0, sumSq = 0;
+  for (const d of read) {
+    nominal += d.sign * d.nominal;
+    worstMax += d.sign > 0 ? d.max : -d.min;
+    worstMin += d.sign > 0 ? d.min : -d.max;
+    mean += d.sign * d.mean;
+    sumHalf += d.half;
+    sumSq += d.half * d.half;
+  }
+  const rss = Math.sqrt(sumSq);
+  const shares = read.map(d => ({
+    name: d.name, dir: d.dir, nominal: d.nominal, plus: d.plus, minus: d.minus, min: d.min, max: d.max, mean: d.mean, half: d.half,
+    contribution: d.sign * d.nominal,
+    worstShare: sumHalf > 0 ? d.half / sumHalf : 0,
+    statShare: sumSq > 0 ? d.half * d.half / sumSq : 0
+  }));
+  const stat = { mean, half: rss, sigma: rss / 3, min: mean - rss, max: mean + rss };
+  const limits = { min: reqMin.value, max: reqMax.value };
+  const judge = (lo, hi) => {
+    if (limits.min === null && limits.max === null) return null;
+    const okMin = limits.min === null || lo >= limits.min - 1e-9;
+    const okMax = limits.max === null || hi <= limits.max + 1e-9;
+    return { pass: okMin && okMax, okMin, okMax };
+  };
+  const outside = stat.sigma > 0 ? normalOutside(stat.mean, stat.sigma, limits.min, limits.max) : (judge(stat.mean, stat.mean)?.pass === false ? 1 : 0);
+  return {
+    ok: true,
+    count: read.length,
+    nominal,
+    worst: { min: worstMin, max: worstMax, half: sumHalf },
+    stat,
+    shares,
+    limits,
+    check: { worst: judge(worstMin, worstMax), stat: judge(stat.min, stat.max), statOutside: limits.min === null && limits.max === null ? null : outside }
+  };
+}
+
+function erf(x) {
+  const s = x < 0 ? -1 : 1;
+  const a = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * a);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
+  return s * y;
+}
+const normalCdf = (x, mean, sigma) => 0.5 * (1 + erf((x - mean) / (sigma * Math.SQRT2)));
+function normalOutside(mean, sigma, lo, hi) {
+  let p = 0;
+  if (lo !== null) p += normalCdf(lo, mean, sigma);
+  if (hi !== null) p += 1 - normalCdf(hi, mean, sigma);
+  return Math.min(1, Math.max(0, p));
+}
+
+function tolRandom(seed) {
+  let x = (Number(seed) >>> 0) || 0x9e3779b9;
+  return () => {
+    x ^= x << 13; x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5; x >>>= 0;
+    return x / 4294967296;
+  };
+}
+function normalSampler(rand) {
+  let spare = null;
+  return () => {
+    if (spare !== null) { const v = spare; spare = null; return v; }
+    let u = 0;
+    while (u === 0) u = rand();
+    const v = rand();
+    const r = Math.sqrt(-2 * Math.log(u));
+    spare = r * Math.sin(2 * Math.PI * v);
+    return r * Math.cos(2 * Math.PI * v);
+  };
+}
+function monteCarlo(stack, { samples = MC_DEFAULT_SAMPLES, seed = MC_DEFAULT_SEED } = {}) {
+  const base = calcStack(stack);
+  if (!base.ok) return base;
+  const n = readNumber(samples, 'number of samples', { min: 1000, max: MC_MAX_SAMPLES, integer: true });
+  const s = readNumber(seed, 'seed', { min: 0, max: 4294967295, integer: true });
+  const errors = [n, s].filter(r => !r.ok).map(r => r.error);
+  if (errors.length) return { ok: false, errors };
+  const normal = normalSampler(tolRandom(s.value));
+  const dims = base.shares.map(d => ({ sign: d.dir === '+' ? 1 : -1, mean: d.mean, sigma: d.half / 3 }));
+  const values = new Float64Array(n.value);
+  let sum = 0;
+  for (let i = 0; i < n.value; i++) {
+    let g = 0;
+    for (const d of dims) g += d.sign * (d.mean + d.sigma * normal());
+    values[i] = g;
+    sum += g;
+  }
+  const mean = sum / n.value;
+  let sq = 0, below = 0, above = 0;
+  for (const g of values) {
+    sq += (g - mean) * (g - mean);
+    if (base.limits.min !== null && g < base.limits.min) below++;
+    if (base.limits.max !== null && g > base.limits.max) above++;
+  }
+  const sd = n.value > 1 ? Math.sqrt(sq / (n.value - 1)) : 0;
+  values.sort();
+  const pick = q => values[Math.min(n.value - 1, Math.max(0, Math.round(q * (n.value - 1))))];
+  const seMean = sd / Math.sqrt(n.value);
+  const seSd = sd / Math.sqrt(2 * (n.value - 1));
+  const seLimit = Math.sqrt(seMean * seMean + 9 * seSd * seSd);
+  return {
+    ok: true,
+    samples: n.value,
+    seed: s.value,
+    mean, sd,
+    min3: mean - 3 * sd, max3: mean + 3 * sd,
+    low: values[0], high: values[n.value - 1],
+    p00135: pick(0.00135), p99865: pick(0.99865),
+    outside: base.limits.min === null && base.limits.max === null ? null : (below + above) / n.value,
+    below, above,
+    se: { mean: seMean, sd: seSd, limit: seLimit },
+    error3: { mean: 3 * seMean, limit: 3 * seLimit }
+  };
+}
+
+const HOLE_CLASSES = Object.freeze(Object.keys(HOLE_DEVIATIONS));
+const SHAFT_CLASSES = Object.freeze(Object.keys(SHAFT_DEVIATIONS));
+const classSort = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+const HOLE_CLASS_LIST = Object.freeze([...HOLE_CLASSES].sort(classSort));
+const SHAFT_CLASS_LIST = Object.freeze([...SHAFT_CLASSES].sort(classSort));
+function coverageText() {
+  const part = (label, table, list) => {
+    const groups = new Map();
+    for (const cls of list) { const r = table[cls], key = `over ${r[0][0]} up to ${r[r.length - 1][1]} mm`; groups.set(key, [...(groups.get(key) || []), cls]); }
+    return [...groups].map(([k, cs]) => `${label} ${k}: ${cs.join(', ')}.`).join(' ');
+  };
+  const holeFrom = Math.min(...HOLE_CLASS_LIST.map(c => HOLE_DEVIATIONS[c][0][0])), shaftFrom = Math.min(...SHAFT_CLASS_LIST.map(c => SHAFT_DEVIATIONS[c][0][0]));
+  return `${part('Holes', HOLE_DEVIATIONS, HOLE_CLASS_LIST)} ${part('Shafts', SHAFT_DEVIATIONS, SHAFT_CLASS_LIST)} Holes up to ${holeFrom} mm, shafts up to ${shaftFrom} mm and other classes are refused rather than guessed.`;
+}
+function deviation(side, cls, size) {
+  const table = side === 'hole' ? HOLE_DEVIATIONS : SHAFT_DEVIATIONS;
+  const rows = table[cls];
+  if (!rows) return { ok: false, error: `${cls} is not in the shipped ${side} tables.` };
+  const row = rows.find(([over, upTo]) => size > over && size <= upTo);
+  if (!row) {
+    const from = rows[0][0], to = rows[rows.length - 1][1];
+    return { ok: false, error: `${cls} is shipped for sizes over ${from} mm up to ${to} mm; ${fmtMm(size)} mm is outside (see "Where the tables come from").` };
+  }
+  const [over, upTo, upper, lower] = row;
+  return { ok: true, cls, over, upTo, upper, lower };
+}
+function fitName(hole, shaft) { return `${hole}/${shaft}`; }
+function calcFit({ size, hole, shaft } = {}) {
+  const d = readNumber(size, 'nominal size', { min: 0.001, max: 500 });
+  if (!d.ok) return { ok: false, errors: [d.error] };
+  const h = deviation('hole', hole, d.value);
+  const s = deviation('shaft', shaft, d.value);
+  const errors = [h, s].filter(r => !r.ok).map(r => r.error);
+  if (errors.length) return { ok: false, errors };
+  const um = v => v / 1000;
+  const holeMax = d.value + um(h.upper), holeMin = d.value + um(h.lower);
+  const shaftMax = d.value + um(s.upper), shaftMin = d.value + um(s.lower);
+  const maxClearUm = h.upper - s.lower;
+  const minClearUm = h.lower - s.upper;
+  const kind = minClearUm >= 0 ? 'clearance' : maxClearUm <= 0 ? 'interference' : 'transition';
+  return {
+    ok: true,
+    size: d.value, name: fitName(hole, shaft), kind,
+    hole: { cls: hole, upper: h.upper, lower: h.lower, max: holeMax, min: holeMin, over: h.over, upTo: h.upTo },
+    shaft: { cls: shaft, upper: s.upper, lower: s.lower, max: shaftMax, min: shaftMin, over: s.over, upTo: s.upTo },
+    maxClearance: um(maxClearUm), minClearance: um(minClearUm),
+    maxInterference: um(-minClearUm), minInterference: um(-maxClearUm)
+  };
+}
+const FIT_TAKES = Object.freeze(['hole', 'shaft', 'clearance', 'radial']);
+function fitDimension(fit, what, dir = '+') {
+  if (!fit?.ok) throw new Error('No valid fit.');
+  const n = trim(fit.size);
+  const mk = (name, max, min, nominal) => ({ name, nominal: trim(nominal), plus: trim(max - nominal), minus: trim(nominal - min), dir });
+  if (what === 'hole') return mk(`Ø${n} ${fit.hole.cls} hole`, fit.hole.max, fit.hole.min, fit.size);
+  if (what === 'shaft') return mk(`Ø${n} ${fit.shaft.cls} shaft`, fit.shaft.max, fit.shaft.min, fit.size);
+  if (what === 'clearance') return mk(`Ø${n} ${fit.name} clearance`, fit.maxClearance, fit.minClearance, fit.minClearance);
+  if (what === 'radial') return mk(`Ø${n} ${fit.name} radial play`, fit.maxClearance / 2, fit.minClearance / 2, fit.minClearance / 2);
+  throw new Error(`Unknown fit dimension: ${what}`);
+}
+function trim(v) { const s = String(Number(v.toFixed(6))); return s === '-0' ? '0' : s; }
+
+const PROJECT_FORMAT = 'hawkridge-tolsheet-project';
+const TEXT_KEYS = ['title', 'partNumber', 'revision', 'author', 'date', 'reqMin', 'reqMax'];
+const cleanText = (v, max = 200) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').slice(0, max);
+function normalizeStack(stack) {
+  const s = stack && typeof stack === 'object' ? stack : {};
+  const out = {};
+  for (const k of TEXT_KEYS) out[k] = cleanText(s[k], k === 'title' ? 120 : 60);
+  out.dims = (Array.isArray(s.dims) ? s.dims : []).slice(0, MAX_DIMS).map((d, i) => ({
+    name: cleanText(d?.name, 80) || `Dimension ${i + 1}`,
+    nominal: cleanText(d?.nominal, 30), plus: cleanText(d?.plus, 30), minus: cleanText(d?.minus, 30),
+    dir: DIRECTIONS.includes(d?.dir) ? d.dir : '+'
+  }));
+  return out;
+}
+function normalizeFitInputs(f) {
+  const v = f && typeof f === 'object' ? f : {};
+  return { size: cleanText(v.size, 30) || '20', hole: HOLE_CLASSES.includes(v.hole) ? v.hole : 'H7', shaft: SHAFT_CLASSES.includes(v.shaft) ? v.shaft : 'g6' };
+}
+function exportProject({ current, fit, saved = [], mc = null }, now = new Date()) {
+  return JSON.stringify({
+    format: PROJECT_FORMAT, version: 1, app: 'TolSheet', appVersion: TOL_VERSION, savedAt: now.toISOString(),
+    current: normalizeStack(current), fit: normalizeFitInputs(fit),
+    monteCarlo: mc ? { samples: cleanText(mc.samples, 12), seed: cleanText(mc.seed, 12) } : undefined,
+    saved: saved.map(s => ({ name: cleanText(s.name, 60), savedAt: cleanText(s.savedAt, 40), stack: normalizeStack(s.stack) }))
+  }, null, 2);
+}
+function importProject(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('This is not a TolSheet project file (it is not JSON).'); }
+  if (!data || data.format !== PROJECT_FORMAT) throw new Error('This is not a TolSheet project file.');
+  if (data.version !== 1) throw new Error(`This project file is version ${data.version}; this TolSheet reads version 1.`);
+  return {
+    current: normalizeStack(data.current),
+    fit: normalizeFitInputs(data.fit),
+    monteCarlo: data.monteCarlo && typeof data.monteCarlo === 'object' ? { samples: cleanText(data.monteCarlo.samples, 12) || String(MC_DEFAULT_SAMPLES), seed: cleanText(data.monteCarlo.seed, 12) || String(MC_DEFAULT_SEED) } : null,
+    saved: (Array.isArray(data.saved) ? data.saved : []).filter(s => s && typeof s.name === 'string' && s.name.trim()).map(s => ({ name: s.name.trim().slice(0, 60), savedAt: cleanText(s.savedAt, 40), stack: normalizeStack(s.stack) }))
+  };
+}
+
+const csvCell = v => { const s = String(v ?? ''); return /[",\n;]/.test(s) || /^[=+\-@]/.test(s) && !/^[+-]?\d/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function stackCsv(stack, result = calcStack(stack)) {
+  const rows = [['#', 'Dimension', 'Direction', 'Nominal (mm)', 'Plus (mm)', 'Minus (mm)', 'Smallest (mm)', 'Largest (mm)', 'Mean (mm)', 'Share worst case (%)', 'Share statistical (%)']];
+  if (result.ok) {
+    result.shares.forEach((d, i) => rows.push([i + 1, d.name, d.dir === '+' ? 'adds' : 'subtracts', fmtMm(d.nominal), fmtMm(d.plus), fmtMm(d.minus), fmtMm(d.min), fmtMm(d.max), fmtMm(d.mean, 4), fmtPct(d.worstShare), fmtPct(d.statShare)]));
+    rows.push([]);
+    for (const [k, v] of summaryRows(stack, result)) rows.push([k, v]);
+  } else for (const e of result.errors) rows.push(['', e]);
+  return rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+
+function verdict(check) { return check === null ? 'no limit set' : check.pass ? 'PASS' : 'FAIL'; }
+function summaryRows(stack, r) {
+  const rows = [
+    ['Nominal gap', `${fmtMm(r.nominal)} mm`],
+    ['Worst case minimum', `${fmtMm(r.worst.min)} mm`],
+    ['Worst case maximum', `${fmtMm(r.worst.max)} mm`],
+    ['Statistical mean', `${fmtMm(r.stat.mean)} mm`],
+    ['Statistical minimum (RSS)', `${fmtMm(r.stat.min)} mm`],
+    ['Statistical maximum (RSS)', `${fmtMm(r.stat.max)} mm`],
+    ['Gap standard deviation', `${fmtMm(r.stat.sigma, 4)} mm`],
+    ['Required minimum', r.limits.min === null ? 'none' : `${fmtMm(r.limits.min)} mm`],
+    ['Required maximum', r.limits.max === null ? 'none' : `${fmtMm(r.limits.max)} mm`],
+    ['Worst case', verdict(r.check.worst)],
+    ['Statistical', verdict(r.check.stat)]
+  ];
+  if (r.check.statOutside !== null) rows.push(['Expected outside the limits (statistical)', `${fmtPpm(r.check.statOutside)}`]);
+  return rows;
+}
+function fmtPpm(p) { return p >= 0.001 ? `${fmtPct(p, 2)} %` : `${fmtMm(p * 1e6, 1)} ppm`; }
+function mcRows(mc) {
+  const rows = [
+    ['Samples', String(mc.samples)],
+    ['Seed', String(mc.seed)],
+    ['Mean', `${fmtMm(mc.mean)} mm`],
+    ['Standard deviation', `${fmtMm(mc.sd, 4)} mm`],
+    ['Mean - 3 sd', `${fmtMm(mc.min3)} mm`],
+    ['Mean + 3 sd', `${fmtMm(mc.max3)} mm`],
+    ['Smallest drawn', `${fmtMm(mc.low)} mm`],
+    ['Largest drawn', `${fmtMm(mc.high)} mm`],
+    ['Sampling error (3 standard errors) of mean ± 3 sd', `${fmtMm(mc.error3.limit, 4)} mm`]
+  ];
+  if (mc.outside !== null) rows.push(['Drawn outside the limits', `${mc.below + mc.above} of ${mc.samples} (${fmtPpm(mc.outside)})`]);
+  return rows;
+}
+const ASSUMPTIONS = Object.freeze([
+  'Worst case: every dimension at the limit that makes the gap smallest, then largest.',
+  'Statistical (root sum square): each tolerance is plus or minus 3 standard deviations of a normal distribution, the dimensions are independent, and an asymmetric tolerance is first re-centred on its mean. The statistical result holds only under this assumption.',
+  'Monte Carlo: each dimension is drawn from the same normal distribution as the statistical result, with the seed shown, so the run can be repeated exactly.',
+  'This sheet is an aid for a design review, not a substitute for it.'
+]);
+const TABLE_SOURCES_TEXT = FIT_SOURCES.map(s => `${s.maker}: ${s.title}, ${s.tables.map(t => `${t.side} table "${t.table}" (PDF page ${t.page})`).join('; ')}`);
+
+
+const A4 = Object.freeze({ width: 595.28, height: 841.89 });
+const MARGIN = 48;
+const CHAR_EM = 0.6;
+
+const WIN_ANSI_EXTRA = { 0x20ac: 0x80, 0x201a: 0x82, 0x0192: 0x83, 0x201e: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02c6: 0x88, 0x2030: 0x89, 0x0160: 0x8a, 0x2039: 0x8b, 0x0152: 0x8c, 0x017d: 0x8e, 0x2018: 0x91, 0x2019: 0x92, 0x201c: 0x93, 0x201d: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02dc: 0x98, 0x2122: 0x99, 0x0161: 0x9a, 0x203a: 0x9b, 0x0153: 0x9c, 0x017e: 0x9e, 0x0178: 0x9f };
+function winAnsiBytes(text) {
+  const out = [];
+  for (const ch of String(text)) {
+    const c = ch.codePointAt(0);
+    if (c === 0x2212) out.push(0x2d);
+    else if (c >= 0x20 && c < 0x7f) out.push(c);
+    else if (c >= 0xa0 && c <= 0xff) out.push(c);
+    else if (WIN_ANSI_EXTRA[c]) out.push(WIN_ANSI_EXTRA[c]);
+    else if (c === 0x09) out.push(0x20);
+    else out.push(0x3f);
+  }
+  return out;
+}
+function pdfString(text) {
+  let s = '(';
+  for (const b of winAnsiBytes(text)) {
+    if (b === 0x28 || b === 0x29 || b === 0x5c) s += `\\${String.fromCharCode(b)}`;
+    else if (b < 0x20 || b > 0x7e) s += `\\${b.toString(8).padStart(3, '0')}`;
+    else s += String.fromCharCode(b);
+  }
+  return `${s})`;
+}
+const num = v => { const s = (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, ''); return s === '-0' ? '0' : s; };
+const textWidth = (text, size) => [...String(text)].length * CHAR_EM * size;
+
+function pageStream(ops) {
+  const out = [];
+  for (const op of ops) {
+    if (op.t === 'text') out.push(`BT /${op.bold ? 'F2' : 'F1'} ${num(op.size)} Tf ${num(op.x)} ${num(op.y)} Td ${pdfString(op.text)} Tj ET`);
+    else if (op.t === 'line') out.push(`${num(op.w ?? 0.5)} w ${num(op.x1)} ${num(op.y1)} m ${num(op.x2)} ${num(op.y2)} l S`);
+    else if (op.t === 'rect') out.push(`${num(op.gray)} g ${num(op.x)} ${num(op.y)} ${num(op.w)} ${num(op.h)} re f 0 g`);
+  }
+  return out.join('\n');
+}
+const pdfDate = d => {
+  const p = n => String(n).padStart(2, '0');
+  return `D:${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+};
+function writePdf(pages, { title = '', author = '', subject = '', created = new Date() } = {}) {
+  const objects = [];
+  const add = body => { objects.push(body); return objects.length; };
+  const catalog = add(null);
+  const pagesObj = add(null);
+  const f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');
+  const f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>');
+  const kids = [];
+  for (const ops of pages) {
+    const stream = pageStream(ops);
+    const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    kids.push(add(`<< /Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${num(A4.width)} ${num(A4.height)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${content} 0 R >>`));
+  }
+  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
+  objects[pagesObj - 1] = `<< /Type /Pages /Kids [${kids.map(k => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`;
+  const info = add(`<< /Title ${pdfString(title)} /Author ${pdfString(author)} /Subject ${pdfString(subject)} /Creator ${pdfString(`TolSheet ${TOL_VERSION} (Hawkridge apps)`)} /Producer ${pdfString('TolSheet PDF writer')} /CreationDate ${pdfString(pdfDate(created))} >>`);
+  let body = '%PDF-1.4\n';
+  const offsets = [];
+  objects.forEach((obj, i) => { offsets.push(body.length); body += `${i + 1} 0 obj\n${obj}\nendobj\n`; });
+  const xref = body.length;
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
+  body += `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const bytes = new Uint8Array(body.length);
+  for (let i = 0; i < body.length; i++) {
+    const c = body.charCodeAt(i);
+    if (c > 0x7e && c !== 0x0a) throw new Error('PDF body must be ASCII.');
+    bytes[i] = c;
+  }
+  return bytes;
+}
+
+function wrapText(text, cols) {
+  const out = [];
+  for (const para of String(text).split('\n')) {
+    let line = '';
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      let w = word;
+      while (w.length > cols) { if (line) { out.push(line); line = ''; } out.push(w.slice(0, cols)); w = w.slice(cols); }
+      if (!w) continue;
+      if (!line) line = w;
+      else if (line.length + 1 + w.length <= cols) line += ` ${w}`;
+      else { out.push(line); line = w; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+function layout(footer) {
+  const pages = [];
+  let ops = null, y = 0;
+  const top = A4.height - MARGIN, bottom = MARGIN + 24;
+  const newPage = () => { ops = []; pages.push(ops); y = top; };
+  newPage();
+  const need = h => { if (y - h < bottom) newPage(); };
+  const api = {
+    get y() { return y; },
+    gap(h) { y -= h; },
+    text(str, { size = 9, bold = false, x = MARGIN } = {}) { need(size * 1.4); y -= size * 1.35; ops.push({ t: 'text', x, y, size, bold, text: str }); },
+    para(str, { size = 9, bold = false, indent = 0 } = {}) {
+      const cols = Math.floor((A4.width - 2 * MARGIN - indent) / (CHAR_EM * size));
+      for (const line of wrapText(str, cols)) api.text(line, { size, bold, x: MARGIN + indent });
+    },
+    rule(w = 0.6) { need(8); y -= 4; ops.push({ t: 'line', x1: MARGIN, y1: y, x2: A4.width - MARGIN, y2: y, w }); y -= 4; },
+    row(lines, { size = 8, bold = false, shade = false } = {}) {
+      const h = lines.length * size * 1.3 + 2;
+      need(h);
+      if (shade) ops.push({ t: 'rect', x: MARGIN - 2, y: y - h + 1, w: A4.width - 2 * MARGIN + 4, h, gray: 0.92 });
+      for (const l of lines) { y -= size * 1.3; ops.push({ t: 'text', x: MARGIN, y, size, bold, text: l }); }
+      y -= 2;
+    }
+  };
+  const finish = () => {
+    pages.forEach((p, i) => {
+      p.push({ t: 'line', x1: MARGIN, y1: MARGIN + 12, x2: A4.width - MARGIN, y2: MARGIN + 12, w: 0.4 });
+      p.push({ t: 'text', x: MARGIN, y: MARGIN, size: 7, bold: false, text: `${footer} | page ${i + 1} of ${pages.length}` });
+    });
+    return pages;
+  };
+  return { api, finish };
+}
+const label = (k, w) => (k.length >= w ? `${k}  ` : k.padEnd(w));
+const colWidth = rows => Math.max(44, ...rows.map(([k]) => k.length + 2));
+function kv(api, k, v, { w = 44, size = 9, bold = false } = {}) {
+  const cols = Math.floor((A4.width - 2 * MARGIN) / (CHAR_EM * size)) - w;
+  const head = label(k, w), indent = ' '.repeat(head.length);
+  const lines = wrapText(String(v), Math.max(10, cols)).map((l, i) => (i ? indent : head) + l);
+  api.row(lines, { size, bold });
+}
+const pad = (s, w, right = false) => { s = String(s); return s.length >= w ? s.slice(0, w) : right ? s.padStart(w) : s.padEnd(w); };
+
+const REPORT_COLUMNS = Object.freeze([
+  { key: 'no', title: '#', w: 3, right: true },
+  { key: 'name', title: 'Dimension', w: 24 },
+  { key: 'dir', title: 'Dir', w: 4 },
+  { key: 'nominal', title: 'Nominal', w: 10, right: true },
+  { key: 'plus', title: '+Tol', w: 8, right: true },
+  { key: 'minus', title: '-Tol', w: 8, right: true },
+  { key: 'min', title: 'Smallest', w: 10, right: true },
+  { key: 'max', title: 'Largest', w: 10, right: true },
+  { key: 'wc', title: 'WC %', w: 6, right: true },
+  { key: 'st', title: 'RSS %', w: 6, right: true }
+]);
+function stackTableRows(result) {
+  return result.shares.map((d, i) => ({ no: String(i + 1), name: d.name, dir: d.dir === '+' ? '+' : '-', nominal: fmtMm(d.nominal), plus: fmtMm(d.plus), minus: fmtMm(d.minus), min: fmtMm(d.min), max: fmtMm(d.max), wc: fmtPct(d.worstShare), st: fmtPct(d.statShare) }));
+}
+function tableLines(row) {
+  const nameLines = wrapText(row.name, REPORT_COLUMNS[1].w);
+  return nameLines.map((nl, li) => REPORT_COLUMNS.map(c => pad(c.key === 'name' ? nl : li === 0 ? row[c.key] : '', c.w, c.right)).join(' '));
+}
+
+function buildReport({ stack, result, mc = null, created = new Date() }) {
+  if (!result?.ok) throw new Error('The stack has errors; fix them before making the report.');
+  const { api, finish } = layout(`TolSheet ${TOL_VERSION} report | Hawkridge apps`);
+  const meta = k => String(stack[k] ?? '').trim() || '-';
+  api.text('TolSheet tolerance stack-up report', { size: 15, bold: true });
+  api.gap(4);
+  api.text(meta('title'), { size: 11, bold: true });
+  api.gap(2);
+  for (const [k, name] of [['partNumber', 'Part number'], ['revision', 'Revision'], ['author', 'Author'], ['date', 'Date']]) kv(api, name, meta(k), { w: 13 });
+  api.rule();
+  api.text('Stack: closing gap = sum of the dimensions (+ adds to the gap, - takes from it). Lengths in mm.', { size: 8.5, bold: true });
+  api.gap(2);
+  api.row([REPORT_COLUMNS.map(c => pad(c.title, c.w, c.right)).join(' ')], { size: 7.5, bold: true, shade: true });
+  for (const row of stackTableRows(result)) api.row(tableLines(row), { size: 7.5 });
+  api.rule(0.4);
+  api.text('Results', { size: 10, bold: true });
+  { const rows = summaryRows(stack, result), w = colWidth(rows); for (const [k, v] of rows) kv(api, k, v, { w, bold: /^(Worst case|Statistical)$/.test(k) }); }
+  if (mc?.ok) {
+    api.rule(0.4);
+    api.text('Monte Carlo', { size: 10, bold: true });
+    { const rows = mcRows(mc), w = colWidth(rows); for (const [k, v] of rows) kv(api, k, v, { w }); }
+  }
+  api.rule(0.4);
+  api.text('Assumptions', { size: 10, bold: true });
+  for (const a of ASSUMPTIONS) api.para(`- ${a}`, { size: 8.5 });
+  api.rule(0.4);
+  api.text('Sources', { size: 10, bold: true });
+  api.para('Stack-up method: worst case and root sum square of the closing gap, as written out under Assumptions. ISO fits (where a dimension comes from a fit): ISO 286 deviations shipped only where MISUMI and at least one of these other manufacturer tables give the same value and none differs:', { size: 8.5 });
+  for (const s of TABLE_SOURCES_TEXT) api.para(`- ${s}`, { size: 8, indent: 8 });
+  api.gap(6);
+  api.para(`Made with TolSheet ${TOL_VERSION} on ${created.toISOString().slice(0, 10)}. An aid for a design review, not a substitute for it.`, { size: 8 });
+  return writePdf(finish(), { title: `${meta('title')} - TolSheet report`, author: String(stack.author ?? ''), subject: 'Tolerance stack-up', created });
+}
+function reportFileName(stack, ext = 'pdf') {
+  const base = [stack.partNumber, stack.title].map(s => String(s ?? '').trim()).filter(Boolean).join('-') || 'tolsheet-stack';
+  return `${base.normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'tolsheet-stack'}.${ext}`;
+}
+
+const AT_SOURCES = Object.freeze({
+ "ncr18650b": {
+  "title": "Panasonic (SANYO Energy), NCR18650B specification sheet, version 13.11 R1",
+  "url": "https://web.archive.org/web/20150722042425/http://industrial.panasonic.com/lecs/www-data/pdf2/ACA4000/ACA4000CE417.pdf",
+  "mirror": "https://files.dcpower.eu/datasheets/panasonic/NCR18650B.pdf",
+  "sha256": "f6ed29fb22b846a57310aa9d775e411925ddbac5c19f4cb78ed2fa4499721ee5",
+  "note": "The maker's own URL no longer serves the file; the archived copy of it is used."
+ },
+ "eneloop": {
+  "title": "Panasonic, eneloop BK-3MCC cell specification (AA, Ni-MH)",
+  "url": "https://cdn-reichelt.de/documents/datenblatt/D600/ENELOOP_AA.PDF",
+  "mirror": "http://eneloop101.com/wp-content/uploads/BK-3MCC-AE.pdf",
+  "sha256": "d5a2e1c898c6cd4818de95e468e38fc9a38cea0f4cb28ab385d8a895adf1c73c",
+  "note": "A retailer's copy of the maker's sheet."
+ },
+ "e91": {
+  "title": "Energizer, E91 AA product datasheet, form E91NA0426",
+  "url": "https://data.energizer.com/pdfs/E91NA0426.pdf",
+  "mirror": null,
+  "sha256": "9168114bbb994df6e05f22ea4499dab7c78748199969ca002d53736616f1535c"
+ },
+ "cr2032": {
+  "title": "Energizer, CR2032 Ultimate Lithium coin product datasheet, form ultimatecr2032EU0920",
+  "url": "https://data.energizer.com/pdfs/ultimatecr2032EU0920.pdf",
+  "mirror": null,
+  "sha256": "3ebdfcb8d4d0303f269ab9899c2ff2c8e2ca21b99fa22068021f6f532c592b48"
+ },
+ "mcp1700": {
+  "title": "Microchip, MCP1700 Low Quiescent Current LDO, DS20001826E",
+  "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Low-Quiescent-Current-LDO-20001826E.pdf",
+  "mirror": null,
+  "sha256": "808bac85cf4d3fea97938d2d4ea5f3384d26e1f0dd8e3191ad2d5dae3ed18ee4"
+ },
+ "ams1117": {
+  "title": "Advanced Monolithic Systems, AMS1117 1A low dropout voltage regulator",
+  "url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+  "mirror": null,
+  "sha256": "189a2651878a87d590b768eaa9b44217a3fdf460352ce6ecaff127221282a3f0"
+ },
+ "lm2596": {
+  "title": "Texas Instruments, LM2596 SIMPLE SWITCHER 3-A step-down voltage regulator, SNVS124G (revised March 2023)",
+  "url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+  "mirror": null,
+  "sha256": "2eec90879908cf711b84d4f0c5d534c3cd12c576d25254b7019247435af4ab0f"
+ },
+ "esp32": {
+  "title": "Espressif, ESP32 Series Datasheet v5.3",
+  "url": "https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf",
+  "mirror": null,
+  "sha256": "a7917e6b47528c9dcab06837a49d452e582751335797db879f1cf2d17cd29adf"
+ },
+ "esp32s3": {
+  "title": "Espressif, ESP32-S3 Series Datasheet v2.2",
+  "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf",
+  "mirror": null,
+  "sha256": "2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f"
+ },
+ "pico": {
+  "title": "Raspberry Pi, Raspberry Pi Pico Datasheet (build d9d02bdfeecd, 19/11/2026)",
+  "url": "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf",
+  "mirror": null,
+  "sha256": "bc6c12c43cba947c61e76331fc6c0a9f979545ff50699b8934adcbc39d4410eb"
+ }
+});
+const AT_BATTERIES = Object.freeze([
+ {
+  "id": "ncr18650b",
+  "name": "Li-ion 18650, Panasonic NCR18650B",
+  "chemistry": "Li-ion",
+  "nominalV": 3.6,
+  "nominalWhere": "p. 1, Specifications (Nominal voltage 3.6V)",
+  "cutoffV": 2.5,
+  "cutoffWhere": "p. 1, discharge charts (CC, 2.50V cut-off at 25°C)",
+  "maxV": 4.2,
+  "maxWhere": "p. 1, Specifications (Charging CC-CV, 4.20V)",
+  "capacityMah": 3200,
+  "capacityText": "rated capacity min. 3200 mAh at 20 °C (typ. 3350 mAh at 25 °C)",
+  "capacityWhere": "p. 1, Specifications (Rated capacity, Capacity)",
+  "byDrain": null,
+  "selfDischargePctPerYear": null,
+  "pulseMaxMa": null,
+  "src": "ncr18650b",
+  "notes": [
+   "The minimum rated capacity is used, not the typical figure.",
+   "The sheet prints no self-discharge figure."
+  ]
+ },
+ {
+  "id": "eneloop-aa",
+  "name": "NiMH AA, Panasonic eneloop BK-3MCC",
+  "chemistry": "NiMH",
+  "nominalV": 1.2,
+  "nominalWhere": "p. 1, Specifications (Nominal Voltage 1.2V)",
+  "cutoffV": 1,
+  "cutoffWhere": "p. 1, note 1 (Discharge: 400mA, E.V.=1.0V at 25°C)",
+  "maxV": null,
+  "maxWhere": null,
+  "capacityMah": 1900,
+  "capacityText": "minimum 1900 mAh (typical 2000 mAh); 200 mA × 16 h charge, 400 mA discharge to 1.0 V at 25 °C",
+  "capacityWhere": "p. 1, Specifications (Capacity) and note 1",
+  "byDrain": null,
+  "selfDischargePctPerYear": null,
+  "pulseMaxMa": null,
+  "src": "eneloop",
+  "notes": [
+   "The minimum capacity is used, not the typical figure.",
+   "The sheet prints no self-discharge figure."
+  ]
+ },
+ {
+  "id": "e91-aa",
+  "name": "Alkaline AA, Energizer E91",
+  "chemistry": "Alkaline",
+  "nominalV": 1.5,
+  "nominalWhere": "p. 1, General Information (Nominal Voltage 1.5 volts)",
+  "cutoffV": 0.8,
+  "cutoffWhere": "p. 1, Milliamp-Hours Capacity (continuous discharge to 0.8 volts at 21°C)",
+  "maxV": null,
+  "maxWhere": null,
+  "capacityMah": null,
+  "capacityText": "capacity depends on the drain: about 2915 mAh at 25 mA, 2593 at 100 mA, 2106 at 250 mA and 1587 at 500 mA, continuous to 0.8 V at 21 °C",
+  "capacityWhere": "p. 1, Milliamp-Hours Capacity bar chart",
+  "byDrain": [
+   {
+    "ma": 25,
+    "mah": 2915
+   },
+   {
+    "ma": 100,
+    "mah": 2593
+   },
+   {
+    "ma": 250,
+    "mah": 2106
+   },
+   {
+    "ma": 500,
+    "mah": 1587
+   }
+  ],
+  "byDrainHow": "The chart prints no numbers. Each bar's height was measured in the PDF's own vector drawing against the axis ticks (0 to 4000 mAh, 22.68 pt per 1000 mAh), so each figure is good to about ±10 mAh.",
+  "selfDischargePctPerYear": null,
+  "pulseMaxMa": null,
+  "src": "e91",
+  "notes": [
+   "Between the chart's drains the capacity is interpolated on a log scale of the drain; below 25 mA the 25 mA figure is used (a lighter drain may give a little more, not counted); above 500 mA the 500 mA figure is used and the page warns.",
+   "The sheet gives a 15-year shelf life at 21 °C, not a self-discharge rate."
+  ]
+ },
+ {
+  "id": "cr2032",
+  "name": "Lithium coin CR2032, Energizer",
+  "chemistry": "Li-MnO2 coin",
+  "nominalV": 3,
+  "nominalWhere": "p. 1, General Information (Nominal Voltage 3.0 Volts)",
+  "cutoffV": 2,
+  "cutoffWhere": "p. 1, General Information (Typical Capacity ... to 2.0 volts)",
+  "maxV": null,
+  "maxWhere": null,
+  "capacityMah": 254,
+  "capacityText": "typical 254 mAh to 2.0 V, rated at 15 kΩ (about 0.19 mA) at 21 °C",
+  "capacityWhere": "p. 1, General Information (Typical Capacity) and Typical Performance (0.19 mA at 2.9V)",
+  "byDrain": null,
+  "selfDischargePctPerYear": 1,
+  "selfDischargeWhere": "p. 1, General Information (Self Discharge ~1% / year @ 21° C)",
+  "pulseMaxMa": 6.8,
+  "pulseWhere": "p. 1, Pulse Discharge Characteristics (400 ohms, ~6.8 mA @2.7V, 2 seconds × 12 times/day)",
+  "src": "cr2032",
+  "notes": [
+   "The capacity is rated at a 0.19 mA drain; a coin cell gives less at higher drains.",
+   "The largest pulse on the sheet is about 6.8 mA; above it the page warns."
+  ]
+ }
+].map(b => Object.freeze(b)));
+const AT_REGULATORS = Object.freeze([
+ {
+  "id": "mcp1700-3.3",
+  "name": "MCP1700-3302 (3.3 V LDO), Microchip",
+  "kind": "linear",
+  "vout": 3.3,
+  "iqMa": 0.0016,
+  "iqText": "input quiescent current typ. 1.6 µA (max. 4 µA), IL = 0 mA, VIN = VR + 1V",
+  "iqWhere": "p. 3, Electrical Characteristics (Iq)",
+  "dropoutV": 0.35,
+  "dropoutText": "dropout typ. 178 mV, max. 350 mV at IL = 250 mA",
+  "dropoutWhere": "p. 3, Electrical Characteristics (Dropout Voltage)",
+  "maxOutMa": 250,
+  "maxOutWhere": "p. 1, Features (250 mA Output Current for Output Voltages ≥ 2.5V)",
+  "vinMin": 2.3,
+  "vinMax": 6,
+  "vinWhere": "p. 1, Features (Input Operating Voltage Range: 2.3V to 6.0V)",
+  "minLoadMa": null,
+  "efficiencyPct": null,
+  "efficiencyText": null,
+  "efficiencyWhere": null,
+  "src": "mcp1700",
+  "notes": [
+   "The dropout check uses the maximum at 250 mA; at a smaller load the dropout is smaller."
+  ]
+ },
+ {
+  "id": "ams1117-3.3",
+  "name": "AMS1117-3.3 (3.3 V LDO), Advanced Monolithic Systems",
+  "kind": "linear",
+  "vout": 3.3,
+  "iqMa": 5,
+  "iqText": "quiescent current typ. 5 mA (max. 11 mA)",
+  "iqWhere": "p. 3, Electrical Characteristics (Quiescent Current)",
+  "dropoutV": 1.3,
+  "dropoutText": "dropout typ. 1.1 V, max. 1.3 V at IOUT = 0.8 A",
+  "dropoutWhere": "p. 3, Electrical Characteristics (Dropout Voltage)",
+  "maxOutMa": 800,
+  "maxOutWhere": "p. 3, note 4 (dropout is specified up to 0.8 A); p. 1 says up to 1 A output",
+  "vinMin": null,
+  "vinMax": 15,
+  "vinWhere": "p. 2, Absolute Maximum Ratings (Input Voltage 15V)",
+  "minLoadMa": null,
+  "efficiencyPct": null,
+  "efficiencyText": null,
+  "efficiencyWhere": null,
+  "src": "ams1117",
+  "notes": [
+   "The dropout check uses the maximum at 0.8 A.",
+   "Its own 5 mA draws the battery down even with nothing else on: a poor choice for a sleeping battery build.",
+   "The sheet's minimum load (10 mA, p. 3, note 5) is printed for the adjustable AMS1117 only, so it is not checked here."
+  ]
+ },
+ {
+  "id": "lm2596-3.3",
+  "name": "LM2596-3.3 (3.3 V buck), Texas Instruments",
+  "kind": "switching",
+  "vout": 3.3,
+  "iqMa": 5,
+  "iqText": "quiescent current typ. 5 mA (max. 10 mA)",
+  "iqWhere": "p. 7, 7.9 Electrical Characteristics, All Output Voltage Versions (IQ)",
+  "dropoutV": null,
+  "dropoutText": null,
+  "dropoutWhere": null,
+  "maxOutMa": 3000,
+  "maxOutWhere": "p. 1 (3-A step-down voltage regulator)",
+  "vinMin": 4.75,
+  "vinMax": 40,
+  "vinWhere": "p. 6, 7.5 Electrical Characteristics, 3.3-V Version (4.75 V ≤ VIN ≤ 40 V)",
+  "minLoadMa": null,
+  "efficiencyPct": 73,
+  "efficiencyText": "efficiency 73 % at VIN = 12 V, ILOAD = 3 A",
+  "efficiencyWhere": "p. 6, 7.5 Electrical Characteristics, 3.3-V Version (η)",
+  "src": "lm2596",
+  "notes": [
+   "The efficiency is the datasheet's figure at a full 3 A load; at a light load it is lower. Enter your own figure from the efficiency curve where you know it."
+  ]
+ },
+ {
+  "id": "lm2596-5.0",
+  "name": "LM2596-5.0 (5 V buck), Texas Instruments",
+  "kind": "switching",
+  "vout": 5,
+  "iqMa": 5,
+  "iqText": "quiescent current typ. 5 mA (max. 10 mA)",
+  "iqWhere": "p. 7, 7.9 Electrical Characteristics, All Output Voltage Versions (IQ)",
+  "dropoutV": null,
+  "dropoutText": null,
+  "dropoutWhere": null,
+  "maxOutMa": 3000,
+  "maxOutWhere": "p. 1 (3-A step-down voltage regulator)",
+  "vinMin": 7,
+  "vinMax": 40,
+  "vinWhere": "p. 6, 7.6 Electrical Characteristics, 5-V Version (7 V ≤ VIN ≤ 40 V)",
+  "minLoadMa": null,
+  "efficiencyPct": 80,
+  "efficiencyText": "efficiency 80 % at VIN = 12 V, ILOAD = 3 A",
+  "efficiencyWhere": "p. 6, 7.6 Electrical Characteristics, 5-V Version (η)",
+  "src": "lm2596",
+  "notes": [
+   "The efficiency is the datasheet's figure at a full 3 A load; at a light load it is lower. Enter your own figure from the efficiency curve where you know it."
+  ]
+ }
+].map(r => Object.freeze(r)));
+const AT_CHIPS = Object.freeze([
+ {
+  "id": "esp32-s3",
+  "name": "ESP32-S3 (chip, at 3.3 V)",
+  "railV": 3.3,
+  "src": "esp32s3",
+  "states": [
+   {
+    "key": "tx",
+    "label": "Wi-Fi transmit (802.11b, 21 dBm, peak)",
+    "ma": 340,
+    "where": "p. 66, Table 5-7 (TX, 802.11b, 1 Mbps, @21 dBm, peak)"
+   },
+   {
+    "key": "rx",
+    "label": "Wi-Fi receive (HT20)",
+    "ma": 88,
+    "where": "p. 66, Table 5-7 (RX, 802.11b/g/n, HT20)"
+   },
+   {
+    "key": "modem80",
+    "label": "Modem-sleep, 80 MHz, idle (WAITI)",
+    "ma": 22,
+    "where": "p. 67, Table 5-9 (80 MHz, WAITI, Typ1: peripheral clocks off)"
+   },
+   {
+    "key": "light",
+    "label": "Light-sleep",
+    "ma": 0.24,
+    "where": "p. 68, Table 5-10 (Light-sleep, 240 µA)"
+   },
+   {
+    "key": "deep",
+    "label": "Deep-sleep (RTC memory on)",
+    "ma": 0.007,
+    "where": "p. 68, Table 5-10 (Deep-sleep, RTC memory powered up, RTC peripherals down, 7 µA)"
+   }
+  ],
+  "notes": [
+   "Chip figures. A dev board adds its regulator, USB chip and LEDs.",
+   "TX figures are rated at a 100 % duty cycle (p. 66)."
+  ]
+ },
+ {
+  "id": "esp32",
+  "name": "ESP32 (chip, at 3.3 V)",
+  "railV": 3.3,
+  "src": "esp32",
+  "states": [
+   {
+    "key": "tx",
+    "label": "Wi-Fi transmit (802.11b, 19.5 dBm)",
+    "ma": 240,
+    "where": "p. 52, Table 5-4 (Transmit 802.11b, DSSS 1 Mbps, POUT = +19.5 dBm, typ.)"
+   },
+   {
+    "key": "rx",
+    "label": "Wi-Fi receive",
+    "ma": 100,
+    "where": "p. 52, Table 5-4 (Receive 802.11b/g/n, 95 ~ 100 mA; upper figure)"
+   },
+   {
+    "key": "modem80",
+    "label": "Modem-sleep, 80 MHz, dual core",
+    "ma": 31,
+    "where": "p. 30, Table 4-2 (Modem-sleep, 80 MHz, dual-core, 20 mA ~ 31 mA; upper figure)"
+   },
+   {
+    "key": "light",
+    "label": "Light-sleep",
+    "ma": 0.8,
+    "where": "p. 30, Table 4-2 (Light-sleep, 0.8 mA)"
+   },
+   {
+    "key": "deep",
+    "label": "Deep-sleep (RTC timer + RTC memory)",
+    "ma": 0.01,
+    "where": "p. 30, Table 4-2 (Deep-sleep, RTC timer + RTC memory, 10 µA)"
+   },
+   {
+    "key": "hib",
+    "label": "Hibernation (RTC timer only)",
+    "ma": 0.005,
+    "where": "p. 30, Table 4-2 (Hibernation, RTC timer only, 5 µA)"
+   }
+  ],
+  "notes": [
+   "Chip figures. A dev board adds its regulator, USB chip and LEDs."
+  ]
+ },
+ {
+  "id": "pico",
+  "name": "Raspberry Pi Pico (board, VBUS at 5 V)",
+  "railV": 5,
+  "src": "pico",
+  "states": [
+   {
+    "key": "bootsel",
+    "label": "BOOTSEL, USB idle (25 °C mean)",
+    "ma": 8.7,
+    "where": "p. 16, Table 3 (BOOTSEL mode, USB idle, 25 °C, mean of three boards)"
+   },
+   {
+    "key": "sleep",
+    "label": "SLEEP (hello_sleep, 25 °C mean)",
+    "ma": 1.3,
+    "where": "p. 18, Table 5 (SLEEP mode, 25 °C, mean of three boards)"
+   },
+   {
+    "key": "dormant",
+    "label": "DORMANT (hello_dormant, 25 °C mean)",
+    "ma": 0.8,
+    "where": "p. 18, Table 4 (DORMANT mode, 25 °C, mean of three boards)"
+   }
+  ],
+  "notes": [
+   "Whole-board figures measured at VBUS = 5 V, regulator included; the datasheet calls them typical, not guaranteed (p. 13)."
+  ]
+ }
+].map(c => Object.freeze(c)));
+
+
+const AT_VERSION = '1.0';
+const AT_FORMAT = 'hawkridge-amptally';
+const AT_SCHEMA = 1;
+const AT_LIMITS = Object.freeze({ modes: 8, rails: 8, loads: 60, name: 80, cells: 24, depth: 4, fileBytes: 512 * 1024 });
+const AT_UNITS = Object.freeze({ s: 1, min: 60, h: 3600 });
+const AT_HOURS_PER_YEAR = 8766;
+
+const atFail = m => { throw new Error(m); };
+const atBattery = id => AT_BATTERIES.find(b => b.id === id) ?? null;
+const atRegulator = id => AT_REGULATORS.find(r => r.id === id) ?? null;
+const atChip = id => AT_CHIPS.find(c => c.id === id) ?? null;
+const atModule = id => MODULES.find(m => m.id === id) ?? null;
+const atSource = id => AT_SOURCES[id] ?? null;
+function atLibrary() {
+  return [
+    ...AT_CHIPS.map(c => ({ ref: `chip:${c.id}`, name: c.name, states: c.states.map(s => ({ key: s.key, label: s.label, ma: s.ma, where: s.where })), src: AT_SOURCES[c.src] })),
+    ...MODULES.filter(m => typeof m.currentMa === 'number').map(m => ({ ref: `module:${m.id}`, name: m.name, states: [{ key: 'on', label: m.currentText, ma: m.currentMa, where: m.currentWhere }], src: m.src }))
+  ];
+}
+function atLibraryItem(ref) { return atLibrary().find(x => x.ref === ref) ?? null; }
+
+function atText(v, label, required = false) {
+  if (typeof v !== 'string') atFail(`${label}: expected text.`);
+  const s = v.trim();
+  if (s.length > AT_LIMITS.name) atFail(`${label}: at most ${AT_LIMITS.name} characters.`);
+  if (/[\u0000-\u001f\u007f]/.test(s)) atFail(`${label}: contains a control character.`);
+  if (required && !s) atFail(`${label}: enter a name.`);
+  return s;
+}
+function atNumber(v, label, min, max, { blank = false } = {}) {
+  const s = typeof v === 'number' ? String(v) : typeof v === 'string' ? v.trim().replace(',', '.') : atFail(`${label}: enter a number.`);
+  if (s === '') return blank ? null : atFail(`${label}: enter a number.`);
+  if (!/^\d{1,7}(\.\d{1,6})?$/.test(s)) atFail(`${label}: enter a number from ${min} to ${max}.`);
+  const n = Number(s);
+  if (n < min || n > max) atFail(`${label}: enter a number from ${min} to ${max}.`);
+  return n;
+}
+function atCurrent(v, label = 'Current') {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'number') return atNumber(v, label, 0, 100000);
+  const s = String(v).trim().replace(',', '.');
+  if (s === '') return null;
+  const m = s.match(/^(\d{1,7}(?:\.\d{1,6})?)\s*(ma|µa|μa|ua|a)?$/i);
+  if (!m) atFail(`${label}: enter a current such as 12 mA, 7 µA or 0.3 A.`);
+  const n = Number(m[1]), u = (m[2] || 'ma').toLowerCase();
+  const ma = u === 'a' ? n * 1000 : u === 'ma' ? n : n / 1000;
+  if (ma > 100000) atFail(`${label}: at most 100 A.`);
+  return Math.round(ma * 1e6) / 1e6;
+}
+
+function atEmptyProject() {
+  return {
+    name: '',
+    modes: [{ id: 'm1', name: 'Sleep', value: 59, unit: 's' }, { id: 'm2', name: 'Awake', value: 1, unit: 's' }],
+    source: { kind: 'battery', cell: 'ncr18650b', series: 1, parallel: 1, usablePct: 80, custom: { name: 'My battery', nominalV: 3.7, cutoffV: 3.0, capacityMah: 1000, selfPctYear: null }, supplyV: 5, supplyMa: 2000 },
+    rails: [{ id: 'r3', name: 'Battery', from: 'source', reg: 'direct', custom: null }],
+    loads: [], targetHours: null, nextId: 4
+  };
+}
+const atNid = (p, prefix) => { const id = `${prefix}${p.nextId}`; p.nextId += 1; return id; };
+
+function atSetName(project, name) { const p = structuredClone(project); p.name = atText(name, 'Project name'); return p; }
+function atSetTarget(project, hours) { const p = structuredClone(project); p.targetHours = atNumber(hours, 'Target run time (hours)', 0.01, 1000000, { blank: true }); return p; }
+
+function atAddMode(project, { name, value, unit }) {
+  const p = structuredClone(project);
+  if (p.modes.length >= AT_LIMITS.modes) atFail(`At most ${AT_LIMITS.modes} modes.`);
+  const id = atNid(p, 'm');
+  p.modes.push(atCheckMode({ id, name, value, unit }));
+  return p;
+}
+function atCheckMode({ id, name, value, unit }) {
+  if (!AT_UNITS[unit]) atFail('Mode duration: choose s, min or h.');
+  return { id, name: atText(name, 'Mode name', true), value: atNumber(value, `Duration of ${name || 'the mode'}`, 0, 1000000), unit };
+}
+function atUpdateMode(project, id, fields) {
+  const p = structuredClone(project);
+  const i = p.modes.findIndex(m => m.id === id);
+  if (i < 0) atFail('No such mode.');
+  p.modes[i] = atCheckMode({ ...p.modes[i], ...fields, id });
+  return p;
+}
+function atRemoveMode(project, id) {
+  const p = structuredClone(project);
+  if (p.modes.length <= 1) atFail('Keep at least one mode.');
+  p.modes = p.modes.filter(m => m.id !== id);
+  for (const l of p.loads) { delete l.cur[id]; delete l.ref[id]; }
+  return p;
+}
+
+function atSetSource(project, fields) {
+  const p = structuredClone(project);
+  const s = { ...p.source, ...fields, custom: { ...p.source.custom, ...(fields.custom || {}) } };
+  if (s.kind !== 'battery' && s.kind !== 'supply') atFail('Power: choose a battery or a power supply.');
+  if (s.cell !== 'custom' && !atBattery(s.cell)) atFail('Battery: choose a cell from the list or your own.');
+  s.series = atNumber(s.series, 'Cells in series', 1, AT_LIMITS.cells);
+  s.parallel = atNumber(s.parallel, 'Cells in parallel', 1, AT_LIMITS.cells);
+  if (!Number.isInteger(s.series) || !Number.isInteger(s.parallel)) atFail('Cells: enter whole numbers.');
+  s.usablePct = atNumber(s.usablePct, 'Usable share (%)', 1, 100);
+  const c = s.custom;
+  c.name = atText(c.name ?? '', 'Battery name');
+  c.nominalV = atNumber(c.nominalV, 'Battery nominal voltage', 0.5, 60);
+  c.cutoffV = atNumber(c.cutoffV, 'Battery cut-off voltage', 0.1, 60);
+  if (c.cutoffV >= c.nominalV) atFail('Battery: the cut-off voltage must be below the nominal voltage.');
+  c.capacityMah = atNumber(c.capacityMah, 'Battery capacity (mAh)', 1, 10000000);
+  c.selfPctYear = atNumber(c.selfPctYear ?? '', 'Self-discharge (% per year)', 0, 100, { blank: true });
+  s.supplyV = atNumber(s.supplyV, 'Supply voltage', 0.5, 60);
+  s.supplyMa = atNumber(s.supplyMa, 'Supply rating (mA)', 1, 1000000);
+  p.source = s;
+  return p;
+}
+
+function atCheckRail(p, r) {
+  const out = { id: r.id, name: atText(r.name, 'Rail name', true), from: r.from, reg: r.reg, custom: null };
+  if (out.from !== 'source' && !p.rails.some(x => x.id === out.from && x.id !== r.id)) atFail(`${out.name}: choose what feeds it.`);
+  if (out.reg === 'linear' || out.reg === 'switching') {
+    const c = r.custom || {};
+    out.custom = {
+      vout: atNumber(c.vout, `${out.name}: output voltage`, 0.5, 60),
+      iqMa: atCurrent(c.iqMa ?? '', `${out.name}: quiescent current`) ?? atFail(`${out.name}: enter the quiescent current (0 if none).`),
+      dropoutV: out.reg === 'linear' ? atNumber(c.dropoutV, `${out.name}: dropout voltage`, 0, 10) : null,
+      efficiencyPct: out.reg === 'switching' ? atNumber(c.efficiencyPct, `${out.name}: efficiency (%)`, 1, 100) : null,
+      maxOutMa: atNumber(c.maxOutMa ?? '', `${out.name}: maximum output (mA)`, 1, 1000000, { blank: true })
+    };
+  } else if (out.reg !== 'direct' && !atRegulator(out.reg)) atFail(`${out.name}: choose a regulator.`);
+  return out;
+}
+function atCheckGraph(p) {
+  for (const r of p.rails) {
+    let cur = r, depth = 0;
+    while (cur.from !== 'source') {
+      cur = p.rails.find(x => x.id === cur.from);
+      if (!cur || ++depth > AT_LIMITS.depth) atFail(`${r.name}: rails must lead back to the power source within ${AT_LIMITS.depth} steps, with no loop.`);
+    }
+  }
+}
+function atAddRail(project, fields) {
+  const p = structuredClone(project);
+  if (p.rails.length >= AT_LIMITS.rails) atFail(`At most ${AT_LIMITS.rails} rails.`);
+  const id = atNid(p, 'r');
+  p.rails.push(atCheckRail(p, { ...fields, id }));
+  atCheckGraph(p);
+  return p;
+}
+function atUpdateRail(project, id, fields) {
+  const p = structuredClone(project);
+  const i = p.rails.findIndex(r => r.id === id);
+  if (i < 0) atFail('No such rail.');
+  p.rails[i] = atCheckRail(p, { ...p.rails[i], ...fields, id });
+  atCheckGraph(p);
+  return p;
+}
+function atRemoveRail(project, id) {
+  const p = structuredClone(project);
+  if (p.rails.length <= 1) atFail('Keep at least one rail.');
+  if (p.loads.some(l => l.rail === id) || p.rails.some(r => r.from === id)) atFail('Move the loads and rails on it first.');
+  p.rails = p.rails.filter(r => r.id !== id);
+  return p;
+}
+
+function atCheckLoad(p, l) {
+  const out = { id: l.id, name: atText(l.name, 'Load name', true), rail: l.rail, cur: {}, ref: {} };
+  if (!p.rails.some(r => r.id === out.rail)) atFail(`${out.name}: choose a rail.`);
+  for (const m of p.modes) {
+    out.cur[m.id] = atCurrent(l.cur?.[m.id] ?? null, `${out.name} in ${m.name}`);
+    const ref = l.ref?.[m.id] ?? '';
+    out.ref[m.id] = typeof ref === 'string' && ref.length <= 120 ? ref : '';
+  }
+  return out;
+}
+function atAddLoad(project, fields) {
+  const p = structuredClone(project);
+  if (p.loads.length >= AT_LIMITS.loads) atFail(`At most ${AT_LIMITS.loads} loads.`);
+  p.loads.push(atCheckLoad(p, { ...fields, id: atNid(p, 'l') }));
+  return p;
+}
+function atAddFromLibrary(project, ref, rail, pick) {
+  const item = atLibraryItem(ref) ?? atFail('Choose a part from the list.');
+  const cur = {}, refs = {};
+  for (const m of project.modes) {
+    const k = pick?.[m.id] ?? '';
+    if (k === 'off') { cur[m.id] = 0; refs[m.id] = 'off'; }
+    else if (k) { const s = item.states.find(x => x.key === k) ?? atFail(`${item.name}: no such state.`); cur[m.id] = s.ma; refs[m.id] = `${ref}:${s.key}`; }
+    else { cur[m.id] = null; refs[m.id] = ''; }
+  }
+  return atAddLoad(project, { name: item.name, rail, cur, ref: refs });
+}
+function atUpdateLoad(project, id, fields) {
+  const p = structuredClone(project);
+  const i = p.loads.findIndex(l => l.id === id);
+  if (i < 0) atFail('No such load.');
+  const old = p.loads[i];
+  const next = atCheckLoad(p, { ...old, ...fields, id });
+  for (const m of p.modes) if (next.cur[m.id] !== old.cur[m.id] && !(fields.ref && m.id in fields.ref)) next.ref[m.id] = '';
+  p.loads[i] = next;
+  return p;
+}
+function atRemoveLoad(project, id) { const p = structuredClone(project); p.loads = p.loads.filter(l => l.id !== id); return p; }
+
+function atRefText(ref) {
+  if (!ref) return 'your figure';
+  if (ref === 'off') return 'off (0 mA)';
+  const [kind, id, key] = ref.split(':');
+  const item = atLibraryItem(`${kind}:${id}`);
+  const s = item?.states.find(x => x.key === key);
+  return s ? `${item.src.title}, ${s.where}` : 'your figure';
+}
+
+function atRegFigures(rail) {
+  if (rail.reg === 'direct') return { kind: 'direct', vout: null, iqMa: 0, dropoutV: null, efficiencyPct: null, maxOutMa: null, vinMin: null, vinMax: null, name: 'direct' };
+  if (rail.custom) return { kind: rail.reg, ...rail.custom, vinMin: null, vinMax: null, name: rail.reg === 'linear' ? 'your linear regulator' : 'your switching regulator' };
+  const r = atRegulator(rail.reg);
+  return { kind: r.kind, vout: r.vout, iqMa: r.iqMa, dropoutV: r.dropoutV, efficiencyPct: r.efficiencyPct, maxOutMa: r.maxOutMa, vinMin: r.vinMin, vinMax: r.vinMax, name: r.name };
+}
+function atCell(source) {
+  if (source.cell === 'custom') { const c = source.custom; return { id: 'custom', name: c.name || 'Your battery', nominalV: c.nominalV, cutoffV: c.cutoffV, maxV: null, capacityMah: c.capacityMah, byDrain: null, selfDischargePctPerYear: c.selfPctYear, pulseMaxMa: null }; }
+  return atBattery(source.cell);
+}
+function atCellCapacity(cell, drainMa) {
+  if (!cell.byDrain) return { mah: cell.capacityMah, range: 'in' };
+  const pts = cell.byDrain;
+  if (!(drainMa > pts[0].ma)) return { mah: pts[0].mah, range: drainMa < pts[0].ma ? 'below' : 'in' };
+  if (drainMa >= pts.at(-1).ma) return { mah: pts.at(-1).mah, range: drainMa > pts.at(-1).ma ? 'above' : 'in' };
+  for (let i = 1; i < pts.length; i++) if (drainMa <= pts[i].ma) {
+    const t = (Math.log(drainMa) - Math.log(pts[i - 1].ma)) / (Math.log(pts[i].ma) - Math.log(pts[i - 1].ma));
+    return { mah: pts[i - 1].mah + t * (pts[i].mah - pts[i - 1].mah), range: 'in' };
+  }
+  return { mah: pts.at(-1).mah, range: 'in' };
+}
+
+function atBudget(project) {
+  const p = project;
+  const durations = p.modes.map(m => m.value * AT_UNITS[m.unit]);
+  const cycleS = durations.reduce((a, b) => a + b, 0);
+  const share = durations.map(d => (cycleS > 0 ? d / cycleS : 0));
+  const battery = p.source.kind === 'battery';
+  const cell = battery ? atCell(p.source) : null;
+  const srcV = battery ? cell.nominalV * p.source.series : p.source.supplyV;
+  const srcMinV = battery ? cell.cutoffV * p.source.series : p.source.supplyV;
+  const srcMaxV = battery ? (cell.maxV ?? cell.nominalV) * p.source.series : p.source.supplyV;
+  const warnings = [], missing = [];
+  const memo = new Map();
+  const railV = r => { const f = atRegFigures(r); return f.kind === 'direct' ? (r.from === 'source' ? srcV : railV(p.rails.find(x => x.id === r.from))) : f.vout; };
+  const railMinV = r => { const f = atRegFigures(r); return f.kind === 'direct' ? (r.from === 'source' ? srcMinV : railMinV(p.rails.find(x => x.id === r.from))) : f.vout; };
+  const railMaxV = r => { const f = atRegFigures(r); return f.kind === 'direct' ? (r.from === 'source' ? srcMaxV : railMaxV(p.rails.find(x => x.id === r.from))) : f.vout; };
+  function rail(r) {
+    if (memo.has(r.id)) return memo.get(r.id);
+    const f = atRegFigures(r);
+    const vin = r.from === 'source' ? srcV : railV(p.rails.find(x => x.id === r.from));
+    const out = p.modes.map(() => 0), unknown = p.modes.map(() => false);
+    for (const l of p.loads.filter(x => x.rail === r.id)) p.modes.forEach((m, i) => { const c = l.cur[m.id]; if (c === null || c === undefined) { unknown[i] = true; missing.push(`${l.name} in ${m.name}`); } else out[i] += c; });
+    for (const child of p.rails.filter(x => x.from === r.id)) { const c = rail(child); p.modes.forEach((_, i) => { out[i] += c.inMa[i]; unknown[i] ||= c.unknown[i]; }); }
+    const inMa = out.map(o => (f.kind === 'direct' ? o : f.kind === 'linear' ? o + f.iqMa : (f.vout * o) / ((f.efficiencyPct / 100) * vin) + f.iqMa));
+    const res = { rail: r, figures: f, vin, vout: railV(r), outMa: out, inMa, unknown, peakOutMa: Math.max(...out), peakInMa: Math.max(...inMa), avgOutMa: out.reduce((s, o, i) => s + o * share[i], 0), avgInMa: inMa.reduce((s, o, i) => s + o * share[i], 0) };
+    memo.set(r.id, res);
+    return res;
+  }
+  const rails = p.rails.map(rail);
+  const roots = rails.filter(x => x.rail.from === 'source');
+  const srcMa = p.modes.map((_, i) => roots.reduce((s, x) => s + x.inMa[i], 0));
+  const unknownMode = p.modes.map((_, i) => roots.some(x => x.unknown[i]));
+  const avgMa = srcMa.reduce((s, c, i) => s + c * share[i], 0);
+  const peakMa = Math.max(0, ...srcMa);
+  const complete = !unknownMode.some(Boolean) && cycleS > 0;
+  for (const x of rails) {
+    const f = x.figures, name = x.rail.name;
+    const vinMin = x.rail.from === 'source' ? srcMinV : railMinV(p.rails.find(r => r.id === x.rail.from));
+    const vinMax = x.rail.from === 'source' ? srcMaxV : railMaxV(p.rails.find(r => r.id === x.rail.from));
+    if (f.maxOutMa !== null && x.peakOutMa > f.maxOutMa) warnings.push({ level: 'error', code: 'max-out', text: `${name}: the peak load ${atFmtCurrent(x.peakOutMa)} is more than ${f.name} can give (${atFmtCurrent(f.maxOutMa)}).` });
+    if (f.kind === 'linear') {
+      if (x.vin <= f.vout) warnings.push({ level: 'error', code: 'linear-below', text: `${name}: a linear regulator cannot make ${f.vout} V from ${atFmtV(x.vin)}.` });
+      else if (vinMin < f.vout + f.dropoutV) warnings.push({ level: 'warn', code: 'dropout', text: `${name}: it needs at least ${atFmtV(f.vout + f.dropoutV)} in (${f.vout} V + ${f.dropoutV} V dropout) but its supply can fall to ${atFmtV(vinMin)}; the output sags before the battery is empty.` });
+      warnings.push({ level: 'info', code: 'heat', text: `${name}: at the peak the regulator turns ${atFmtW((x.vin - f.vout) * x.peakOutMa / 1000)} into heat ((${atFmtV(x.vin)} − ${f.vout} V) × ${atFmtCurrent(x.peakOutMa)}).` });
+    }
+    if (f.vinMin !== null && vinMin < f.vinMin) warnings.push({ level: 'warn', code: 'vin-low', text: `${name}: its supply can fall to ${atFmtV(vinMin)}, below ${f.name}'s ${f.vinMin} V minimum input.` });
+    if (f.vinMax !== null && vinMax > f.vinMax) warnings.push({ level: 'error', code: 'vin-high', text: `${name}: its supply can reach ${atFmtV(vinMax)}, above ${f.name}'s ${f.vinMax} V input limit.` });
+  }
+  const result = { cycleS, share, srcV, srcMinV, srcMaxV, rails, srcMa, unknownMode, avgMa, peakMa, complete, missing, warnings, battery, cell };
+  if (battery) {
+    const P = p.source.parallel;
+    const capCell = atCellCapacity(cell, avgMa / P);
+    if (capCell.range === 'above') warnings.push({ level: 'warn', code: 'drain-above', text: `${cell.name}: ${atFmtCurrent(avgMa / P)} per cell is more than the datasheet's largest drain (${cell.byDrain.at(-1).ma} mA); its capacity there is used, and the real one is lower.` });
+    if (capCell.range === 'below') warnings.push({ level: 'info', code: 'drain-below', text: `${cell.name}: ${atFmtCurrent(avgMa / P)} per cell is less than the datasheet's smallest drain (${cell.byDrain[0].ma} mA); its capacity there is used.` });
+    if (cell.pulseMaxMa !== null && peakMa / P > cell.pulseMaxMa) warnings.push({ level: 'warn', code: 'pulse', text: `${cell.name}: the peak ${atFmtCurrent(peakMa / P)} per cell is above the largest pulse on its datasheet (${cell.pulseMaxMa} mA); the voltage may sag and the capacity is lower.` });
+    const capacityMah = capCell.mah * P;
+    const usableMah = capacityMah * p.source.usablePct / 100;
+    const selfMa = cell.selfDischargePctPerYear ? capacityMah * cell.selfDischargePctPerYear / 100 / AT_HOURS_PER_YEAR : 0;
+    const drawMa = avgMa + selfMa;
+    const hours = complete && drawMa > 0 ? usableMah / drawMa : null;
+    const target = p.targetHours;
+    const neededMah = target !== null && complete ? drawMa * target / (p.source.usablePct / 100) : null;
+    const parallelNeeded = neededMah !== null && cell.id !== 'custom' ? Math.max(1, Math.ceil(neededMah / atCellCapacity(cell, avgMa).mah - 1e-9)) : neededMah !== null ? Math.max(1, Math.ceil(neededMah / cell.capacityMah - 1e-9)) : null;
+    Object.assign(result, { capacityMah, usableMah, selfMa, drawMa, hours, mahPerDay: drawMa * 24, neededMah, parallelNeeded, energyWh: usableMah * result.srcV / 1000 });
+  } else {
+    const headroomMa = p.source.supplyMa - peakMa;
+    if (headroomMa < 0) warnings.push({ level: 'error', code: 'supply', text: `The peak ${atFmtCurrent(peakMa)} is more than the supply's ${atFmtCurrent(p.source.supplyMa)} rating.` });
+    Object.assign(result, { headroomMa, peakW: peakMa * p.source.supplyV / 1000, avgW: avgMa * p.source.supplyV / 1000 });
+  }
+  if (cycleS <= 0) warnings.push({ level: 'error', code: 'cycle', text: 'The modes add up to no time at all: give at least one mode a duration.' });
+  return result;
+}
+
+const atSig = (n, d = 3) => { if (n === 0) return '0'; const s = Number(n.toPrecision(d)); return String(s); };
+function atFmtCurrent(ma) {
+  if (ma === null || ma === undefined || Number.isNaN(ma)) return '?';
+  if (ma < 0) return `-${atFmtCurrent(-ma)}`;
+  if (ma >= 1000) return `${atSig(ma / 1000)} A`;
+  if (ma >= 1 || ma === 0) return `${atSig(ma)} mA`;
+  return `${atSig(ma * 1000)} µA`;
+}
+const atFmtV = v => `${atSig(v)} V`;
+const atFmtW = w => (w >= 1 ? `${atSig(w)} W` : `${atSig(w * 1000)} mW`);
+function atFmtHours(h) {
+  if (h === null || h === undefined) return '—';
+  if (h < 1) return `${Math.round(h * 60)} min`;
+  if (h < 48) return `${atSig(h)} h`;
+  const d = h / 24;
+  if (d < 365) return `${atSig(d)} days`;
+  return `${atSig(d / 365.25)} years`;
+}
+const atFmtDuration = m => `${m.value} ${m.unit}`;
+
+function atExportProject(project, savedOn) {
+  return `${JSON.stringify({ format: AT_FORMAT, schema: AT_SCHEMA, app: `AmpTally ${AT_VERSION}`, savedOn: String(savedOn || ''), project }, null, 2)}\n`;
+}
+function atImportProject(text) {
+  if (typeof text !== 'string' || text.length > AT_LIMITS.fileBytes) atFail('Not an AmpTally project file (too large or empty).');
+  let doc;
+  try { doc = JSON.parse(text); } catch { atFail('Not an AmpTally project file (not JSON).'); }
+  if (!doc || doc.format !== AT_FORMAT) atFail('Not an AmpTally project file.');
+  if (doc.schema !== AT_SCHEMA) atFail(`This file is schema ${doc.schema}; this AmpTally reads schema ${AT_SCHEMA}.`);
+  const src = doc.project;
+  if (!src || typeof src !== 'object' || !Array.isArray(src.modes) || !Array.isArray(src.rails) || !Array.isArray(src.loads)) atFail('The project is incomplete.');
+  if (!src.modes.length || src.modes.length > AT_LIMITS.modes || !src.rails.length || src.rails.length > AT_LIMITS.rails || src.loads.length > AT_LIMITS.loads) atFail('The project has too many or too few modes, rails or loads.');
+  const ids = new Set();
+  const id = (v, prefix) => { if (typeof v !== 'string' || !new RegExp(`^${prefix}\\d{1,6}$`).test(v) || ids.has(v)) atFail(`Bad or repeated id: ${String(v).slice(0, 20)}`); ids.add(v); return v; };
+  let p = { ...atEmptyProject(), modes: [], rails: [], loads: [] };
+  p.name = atText(src.name ?? '', 'Project name');
+  for (const m of src.modes) p.modes.push(atCheckMode({ ...m, id: id(m.id, 'm') }));
+  for (const r of src.rails) { id(r.id, 'r'); p.rails.push({ id: r.id, from: r.from, name: r.name, reg: r.reg, custom: r.custom }); }
+  p.rails = p.rails.map(r => atCheckRail(p, r));
+  atCheckGraph(p);
+  for (const l of src.loads) p.loads.push(atCheckLoad(p, { ...l, id: id(l.id, 'l') }));
+  p = atSetSource(p, src.source ?? {});
+  p.targetHours = atNumber(src.targetHours ?? '', 'Target run time', 0.01, 1000000, { blank: true });
+  const maxId = Math.max(0, ...[...ids].map(x => Number(x.slice(1))));
+  p.nextId = Number.isInteger(src.nextId) && src.nextId > maxId ? src.nextId : maxId + 1;
+  return p;
+}
+const atCsvCell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const atMaCell = v => (v === null || v === undefined ? '' : String(Math.round(v * 1e6) / 1e6));
+function atCsv(project) {
+  const b = atBudget(project);
+  const rows = [['Load', 'Rail', ...project.modes.map(m => `${m.name} (mA)`), 'Average (mA)']];
+  for (const l of project.loads) {
+    const known = project.modes.every(m => l.cur[m.id] !== null);
+    const avg = known ? project.modes.reduce((s, m, i) => s + l.cur[m.id] * b.share[i], 0) : null;
+    rows.push([l.name, project.rails.find(r => r.id === l.rail)?.name ?? '', ...project.modes.map(m => atMaCell(l.cur[m.id])), atMaCell(avg)]);
+  }
+  rows.push([]);
+  rows.push(['Rail input', 'Fed from', ...project.modes.map(m => `${m.name} (mA)`), 'Average (mA)']);
+  for (const x of b.rails) rows.push([x.rail.name, x.rail.from === 'source' ? 'power source' : project.rails.find(r => r.id === x.rail.from)?.name, ...x.inMa.map(v => atMaCell(v)), atMaCell(x.avgInMa)]);
+  rows.push(['From the source', '', ...b.srcMa.map(v => atMaCell(v)), atMaCell(b.avgMa)]);
+  rows.push(['Mode duration (s)', '', ...project.modes.map(m => String(m.value * AT_UNITS[m.unit])), String(b.cycleS)]);
+  return rows.map(r => r.map(atCsvCell).join(',')).join('\r\n') + '\r\n';
+}
+const atMdCell = s => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+function atMarkdown(project) {
+  const b = atBudget(project);
+  const L = [`# ${atMdCell(project.name || 'Power budget')}`, ''];
+  L.push(`Modes, one cycle of ${atFmtHours(b.cycleS / 3600)}: ${project.modes.map(m => `${m.name} ${atFmtDuration(m)}`).join(', ')}.`, '');
+  L.push(`| Load | Rail | ${project.modes.map(m => atMdCell(m.name)).join(' | ')} |`, `|---|---|${project.modes.map(() => '---:').join('|')}|`);
+  for (const l of project.loads) L.push(`| ${atMdCell(l.name)} | ${atMdCell(project.rails.find(r => r.id === l.rail)?.name)} | ${project.modes.map(m => atFmtCurrent(l.cur[m.id])).join(' | ')} |`);
+  L.push('', `Average from the source: ${b.complete ? atFmtCurrent(b.avgMa) : 'not known (missing figures)'}; peak ${atFmtCurrent(b.peakMa)}.`);
+  if (b.battery) L.push(`Battery: ${project.source.series}S${project.source.parallel}P ${atMdCell(b.cell.name)}, ${Math.round(b.capacityMah)} mAh, ${project.source.usablePct} % usable. Estimated run time: ${atFmtHours(b.hours)}.`);
+  else L.push(`Supply: ${project.source.supplyV} V, ${atFmtCurrent(project.source.supplyMa)}; headroom at the peak ${atFmtCurrent(b.headroomMa)}.`);
+  if (b.missing.length) L.push('', `Missing figures: ${atMdCell(b.missing.join(', '))}.`);
+  L.push('', `Made with AmpTally ${AT_VERSION}. An estimate from datasheet figures; measure the real build.`, '');
+  return L.join('\n');
+}
+
+function atSample() {
+  let p = atEmptyProject();
+  p.name = 'Garden sensor node';
+  p = atUpdateMode(p, 'm1', { name: 'Deep sleep', value: '58', unit: 's' });
+  p = atUpdateMode(p, 'm2', { name: 'Measure', value: '1.5', unit: 's' });
+  p = atAddMode(p, { name: 'Wi-Fi send', value: '0.5', unit: 's' });
+  const [sleep, meas, send] = p.modes.map(m => m.id);
+  p = atAddRail(p, { name: '3.3 V', from: 'r3', reg: 'mcp1700-3.3' });
+  const r33 = p.rails[1].id;
+  p = atAddFromLibrary(p, 'chip:esp32-s3', r33, { [sleep]: 'deep', [meas]: 'modem80', [send]: 'tx' });
+  p = atAddFromLibrary(p, 'module:bme280', r33, { [sleep]: '', [meas]: 'on', [send]: 'off' });
+  p = atUpdateLoad(p, p.loads[1].id, { cur: { ...p.loads[1].cur, [sleep]: '0.1 uA' } });
+  p = atSetTarget(p, '2160');
+  return p;
+}
+
+
+const AT_SHEET_MARGIN = 40, AT_SHEET_SIZE = 8.5, AT_SHEET_LEAD = 11;
+const AT_SHEET_COLS = Math.floor((A4.width - 2 * AT_SHEET_MARGIN) / (0.6 * AT_SHEET_SIZE));
+
+function atSheetLines(project, { created = new Date() } = {}) {
+  const b = atBudget(project);
+  const L = [];
+  const add = (text, bold = false) => { for (const s of wrapText(text, AT_SHEET_COLS)) L.push({ text: s, bold }); };
+  const gap = () => L.push({ text: '' });
+  add(`AmpTally power budget: ${project.name || 'My build'}`, true);
+  add(`Written by AmpTally ${AT_VERSION} on ${created.toISOString().slice(0, 10)}. An estimate from datasheet figures and the figures entered; measure the real build.`);
+  gap();
+  add('POWER', true);
+  if (b.battery) {
+    add(`Battery: ${project.source.series} in series x ${project.source.parallel} in parallel, ${b.cell.name}. ${atFmtV(b.srcV)} nominal, ${atFmtV(b.srcMinV)} at cut-off.`);
+    add(`Capacity ${Math.round(b.capacityMah)} mAh, ${project.source.usablePct} % counted as usable: ${Math.round(b.usableMah)} mAh.${b.selfMa ? ` Self-discharge ${atFmtCurrent(b.selfMa)}.` : ''}`);
+  } else add(`Power supply: ${project.source.supplyV} V, rated ${atFmtCurrent(project.source.supplyMa)}.`);
+  gap();
+  add('MODES (one cycle)', true);
+  project.modes.forEach((m, i) => add(`${m.name}: ${atFmtDuration(m)} (${(b.share[i] * 100).toFixed(2)} % of the time), ${b.unknownMode[i] ? 'some currents missing' : atFmtCurrent(b.srcMa[i])} from the source`));
+  gap();
+  add('LOADS', true);
+  L.push({ text: '', rule: true });
+  if (!project.loads.length) add('No loads.');
+  for (const l of project.loads) {
+    add(`${l.name} (on ${project.rails.find(r => r.id === l.rail)?.name ?? ''})`, true);
+    for (const m of project.modes) add(`  ${m.name}: ${l.cur[m.id] === null ? 'missing' : atFmtCurrent(l.cur[m.id])}; ${atRefText(l.ref[m.id])}`);
+  }
+  gap();
+  add('RAILS', true);
+  for (const x of b.rails) add(`${x.rail.name}: ${x.figures.name}, from ${x.rail.from === 'source' ? 'the power source' : project.rails.find(r => r.id === x.rail.from)?.name}. Out ${atFmtCurrent(x.avgOutMa)} average, ${atFmtCurrent(x.peakOutMa)} peak; in ${atFmtCurrent(x.avgInMa)} average.`);
+  gap();
+  add('RESULT', true);
+  add(`Average from the source: ${b.complete ? atFmtCurrent(b.avgMa) : 'not known (missing figures)'}. Peak: ${atFmtCurrent(b.peakMa)}.`, true);
+  if (b.battery) {
+    add(`Estimated run time: ${b.complete ? atFmtHours(b.hours) : 'not known until every current is entered'}.${b.complete ? ` ${Math.round(b.mahPerDay)} mAh a day.` : ''}`, true);
+    if (b.neededMah !== null) add(`For ${atFmtHours(project.targetHours)}: ${Math.round(b.neededMah)} mAh at ${project.source.usablePct} % usable${b.parallelNeeded !== null ? `, ${b.parallelNeeded} cell${b.parallelNeeded === 1 ? '' : 's'} in parallel` : ''}.`);
+  } else add(`Supply headroom at the peak: ${atFmtCurrent(b.headroomMa)}. Power at the peak ${atFmtW(b.peakW)}, average ${atFmtW(b.avgW)}.`, true);
+  if (b.missing.length) add(`Missing figures: ${b.missing.join(', ')}.`);
+  if (b.warnings.length) { gap(); add('CHECKS', true); for (const w of b.warnings) add(`${w.level === 'error' ? '[!]' : w.level === 'warn' ? '[?]' : '[i]'} ${w.text}`); }
+  return L;
+}
+
+function atSheetPdf(project, { created = new Date() } = {}) {
+  const lines = atSheetLines(project, { created });
+  const pages = [];
+  let ops = [], y = A4.height - AT_SHEET_MARGIN;
+  const footer = n => ({ t: 'text', x: AT_SHEET_MARGIN, y: AT_SHEET_MARGIN - 18, size: 7.5, bold: false, text: `AmpTally ${AT_VERSION} - Hawkridge apps - page ${n}` });
+  for (const line of lines) {
+    if (y < AT_SHEET_MARGIN + AT_SHEET_LEAD) { ops.push(footer(pages.length + 1)); pages.push(ops); ops = []; y = A4.height - AT_SHEET_MARGIN; }
+    if (line.rule) { ops.push({ t: 'line', x1: AT_SHEET_MARGIN, y1: y + AT_SHEET_LEAD - 3, x2: A4.width - AT_SHEET_MARGIN, y2: y + AT_SHEET_LEAD - 3, w: 0.5 }); continue; }
+    if (line.text) ops.push({ t: 'text', x: AT_SHEET_MARGIN, y, size: AT_SHEET_SIZE, bold: Boolean(line.bold), text: line.text });
+    y -= AT_SHEET_LEAD;
+  }
+  ops.push(footer(pages.length + 1));
+  pages.push(ops);
+  return writePdf(pages, { title: `AmpTally power budget: ${project.name || 'My build'}`, author: '', subject: 'Battery life and supply budget', created });
+}
+
+
+const AT_STORAGE_KEY = 'hawkridge.amptally.v1';
+
+function atLoadDevice(storage) {
+  let raw;
+  try { raw = storage ? storage.getItem(AT_STORAGE_KEY) : null; } catch { return { on: false, project: null, problem: 'blocked', raw: null }; }
+  if (raw === null || raw === undefined) return { on: false, project: null, problem: storage ? '' : 'blocked', raw: null };
+  try { return { on: true, project: atImportProject(raw), problem: '', raw }; }
+  catch { return { on: true, project: null, problem: 'damaged', raw }; }
+}
+function atSaveDevice(storage, project, savedOn) {
+  if (!storage) throw new Error('This browser does not allow saving.');
+  const text = atExportProject(project, savedOn);
+  storage.setItem(AT_STORAGE_KEY, text);
+  if (storage.getItem(AT_STORAGE_KEY) !== text) throw new Error('This browser did not keep the project.');
+  return text.length;
+}
+function atForgetDevice(storage) {
+  try { storage?.removeItem(AT_STORAGE_KEY); return storage ? storage.getItem(AT_STORAGE_KEY) === null : true; } catch { return false; }
+}
+
+const TEXTS = Object.freeze({ empty: '', malformed: '', storedUnchecked: '', storedInvalid: '', activeStatus: '', freeStatus: '', noticeTail: '', removed: '', activated: '', removeConfirm: '', expired: null });
+
+function createEntitlement({ mode = 'locked' } = {}) {
+  return Object.freeze({
+    mode,
+    adapterName: 'none',
+    texts: TEXTS,
+    acceptsKeys: false,
+    isPro: () => true,
+    feature: () => 'on',
+    async refresh() { return { active: true, stored: false, expired: false, reason: '' }; },
+    storedProblem: () => '',
+    hasStoredKey: () => false,
+    async activate() { return { valid: false, reason: '' }; },
+    deactivate: () => true
+  });
+}
+
+function adapterFor(name) { return { name: String(name), acceptsKeys: false, validate: () => ({ valid: false, reason: '' }) }; }
+
+function renderProPanel() {}
+function showPassMessage() {}
+
+function showEdition(entitlement, version, el) {
+  document.documentElement.dataset.edition = 'free';
+  if (el) el.textContent = `FREE · V${version}`;
+}
+
+
+const atBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(atBuild.adapter), storage: null, mode: atBuild.proMode });
+
+let project = atEmptyProject();
+let keep = false;
+let damagedRaw = null;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const slug = () => (project.name || 'build').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'build';
+const REG_OPTIONS = [['direct', 'Direct (no regulator)'], ...AT_REGULATORS.map(r => [r.id, r.name]), ['linear', 'Your linear regulator (LDO)'], ['switching', 'Your switching regulator']];
+const CUSTOM_DEFAULT = { vout: '3.3', iqMa: '0', dropoutV: '0.3', efficiencyPct: '85', maxOutMa: '' };
+const mAText = v => (v === null || v === undefined ? '' : v > 0 && v < 1 ? `${Math.round(v * 1e9) / 1e6} µA` : String(v));
+
+function keepStatus(text, mode) { const el = ui('keep-status'); el.textContent = text; el.dataset.state = mode; }
+function persist() {
+  if (!keep || damagedRaw !== null) return;
+  try {
+    atSaveDevice(storage, project, today());
+    const t = new Date();
+    keepStatus(`Kept in this browser; saved at ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}.`, 'saved');
+  } catch (error) { keepStatus(`Not saved in this browser: ${error.message} Save the project file now.`, 'error'); }
+}
+function message(id, text, warn = false) { const el = ui(id); if (!el) return; el.textContent = text; el.classList.toggle('warn', warn); }
+function guard(target, fn) { try { return fn(); } catch (error) { message(target, error.message, true); renderAll(); return undefined; } }
+function commit(next, text = '', target = '') {
+  project = next;
+  persist();
+  renderAll();
+  if (target) message(target, text);
+}
+
+const keepValue = (id, v) => { if (document.activeElement !== ui(id)) ui(id).value = v; };
+function renderProject() {
+  keepValue('p-name', project.name);
+  keepValue('p-target', project.targetHours === null ? '' : String(project.targetHours));
+}
+function renderPower() {
+  const s = project.source;
+  ui('s-kind').value = s.kind;
+  ui('s-battery').hidden = s.kind !== 'battery';
+  ui('s-supply').hidden = s.kind !== 'supply';
+  ui('s-cell').value = s.cell;
+  ui('s-custom').hidden = s.cell !== 'custom';
+  keepValue('s-series', String(s.series)); keepValue('s-parallel', String(s.parallel)); keepValue('s-usable', String(s.usablePct));
+  keepValue('c-name', s.custom.name); keepValue('c-nominal', String(s.custom.nominalV)); keepValue('c-cutoff', String(s.custom.cutoffV));
+  keepValue('c-capacity', String(s.custom.capacityMah)); keepValue('c-self', s.custom.selfPctYear === null ? '' : String(s.custom.selfPctYear));
+  keepValue('s-volts', String(s.supplyV)); keepValue('s-rating', String(s.supplyMa));
+  const cell = atCell(s);
+  ui('s-info').textContent = s.cell === 'custom' ? 'Your own figures, from your cell\'s datasheet.'
+    : `${cell.capacityText.charAt(0).toUpperCase()}${cell.capacityText.slice(1)}; ${cell.nominalV} V nominal, ${cell.cutoffV} V cut-off. ${AT_SOURCES[cell.src].title}, ${cell.capacityWhere}.`;
+}
+function renderModes(b) {
+  ui('modes').innerHTML = project.modes.map((m, i) => `<li class="mode-row" data-m="${esc(m.id)}">
+    <label class="field"><span>Mode</span><input type="text" maxlength="80" data-mf="name" value="${esc(m.name)}" aria-label="Mode name"></label>
+    <label class="field"><span>Lasts</span><input type="text" inputmode="decimal" data-mf="value" value="${esc(m.value)}" aria-label="${esc(m.name)} duration"></label>
+    <label class="field"><span>Unit</span><select data-mf="unit" aria-label="${esc(m.name)} duration unit">${['s', 'min', 'h'].map(u => `<option value="${u}"${u === m.unit ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
+    <button type="button" class="quiet small" data-remove-mode="${esc(m.id)}" aria-label="Remove ${esc(m.name)}"${project.modes.length <= 1 ? ' disabled' : ''}>Remove</button>
+    <span class="share">${(b.share[i] * 100).toFixed(2)} % of the time · ${b.unknownMode[i] ? 'some currents missing' : `${esc(atFmtCurrent(b.srcMa[i]))} from the ${project.source.kind === 'battery' ? 'battery' : 'supply'}`}</span></li>`).join('');
+}
+function railOptions(selected, exceptId = null, withSource = false) {
+  const opts = withSource ? [['source', project.source.kind === 'battery' ? 'The battery' : 'The power supply']] : [];
+  for (const r of project.rails) if (r.id !== exceptId) opts.push([r.id, r.name]);
+  return opts.map(([v, t]) => `<option value="${esc(v)}"${v === selected ? ' selected' : ''}>${esc(t)}</option>`).join('');
+}
+function regFigures(g) {
+  const parts = [`${g.vout} V out`, `Iq ${atFmtCurrent(g.iqMa)}`];
+  if (g.dropoutV !== null) parts.push(`dropout ${g.dropoutV} V`);
+  if (g.efficiencyPct !== null) parts.push(`efficiency ${g.efficiencyPct} %`);
+  if (g.maxOutMa !== null) parts.push(`max. ${atFmtCurrent(g.maxOutMa)}`);
+  parts.push(`input ${g.vinMin}–${g.vinMax} V`);
+  return `${parts.join(', ')}.`;
+}
+function regInfo(r) {
+  if (r.reg === 'direct') return 'The same voltage as what feeds it; no loss counted.';
+  if (r.custom) return r.reg === 'linear' ? 'Your figures: I in = I out + Iq.' : 'Your figures: I in = V out × I out ÷ (efficiency × V in) + Iq.';
+  const g = AT_REGULATORS.find(x => x.id === r.reg);
+  return `${regFigures(g)} ${AT_SOURCES[g.src].title}.`;
+}
+function renderRails() {
+  ui('rails').innerHTML = project.rails.map(r => {
+    const c = r.custom;
+    const custom = c ? `<label class="field"><span>Output (V)</span><input type="text" inputmode="decimal" data-rc="vout" value="${esc(c.vout)}" aria-label="${esc(r.name)} output voltage"></label>
+      <label class="field"><span>Quiescent (mA)</span><input type="text" inputmode="decimal" data-rc="iqMa" value="${esc(c.iqMa)}" aria-label="${esc(r.name)} quiescent current"></label>
+      ${r.reg === 'linear' ? `<label class="field"><span>Dropout (V)</span><input type="text" inputmode="decimal" data-rc="dropoutV" value="${esc(c.dropoutV)}" aria-label="${esc(r.name)} dropout voltage"></label>`
+        : `<label class="field"><span>Efficiency (%)</span><input type="text" inputmode="decimal" data-rc="efficiencyPct" value="${esc(c.efficiencyPct)}" aria-label="${esc(r.name)} efficiency"></label>`}
+      <label class="field"><span>Max. output (mA)</span><input type="text" inputmode="decimal" data-rc="maxOutMa" value="${esc(c.maxOutMa ?? '')}" placeholder="optional" aria-label="${esc(r.name)} maximum output"></label>` : '';
+    return `<li class="rail-row" data-r="${esc(r.id)}">
+      <label class="field"><span>Rail</span><input type="text" maxlength="80" data-rf="name" value="${esc(r.name)}" aria-label="Rail name"></label>
+      <label class="field"><span>Fed from</span><select data-rf="from" aria-label="What feeds ${esc(r.name)}">${railOptions(r.from, r.id, true)}</select></label>
+      <label class="field wide"><span>Regulator</span><select data-rf="reg" aria-label="${esc(r.name)} regulator">${REG_OPTIONS.map(([v, t]) => `<option value="${esc(v)}"${v === r.reg ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+      ${custom}<p class="micro rail-info">${esc(regInfo(r))}</p>
+      <div class="rail-act"><button type="button" class="quiet small" data-remove-rail="${esc(r.id)}" aria-label="Remove ${esc(r.name)}"${project.rails.length <= 1 ? ' disabled' : ''}>Remove</button></div></li>`;
+  }).join('');
+  for (const id of ['l-rail', 'o-rail']) { const cur = ui(id).value; ui(id).innerHTML = railOptions(cur); if (!project.rails.some(r => r.id === cur)) ui(id).value = project.rails.at(-1).id; }
+}
+function renderStates() {
+  const item = atLibraryItem(ui('l-part').value);
+  if (!item) { ui('l-states').innerHTML = ''; return; }
+  const before = {};
+  for (const s of ui('l-states').querySelectorAll('select')) before[s.dataset.mode] = s.value;
+  ui('l-states').innerHTML = project.modes.map(m => {
+    const short = s => (item.ref.startsWith('module:') ? 'On' : s.label.replace(/\s*\(.*\)$/, ''));
+    const opts = [...item.states.map(s => [s.key, `${short(s)}: ${atFmtCurrent(s.ma)}`]), ['off', 'Off: 0 mA'], ['', 'Not known yet']];
+    const sel = before[m.id] ?? (item.states.length === 1 ? item.states[0].key : '');
+    return `<label class="field"><span>In ${esc(m.name)}</span><select data-mode="${esc(m.id)}" id="l-state-${esc(m.id)}">${opts.map(([v, t]) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  }).join('');
+  ui('l-info').textContent = item.ref.startsWith('module:') ? `${item.states[0].label}. ${item.src.title}, ${item.states[0].where}.` : `${item.src.title}. Full state names and pages are under Figures and sources.`;
+}
+function renderLoads(b) {
+  const head = `<tr><th scope="col">Part</th>${project.modes.map(m => `<th scope="col" class="num">${esc(m.name)}<span class="sub">mA or µA</span></th>`).join('')}<th scope="col" class="num">Avg</th><th scope="col"><span class="sr-only">Actions</span></th></tr>`;
+  ui('loads-table').querySelector('thead').innerHTML = head;
+  const body = ui('loads-table').querySelector('tbody');
+  if (!project.loads.length) { body.innerHTML = `<tr><td colspan="${project.modes.length + 3}" class="none">No parts yet. Add one from the datasheet list or your own.</td></tr>`; return; }
+  body.innerHTML = project.loads.map(l => {
+    const known = project.modes.every(m => l.cur[m.id] !== null);
+    const avg = known ? project.modes.reduce((s, m, i) => s + l.cur[m.id] * b.share[i], 0) : null;
+    const cells = project.modes.map(m => {
+      const v = l.cur[m.id];
+      return `<td class="cur"><input type="text" inputmode="decimal" data-lcur="${esc(m.id)}" value="${esc(mAText(v))}" placeholder="?" class="${v === null ? 'blank' : ''}" aria-label="${esc(l.name)} in ${esc(m.name)} (mA)" title="${esc(atRefText(l.ref[m.id]))}"><span class="sub">${esc(l.ref[m.id] ? (l.ref[m.id] === 'off' ? 'off' : 'datasheet') : v === null ? 'missing' : 'yours')}</span></td>`;
+    }).join('');
+    return `<tr data-l="${esc(l.id)}"><td class="load"><span class="part-name">${esc(l.name)}</span><select data-lrail aria-label="Rail for ${esc(l.name)}">${railOptions(l.rail)}</select></td>${cells}
+      <td class="num">${avg === null ? '<span class="unknown">?</span>' : esc(atFmtCurrent(avg))}</td>
+      <td class="act"><button type="button" class="quiet small" data-remove-load="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">Remove</button></td></tr>`;
+  }).join('') + `<tr class="sum"><td>From the ${project.source.kind === 'battery' ? 'battery' : 'supply'}<span class="sub">with regulator losses</span></td>${b.srcMa.map((v, i) => `<td class="num">${b.unknownMode[i] ? '<span class="unknown">?</span>' : esc(atFmtCurrent(v))}</td>`).join('')}<td class="num">${b.complete ? esc(atFmtCurrent(b.avgMa)) : '<span class="unknown">?</span>'}</td><td></td></tr>`;
+}
+function renderRailResults(b) {
+  ui('rails-table').querySelector('tbody').innerHTML = b.rails.map(x => `<tr><td><span class="part-name">${esc(x.rail.name)}</span><span class="sub">${esc(atFmtV(x.vout))}</span></td><td>${esc(x.figures.name)}</td>
+    <td>${esc(x.rail.from === 'source' ? (b.battery ? 'battery' : 'supply') : project.rails.find(r => r.id === x.rail.from)?.name)}</td>
+    ${[x.avgOutMa, x.peakOutMa, x.avgInMa, x.peakInMa].map(v => `<td class="num">${esc(atFmtCurrent(v))}${x.unknown.some(Boolean) ? '<span class="sub">known parts only</span>' : ''}</td>`).join('')}</tr>`).join('');
+}
+function renderTotals(b) {
+  const card = (label, value, sub = '') => `<div class="total-card"><span class="t-label">${esc(label)}</span><span class="t-value">${esc(value)}</span>${sub ? `<span class="t-sub">${esc(sub)}</span>` : ''}</div>`;
+  const cards = [card('Average', b.complete ? atFmtCurrent(b.avgMa) : '?', `over one cycle of ${atFmtHours(b.cycleS / 3600)}`), card('Peak', atFmtCurrent(b.peakMa), b.battery ? `${atFmtCurrent(b.peakMa / project.source.parallel)} per cell` : `${atFmtW(b.peakW)} at ${project.source.supplyV} V`)];
+  if (b.battery) {
+    cards.push(card('Run time', b.hours === null ? '?' : atFmtHours(b.hours), `${Math.round(b.usableMah)} of ${Math.round(b.capacityMah)} mAh usable`));
+    cards.push(b.neededMah !== null
+      ? card(`For ${atFmtHours(project.targetHours)}`, `${Math.round(b.neededMah)} mAh`, b.parallelNeeded !== null ? `${b.parallelNeeded} × ${b.cell.name.split(',')[0]} in parallel` : '')
+      : card('Per day', b.complete ? `${Math.round(b.mahPerDay * 10) / 10} mAh` : '?', b.selfMa ? `with ${atFmtCurrent(b.selfMa)} self-discharge` : 'set a run time to size the battery'));
+  } else {
+    cards.push(card('Headroom', atFmtCurrent(b.headroomMa), `of ${atFmtCurrent(project.source.supplyMa)} rated`));
+    cards.push(card('Average power', b.complete ? atFmtW(b.avgW) : '?', `${project.source.supplyV} V supply`));
+  }
+  ui('totals').innerHTML = cards.join('');
+  const items = [];
+  if (!project.loads.length) items.push('<li class="missing">Add parts to see the budget.</li>');
+  if (b.missing.length) items.push(`<li class="missing">Missing, so no run time yet: ${esc(b.missing.join(', '))}.</li>`);
+  for (const w of b.warnings) items.push(`<li class="${esc(w.level)}" data-code="${esc(w.code)}"><span class="lvl">${w.level === 'error' ? 'problem' : w.level === 'warn' ? 'check' : 'note'}</span>${esc(w.text)}</li>`);
+  ui('checks').innerHTML = items.join('');
+}
+function renderFigures() {
+  const src = id => { const s = AT_SOURCES[id]; return `<span class="src">${esc(s.title)} <a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank" aria-label="${esc(s.title)} (opens a new tab)">datasheet ↗</a></span>`; };
+  const batteries = AT_BATTERIES.map(c => `<li><strong>${esc(c.name)}</strong>: ${esc(c.capacityText)} (${esc(c.capacityWhere)}); ${c.nominalV} V nominal, ${c.cutoffV} V cut-off.${c.notes.length ? ` ${esc(c.notes.join(' '))}` : ''}${src(c.src)}</li>`).join('');
+  const regs = AT_REGULATORS.map(r => `<li><strong>${esc(r.name)}</strong>: ${esc(regFigures(r))}${r.notes?.length ? ` ${esc(r.notes.join(' '))}` : ''}${src(r.src)}</li>`).join('');
+  const chips = AT_CHIPS.map(c => `<li><strong>${esc(c.name)}</strong>: ${c.states.map(s => `${esc(s.label)} ${esc(atFmtCurrent(s.ma))} (${esc(s.where)})`).join('; ')}.${src(c.src)}</li>`).join('');
+  const modules = atLibrary().filter(x => x.ref.startsWith('module:')).map(x => `<li><strong>${esc(x.name)}</strong>: ${esc(x.states[0].label)} (${esc(x.src.title)}, ${esc(x.states[0].where)}).</li>`).join('');
+  ui('figures-list').innerHTML = `<div><h3>Batteries</h3><ul>${batteries}</ul></div><div><h3>Regulators</h3><ul>${regs}</ul></div><div><h3>Chips and boards</h3><ul>${chips}</ul></div><div><h3>Modules (one figure each, from PinTally's list)</h3><ul>${modules}</ul></div>`;
+}
+function renderAll() {
+  const b = atBudget(project);
+  renderProject(); renderPower(); renderModes(b); renderRails(); renderStates(); renderLoads(b); renderRailResults(b); renderTotals(b);
+}
+
+function saveBytes(data, name, type) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const sourceFields = () => ({
+  kind: ui('s-kind').value, cell: ui('s-cell').value, series: ui('s-series').value, parallel: ui('s-parallel').value, usablePct: ui('s-usable').value,
+  supplyV: ui('s-volts').value, supplyMa: ui('s-rating').value,
+  custom: { name: ui('c-name').value, nominalV: ui('c-nominal').value, cutoffV: ui('c-cutoff').value, capacityMah: ui('c-capacity').value, selfPctYear: ui('c-self').value }
+});
+
+const actions = {
+  'load-example': () => {
+    if (project.loads.length && !confirm('Replace the project on this page with the example? Save the project file first if you want to keep it.')) return;
+    commit(atSample(), 'The example is loaded: an ESP32-S3 sensor node on one 18650 cell. Its checks show two problems on purpose.', 'project-msg');
+  },
+  'new-project': () => {
+    if (project.loads.length && !confirm('Start a new, empty project? Save the project file first if you want to keep this one.')) return;
+    commit(atEmptyProject(), 'A new, empty project.', 'project-msg');
+  },
+  'add-mode': () => guard('modes-msg', () => commit(atAddMode(project, { name: `Mode ${project.modes.length + 1}`, value: '1', unit: 's' }), 'Mode added: name it and set how long it lasts. Its currents are blank until you enter them.', 'modes-msg')),
+  'add-rail': () => guard('rails-msg', () => commit(atAddRail(project, { name: `Rail ${project.rails.length + 1}`, from: 'source', reg: 'direct' }), 'Rail added: pick what feeds it and its regulator.', 'rails-msg')),
+  'add-library': () => guard('load-msg', () => {
+    const pick = {};
+    for (const s of ui('l-states').querySelectorAll('select')) pick[s.dataset.mode] = s.value;
+    const next = atAddFromLibrary(project, ui('l-part').value, ui('l-rail').value, pick);
+    commit(next, `Added ${next.loads.at(-1).name}.`, 'load-msg');
+  }),
+  'add-own': () => guard('load-msg', () => {
+    const next = atAddLoad(project, { name: ui('o-name').value, rail: ui('o-rail').value, cur: {}, ref: {} });
+    ui('o-name').value = '';
+    commit(next, `Added ${next.loads.at(-1).name}: type its current in each mode in the table.`, 'load-msg');
+  }),
+  'dl-project': () => { saveBytes(atExportProject(project, today()), `amptally-${slug()}.json`, 'application/json'); message('files-msg', 'Project file saved.'); },
+  'open-project': () => ui('open-file').click(),
+  'dl-pdf': () => { saveBytes(atSheetPdf(project, { created: new Date() }), `amptally-${slug()}-budget.pdf`, 'application/pdf'); message('files-msg', 'Budget sheet downloaded as PDF.'); },
+  'dl-csv': () => { saveBytes(atCsv(project), `amptally-${slug()}.csv`, 'text/csv'); message('files-msg', 'Currents downloaded as CSV.'); },
+  'dl-md': () => { saveBytes(atMarkdown(project), `amptally-${slug()}.md`, 'text/markdown'); message('files-msg', 'Summary downloaded as Markdown.'); },
+  'dl-damaged': () => { if (damagedRaw !== null) saveBytes(damagedRaw, `amptally-device-copy-${today()}.json`, 'application/json'); },
+  'forget': () => {
+    if (!confirm('Forget the copy in this browser? Download it first if you may need it.')) return;
+    atForgetDevice(storage);
+    damagedRaw = null; keep = false;
+    ui('keep').disabled = false; ui('keep').checked = false;
+    ui('dl-damaged').hidden = true; ui('forget').hidden = true;
+    keepStatus('Not kept in this browser: save the project file before you leave.', 'memory');
+  }
+};
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  const d = button.dataset;
+  if (d.removeMode) { const m = project.modes.find(x => x.id === d.removeMode); if (m && confirm(`Remove the mode ${m.name} and its currents?`)) guard('modes-msg', () => commit(atRemoveMode(project, d.removeMode), `Removed ${m.name}.`, 'modes-msg')); return; }
+  if (d.removeRail) { guard('rails-msg', () => commit(atRemoveRail(project, d.removeRail), 'Rail removed.', 'rails-msg')); return; }
+  if (d.removeLoad) { const l = project.loads.find(x => x.id === d.removeLoad); if (l && confirm(`Remove ${l.name}?`)) commit(atRemoveLoad(project, d.removeLoad), `Removed ${l.name}.`, 'loads-msg'); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'p-name') guard('project-msg', () => commit(atSetName(project, el.value), '', 'project-msg'));
+  else if (el.id === 'p-target') guard('project-msg', () => commit(atSetTarget(project, el.value), '', 'project-msg'));
+  else if (el.closest('.power') && el.id !== 'keep') guard('power-msg', () => commit(atSetSource(project, sourceFields()), '', 'power-msg'));
+  else if (el.dataset.mf) { const id = el.closest('li').dataset.m; guard('modes-msg', () => commit(atUpdateMode(project, id, { [el.dataset.mf]: el.value }), '', 'modes-msg')); }
+  else if (el.dataset.rf) {
+    const id = el.closest('li').dataset.r, rail = project.rails.find(r => r.id === id);
+    const fields = { [el.dataset.rf]: el.value };
+    if (el.dataset.rf === 'reg') fields.custom = (el.value === 'linear' || el.value === 'switching') ? { ...CUSTOM_DEFAULT, ...(rail.custom || {}) } : null;
+    guard('rails-msg', () => commit(atUpdateRail(project, id, fields), '', 'rails-msg'));
+  } else if (el.dataset.rc) {
+    const id = el.closest('li').dataset.r, rail = project.rails.find(r => r.id === id);
+    guard('rails-msg', () => commit(atUpdateRail(project, id, { custom: { ...rail.custom, [el.dataset.rc]: el.value } }), '', 'rails-msg'));
+  } else if (el.dataset.lcur) {
+    const id = el.closest('tr').dataset.l, l = project.loads.find(x => x.id === id);
+    guard('loads-msg', () => commit(atUpdateLoad(project, id, { cur: { ...l.cur, [el.dataset.lcur]: el.value } }), '', 'loads-msg'));
+  } else if ('lrail' in el.dataset) {
+    const id = el.closest('tr').dataset.l;
+    guard('loads-msg', () => commit(atUpdateLoad(project, id, { rail: el.value }), '', 'loads-msg'));
+  } else if (el.id === 'l-part') { ui('l-states').innerHTML = ''; renderStates(); }
+  else if (el.id === 'keep') {
+    if (el.checked) { keep = true; persist(); }
+    else if (confirm('Remove the project from this browser? It stays on this page until you close it. Save the project file first.')) {
+      keep = false;
+      const gone = atForgetDevice(storage);
+      keepStatus(gone ? 'Not kept in this browser: save the project file before you leave.' : 'The copy in this browser could not be removed.', gone ? 'memory' : 'error');
+    } else el.checked = true;
+  } else if (el.id === 'open-file' && el.files[0]) {
+    const file = el.files[0];
+    file.text().then(text => {
+      const next = atImportProject(text);
+      if (project.loads.length && !confirm(`Replace the project on this page with ${next.name || 'this project'} (${next.loads.length} parts)?`)) return;
+      commit(next, `Opened ${next.name || 'the project'}: ${next.modes.length} modes, ${next.rails.length} rails, ${next.loads.length} parts.`, 'files-msg');
+    }).catch(error => message('files-msg', `Not opened: ${error.message}`, true)).finally(() => { el.value = ''; });
+  }
+});
+
+function start() {
+  showEdition(entitlement, AT_VERSION, ui('edition'));
+  ui('s-cell').innerHTML = [...AT_BATTERIES.map(c => [c.id, c.name]), ['custom', 'Your own cell']].map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  const lib = atLibrary();
+  ui('l-part').innerHTML = `<optgroup label="Chips and boards">${lib.filter(x => x.ref.startsWith('chip:')).map(x => `<option value="${esc(x.ref)}">${esc(x.name)}</option>`).join('')}</optgroup>`
+    + `<optgroup label="Modules">${lib.filter(x => x.ref.startsWith('module:')).map(x => `<option value="${esc(x.ref)}">${esc(x.name)}</option>`).join('')}</optgroup>`;
+  renderFigures();
+  const loaded = atLoadDevice(storage);
+  if (loaded.problem === 'blocked') { ui('keep').disabled = true; keepStatus('This browser does not allow keeping data here. Save the project file before you leave.', 'error'); }
+  else if (loaded.problem === 'damaged') {
+    damagedRaw = loaded.raw;
+    ui('keep').disabled = true; ui('dl-damaged').hidden = false; ui('forget').hidden = false;
+    keepStatus('The copy in this browser could not be read, so it is left as it is and nothing is saved over it. Download it, then forget it to start keeping the project again.', 'error');
+  } else if (loaded.on) {
+    project = loaded.project; keep = true; ui('keep').checked = true;
+    keepStatus('Kept in this browser: every change is saved here.', 'saved');
+  } else keepStatus('Not kept in this browser: switch it on, or save the project file before you leave.', 'memory');
+  renderAll();
+  document.documentElement.dataset.ready = 'true';
+}
+start();
+</script>
+</body>
+</html>

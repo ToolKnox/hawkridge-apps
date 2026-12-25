@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="description" content="ToothRun: spur and helical gears, racks and roller-chain sprockets with sourced tooth forms, a mesh check and STL, DXF and SVG downloads. Runs in your browser; nothing is uploaded.">
+  <title>ToothRun — gears, racks and sprockets · Hawkridge apps</title>
+  <style>/* Hawkridge apps — shared shell styles (light engineer style). */
+:root{--bg:#f7f5f0;--surface:#fffef9;--border:#d4ccc0;--text:#2a241f;--muted:#746b61;--accent:#3a5a7a;--accent-soft:#edf2f5;--green:#35624f;--red:#9b4034;--radius:2px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell-link{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+.shell-link:hover{color:var(--accent)}
+.pro-badge{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.8px;border:1px solid var(--accent);color:var(--accent);padding:1px 4px;line-height:1.3;border-radius:var(--radius);vertical-align:1px}
+button.pro-lock{background:transparent;border:1px dashed var(--border);color:var(--muted);font-weight:500;text-align:left;display:inline-flex;gap:8px;align-items:center;min-height:34px}
+button.pro-lock:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+.pro-features{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.pro-features li{border:1px solid var(--border);padding:10px 12px;display:grid;gap:2px;background:var(--surface)}
+.pro-features li.focus{border-color:var(--accent);background:var(--accent-soft)}
+.pro-features strong{font-size:13px}
+.pro-features span{font-size:12px;color:var(--muted);line-height:1.6}
+.pro-key-form{display:grid;gap:8px;margin:12px 0}
+
+/* Landing page */
+.site{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans)}
+.site *{box-sizing:border-box}
+.site a{color:var(--accent)}
+.site-wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+.site-header{border-bottom:1px solid var(--border);background:var(--surface)}
+.site-header .site-wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.site-brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:18px;letter-spacing:-.3px;color:var(--text);text-decoration:none}
+.site-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-size:17px}
+.site-meta{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.site-hero{padding:56px 0 34px}
+.site-hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.site-hero h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 14px;max-width:760px}
+.site-hero p{max-width:640px;color:var(--muted);margin:0}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:10px 0 40px}
+.app-card{border:1px solid var(--border);background:var(--surface);padding:22px;display:grid;gap:12px;align-content:start}
+.app-card h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.app-card p{margin:0;color:var(--muted);font-size:14px}
+.app-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--text)}
+.app-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.app-card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--border);padding:2px 6px;color:var(--muted)}
+.app-open{justify-self:start;display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12px;padding:9px 14px;border-radius:var(--radius)}
+.app-open:hover{background:var(--accent);color:#fff}
+.site-section{border-top:1px solid var(--border);padding:32px 0}
+.site-section h2{font-size:19px;margin:0 0 10px}
+.site-section p{color:var(--muted);max-width:720px;margin:0 0 10px}
+.site-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.site-footer{border-top:1px solid var(--border);padding:22px 0 40px;font-size:12px;color:var(--muted)}
+.site-footer .site-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:600px){.site-wrap{padding:0 18px}.site-hero{padding:34px 0 22px}.site-hero h1{font-size:29px}.app-grid{grid-template-columns:minmax(0,1fr)}.site-meta{display:none}}
+.pro-key-form textarea{width:100%;box-sizing:border-box;font-family:var(--mono);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical;min-height:64px}
+.pass-message{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pass-message:empty{display:none}
+.pass-message[data-state=ok]{color:var(--green);border-left:2px solid var(--green);padding-left:8px}
+.pass-message[data-state=error]{color:var(--red);border-left:2px solid var(--red);padding-left:8px}
+.pro-notice{margin:0;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--accent-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pro-notice[hidden]{display:none}
+
+/* ToothRun — light engineer style on the shared tokens. */
+.tr{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.tr *{box-sizing:border-box}
+.tr [hidden]{display:none!important}
+.tr .mono{font-family:var(--mono);font-size:11px;letter-spacing:.6px;color:var(--muted)}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--surface);border:1px solid var(--accent);padding:6px 10px;z-index:5}
+.skip-link:focus{left:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tr-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface)}
+.tr-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.tr-brand h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.tr-header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tr-intro{max-width:1400px;margin:0 auto;padding:14px 24px 0;color:var(--muted);font-size:13px}
+.tr button,.tr select,.tr input,.tr textarea{font:inherit;color:inherit}
+.tr button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:var(--radius);cursor:pointer;min-height:34px}
+.tr button:hover:not(:disabled){background:var(--accent);color:#fff}
+.tr button:disabled{opacity:.5;cursor:default}
+.tr button.quiet{border-color:var(--border);color:var(--text)}
+.tr button:focus-visible,.tr select:focus-visible,.tr input:focus-visible,.tr textarea:focus-visible,#view:focus-visible,.tr a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tr a{color:var(--accent)}
+.tr-main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"controls preview preview" "controls exports food" "controls files files" "runs runs runs" "sources sources sources";gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.panel{border:1px solid var(--border);background:var(--surface);padding:16px;min-width:0}
+.panel h2{font-size:15px;margin:0 0 10px}
+.controls{grid-area:controls;display:grid;gap:14px;align-content:start}
+.preview{grid-area:preview;display:grid;gap:8px;align-content:start}
+.exports{grid-area:exports}
+.food{grid-area:food;display:grid;gap:8px;align-content:start}
+.food h2{margin:0}
+.files{grid-area:files;display:grid;gap:10px;align-content:start}
+.files h2{margin:0}
+.runs{grid-area:runs;display:grid;gap:10px;align-content:start}
+.runs h2{margin:0}
+.sources{grid-area:sources;display:grid;gap:10px}
+.sources h2{margin:0}
+.field{display:grid;gap:4px;min-width:0}
+.field>span,legend{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.tr select,.tr input[type=number],.tr input[type=text],.tr textarea{border:1px solid var(--border);background:#fff;padding:6px 8px;border-radius:var(--radius);width:100%;max-width:100%;min-height:34px}
+.tr textarea{font-family:var(--mono);font-size:12px;resize:vertical}
+.group{border:1px solid var(--border);padding:10px 12px 12px;margin:0;display:grid;gap:8px;min-width:0}
+.pane{display:grid;gap:8px}
+.dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
+.radio-row{display:flex;flex-wrap:wrap;gap:6px 16px}
+.radio-row label,.check{display:flex;gap:8px;align-items:center}
+.check{min-height:34px}
+.notes{font-size:12px;color:var(--muted);display:grid;gap:4px}
+.notes p{margin:0}
+.notes .warn{color:var(--red)}
+.notes .note{color:#7a5a1e}
+.preview-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#view{width:100%;height:min(46vh,440px);min-height:260px;border:1px solid var(--border);background:#fbfaf6;touch-action:none;display:block;cursor:grab}
+.status{margin:0;overflow-wrap:anywhere}
+.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.button-row.end{align-self:end}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:end}
+.micro{font-size:12px;color:var(--muted);margin:10px 0 0}
+.tight{margin:0}
+.pro-controls{display:grid;gap:8px}
+.pro-controls:empty{display:none}
+.runs-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+.run{display:grid;gap:8px;align-content:start}
+.progress{width:100%;height:8px}
+.run-result{font-size:12px;display:grid;gap:6px}
+.run-result ul{margin:0;padding-left:18px}
+.run-result .left{color:var(--red)}
+.table-wrap{overflow-x:auto;position:relative}
+.src-table{border-collapse:collapse;width:100%;font-size:13px}
+.src-table th,.src-table td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+.src-table th{font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:500}
+.src-table td{overflow-wrap:anywhere}
+dialog{border:1px solid var(--border);background:var(--surface);color:var(--text);max-width:min(520px,calc(100vw - 32px));padding:20px;border-radius:var(--radius)}
+dialog::backdrop{background:rgba(42,36,31,.35)}
+dialog h2{margin:0 0 6px;font-size:18px}
+.tr-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 24px 32px;font-size:12px;color:var(--muted);max-width:1400px;margin:0 auto}
+.tr-main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"controls preview preview" "controls exports table" "controls files table" "sources sources sources";gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+.table{grid-area:table;display:grid;gap:8px;align-content:start}
+.table h2{margin:0}
+.dim-table{border-collapse:collapse;width:100%;font-size:12px}
+.dim-table th,.dim-table td{border-bottom:1px solid var(--border);padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.dim-table th{overflow-wrap:normal;white-space:nowrap;font-family:var(--mono);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:500}
+.dim-table td.num{font-family:var(--mono);white-space:normal}
+#internal-slot:empty{display:none}
+#check{overflow-wrap:anywhere}
+@media(max-width:1100px){.tr-main{grid-template-columns:minmax(0,320px) minmax(0,1fr);grid-template-areas:"controls preview" "controls exports" "controls files" "table table" "sources sources"}}
+@media(max-width:860px){.tr-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"preview" "exports" "controls" "table" "files" "sources";padding:12px}.tr-header{padding:12px}.tr-intro{padding:12px 12px 0}#view{height:40vh}}
+</style>
+</head>
+<body class="tr">
+  <a class="skip-link" href="#controls">Skip to settings</a>
+  <header class="tr-header">
+    <div class="tr-brand"><a class="shell-link" href="../../">Hawkridge apps</a><span aria-hidden="true">/</span><h1>ToothRun</h1></div>
+    <div class="tr-header-right"><span id="edition" class="mono"></span><button id="open-pro" type="button" class="quiet">What Pro adds</button></div>
+  </header>
+  <p id="pro-notice" class="pro-notice" role="status" hidden></p>
+  <p class="tr-intro">Involute spur and helical gear pairs, a rack with its pinion, and roller-chain sprockets to ISO 606. The teeth are cut the way a hob cuts them (undercut and root fillet included), every figure comes from a gear maker's reference or the chain standard, and a mesh check turns the pair through a tooth before you print. Free gear generators exist, some with STEP; ToothRun's angle is sourced figures, a print allowance that is named, and a check you can read.</p>
+  <main class="tr-main">
+    <section id="controls" class="panel controls" aria-label="Settings" tabindex="-1">
+      <fieldset class="group"><legend>Make</legend>
+        <div class="radio-row" role="radiogroup" aria-label="Make">
+          <label for="type-spur"><input type="radio" name="type" id="type-spur" value="spur" checked> Spur gears</label>
+          <label for="type-helical"><input type="radio" name="type" id="type-helical" value="helical"> Helical gears</label>
+          <label for="type-rack"><input type="radio" name="type" id="type-rack" value="rack"> Rack + pinion</label>
+          <label for="type-sprocket"><input type="radio" name="type" id="type-sprocket" value="sprocket"> Chain sprocket</label>
+          <span id="internal-slot"></span>
+        </div>
+      </fieldset>
+      <fieldset class="group" id="grp-gear"><legend>Gear A</legend>
+        <label class="field" for="alpha"><span>Pressure angle</span><select id="alpha"></select></label>
+        <div id="dims-gear" class="dims"></div>
+      </fieldset>
+      <fieldset class="group" id="grp-mate"><legend>Gear B</legend><div id="dims-mate" class="dims"></div></fieldset>
+      <fieldset class="group" id="grp-helix"><legend>Helix</legend>
+        <div id="dims-helix" class="dims"></div>
+        <label class="field" for="hand"><span>Hand of gear A</span><select id="hand"><option value="right">Right (B left)</option><option value="left">Left (B right)</option></select></label>
+        <label class="check" for="herringbone"><input type="checkbox" id="herringbone"> Double helical (herringbone)</label>
+      </fieldset>
+      <fieldset class="group" id="grp-rack"><legend>Rack</legend><div id="dims-rack" class="dims"></div></fieldset>
+      <fieldset class="group" id="grp-sprocket"><legend>Sprocket (ISO 606)</legend>
+        <label class="field" for="chain"><span>Chain</span><select id="chain"></select></label>
+        <label class="field" for="gap"><span>Tooth gap form</span><select id="gap"><option value="max">ISO maximum (looser)</option><option value="min">ISO minimum (tighter)</option></select></label>
+        <div id="dims-sprocket" class="dims"></div>
+      </fieldset>
+      <fieldset class="group" id="grp-ring"><legend>Ring gear</legend><div id="dims-ring" class="dims"></div></fieldset>
+      <fieldset class="group"><legend>Bores (mm)</legend><div id="dims-bores" class="dims"></div></fieldset>
+      <fieldset class="group"><legend>Print allowance (mm)</legend><div id="dims-print" class="dims"></div>
+        <p class="micro tight">Each flank of each tooth is moved back by the flank clearance; the nominal sizes stay in the table next to the printed ones. Printers and filaments differ: print a pair at the defaults first. Gears hold on their shaft by the bore fit (press fit); add a flat for torque.</p>
+      </fieldset>
+    </section>
+    <section class="panel preview" aria-label="Preview">
+      <div class="preview-bar"><button id="reset-view" type="button" class="quiet">Reset view</button><span id="check" class="mono"></span></div>
+      <canvas id="view" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn; mouse wheel or plus and minus to zoom."></canvas>
+      <p id="status" class="status mono" aria-live="polite">Loading the geometry engine…</p>
+      <div id="notes" class="notes" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel exports" aria-labelledby="h-download">
+      <h2 id="h-download">Download</h2>
+      <label class="field" for="part"><span>Part</span><select id="part"></select></label>
+      <div class="button-row">
+        <button id="dl-stl" type="button" disabled>STL</button>
+        <button id="dl-dxf" type="button" disabled>DXF</button>
+        <button id="dl-svg" type="button" disabled>SVG</button>
+      </div>
+      <label class="field" for="title"><span>Report title (optional)</span><input id="title" type="text" maxlength="60" autocomplete="off"></label>
+      <div id="pro-downloads" class="button-row"></div>
+      <p class="micro">STL is the solid as it prints, lying flat. DXF and SVG are the outline across the axis in millimetres, for a laser or CNC cutter or your CAD program. No slicer or CAD program was used to check these files here.</p>
+    </section>
+    <section class="panel table" aria-labelledby="h-dims">
+      <h2 id="h-dims">Dimensions</h2>
+      <div class="table-wrap"><table class="dim-table"><caption class="sr-only">Gear dimensions</caption><thead id="dim-head"></thead><tbody id="dim-rows"></tbody></table></div>
+      <p class="micro tight">Nominal → printed: after the flank clearance. The span measurement over k teeth is what calipers read across k teeth of the print.</p>
+    </section>
+    <section class="panel files" aria-labelledby="h-files">
+      <h2 id="h-files">Project file</h2>
+      <div class="button-row">
+        <button type="button" id="save-file" class="quiet">Save project file</button>
+        <button type="button" id="open-file" class="quiet">Open project file</button>
+        <input type="file" id="project-file" accept="application/json,.json" hidden aria-label="Project file">
+      </div>
+      <p class="micro tight">The project file holds every setting and stays on your device. Saving and opening it is never limited.</p>
+      <p id="files-msg" class="micro" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel sources" aria-labelledby="h-sources">
+      <h2 id="h-sources">Where the figures come from</h2>
+      <div class="table-wrap"><table class="src-table">
+        <caption class="sr-only">Sources of the formulas and figures</caption>
+        <thead><tr><th scope="col">Figure</th><th scope="col">Used for</th><th scope="col">Source</th></tr></thead>
+        <tbody id="src-rows"></tbody>
+      </table></div>
+      <p class="micro tight">Not checked here: a printed pair turning under load, a slicer's view of the files, and the STEP in a commercial CAD program. The teeth are drawn as a rack cutter would generate them; a pinion-cut ring gear may differ at its root.</p>
+    </section>
+  </main>
+  <dialog id="pro-dialog" aria-labelledby="pro-title">
+    <h2 id="pro-title">What Pro adds</h2>
+    <p id="pro-status" class="micro"></p>
+    <ul id="pro-features" class="pro-features"></ul>
+    
+    <div class="button-row"><button id="close-pro" type="button">Close</button></div>
+  </dialog>
+  <footer class="tr-footer"><span>ToothRun · Hawkridge apps</span><span>Runs in your browser · nothing is uploaded</span></footer>
+  <script type="module">const HAWKRIDGE_BUILD = Object.freeze({"proMode":"locked","adapter":"none","app":"toothrun","edition":"freemium"});
+// ---- core.mjs
+// ToothRun core: settings, gear and sprocket arithmetic, checks and the dimension table. No DOM, no geometry
+// kernel; tested in Node. Formulas and their worked examples: KHK Gear Technical Reference (gear maker),
+// IS 2403:1991 = ISO 606:1982 (chains and sprockets). See data/toothrun/sources.json.
+const TR_VERSION = '1.0.0';
+const TR_APP = 'ToothRun';
+
+// KHK Table 3.1 basic rack, in modules: addendum 1, dedendum 1.25, clearance 0.25, root fillet radius 0.38.
+const BASIC_RACK = Object.freeze({ ha: 1, hf: 1.25, c: 0.25, rho: 0.38 });
+const PRESSURE_ANGLES = Object.freeze([14.5, 17.5, 20]);       // KHK 3.1: usually 20, also 14.5 or 17.5
+const PRINT_LINE = 0.45;                                        // Prusa KB: one perimeter of a 0.4 mm nozzle
+const SLIP_FIT = 0.2;                                           // Makelab: slip fit 0.2-0.3 mm per side (FDM)
+const PRESS_FIT = 0.1;                                          // Makelab: press fit 0.1-0.15 mm per side (FDM)
+const FLANK_DEFAULT = SLIP_FIT / 2;                             // each flank of each gear: 0.2 mm per side between two printed gears
+// IS 2403:1991 Table 1 (= ISO 606:1982): pitch p, roller diameter d1 max, width between inner plates b1 min (mm).
+const CHAINS = Object.freeze([
+  { id: '05B', p: 8.00, d1: 5.00, b1: 3.00 },
+  { id: '06B', p: 9.525, d1: 6.35, b1: 5.72 },
+  { id: '08A', p: 12.70, d1: 7.95, b1: 7.85 },
+  { id: '08B', p: 12.70, d1: 8.51, b1: 7.75 },
+  { id: '10A', p: 15.875, d1: 10.16, b1: 9.40 },
+  { id: '10B', p: 15.875, d1: 10.16, b1: 9.65 },
+  { id: '12A', p: 19.05, d1: 11.91, b1: 12.57 },
+  { id: '12B', p: 19.05, d1: 12.07, b1: 11.68 },
+  { id: '16A', p: 25.40, d1: 15.88, b1: 15.75 },
+  { id: '16B', p: 25.40, d1: 15.88, b1: 17.02 }
+].map(Object.freeze));
+const chainById = id => CHAINS.find(c => c.id === id) || null;
+
+const TYPES = Object.freeze(['spur', 'helical', 'rack', 'sprocket', 'internal']);
+const TYPE_INFO = Object.freeze({
+  spur: { label: 'Spur gears', parts: ['a', 'b'] },
+  helical: { label: 'Helical gears', parts: ['a', 'b'] },
+  rack: { label: 'Rack and pinion', parts: ['a', 'rack'] },
+  sprocket: { label: 'Chain sprocket', parts: ['sprocket'] },
+  internal: { label: 'Internal gear', parts: ['a', 'ring'], pro: true }
+});
+const PART_NAMES = Object.freeze({ a: 'Gear A', b: 'Gear B', rack: 'Rack', sprocket: 'Sprocket', ring: 'Ring gear' });
+
+const RANGES = Object.freeze({
+  m: { min: 0.5, max: 10, step: 0.05, prec: 0.001, def: 2, label: 'Module m (mm)' },
+  z1: { min: 6, max: 200, step: 1, def: 15, label: 'Teeth, gear A', int: true },
+  z2: { min: 6, max: 200, step: 1, def: 30, label: 'Teeth, gear B', int: true },
+  x1: { min: -0.5, max: 1, step: 0.01, prec: 1e-5, def: 0, label: 'Profile shift x, A' },
+  x2: { min: -0.5, max: 1, step: 0.01, prec: 1e-5, def: 0, label: 'Profile shift x, B' },
+  beta: { min: 5, max: 45, step: 0.5, prec: 1e-4, def: 20, label: 'Helix angle β (°)' },
+  width: { min: 1, max: 100, step: 0.5, prec: 0.01, def: 8, label: 'Face width (mm)' },
+  bore1: { min: 0, max: 200, step: 0.1, def: 5, label: 'Bore, A (mm)' },
+  flat1: { min: 0, max: 200, step: 0.1, def: 0, label: 'Across flat, A (0 = round)' },
+  bore2: { min: 0, max: 400, step: 0.1, def: 5, label: 'Bore, B (mm)' },
+  flat2: { min: 0, max: 400, step: 0.1, def: 0, label: 'Across flat, B (0 = round)' },
+  flank: { min: 0, max: 0.5, step: 0.01, def: FLANK_DEFAULT, label: 'Flank clearance, each flank (mm)' },
+  boreFit: { min: 0, max: 0.5, step: 0.01, def: PRESS_FIT, label: 'Bore fit, each side (mm)' },
+  rackTeeth: { min: 3, max: 200, step: 1, def: 12, label: 'Rack teeth', int: true },
+  rackBody: { min: 1, max: 50, step: 0.5, prec: 0.01, def: 4, label: 'Rack body under the teeth (mm)' },
+  sz: { min: 9, max: 150, step: 1, def: 17, label: 'Sprocket teeth', int: true },
+  tip: { min: 0, max: 1, step: 0.05, def: 0.5, label: 'Tip diameter, 0 = ISO min … 1 = ISO max' },
+  ringZ: { min: 12, max: 300, step: 1, def: 40, label: 'Ring gear teeth', int: true },
+  ringX: { min: -0.5, max: 1, step: 0.01, prec: 1e-5, def: 0, label: 'Profile shift x, ring' },
+  rim: { min: 1, max: 50, step: 0.5, def: 4, label: 'Ring wall outside the teeth (mm)' }
+});
+const DEFAULTS = Object.freeze({
+  type: 'spur', alpha: 20, hand: 'right', herringbone: false, chain: '06B', gap: 'max',
+  ...Object.fromEntries(Object.entries(RANGES).map(([k, r]) => [k, r.def]))
+});
+const trRound = (v, step) => Math.round(v / step) * step;
+// Clamps every number to its range, picks the allowed choice, and says what it changed.
+function normalizeSettings(input = {}) {
+  const s = { ...DEFAULTS }, notes = [];
+  for (const [k, r] of Object.entries(RANGES)) {
+    let v = Number(input[k]);
+    if (input[k] === undefined || input[k] === '' || !Number.isFinite(v)) { s[k] = r.def; continue; }
+    if (r.int) v = Math.round(v); else v = Number(trRound(v, r.prec ?? r.step).toFixed(6));
+    if (v < r.min || v > r.max) { notes.push(`${r.label} is kept between ${r.min} and ${r.max}.`); v = Math.min(r.max, Math.max(r.min, v)); }
+    s[k] = v;
+  }
+  if (TYPES.includes(input.type)) s.type = input.type;
+  if (PRESSURE_ANGLES.includes(Number(input.alpha))) s.alpha = Number(input.alpha);
+  if (input.hand === 'left' || input.hand === 'right') s.hand = input.hand;
+  s.herringbone = input.herringbone === true;
+  if (chainById(input.chain)) s.chain = input.chain;
+  if (input.gap === 'min' || input.gap === 'max') s.gap = input.gap;
+  for (const [b, f] of [['bore1', 'flat1'], ['bore2', 'flat2']]) if (s[f] > 0 && s[f] >= s[b]) { notes.push('The width across a flat must be smaller than its bore; the flat is left off.'); s[f] = 0; }
+  return { settings: s, notes };
+}
+
+// ---- involute arithmetic -------------------------------------------------------------------------------------
+const DEG = Math.PI / 180;
+const inv = a => Math.tan(a) - a;
+// Inverse of the involute function (Newton from a cube-root start); |error| < 1e-14 rad.
+function invInverse(v) {
+  if (!(v >= 0)) throw new Error('The involute function is not defined for a negative value.');
+  if (v === 0) return 0;
+  let a = Math.min(1.4, Math.cbrt(3 * v));
+  for (let i = 0; i < 60; i++) {
+    const t = Math.tan(a), f = t - a - v, df = t * t;
+    const step = f / df;
+    a -= step;
+    if (a <= 0) a = 1e-6;
+    if (a >= Math.PI / 2) a = Math.PI / 2 - 1e-6;
+    if (Math.abs(step) < 1e-15) break;
+  }
+  return a;
+}
+
+// KHK K(f) / K(f, β) for the span number (Tables 5.10 and 5.11, note 1).
+function spanTeeth(z, xn, alphaN, beta = 0) {
+  const f = xn / z, cb = Math.cos(beta), sb = Math.sin(beta), tn = Math.tan(alphaN);
+  const alphaT = Math.atan(tn / cb);
+  let K;
+  if (beta === 0) K = (1 / Math.PI) * ((1 / Math.cos(alphaN)) * Math.sqrt((1 + 2 * f) ** 2 - Math.cos(alphaN) ** 2) - inv(alphaN) - 2 * f * tn);
+  else { const q = cb * cb + tn * tn; K = (1 / Math.PI) * ((1 + sb * sb / q) * Math.sqrt(q * (1 / cb + 2 * f) ** 2 - 1) - inv(alphaT) - 2 * f * tn); }
+  const kth = z * K + 0.5;
+  return { kth, k: Math.max(1, Math.min(z - 1, Math.round(kth))) };
+}
+// Span measurement over k teeth (KHK Tables 5.10 / 5.11), without and with the print allowance (each flank a).
+function spanMeasurement(z, k, mn, xn, alphaN, beta = 0) {
+  const alphaT = Math.atan(Math.tan(alphaN) / Math.cos(beta));
+  return mn * Math.cos(alphaN) * (Math.PI * (k - 0.5) + z * inv(alphaT)) + 2 * xn * mn * Math.sin(alphaN);
+}
+// Crest width (tip thickness, transverse trArc) of an external tooth thinned by `flank` on each flank (normal).
+function crestWidth(g, ra, flank) {
+  const r = g.d / 2, rb = g.db / 2;
+  if (ra <= rb) return Infinity;
+  const psi = (Math.PI / 2 + 2 * g.xn * Math.tan(g.alphaN)) / g.z;    // half tooth angle at the reference circle
+  const dTh = flank / (Math.cos(g.alphaN) * Math.cos(g.beta)) / r;   // the allowance as an angle (rack shift / r)
+  const th = psi + inv(g.alphaT) - inv(Math.acos(rb / ra)) - dTh;
+  return 2 * ra * th;
+}
+const undercutLimit = (z, alphaT, beta = 0) => 1 - (z / (2 * Math.cos(beta))) * Math.sin(alphaT) ** 2; // KHK (3.10), transverse
+
+// The pair: spur / helical (KHK Tables 4.3, 4.9), rack (4.5), internal (4.6). Returns gear data, pair data,
+// the dimension table rows and the checks. Throws nothing; problems block a build, warnings do not.
+function designPair(settings) {
+  const s = normalizeSettings(settings).settings;
+  const problems = [], warnings = [], notes = [];
+  const alphaN = s.alpha * DEG, mn = s.m;
+  if (s.type === 'sprocket') return designSprocket(s);
+  const beta = s.type === 'helical' ? s.beta * DEG : 0;
+  const cb = Math.cos(beta), alphaT = Math.atan(Math.tan(alphaN) / cb), mt = mn / cb;
+  const out = { type: s.type, settings: s, mn, mt, alphaN, alphaT, beta, problems, warnings, notes, parts: {} };
+  const ext = (z, xn, ha, df) => {
+    const d = z * mt, db = d * Math.cos(alphaT), da = d + 2 * ha;
+    const g = { z, mn, mt, alphaN, alphaT, beta, xn, d, db, da, df: df ?? da - 2 * (2.25 * mn), dw: null };
+    g.s = (Math.PI / 2 + 2 * xn * Math.tan(alphaN)) * mn;                 // normal tooth thickness at the reference circle
+    g.st = g.s / cb;                                                       // transverse
+    g.sPrint = g.s - 2 * s.flank / Math.cos(alphaN);                       // after the flank clearance (a normal offset of each flank)
+    const span = spanTeeth(z, xn, alphaN, beta);
+    g.k = span.k; g.W = spanMeasurement(z, span.k, mn, xn, alphaN, beta); g.Wprint = g.W - 2 * s.flank;
+    g.crest = crestWidth(g, da / 2, s.flank);
+    g.xMin = undercutLimit(z, alphaT, beta);
+    return g;
+  };
+  if (s.type === 'spur' || s.type === 'helical') {
+    const { z1, z2, x1, x2 } = s;
+    const invW = 2 * Math.tan(alphaN) * (x1 + x2) / (z1 + z2) + inv(alphaT);
+    const alphaW = invInverse(invW);
+    const y = (z1 + z2) / (2 * cb) * (Math.cos(alphaT) / Math.cos(alphaW) - 1);
+    const a = ((z1 + z2) / (2 * cb) + y) * mn;
+    const ha1 = (1 + y - x2) * mn, ha2 = (1 + y - x1) * mn, h = (2.25 + y - (x1 + x2)) * mn;
+    const A = ext(z1, x1, ha1), B = ext(z2, x2, ha2);
+    A.df = A.da - 2 * h; B.df = B.da - 2 * h;
+    A.dw = A.db / Math.cos(alphaW); B.dw = B.db / Math.cos(alphaW);
+    out.parts.a = A; out.parts.b = B;
+    out.pair = { a, alphaW, y, invW, ratio: z2 / z1 };
+    const ea = (Math.sqrt((A.da / 2) ** 2 - (A.db / 2) ** 2) + Math.sqrt((B.da / 2) ** 2 - (B.db / 2) ** 2) - a * Math.sin(alphaW)) / (Math.PI * mt * Math.cos(alphaT));
+    out.pair.contact = ea;
+    const betaB = Math.atan(Math.tan(beta) * Math.cos(alphaT));
+    out.pair.overlap = beta ? s.width * Math.sin(beta) / (Math.PI * mn) : 0;
+    out.pair.betaB = betaB;
+    // Backlash with every flank of both gears thinned by `flank` (normal): 4 × flank along the line of action.
+    out.pair.jn = 4 * s.flank;
+    out.pair.jt = out.pair.jn / (Math.cos(alphaW) * Math.cos(betaB));
+    if (ea < 1) warnings.push(`Contact ratio ${ea.toFixed(2)} is below 1: a new tooth pair does not take over before the last one lets go. KHK: keep it at 1 or more (more teeth, smaller profile shift).`);
+  } else if (s.type === 'rack') {
+    const { z1, x1 } = s;
+    const A = ext(z1, x1, (1 + x1) * mn, null);
+    A.df = A.da - 2 * 2.25 * mn; A.dw = A.d;
+    out.parts.a = A;
+    const H = s.rackBody + 1.25 * mn;                                     // pitch line height above the rack's back
+    const a = A.d / 2 + H + x1 * mn;                                      // KHK Table 4.5, mounting distance
+    const L = s.rackTeeth * Math.PI * mt;
+    out.parts.rack = { kind: 'rack', n: s.rackTeeth, p: Math.PI * mt, H, length: L, height: H + mn, mn, mt, alphaN, alphaT, beta, s: Math.PI * mn / 2, sPrint: Math.PI * mn / 2 - 2 * s.flank / Math.cos(alphaN) };
+    const ea = (Math.sqrt((A.da / 2) ** 2 - (A.db / 2) ** 2) - (A.d / 2) * Math.sin(alphaT) + (mn - x1 * mn) / Math.sin(alphaT)) / (Math.PI * mt * Math.cos(alphaT));
+    out.pair = { a, alphaW: alphaT, contact: ea, travel: Math.PI * A.d, jn: 4 * s.flank };
+    out.pair.betaB = Math.atan(Math.tan(beta) * Math.cos(alphaT));
+    out.pair.jt = out.pair.jn / (Math.cos(alphaT) * Math.cos(out.pair.betaB));
+    if (ea < 1) warnings.push(`Contact ratio ${ea.toFixed(2)} is below 1. KHK: keep it at 1 or more.`);
+  } else if (s.type === 'internal') {
+    const z1 = s.z1, z2 = s.ringZ, x1 = s.x1, x2 = s.ringX;
+    if (z2 - z1 < 6) { problems.push(`The ring needs at least 6 teeth more than the pinion (now ${z2 - z1}); with fewer the teeth cannot pass each other.`); }
+    const dz = Math.max(1, z2 - z1);
+    const invW = 2 * Math.tan(alphaN) * (x2 - x1) / dz + inv(alphaT);
+    const alphaW = invInverse(Math.max(invW, 1e-9));
+    const y = dz / 2 * (Math.cos(alphaT) / Math.cos(alphaW) - 1);
+    const a = (dz / 2 + y) * mn;
+    const A = ext(z1, x1, (1 + x1) * mn, null);
+    A.df = A.da - 2 * 2.25 * mn; A.dw = A.db / Math.cos(alphaW);
+    const d2 = z2 * mt, db2 = d2 * Math.cos(alphaT), ha2 = (1 - x2) * mn, da2 = d2 - 2 * ha2, df2 = da2 + 2 * 2.25 * mn;
+    const R = { kind: 'internal', z: z2, mn, mt, alphaN, alphaT, beta, xn: x2, d: d2, db: db2, da: da2, df: df2, dw: db2 / Math.cos(alphaW), outer: df2 + 2 * s.rim };
+    R.e = (Math.PI / 2 + 2 * x2 * Math.tan(alphaN)) * mn;               // space width at the reference circle
+    R.ePrint = R.e + 2 * s.flank / Math.cos(alphaN);
+    const span = spanTeeth(z2, -x2, alphaN, 0);
+    R.k = span.k; R.W = spanMeasurement(z2, span.k, mn, x2, alphaN, 0); R.Wprint = R.W + 2 * s.flank;
+    out.parts.a = A; out.parts.ring = R;
+    if (da2 <= db2) problems.push(`The ring's tip circle (${da2.toFixed(2)} mm) is inside its base circle (${db2.toFixed(2)} mm), so its teeth have no involute there (KHK 4.2). Use a positive profile shift on the ring or more teeth.`);
+    const ea = (Math.sqrt((A.da / 2) ** 2 - (A.db / 2) ** 2) - Math.sqrt(Math.max(0, (da2 / 2) ** 2 - (db2 / 2) ** 2)) + a * Math.sin(alphaW)) / (Math.PI * mt * Math.cos(alphaT));
+    out.pair = { a, alphaW, y, invW, ratio: z2 / z1, contact: ea, jn: 4 * s.flank, betaB: 0 };
+    out.pair.jt = out.pair.jn / Math.cos(alphaW);
+    if (ea < 1) warnings.push(`Contact ratio ${ea.toFixed(2)} is below 1. KHK: keep it at 1 or more.`);
+  }
+  // Checks shared by the external gears.
+  for (const key of ['a', 'b']) {
+    const g = out.parts[key];
+    if (!g) continue;
+    if (g.crest <= 0) problems.push(`${PART_NAMES[key]}: the teeth come to a point below the tip circle. Use a smaller profile shift, more teeth or a smaller flank clearance.`);
+    else if (g.crest < PRINT_LINE) warnings.push(`${PART_NAMES[key]}: the tooth tip is ${g.crest.toFixed(2)} mm wide, narrower than one printed line (${PRINT_LINE} mm). Use a larger module or a smaller profile shift.`);
+    if (g.xn < g.xMin - 1e-9) notes.push(`${PART_NAMES[key]}: ${g.z} teeth at x = ${g.xn} are undercut at the root (drawn as a hob would cut them). A profile shift of at least ${g.xMin.toFixed(2)} avoids it (KHK 3.5).`);
+  }
+  const boreCheck = (key, bore, flat, rootR) => {
+    if (bore <= 0) return;
+    const hole = bore / 2 + s.boreFit;
+    if (rootR - hole < 3 * PRINT_LINE) problems.push(`${PART_NAMES[key]}: the bore (${bore} mm) leaves less than ${(3 * PRINT_LINE).toFixed(2)} mm of wall under the teeth. Use a smaller bore or more teeth.`);
+  };
+  if (out.parts.a) boreCheck('a', s.bore1, s.flat1, out.parts.a.df / 2);
+  if (out.parts.b) boreCheck('b', s.bore2, s.flat2, out.parts.b.df / 2);
+  if (out.parts.ring && s.bore2 > 0) notes.push('The ring gear has no bore: its outside is the wall set below.');
+  out.rows = dimensionRows(out);
+  return out;
+}
+
+// ---- sprocket (IS 2403:1991 = ISO 606:1982, clauses 5.2 to 5.5) -----------------------------------------------
+function sprocketForm(chain, z, gap = 'max') {
+  const { p, d1, b1 } = chain;
+  const d = p / Math.sin(Math.PI / z);
+  const df = d - d1;
+  const daMax = d + 1.25 * p - d1, daMin = d + p * (1 - 1.6 / z) - d1;
+  const min = { re: 0.12 * d1 * (z + 2), ri: 0.505 * d1, alpha: (140 - 90 / z) * DEG };
+  const max = { re: 0.008 * d1 * (z * z + 180), ri: 0.505 * d1 + 0.069 * Math.cbrt(d1), alpha: (120 - 90 / z) * DEG };
+  const form = gap === 'min' ? min : max;
+  const bf1 = (p <= 12.7 ? 0.93 : 0.95) * b1;
+  const pins = z % 2 === 0 ? d + d1 : d * Math.cos(Math.PI / (2 * z)) + d1;
+  return { p, d1, b1, z, d, df, daMax, daMin, min, max, form, gap, bf1, pins };
+}
+function designSprocket(s) {
+  const chain = chainById(s.chain), problems = [], warnings = [], notes = [];
+  const f = sprocketForm(chain, s.sz, s.gap);
+  const da = f.daMin + s.tip * (f.daMax - f.daMin);
+  const part = { kind: 'sprocket', chain: chain.id, ...f, da, ri: f.form.ri + s.flank, re: f.form.re - s.flank, alpha: f.form.alpha, width: f.bf1 };
+  const out = { type: 'sprocket', settings: s, problems, warnings, notes, parts: { sprocket: part }, pair: null };
+  if (s.bore1 > 0 && f.df / 2 - (s.bore1 / 2 + s.boreFit) < 3 * PRINT_LINE) problems.push(`Sprocket: the bore (${s.bore1} mm) leaves less than ${(3 * PRINT_LINE).toFixed(2)} mm of wall under the teeth. Use a smaller bore or more teeth.`);
+  notes.push(`Tooth width ${f.bf1.toFixed(2)} mm = ${f.p <= 12.7 ? '0.93' : '0.95'} × b1 (simple chain wheel, ISO 606); the face width setting does not apply.`);
+  out.rows = dimensionRows(out);
+  return out;
+}
+
+// ---- dimension table ------------------------------------------------------------------------------------------
+const trFmt = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+const trFmtDeg = a => `${(a / DEG).toFixed(4)}°`;
+// Rows: [label, symbol, value A, value B]. The same rows feed the page, the PDF report and the tests.
+function dimensionRows(out) {
+  const s = out.settings;
+  if (out.type === 'sprocket') {
+    const p = out.parts.sprocket;
+    return [
+      ['Chain (ISO 606)', '', p.chain, ''],
+      ['Chain pitch', 'p', trFmt(p.p), ''],
+      ['Roller diameter', 'd1', trFmt(p.d1, 2), ''],
+      ['Width between inner plates', 'b1', trFmt(p.b1, 2), ''],
+      ['Number of teeth', 'z', String(p.z), ''],
+      ['Pitch circle diameter', 'd', trFmt(p.d), ''],
+      ['Root diameter', 'df', trFmt(p.df), ''],
+      ['Tip diameter (ISO min … max)', 'da', `${trFmt(p.da)} (${trFmt(p.daMin)} … ${trFmt(p.daMax)})`, ''],
+      [`Roller seating radius (${p.gap === 'max' ? 'maximum' : 'minimum'} gap form) + clearance`, 'ri', `${trFmt(p.form.ri)} + ${trFmt(s.flank, 2)}`, ''],
+      ['Roller seating angle', 'α', trFmtDeg(p.alpha), ''],
+      ['Tooth flank radius − clearance', 're', `${trFmt(p.form.re)} − ${trFmt(s.flank, 2)}`, ''],
+      ['Tooth width', 'bf1', trFmt(p.bf1), ''],
+      ['Measurement over pins of d1', 'MR', trFmt(p.pins), '']
+    ];
+  }
+  const A = out.parts.a, B = out.parts.b, R = out.parts.ring, rack = out.parts.rack;
+  const second = B || R;
+  const hel = out.beta > 0;
+  const rows = [
+    ['Number of teeth', 'z', String(A.z), second ? String(second.z) : rack ? `${rack.n} (rack)` : ''],
+    [hel ? 'Normal module' : 'Module', hel ? 'mn' : 'm', trFmt(out.mn), ''],
+    [hel ? 'Normal pressure angle' : 'Pressure angle', hel ? 'αn' : 'α', trFmtDeg(out.alphaN), '']
+  ];
+  if (hel) rows.push(['Helix angle', 'β', `${trFmtDeg(out.beta)} ${s.hand === 'right' ? 'right' : 'left'}${s.herringbone ? ', double' : ''}`, `${s.herringbone ? 'double' : s.hand === 'right' ? 'left' : 'right'}`],
+    ['Transverse module', 'mt', trFmt(out.mt, 4), ''], ['Transverse pressure angle', 'αt', trFmtDeg(out.alphaT), '']);
+  rows.push(['Profile shift coefficient', hel ? 'xn' : 'x', trFmt(A.xn, 2), second ? trFmt(second.xn, 2) : '']);
+  rows.push(['Reference diameter', 'd', trFmt(A.d), second ? trFmt(second.d) : '']);
+  rows.push(['Base diameter', 'db', trFmt(A.db), second ? trFmt(second.db) : '']);
+  rows.push(['Tip diameter', 'da', trFmt(A.da), second ? trFmt(second.da) : '']);
+  rows.push(['Root diameter', 'df', trFmt(A.df), second ? trFmt(second.df) : '']);
+  if (out.pair) {
+    rows.push([out.type === 'rack' ? 'Mounting distance (axis to rack back)' : 'Centre distance', 'a', trFmt(out.pair.a, 4), '']);
+    rows.push([hel ? 'Transverse working pressure angle' : 'Working pressure angle', hel ? 'αwt' : 'αw', trFmtDeg(out.pair.alphaW), '']);
+    rows.push(['Contact ratio', 'εα', trFmt(out.pair.contact, 3), '']);
+    if (hel) rows.push(['Overlap ratio', 'εβ', trFmt(out.pair.overlap, 3), '']);
+    rows.push(['Backlash on the working circle (printed)', 'jt', trFmt(out.pair.jt, 3), '']);
+  }
+  rows.push([hel ? 'Normal tooth thickness, reference circle' : 'Tooth thickness, reference circle', 's', `${trFmt(A.s)} → ${trFmt(A.sPrint)}`, B ? `${trFmt(B.s)} → ${trFmt(B.sPrint)}` : rack ? `${trFmt(rack.s)} → ${trFmt(rack.sPrint)}` : R ? `space ${trFmt(R.e)} → ${trFmt(R.ePrint)}` : '']);
+  rows.push(['Span measurement (nominal → printed)', 'W', `k ${A.k}: ${trFmt(A.W)} → ${trFmt(A.Wprint)}`, B ? `k ${B.k}: ${trFmt(B.W)} → ${trFmt(B.Wprint)}` : R ? `k ${R.k}: ${trFmt(R.W)} → ${trFmt(R.Wprint)} (between)` : '']);
+  if (rack) rows.push(['Rack: pitch, length, pitch line height', 'p, L, H', `${trFmt(rack.p)}, ${trFmt(rack.length, 2)}, ${trFmt(rack.H, 2)}`, '']);
+  if (R) rows.push(['Ring outside diameter', 'D', '', trFmt(R.outer, 2)]);
+  return rows;
+}
+
+// The free play the mesh check measured, against the involute figure jt. Less than 90 % of it means something other
+// than the involute flanks comes close first (typically a ring gear's tooth tips near the pinion's, KHK 4.2).
+function playNote(design, check) {
+  if (!check || !check.free || !design.pair || !(design.pair.jt > 0)) return '';
+  if (check.backlash >= 0.9 * design.pair.jt) return '';
+  const ring = design.type === 'internal';
+  return `The measured free play (${trFmt(check.backlash, 3)} mm) is less than the involute figure (${trFmt(design.pair.jt, 3)} mm): the teeth come close outside the involute flanks${ring ? ', near the tips of the ring\'s teeth. A positive profile shift on the ring (KHK 4.2) moves them apart' : ''}. The printed gears turn, with less play than the table says.`;
+}
+
+// ---- file names ----------------------------------------------------------------------------------------------
+function safeFilePart(text, fallback = 'part') { const t = String(text ?? '').normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); return t || fallback; }
+function partLabel(out, key) {
+  const s = out.settings;
+  if (key === 'sprocket') return `sprocket-${s.chain}-z${s.sz}`;
+  if (key === 'rack') return `rack-m${s.m}-${s.rackTeeth}t`;
+  if (key === 'ring') return `ring-m${s.m}-z${s.ringZ}`;
+  const z = key === 'a' ? s.z1 : s.z2;
+  return `${s.type === 'helical' ? 'helical' : 'gear'}-m${s.m}-z${z}`;
+}
+const partFileName = (out, key, ext) => `toothrun-${safeFilePart(partLabel(out, key))}.${ext}`;
+
+// ---- plan.mjs
+// ToothRun free / Pro split and the project file.
+// Free: spur and helical pairs (and double helical), rack and pinion, chain sprockets; the dimension table, the mesh
+//       check, STL, DXF and SVG of every part, and the project file (save and open, never limited).
+// Pro:  STEP of the straight parts, the PDF dimension report, internal (ring) gears.
+
+const TR_PRO_FEATURES = Object.freeze([
+  { key: 'step', title: 'STEP export', text: 'A STEP (AP214) solid of each straight part for CAD: exact planes, cylinders and B-spline tooth flanks, checked as a closed solid. Helical parts are not offered as STEP.' },
+  { key: 'pdf', title: 'PDF dimension report', text: 'One page with every figure in the table, the mesh check, the print allowances, an outline drawing at a stated scale and the sources.' },
+  { key: 'internal', title: 'Internal gears', text: 'A ring gear with its pinion (planetary and ring drives), with the same mesh check.' }
+]);
+const TR_ALWAYS_FREE = Object.freeze(['spur', 'helical', 'rack', 'sprocket', 'stl', 'dxf', 'svg', 'check', 'saveFile', 'openFile']);
+function canUseTr(key, pro) {
+  if (TR_ALWAYS_FREE.includes(key)) return true;
+  if (!TR_PRO_FEATURES.some(f => f.key === key)) throw new Error(`Unknown feature: ${key}`);
+  return pro === true;
+}
+const TR_PROJECT_KIND = 'hawkridge-toothrun-project';
+const TR_PROJECT_VERSION = 1;
+class TrFileError extends Error {}
+function projectFile(settings) { return JSON.stringify({ kind: TR_PROJECT_KIND, version: TR_PROJECT_VERSION, settings: normalizeSettings(settings).settings }, null, 2); }
+function readProjectFile(text) {
+  let data;
+  try { data = JSON.parse(String(text)); } catch { throw new TrFileError('This file is not a ToothRun project file (it is not JSON).'); }
+  if (!data || data.kind !== TR_PROJECT_KIND) throw new TrFileError('This file is not a ToothRun project file.');
+  if (!(data.version >= 1 && data.version <= TR_PROJECT_VERSION)) throw new TrFileError('This project file comes from a newer ToothRun. Update the page and try again.');
+  return normalizeSettings(data.settings || {});
+}
+
+// ---- sources.mjs
+// The figures behind ToothRun's formulas, defaults and limits, as shown on the page. They match
+// data/toothrun/sources.json (a test checks the keys); the documents are kept with their sha256 under .qa/sources.
+const TR_SOURCES = Object.freeze([
+  { key: 'basicRack', figure: '1.25 m, 0.38 m', use: 'Tooth depth and root fillet: the teeth are generated by the basic rack (dedendum 1.25 m, tip radius 0.38 m, clearance 0.25 m).', source: 'KHK Gear Technical Reference, Table 3.1', url: 'https://khkgears.net/new/gear_knowledge/gear_technical_reference/involute_gear_profile.html' },
+  { key: 'spurDimensions', figure: 'Tables 4.1–4.6, 4.9', use: 'Diameters, profile shift, working pressure angle and centre distance of spur, helical, rack and internal pairs.', source: 'KHK Gear Technical Reference, 4 Calculation of Gear Dimensions', url: 'https://khkgears.net/new/gear_knowledge/gear_technical_reference/calculation_gear_dimensions.html' },
+  { key: 'spanMeasurement', figure: 'Tables 5.1, 5.10, 5.11', use: 'Tooth thickness and the span measurement over k teeth, to check a print with calipers.', source: 'KHK Gear Technical Reference, 5 Tooth Thickness', url: 'https://khkgears.net/new/gear_knowledge/gear_technical_reference/tooth-thickness.html' },
+  { key: 'sprocketForm', figure: 'ISO 606 / IS 2403', use: 'Chain sizes (pitch, roller, inner width) and the sprocket tooth gap, tip and width.', source: 'IS 2403:1991, identical with ISO 606:1982', url: 'https://law.resource.org/pub/in/bis/S01/is.2403.1991.pdf' },
+  { key: 'slipFit', figure: '0.1 mm', use: 'Default flank clearance on each flank of each gear: 0.2 mm between two printed gears (slip fit 0.2–0.3 mm per side).', source: 'Makelab, Design Guidelines, clearance table', url: 'https://www.makelab.com/design-guidelines' },
+  { key: 'pressFit', figure: '0.1 mm', use: 'Default bore fit on each side (press fit 0.1–0.15 mm per side).', source: 'Makelab, Design Guidelines, clearance table', url: 'https://www.makelab.com/design-guidelines' },
+  { key: 'printLine', figure: '0.45 mm', use: 'A tooth tip narrower than one printed line is flagged.', source: 'Prusa Knowledge Base, “Modeling with 3D printing in mind”', url: 'https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135' }
+]);
+
+// ---- pro.js
+// Hawkridge Pro entitlement, shared by every Hawkridge app.
+//
+// Client-side gating only: anyone who reads this code can bypass it, which is
+// accepted at this price level. No secret is ever placed in the client.
+// One key unlocks Pro in every Hawkridge app (one shared storage key).
+//
+// Adapter interface: { name, acceptsKeys, verifyOnLoad?, normalize?(key), texts?,
+//                      validate(key) -> {valid, reason, ...} | Promise<same> }
+//   none: Pro cannot be obtained yet; every key is refused (the public default).
+//   dev:  test-only. The build strips the dev-only block from every dist/ build
+//         and fails if any trace of it remains.
+// Marked blocks below stay in the source but are stripped from builds
+// that use the none adapter (see scripts/build.mjs).
+const PRO_STORAGE_KEY = 'hawkridge.pro.v1';
+const PRO_MODES = Object.freeze(['hidden', 'locked']);
+
+// Messages an adapter may override with its own `texts`.
+const GENERIC_TEXTS = Object.freeze({
+  empty: 'Enter a licence key.',
+  malformed: 'Enter a licence key.',
+  storedUnchecked: 'The stored key could not be checked.',
+  storedInvalid: 'The stored key is not valid.',
+  activeStatus: 'Pro is active in this browser.',
+  freeStatus: '',
+  noticeTail: 'Open Pro to enter a current key or remove the old one.',
+  removed: 'Key removed. Pro is off in this browser.',
+  activated: 'Pro is on.',
+  removeConfirm: 'Remove the key from this browser? Pro turns off; your work and backups are kept.',
+  expired: null
+});
+
+
+const noneAdapter = Object.freeze({
+  name: 'none',
+  acceptsKeys: false,
+  validate() { return { valid: false, reason: 'Pro licences are not on sale yet.' }; }
+});
+
+
+const proAdapters = {
+  none: () => noneAdapter,
+};
+
+function adapterFor(name) {
+  if (!Object.hasOwn(proAdapters, name)) throw new Error(`Unknown Pro adapter: ${name}`);
+  return proAdapters[name]();
+}
+
+function proRead(storage) {
+  try {
+    const raw = storage?.getItem(PRO_STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data.adapter !== 'string' || typeof data.key !== 'string') return null;
+    return data;
+  } catch { return null; }
+}
+
+function createEntitlement({ adapter = noneAdapter, storage = null, mode, now = () => Date.now() } = {}) {
+  if (!PRO_MODES.includes(mode)) throw new Error(`PRO_MODE must be one of: ${PRO_MODES.join(', ')}.`);
+  if (!adapter || typeof adapter.name !== 'string' || typeof adapter.validate !== 'function') throw new Error('Invalid Pro adapter.');
+  const verifyOnLoad = adapter.verifyOnLoad === true;
+  const T = Object.freeze({ ...GENERIC_TEXTS, ...(adapter.texts || {}) });
+  // Result of the last check of the stored key (verifyOnLoad adapters only).
+  let checked = null;
+  const stored = () => { const s = proRead(storage); return s && s.adapter === adapter.name ? s : null; };
+  const isPro = () => {
+    if (adapter.name === 'none') return false;
+    const state = stored();
+    if (!state) return false;
+    if (!verifyOnLoad) return true;
+    return checked !== null && checked.key === state.key && checked.valid && (checked.expiresAt === undefined || now() < checked.expiresAt);
+  };
+  const remember = (key, result) => { checked = { key, valid: result.valid === true, expired: result.expired === true, month: result.month, expiresAt: result.expiresAt, reason: typeof result.reason === 'string' ? result.reason : '' }; };
+  return Object.freeze({
+    mode,
+    adapterName: adapter.name,
+    texts: T,
+    acceptsKeys: adapter.acceptsKeys === true,
+    isPro,
+    // 'on' when Pro is active; otherwise 'locked' (shown with a lock) or 'hidden'.
+    feature() { return isPro() ? 'on' : mode; },
+    // Re-checks the stored key (signature and expiry). Call on every page load.
+    // Never throws. Returns { active, stored, expired, reason }; reason says why a stored key is off.
+    async refresh() {
+      const state = stored();
+      if (!state) { checked = null; return { active: false, stored: false, expired: false, reason: '' }; }
+      if (!verifyOnLoad) return { active: isPro(), stored: true, expired: false, reason: '' };
+      let result;
+      try { result = await adapter.validate(state.key); } catch { result = null; }
+      remember(state.key, result || { valid: false, reason: T.storedUnchecked });
+      const active = isPro();
+      return { active, stored: true, expired: result?.expired === true, reason: active ? '' : `Pro is off. ${checked.reason || T.storedInvalid}` };
+    },
+    // Why a stored key is not active (empty when Pro is on or nothing is stored).
+    storedProblem() {
+      const state = stored();
+      if (!state || !verifyOnLoad || isPro() || !checked || checked.key !== state.key) return '';
+      if ((checked.valid || checked.expired) && checked.expiresAt !== undefined && T.expired) return T.expired(checked);
+      return checked.reason;
+    },
+    hasStoredKey() { return stored() !== null; },
+    async activate(key) {
+      const empty = T.empty;
+      if (typeof key !== 'string') return { valid: false, reason: empty };
+      const trimmed = typeof adapter.normalize === 'function' ? adapter.normalize(key) : key.trim();
+      if (!trimmed) return { valid: false, reason: empty };
+      if (trimmed.length > 600 || /[^\x21-\x7e]/.test(trimmed)) return { valid: false, reason: T.malformed };
+      let result;
+      try { result = await adapter.validate(trimmed); } catch { result = null; }
+      const valid = result?.valid === true;
+      const reason = typeof result?.reason === 'string' ? result.reason : '';
+      if (!valid) return { valid: false, reason: reason || 'That licence key is not valid.' };
+      try {
+        storage.setItem(PRO_STORAGE_KEY, JSON.stringify({ adapter: adapter.name, key: trimmed }));
+        if (verifyOnLoad) remember(trimmed, result);
+        if (!isPro()) throw new Error('readback');
+      } catch { checked = null; return { valid: false, reason: 'The key is valid, but this browser blocked storing it.' }; }
+      return { valid: true, reason };
+    },
+    deactivate() {
+      try { storage?.removeItem(PRO_STORAGE_KEY); } catch { /* storage blocked: nothing stored */ }
+      checked = null;
+      return !isPro();
+    }
+  });
+}
+
+// Fills the shared parts of the Pro panel (status line, key form, remove
+// button). `ui` looks an element up by id; missing elements are skipped.
+function renderProPanel(entitlement, ui) {
+  const pro = entitlement.isPro();
+  const set = (id, fn) => { const el = ui(id); if (el) fn(el); };
+  set('pro-status', el => { el.textContent = proStatusText(entitlement); });
+  set('pro-key-form', el => { el.hidden = pro || !entitlement.acceptsKeys; });
+  set('pro-deactivate', el => { el.hidden = !entitlement.hasStoredKey(); });
+  // Plain, persistent line while a stored key is expired or invalid; never blocks anything.
+  set('pro-notice', el => {
+    const problem = pro ? '' : entitlement.storedProblem();
+    el.hidden = !problem;
+    el.textContent = problem ? `Pro is off. ${problem} Everything you made stays available: viewing, editing, downloads, backup and restore all still work. ${entitlement.texts.noticeTail}` : '';
+  });
+}
+// Shows a key check result under the field.
+function showPassMessage(el, result) {
+  if (!el) return;
+  el.textContent = result.reason;
+  el.dataset.state = result.valid ? 'ok' : 'error';
+}
+
+// Edition line in the app header and data-edition on <html>, shared by every app.
+// (Free apps are built with site/free.js, which has its own showEdition.)
+function showEdition(entitlement, version, el) {
+  const pro = entitlement.isPro();
+  document.documentElement.dataset.edition = pro ? 'pro' : 'free';
+  if (el) el.textContent = `${pro ? 'PRO' : 'FREE'} EDITION · V${version}`;
+}
+
+// Text for the Pro panel status line, shared by every app.
+function proStatusText(entitlement) {
+  if (entitlement.isPro()) return entitlement.texts.activeStatus;
+  const problem = entitlement.storedProblem();
+  if (problem) return `Free edition. ${problem} Everything you made stays available.`;
+  if (entitlement.texts.freeStatus) return entitlement.texts.freeStatus;
+  return entitlement.acceptsKeys ? 'Free edition. Enter a licence key to turn on Pro.' : 'Free edition. Pro is not available to buy yet; everything in the free edition works without it.';
+}
+
+// ---- viewer.mjs
+// BoardBox preview: a small software renderer with a depth buffer (flat
+// shading, 2x supersampling on 1x screens, orbit by drag/keys, wheel zoom).
+// No WebGL, no dependencies, no network.
+function boxMesh(x0, y0, z0, x1, y1, z1) {
+  const p = [x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1];
+  const f = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
+  return { positions: new Float32Array(p), indices: new Uint32Array(f) };
+}
+
+const DEFAULT_VIEW = Object.freeze({ yaw: -0.65, pitch: 0.62, zoom: 1 });
+const BG = [251, 250, 246];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+
+// Renders items ({positions, indices, color:[r,g,b], offset?}) into RGBA pixels
+// of size W x H. Orthographic view; every pixel keeps the nearest surface
+// (z-buffer), so nothing shows through a closed wall.
+function rasterize(items, view, W, H, ss = 1) {
+  const w = W * ss, h = H * ss;
+  const color = new Uint8ClampedArray(w * h * 3);
+  for (let i = 0; i < w * h; i++) { color[i * 3] = BG[0]; color[i * 3 + 1] = BG[1]; color[i * 3 + 2] = BG[2]; }
+  const depth = new Float32Array(w * h).fill(Infinity);
+  if (items.length) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const it of items) for (let i = 0; i < it.positions.length; i += 3) for (let j = 0; j < 3; j++) {
+      const v = it.positions[i + j] + (it.offset?.[j] || 0);
+      if (v < min[j]) min[j] = v; if (v > max[j]) max[j] = v;
+    }
+    const c = min.map((v, j) => (v + max[j]) / 2);
+    const R = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 || 1;
+    const scale = (Math.min(w, h) * 0.9) / (2 * R) * view.zoom;
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const light = norm([-0.35, -0.55, 0.75]);
+    for (const it of items) {
+      const P = it.positions, I = it.indices, o = it.offset || [0, 0, 0];
+      const n = P.length / 3, sx = new Float32Array(n), syy = new Float32Array(n), dz = new Float32Array(n), wx = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const x = P[i * 3] + o[0] - c[0], y = P[i * 3 + 1] + o[1] - c[1], z = P[i * 3 + 2] + o[2] - c[2];
+        const X = cy * x - sy * y, Y = sy * x + cy * y;
+        wx[i * 3] = X; wx[i * 3 + 1] = Y; wx[i * 3 + 2] = z;
+        sx[i] = w / 2 + X * scale; syy[i] = h / 2 - (Y * sp + z * cp) * scale; dz[i] = Y * cp - z * sp;
+      }
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t], b = I[t + 1], d = I[t + 2];
+        const ux = wx[b * 3] - wx[a * 3], uy = wx[b * 3 + 1] - wx[a * 3 + 1], uz = wx[b * 3 + 2] - wx[a * 3 + 2];
+        const vx = wx[d * 3] - wx[a * 3], vy = wx[d * 3 + 1] - wx[a * 3 + 1], vz = wx[d * 3 + 2] - wx[a * 3 + 2];
+        const nn = norm([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]);
+        if (nn[1] * cp - nn[2] * sp > 1e-6) continue; // facing away
+        const k = 0.42 + 0.58 * Math.max(0, nn[0] * light[0] + nn[1] * light[1] + nn[2] * light[2]);
+        const cr = it.color[0] * k, cg = it.color[1] * k, cb = it.color[2] * k;
+        const x0 = sx[a], y0 = syy[a], x1 = sx[b], y1 = syy[b], x2 = sx[d], y2 = syy[d];
+        const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+        if (Math.abs(area) < 1e-9) continue;
+        const bx0 = Math.max(0, Math.floor(Math.min(x0, x1, x2))), bx1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const by0 = Math.max(0, Math.floor(Math.min(y0, y1, y2))), by1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const inv = 1 / area, z0 = dz[a], z1 = dz[b], z2 = dz[d], eps = -1e-6;
+        for (let py = by0; py <= by1; py++) {
+          const cyp = py + 0.5;
+          for (let px = bx0; px <= bx1; px++) {
+            const cxp = px + 0.5;
+            const w0 = ((x1 - cxp) * (y2 - cyp) - (x2 - cxp) * (y1 - cyp)) * inv;
+            const w1 = ((x2 - cxp) * (y0 - cyp) - (x0 - cxp) * (y2 - cyp)) * inv;
+            const w2 = 1 - w0 - w1;
+            if (w0 < eps || w1 < eps || w2 < eps) continue;
+            const zz = w0 * z0 + w1 * z1 + w2 * z2, idx = py * w + px;
+            if (zz >= depth[idx]) continue;
+            depth[idx] = zz; color[idx * 3] = cr; color[idx * 3 + 1] = cg; color[idx * 3 + 2] = cb;
+          }
+        }
+      }
+    }
+  }
+  // Downsample (box filter) to W x H RGBA.
+  const out = new Uint8ClampedArray(W * H * 4), n2 = ss * ss;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, g = 0, b = 0;
+    for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) { const q = ((y * ss + j) * w + x * ss + i) * 3; r += color[q]; g += color[q + 1]; b += color[q + 2]; }
+    const o = (y * W + x) * 4; out[o] = r / n2; out[o + 1] = g / n2; out[o + 2] = b / n2; out[o + 3] = 255;
+  }
+  return out;
+}
+
+function createViewer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const view = { ...DEFAULT_VIEW };
+  let items = [];
+
+  function draw() {
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200, dpr = globalThis.devicePixelRatio || 1;
+    const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const px = rasterize(items, view, W, H, dpr < 1.5 ? 2 : 1);
+    ctx.putImageData(new ImageData(px, W, H), 0, 0);
+  }
+
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag) return;
+    view.yaw += (e.clientX - drag.x) * 0.01; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY }; draw();
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.min(4, Math.max(0.4, view.zoom * (e.deltaY > 0 ? 0.9 : 1.1))); draw(); }, { passive: false });
+  canvas.addEventListener('keydown', e => {
+    const step = { ArrowLeft: ['yaw', -0.1], ArrowRight: ['yaw', 0.1], ArrowUp: ['pitch', -0.1], ArrowDown: ['pitch', 0.1] }[e.key];
+    if (step) { e.preventDefault(); view[step[0]] += step[1]; view.pitch = Math.min(1.5, Math.max(-0.2, view.pitch)); draw(); }
+    if (e.key === '+' || e.key === '=') { view.zoom = Math.min(4, view.zoom * 1.1); draw(); }
+    if (e.key === '-') { view.zoom = Math.max(0.4, view.zoom / 1.1); draw(); }
+  });
+  if (globalThis.ResizeObserver) new ResizeObserver(() => draw()).observe(canvas);
+  return {
+    set(list) { items = list; draw(); },
+    reset() { Object.assign(view, DEFAULT_VIEW); draw(); },
+    draw
+  };
+}
+
+// ---- app.mjs
+// ToothRun UI. Profiles, solids, the mesh check and every file are made in worker.js (manifold-3d and our own
+// writers); this file holds the controls, the dimension table, the preview, the project file and the free / Pro gating.
+
+const appBuild = typeof HAWKRIDGE_BUILD === 'undefined' ? { proMode: 'locked', adapter: 'none' } : HAWKRIDGE_BUILD;
+const ui = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let storage = null;
+try { storage = window.localStorage; } catch { storage = null; }
+const entitlement = createEntitlement({ adapter: adapterFor(appBuild.adapter), storage, mode: appBuild.proMode });
+const isPro = () => entitlement.isPro();
+const lockTag = key => `<button type="button" class="pro-lock" data-pro="${key}"><span class="pro-badge">PRO</span> ${esc(TR_PRO_FEATURES.find(f => f.key === key).title)}</button>`;
+
+const COLOURS = { a: [74, 110, 150], b: [196, 150, 96], rack: [150, 140, 128], sprocket: [96, 140, 120], ring: [150, 140, 128] };
+const GROUPS = {
+  gear: ['m', 'z1', 'x1', 'width'], mate: ['z2', 'x2'], helix: ['beta'], rack: ['rackTeeth', 'rackBody'],
+  sprocket: ['sz', 'tip'], ring: ['ringZ', 'ringX', 'rim'], bores: ['bore1', 'flat1', 'bore2', 'flat2'], print: ['flank', 'boreFit']
+};
+let settings = normalizeSettings({}).settings;
+let design = null, last = null, buildCount = 0, pending = 0, timer = 0, reqId = 0;
+const waiting = new Map();
+const viewer = createViewer(ui('view'));
+
+const worker = new Worker('worker.js', { type: 'module' });
+const workerReady = new Promise((resolve, reject) => {
+  worker.addEventListener('message', ({ data }) => {
+    if (data.type === 'ready') return resolve();
+    if (data.type === 'fatal') return reject(new Error(data.error));
+    const done = waiting.get(data.id);
+    if (done) { waiting.delete(data.id); done(data); }
+  });
+  worker.addEventListener('error', e => reject(new Error(e.message || 'The geometry worker failed to start.')));
+});
+const ask = message => workerReady.then(() => new Promise(resolve => { const id = ++reqId; waiting.set(id, resolve); worker.postMessage({ ...message, id }); }));
+
+// ---- rendering ---------------------------------------------------------------------------------------------
+function field(key) {
+  const r = RANGES[key];
+  return `<label class="field" for="p-${key}"><span>${esc(r.label)}</span><input id="p-${key}" data-param="${key}" type="number" inputmode="decimal" min="${r.min}" max="${r.max}" step="${r.step}" value="${esc(settings[key])}"></label>`;
+}
+function renderDims() {
+  for (const [g, keys] of Object.entries(GROUPS)) ui(`dims-${g}`).innerHTML = keys.map(field).join('');
+  const t = settings.type;
+  ui('grp-mate').hidden = !(t === 'spur' || t === 'helical');
+  ui('grp-helix').hidden = t !== 'helical';
+  ui('grp-rack').hidden = t !== 'rack';
+  ui('grp-sprocket').hidden = t !== 'sprocket';
+  ui('grp-ring').hidden = t !== 'internal';
+  ui('grp-gear').hidden = t === 'sprocket';
+  for (const k of ['bore2', 'flat2']) ui(`p-${k}`).closest('label').hidden = !(t === 'spur' || t === 'helical');
+  ui('alpha').value = String(settings.alpha); ui('hand').value = settings.hand; ui('herringbone').checked = settings.herringbone;
+  ui('chain').value = settings.chain; ui('gap').value = settings.gap;
+  const radio = ui(`type-${t}`); if (radio) radio.checked = true;
+}
+function renderStatic() {
+  ui('alpha').innerHTML = PRESSURE_ANGLES.map(a => `<option value="${a}">${a}°</option>`).join('');
+  ui('chain').innerHTML = CHAINS.map(c => `<option value="${c.id}">${c.id} · p ${c.p} · d1 ${c.d1}</option>`).join('');
+  ui('src-rows').innerHTML = TR_SOURCES.map(s => `<tr><td class="mono">${esc(s.figure)}</td><td>${esc(s.use)}</td><td><a data-src="${s.key}">${esc(s.source)}</a></td></tr>`).join('');
+  // Outbound links are set here (the page holds no external address in its markup); nothing loads until clicked.
+  for (const a of document.querySelectorAll('a[data-src]')) { a.href = TR_SOURCES.find(s => s.key === a.dataset.src).url; a.rel = 'noopener noreferrer'; a.target = '_blank'; }
+}
+function renderPro() {
+  showEdition(entitlement, TR_VERSION, ui('edition'));
+  renderProPanel(entitlement, ui);
+  if (ui('pro-features')) ui('pro-features').innerHTML = TR_PRO_FEATURES.map(f => `<li data-key="${f.key}"><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
+  const state = entitlement.feature();
+  ui('internal-slot').innerHTML = state === 'on' ? `<label for="type-internal"><input type="radio" name="type" id="type-internal" value="internal"${settings.type === 'internal' ? ' checked' : ''}> Internal gear</label>` : state === 'locked' ? lockTag('internal') : '';
+  ui('pro-downloads').innerHTML = state === 'on' ? '<button id="dl-step" type="button">STEP</button><button id="dl-pdf" type="button">PDF report</button>' : state === 'locked' ? `${lockTag('step')}${lockTag('pdf')}<span class="micro tight">Pro cannot be bought yet.</span>` : '';
+  if (settings.type === 'internal' && state !== 'on') { settings = normalizeSettings({ ...settings, type: 'spur' }).settings; }
+}
+function openPro(key = '') {
+  const dialog = ui('pro-dialog');
+  if (!dialog) return;
+  renderPro();
+  dialog.querySelectorAll('li').forEach(li => li.classList.toggle('focus', li.dataset.key === key));
+  if (!dialog.open) dialog.showModal();
+}
+function renderParts() {
+  const keys = TYPE_INFO[settings.type].parts, cur = ui('part').value;
+  ui('part').innerHTML = keys.map(k => `<option value="${k}">${esc(PART_NAMES[k])}</option>`).join('');
+  if (keys.includes(cur)) ui('part').value = cur;
+}
+function renderTable() {
+  if (!design) { ui('dim-rows').innerHTML = ''; return; }
+  const two = design.rows.some(r => r[3]);
+  ui('dim-head').innerHTML = `<tr><th scope="col">Item</th><th scope="col" title="Symbol">Sym.</th><th scope="col">${esc(design.type === 'sprocket' ? 'Sprocket' : PART_NAMES.a)}</th>${two ? `<th scope="col">${esc(PART_NAMES[TYPE_INFO[design.type].parts[1]] || '')}</th>` : ''}</tr>`;
+  ui('dim-rows').innerHTML = design.rows.map(([l, s, a, b]) => `<tr><td>${esc(l)}</td><td class="mono">${esc(s)}</td><td class="num">${esc(a)}</td>${two ? `<td class="num">${esc(b)}</td>` : ''}</tr>`).join('');
+}
+function renderAll() { renderPro(); renderDims(); renderParts(); }
+const message = (text, warn = false) => { ui('files-msg').textContent = text; ui('files-msg').style.color = warn ? 'var(--red)' : ''; };
+function showNotes(list) { ui('notes').innerHTML = list.map(n => `<p class="${n.c}">${esc(n.t)}</p>`).join(''); }
+function setBusy(blocked) { for (const b of document.querySelectorAll('.exports button:not([data-pro])')) b.disabled = blocked; }
+
+// ---- build -------------------------------------------------------------------------------------------------
+function schedule(delay = 200) { clearTimeout(timer); timer = setTimeout(rebuild, delay); }
+async function rebuild() {
+  const ticket = ++pending;
+  design = designPair(settings);
+  renderTable();
+  ui('status').textContent = 'Building…';
+  const result = await ask({ type: 'build', settings });
+  if (ticket !== pending) return;
+  finishBuild();
+  const notes = [...design.problems.map(t => ({ t, c: 'warn' })), ...design.warnings.map(t => ({ t, c: 'note' })), ...design.notes.map(t => ({ t, c: '' }))];
+  if (!result.ok || result.problems?.length || !result.meshes.length) {
+    last = null; viewer.set([]); setBusy(true);
+    ui('status').textContent = 'This cannot be made as set: see the notes.'; ui('check').textContent = '';
+    if (!result.ok) notes.unshift({ t: result.error, c: 'warn' });
+    showNotes(notes); return;
+  }
+  last = result; setBusy(false);
+  const c = result.check;
+  ui('check').textContent = c ? (c.free ? `Mesh check: turns through one tooth in ${c.steps} steps without touching; free play ${trFmt(c.backlash, 3)} mm on the working circle (formula ${trFmt(design.pair.jt, 3)} mm).` : `Mesh check: the teeth overlap (largest overlap ${trFmt(c.worst, 4)} mm²). Raise the flank clearance, the profile shift or the number of teeth.`) : 'Mesh check: a sprocket has no mating gear here; the rollers sit on the pitch circle.';
+  if (c && !c.free) notes.unshift({ t: 'The teeth of this pair overlap somewhere in one turn.', c: 'warn' });
+  const play = playNote(design, c);
+  if (play) notes.unshift({ t: play, c: 'note' });
+  showNotes(notes);
+  ui('status').textContent = `${result.meshes.map(m => `${PART_NAMES[m.key]} ${m.tris} triangles`).join(' · ')} · ${result.ms} ms`;
+  viewer.set(result.meshes.map(m => ({ positions: m.positions, indices: m.indices, color: COLOURS[m.key] })));
+}
+function finishBuild() { buildCount++; document.documentElement.dataset.build = String(buildCount); document.documentElement.dataset.ready = 'true'; }
+function saveBytes(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const TYPES_MIME = { stl: 'model/stl', dxf: 'image/vnd.dxf', svg: 'image/svg+xml', step: 'model/step', pdf: 'application/pdf' };
+async function download(kind) {
+  if ((kind === 'step' || kind === 'pdf') && !canUseTr(kind, isPro())) return openPro(kind);
+  const key = ui('part').value;
+  const r = kind === 'pdf' ? await ask({ type: 'report', settings, title: ui('title').value }) : await ask({ type: 'export', settings, key, kind });
+  if (!r.ok) { showNotes([{ t: `Download failed: ${r.error}`, c: 'warn' }]); return; }
+  saveBytes(r.bytes, kind === 'pdf' ? partFileName(design, TYPE_INFO[settings.type].parts[0], 'pdf').replace('.pdf', '-report.pdf') : partFileName(design, key, kind === 'step' ? 'step' : kind), TYPES_MIME[kind]);
+}
+
+// ---- events ------------------------------------------------------------------------------------------------
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.dataset.param || el.value === '' || !Number.isFinite(Number(el.value))) return;
+  settings = normalizeSettings({ ...settings, [el.dataset.param]: Number(el.value) }).settings;
+  schedule();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.name === 'type') { if (el.value === 'internal' && !canUseTr('internal', isPro())) { openPro('internal'); return; } settings = normalizeSettings({ ...settings, type: el.value }).settings; renderDims(); renderParts(); schedule(0); }
+  else if (['alpha', 'hand', 'chain', 'gap'].includes(el.id)) { settings = normalizeSettings({ ...settings, [el.id]: el.value }).settings; schedule(0); }
+  else if (el.id === 'herringbone') { settings = normalizeSettings({ ...settings, herringbone: el.checked }).settings; schedule(0); }
+  else if (el.dataset.param) { const n = normalizeSettings({ ...settings, [el.dataset.param]: Number(el.value) }); settings = n.settings; renderDims(); if (n.notes.length) message(n.notes.join(' ')); }
+  else if (el.id === 'project-file' && el.files[0]) {
+    el.files[0].text().then(text => {
+      const f = readProjectFile(text);
+      settings = f.settings;
+      if (settings.type === 'internal' && !canUseTr('internal', isPro())) { settings = normalizeSettings({ ...settings, type: 'spur' }).settings; message('Project file opened. It holds an internal gear, which is a Pro part: shown as a spur pair.'); }
+      else message('Project file opened.');
+      renderAll(); schedule(0);
+    }).catch(error => message(error.message, true)).finally(() => { el.value = ''; });
+  }
+});
+const actions = {
+  'dl-stl': () => download('stl'), 'dl-dxf': () => download('dxf'), 'dl-svg': () => download('svg'), 'dl-step': () => download('step'), 'dl-pdf': () => download('pdf'),
+  'reset-view': () => viewer.reset(),
+  'open-pro': () => openPro(), 'close-pro': () => ui('pro-dialog').close(),
+  // The project file is the user's own data: saving and opening it never consult the plan.
+  'save-file': () => { saveBytes(new TextEncoder().encode(projectFile(settings)), `toothrun-${settings.type}.json`, 'application/json'); message('Project file saved.'); },
+  'open-file': () => ui('project-file').click(),
+  'pro-deactivate': () => { entitlement.deactivate(); ui('pro-key-message').textContent = ''; renderAll(); schedule(0); },
+  'pro-activate': async () => { const r = await entitlement.activate(ui('pro-key').value); showPassMessage(ui('pro-key-message'), r); if (r.valid) { ui('pro-key').value = ''; renderAll(); schedule(0); } }
+};
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.pro) { openPro(button.dataset.pro); return; }
+  const action = actions[button.id];
+  if (action) action();
+});
+
+renderStatic(); renderAll();
+entitlement.refresh().then(() => renderAll())
+  .then(() => workerReady).then(() => rebuild()).catch(error => { ui('status').textContent = 'The geometry engine could not start in this browser.'; showNotes([{ t: error.message, c: 'warn' }]); });
+</script>
+</body>
+</html>

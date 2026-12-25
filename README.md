@@ -1,7 +1,7 @@
 <!-- hawkridge-apps: built site, deployed by scripts/deploy-pages.mjs -->
 # Hawkridge apps
 
-Small, free browser tools for 3D printing and electronics projects, by Hawkridge.
+24 small, free browser tools for 3D printing and electronics projects, by Hawkridge.
 
 - **Quote vs Actual** — Price a 3D print job from your slicer figures, lock the quote, then record what the job really cost and see the difference.
 - **BoardBox** — A two-part case for a Raspberry Pi or Arduino board, with standoffs on the real hole pattern and openings for the ports, taken from the manufacturer drawings.
@@ -17,20 +17,30 @@ Small, free browser tools for 3D printing and electronics projects, by Hawkridge
 - **DrawerGrid** — Plan a drawer in Gridfinity units, place bins on the grid, and download the baseplate pieces and bins it needs.
 - **TagSlot** — Click-in labels for Gridfinity bins, one at a time, from a list, or for every labelled bin of a DrawerGrid layout.
 - **LithoRun** — A photo becomes a lithophane, a flat or curved panel that shows the picture with a light behind it.
+- **PaintSlot** — Paint colour regions on an STL or 3MF and download a multi-colour 3MF with each colour on its filament slot.
+- **PinTally** — Plan the wiring of an ESP32, ESP32-S3, Raspberry Pi Pico or Arduino Nano build before you solder.
+- **CutterRun** — Cookie cutters, stamps, cutter and stamp pairs and stencil sheets from text, a shape, an SVG or a traced picture.
+- **ListPlate** — The pictures and words for a model’s listing, made from your own STL or 3MF in the browser.
+- **ToothRun** — Spur and helical gears, a rack and pinion, and roller-chain sprockets, cut the way a hob cuts them.
+- **NozzleTally** — Print hours, the service schedule and a log of prints, services and calibrations for each of your printers.
+- **LoopFlag** — Printed cable tags from a list: a clip that snaps onto the cable, or a tag held by a cable tie.
+- **BomBench** — The parts list for a build with what it costs: bought parts in whole packs, printed parts per copy.
+- **AmpTally** — How long a build runs on its battery, or whether its power supply is big enough.
+- **KerfCrate** — Laser-cut boxes with finger joints that fit, because your kerf and the play you want are in the drawing.
 
 Open them at **https://toolknox.github.io/hawkridge-apps/**
 
 Everything runs in your browser. No account, no tracking, nothing is uploaded.
 
-BoardBox, FitGauge, InsertBoss, KnobFit, BearingSeat, RailClip, MotionCalc and TagSlot are free with every feature on and nothing to unlock.
-Quote vs Actual, PanelPlan, TolSheet, NameRun, DrawerGrid and LithoRun are free too, and also show Pro extras, which are not on sale yet.
+BoardBox, FitGauge, InsertBoss, KnobFit, BearingSeat, RailClip, MotionCalc, TagSlot, NozzleTally, LoopFlag, BomBench and AmpTally are free with every feature on and nothing to unlock.
+Quote vs Actual, PanelPlan, TolSheet, NameRun, DrawerGrid, LithoRun, PaintSlot, PinTally, CutterRun, ListPlate, ToothRun and KerfCrate are free too, and also show Pro extras, which are not on sale yet.
 
 This repository holds only the built website that GitHub Pages serves.
 
 ## Third-party code
 
-BoardBox, PanelPlan, FitGauge, InsertBoss, KnobFit, BearingSeat, RailClip, NameRun, DrawerGrid, TagSlot and LithoRun use [manifold-3d](https://github.com/elalish/manifold) 4.0.0
-(`apps/boardbox/manifold.*`, `apps/panelplan/manifold.*`, `apps/fitgauge/manifold.*`, `apps/insertboss/manifold.*`, `apps/knobfit/manifold.*`, `apps/bearingseat/manifold.*`, `apps/railclip/manifold.*`, `apps/namerun/manifold.*`, `apps/drawergrid/manifold.*`, `apps/tagslot/manifold.*`, `apps/lithorun/manifold.*`, unmodified), copyright the Manifold
+BoardBox, PanelPlan, FitGauge, InsertBoss, KnobFit, BearingSeat, RailClip, NameRun, DrawerGrid, TagSlot, LithoRun, CutterRun, ToothRun and LoopFlag use [manifold-3d](https://github.com/elalish/manifold) 4.0.0
+(`apps/boardbox/manifold.*`, `apps/panelplan/manifold.*`, `apps/fitgauge/manifold.*`, `apps/insertboss/manifold.*`, `apps/knobfit/manifold.*`, `apps/bearingseat/manifold.*`, `apps/railclip/manifold.*`, `apps/namerun/manifold.*`, `apps/drawergrid/manifold.*`, `apps/tagslot/manifold.*`, `apps/lithorun/manifold.*`, `apps/cutterrun/manifold.*`, `apps/toothrun/manifold.*`, `apps/loopflag/manifold.*`, unmodified), copyright the Manifold
 authors, under the Apache License 2.0. Its licence text follows.
 
 <details><summary>Apache License 2.0 (manifold-3d)</summary>
@@ -275,3 +285,23 @@ LithoRun ships one typeface, unmodified, under the
 notice, is served next to its font (`apps/lithorun/OFL-OpenSans.txt`).
 
 - Open Sans Bold: Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)
+
+CutterRun ships four typefaces, unmodified, under the
+[SIL Open Font License 1.1](https://openfontlicense.org): Open Sans Bold, Quicksand Bold, Merriweather Bold and Pacifico Regular
+(`apps/cutterrun/OpenSans-Bold.ttf`, `apps/cutterrun/Quicksand-Bold.ttf`, `apps/cutterrun/Merriweather-Bold.ttf`, `apps/cutterrun/Pacifico-Regular.ttf`). Each licence text, with its copyright
+notice, is served next to its font (`apps/cutterrun/OFL-OpenSans.txt`, `apps/cutterrun/OFL-Quicksand.txt`, `apps/cutterrun/OFL-Merriweather.txt`, `apps/cutterrun/OFL-Pacifico.txt`).
+
+- Open Sans Bold: Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)
+- Quicksand Bold: Copyright 2011 The Quicksand Project Authors (https://github.com/andrew-paglinawan/QuicksandFamily), with Reserved Font Name “Quicksand”.
+- Merriweather Bold: Copyright 2016 The Merriweather Project Authors (https://github.com/EbenSorkin/Merriweather), with Reserved Font Name "Merriweather".
+- Pacifico Regular: Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
+
+LoopFlag ships four typefaces, unmodified, under the
+[SIL Open Font License 1.1](https://openfontlicense.org): Open Sans Bold, Quicksand Bold, Merriweather Bold and Pacifico Regular
+(`apps/loopflag/OpenSans-Bold.ttf`, `apps/loopflag/Quicksand-Bold.ttf`, `apps/loopflag/Merriweather-Bold.ttf`, `apps/loopflag/Pacifico-Regular.ttf`). Each licence text, with its copyright
+notice, is served next to its font (`apps/loopflag/OFL-OpenSans.txt`, `apps/loopflag/OFL-Quicksand.txt`, `apps/loopflag/OFL-Merriweather.txt`, `apps/loopflag/OFL-Pacifico.txt`).
+
+- Open Sans Bold: Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)
+- Quicksand Bold: Copyright 2011 The Quicksand Project Authors (https://github.com/andrew-paglinawan/QuicksandFamily), with Reserved Font Name “Quicksand”.
+- Merriweather Bold: Copyright 2016 The Merriweather Project Authors (https://github.com/EbenSorkin/Merriweather), with Reserved Font Name "Merriweather".
+- Pacifico Regular: Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)

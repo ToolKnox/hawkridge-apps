@@ -736,18 +736,19 @@ function dxfTemplate(layout) {
 // library, snap grid, collision / edge / thickness warnings, panel STL, the
 // fit-test STL and project save / load (the user's own data, free in every
 // edition). Pro: text labels as a second colour in a 3MF, SVG and DXF drill
-// templates, custom components. A Pro option is either
+// templates, custom components, the exact STEP of the panel (batch 7 U2). A Pro option is either
 // applied or clearly refused; free exports never silently lose anything.
 
 const PANEL_PRO_FEATURES = Object.freeze([
   { key: 'labels', title: 'Two-colour labels (3MF)', text: 'Text under each part, inlaid in the front face; the 3MF holds the panel and the labels as two objects for a second colour.' },
   { key: 'templates', title: 'SVG and DXF drill templates', text: 'A 1:1 SVG to print and tape to a metal or wood panel, and a DXF for CAD, laser and CNC, with every hole and centre mark.' },
-  { key: 'custom', title: 'Custom components', text: 'Add your own parts: round, D-shaped or rectangular cutouts, keep-outs and the panel thickness they accept.' }
+  { key: 'custom', title: 'Custom components', text: 'Add your own parts: round, D-shaped or rectangular cutouts, keep-outs and the panel thickness they accept.' },
+  { key: 'step', title: 'STEP for CAD', text: 'The panel as an exact STEP solid (flat faces and true round holes, not triangles) for Fusion, FreeCAD, Onshape or SolidWorks. Label inlays are left out of the STEP.' }
 ]);
 const PANEL_FREE_EXPORTS = Object.freeze(['stl', 'fit']);
 // Saving and opening project files is never behind Pro: it is the user's own data.
 const PANEL_FREE_DATA = Object.freeze(['projects']);
-const PANEL_PRO_EXPORTS = Object.freeze({ '3mf': 'labels', svg: 'templates', dxf: 'templates' });
+const PANEL_PRO_EXPORTS = Object.freeze({ '3mf': 'labels', svg: 'templates', dxf: 'templates', step: 'step' });
 
 function canUsePanel(key, pro) {
   if (PANEL_FREE_EXPORTS.includes(key) || PANEL_FREE_DATA.includes(key)) return true;
@@ -1070,8 +1071,8 @@ function renderProControls() {
 function renderProExports() {
   const state = feature(), slot = ui('slot-pro-exports');
   slot.innerHTML = state === 'on'
-    ? '<button id="dl-3mf" type="button">Two-colour 3MF</button><button id="dl-svg" type="button">SVG drill template</button><button id="dl-dxf" type="button">DXF drill template</button>'
-    : state === 'locked' ? lockTag('labels', 'Two-colour 3MF') + lockTag('templates', 'SVG / DXF drill template') : '';
+    ? '<button id="dl-3mf" type="button">Two-colour 3MF</button><button id="dl-svg" type="button">SVG drill template</button><button id="dl-dxf" type="button">DXF drill template</button><button id="dl-step" type="button">Panel STEP</button>'
+    : state === 'locked' ? lockTag('labels', 'Two-colour 3MF') + lockTag('templates', 'SVG / DXF drill template') + lockTag('step', 'Panel STEP') : '';
 }
 function renderPro() {
   const pro = isPro();
@@ -1199,7 +1200,7 @@ async function rebuild() {
   if (!result.ok) { ui('notes').innerHTML = `<p class="warn">${esc(result.error)}</p>`; return; }
   lastBuild = result;
   buildCount++;
-  for (const id of ['dl-stl', 'dl-3mf', 'dl-svg', 'dl-dxf']) if (ui(id)) ui(id).disabled = false;
+  for (const id of ['dl-stl', 'dl-3mf', 'dl-svg', 'dl-dxf', 'dl-step']) if (ui(id)) ui(id).disabled = false;
   renderStatus();
   document.documentElement.dataset.build = String(buildCount);
   document.documentElement.dataset.ready = 'true';
@@ -1214,7 +1215,7 @@ function saveBytes(bytes, name, type) {
 }
 const note = (text, warn = false) => { ui('notes').innerHTML = `<p${warn ? ' class="warn"' : ''}>${esc(text)}</p>`; };
 async function download(kind) {
-  if (!canUsePanel(kind, isPro())) return openPro(kind === '3mf' ? 'labels' : 'templates');
+  if (!canUsePanel(kind, isPro())) return openPro(kind === '3mf' ? 'labels' : kind === 'step' ? 'step' : 'templates');
   computeLayout();
   if (kind === 'svg') return saveBytes(new TextEncoder().encode(svgTemplate(layout)), 'panelplan-drill-template.svg', 'image/svg+xml');
   if (kind === 'dxf') return saveBytes(new TextEncoder().encode(dxfTemplate(layout)), 'panelplan-drill-template.dxf', 'application/dxf');
@@ -1225,6 +1226,11 @@ async function download(kind) {
     const fitUid = layout.items.some(i => i.uid === selected) ? selected : layout.items[0]?.uid;
     const result = await ask({ type: 'export', layout, kind, fitUid, title: 'PanelPlan panel' });
     if (!result.ok) return note(`Download failed: ${result.error}`, true);
+    if (kind === 'step') {
+      saveBytes(result.bytes, 'panelplan-panel.step', 'model/step');
+      if (layout.items.some(e => e.label)) note('The label inlays are left out of the STEP; the STL and the two-colour 3MF have them.');
+      return;
+    }
     const fitPart = layout.items.find(i => i.uid === fitUid)?.part || 'part';
     const name = kind === '3mf' ? 'panelplan-panel-two-colour.3mf' : kind === 'fit' ? `panelplan-fit-test-${fitPart}.stl` : 'panelplan-panel.stl';
     saveBytes(result.bytes, name, kind === '3mf' ? 'model/3mf' : 'model/stl');
@@ -1406,7 +1412,7 @@ function addCustom() {
   addPart(part.id);
 }
 const actions = {
-  'dl-stl': () => download('stl'), 'dl-fit': () => download('fit'), 'dl-3mf': () => download('3mf'), 'dl-svg': () => download('svg'), 'dl-dxf': () => download('dxf'),
+  'dl-stl': () => download('stl'), 'dl-fit': () => download('fit'), 'dl-3mf': () => download('3mf'), 'dl-svg': () => download('svg'), 'dl-dxf': () => download('dxf'), 'dl-step': () => download('step'),
   'rotate-part': rotateSelected, 'remove-part': removeSelected,
   'dup-part': () => { const item = items.find(i => i.uid === selected); if (item) { const spot = findFreeSpot(panelIn, design().items, partsMap(), item.part, item.rot); const copy = { ...item, uid: nextUid(), ...spot }; items.push(copy); selected = copy.uid; refresh(); } },
   'clear-panel': () => { items = []; selected = null; refresh(); },
